@@ -40,6 +40,8 @@ const include = {
   projectRisks: { select: { status: true, probability: true, impact: true, mitigation: true, blocker: true } },
   // SOC-F037 / R08: a critical hypothesis invalidated needs a recorded decision (a review) before the approval.
   reviews: { select: { id: true } },
+  // QUESTIONS_AU_CLIENT point 7: an open major non-conformity of the HSE register blocks the reception.
+  hseItems: { where: { kind: 'non_conformite', severity: 'majeur', status: 'open' }, select: { id: true } },
   // SOC-F039 / R10: what stays to follow once the project is closed or abandoned.
   obligations: { where: { state: { in: ['to_check', 'open'] } }, select: { id: true, label: true, state: true, dueAt: true, ruleKey: true, period: true } },
 };
@@ -84,7 +86,13 @@ export function missingFor(phase, project, note) {
     if (project.milestones.length === 0) missing.push('noMilestone');
     if (project.milestones.some((m) => m.status === 'planned' || m.status === 'rejected')) missing.push('milestoneOpen');
   }
+  if ((phase === 'acceptance' || phase === 'closed') && (project.hseItems?.length ?? 0) > 0) missing.push('hseMajorOpen');
   if (phase === 'closed' && !hasText(note)) missing.push('noClosingNote');
+  // GP10-F008 / GP09-F008 (2026-12-23): the model's own end. A diaspora project closes only on the decision of the exit
+  // (cession or transfer); an industrial project hands its production over only without a critical reserve open.
+  const sheet = project.modelFile ?? {};
+  if (phase === 'closed' && project.dossier?.model === 'GP10' && sheet['GP10-F008']?.decision !== true) missing.push('exitDecisionMissing');
+  if ((phase === 'acceptance' || phase === 'closed') && project.dossier?.model === 'GP09' && (sheet['GP09-F008']?.criticalReserves ?? 0) > 0) missing.push('criticalReservesOpen');
   // SOC-F039: an imperative reserve (a mandatory control not lifted) blocks the putting into service.
   if (phase === 'closed' && project.projectRisks.some((r) => r.status === 'open' && r.blocker === true)) missing.push('blockingRisk');
   return missing;

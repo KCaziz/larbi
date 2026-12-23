@@ -1,6 +1,7 @@
 import { formulaCatalogue } from './finFormulas.js';
 import { searchOffers } from './finLotG.service.js';
 import { applicableRules } from './finRegWatch.service.js';
+import { sourceAge } from './finFreshnessMeasures.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { WORKBOOK_SIMULATORS } from '../constants/finSimulatorCatalogue.js';
 import { BUSINESS_COMPARATORS, BUSINESS_SIMULATORS, classifyWorkbookSimulator, runSimulator, simulatorByCode } from './finBusinessSimulators.js';
@@ -226,7 +227,8 @@ async function searchAll(prisma, ctx, q, type = null) {
   // theme; the ones in force come first, an expired rule is never listed.
   for (const { row, state } of await applicableRules(prisma, ctx.business)) {
     const hit = score(query, row.title, row.summary, row.reference, row.article, row.theme);
-    if (hit > 0) results.push({ type: 'rule', id: row.id, title: row.title, subtitle: `${row.theme}|${state}`, score: hit + (state === 'inForce' ? 5 : 0) });
+    // MES-0146 (23/12): each rule found carries the age of its official source, the same measure as the watch (CAL-0244).
+    if (hit > 0) results.push({ type: 'rule', id: row.id, title: row.title, subtitle: `${row.theme}|${state}`, score: hit + (state === 'inForce' ? 5 : 0), ageSource: row.source ? sourceAge(row.source.lastCheckedAt, row.source.frequencyDays) : null });
   }
   // REC-006 / REC-209 : the simulators of the catalogue, by name or public — definitions, no data of the organisation.
   for (const s of WORKBOOK_SIMULATORS) push('simulator', { id: s.id }, s.name, s.publics, s.id);

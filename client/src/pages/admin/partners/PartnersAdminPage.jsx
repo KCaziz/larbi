@@ -346,6 +346,7 @@ function Requests({ requests, run }) {
 // R23: 'accounting' — an accounting firm, with its manager, controllers and collaborators.
 const KINDS = ['financer', 'institution', 'cip', 'accounting'];
 const FIRM_ROLES = ['manager', 'controller', 'member'];
+const INSTITUTION_ROLES = ['member', 'trainer'];
 
 function Spaces({ spaces, run }) {
   const { t } = useTranslation();
@@ -418,8 +419,9 @@ function Spaces({ spaces, run }) {
 function SpaceCard({ space: sp, run, reload }) {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState('manager');
   const firm = sp.kind === 'accounting';
+  const institution = sp.kind === 'institution';
+  const [role, setRole] = useState(firm ? 'manager' : 'member');
   return (
     <li className={`business-document partners-space partners-space-${sp.kind}${sp.active ? '' : ' is-off'}`}>
       <div className="business-document-head">
@@ -443,6 +445,7 @@ function SpaceCard({ space: sp, run, reload }) {
                 <span>
                   <Mail size={14} aria-hidden="true" /> {m.user.email}
                   {firm && <span className="inv-badge">{t(`firm.roles.${m.role}`)}</span>}
+                  {institution && m.role === 'trainer' && <span className="inv-badge">{t('institution.roles.trainer')}</span>}
                 </span>
                 <Button type="button" variant="secondary" className="inv-danger" onClick={() => run(() => api.delete(`/admin/partenaires/espaces/${sp.id}/membres/${m.id}`), 'adminPartners.saved', reload)}>
                   <Trash2 size={15} aria-hidden="true" />
@@ -456,7 +459,7 @@ function SpaceCard({ space: sp, run, reload }) {
           className="partners-add-member"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await run(() => api.post(`/admin/partenaires/espaces/${sp.id}/membres`, { email: email.trim(), ...(firm ? { role } : {}) }), 'adminPartners.memberAdded', reload)) setEmail('');
+            if (await run(() => api.post(`/admin/partenaires/espaces/${sp.id}/membres`, { email: email.trim(), ...(firm || institution ? { role } : {}) }), 'adminPartners.memberAdded', reload)) setEmail('');
           }}
         >
           <label>
@@ -470,6 +473,18 @@ function SpaceCard({ space: sp, run, reload }) {
                 {FIRM_ROLES.map((r) => (
                   <option key={r} value={r}>
                     {t(`firm.roles.${r}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {institution && (
+            <label>
+              {fieldLabel(t('institution.roleLabel'))}
+              <select value={role} onChange={(e) => setRole(e.target.value)}>
+                {INSTITUTION_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {t(`institution.roles.${r}`)}
                   </option>
                 ))}
               </select>

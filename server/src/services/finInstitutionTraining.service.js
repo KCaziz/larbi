@@ -64,7 +64,7 @@ const formationView = (f) => ({
 /** Can this person open a course that belongs to an institution? */
 export async function canOpenOwnedFormation(prisma, userId, formation) {
   if (!formation.ownerSpaceId) return true;
-  const member = await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId: formation.ownerSpaceId, userId }, select: { id: true } });
+  const member = await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId: formation.ownerSpaceId, userId, role: { not: 'trainer' } }, select: { id: true } });
   if (member) return true;
   const learner = await prisma.finPartnerCohortMember.findFirst({
     where: { userId, status: 'active', cohort: { program: { spaceId: formation.ownerSpaceId }, formations: { some: { formationId: formation.id } } } },
@@ -173,9 +173,13 @@ export async function publishOwnFormation(prisma, user, spaceId, formationId, pu
 
 // ---- sessions ---------------------------------------------------------------------------
 
+// A trainer reaches only the sessions he runs: another one does not exist for him.
+const isTrainer = async (prisma, user, spaceId) => Boolean(await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId, userId: user.id, role: 'trainer' }, select: { id: true } }));
+
 async function sessionOf(prisma, user, spaceId, sessionId) {
-  const space = await spaceOf(prisma, user, spaceId, 'institution');
-  const session = await prisma.finInstitutionSession.findFirst({ where: { id: sessionId, spaceId }, include: { attendance: true, cohort: { include: { members: true } } } });
+  const space = await spaceOf(prisma, user, spaceId, 'institution', { trainer: true });
+  const mine = (await isTrainer(prisma, user, spaceId)) ? { trainerUserId: user.id } : {};
+  const session = await prisma.finInstitutionSession.findFirst({ where: { id: sessionId, spaceId, ...mine }, include: { attendance: true, cohort: { include: { members: true } } } });
   if (!session) throw new HttpError(404, 'Session not found', { reason: 'sessionNotFound' });
   return { space, session };
 }
@@ -222,6 +226,7 @@ async function sessionView(prisma, session, threshold) {
     id: session.id,
     title: session.title,
     trainerName: session.trainerName,
+    trainerUserId: session.trainerUserId ?? null,
     startsAt: session.startsAt,
     endsAt: session.endsAt,
     location: session.location,
@@ -292,8 +297,9 @@ export async function sessionFollowUpCsv(prisma, user, spaceId, sessionId) {
 }
 
 export async function listSessions(prisma, user, spaceId) {
-  const space = await spaceOf(prisma, user, spaceId, 'institution');
-  const sessions = await prisma.finInstitutionSession.findMany({ where: { spaceId }, include: { attendance: true, cohort: { include: { members: true } } }, orderBy: { startsAt: 'desc' } });
+  const space = await spaceOf(prisma, user, spaceId, 'institution', { trainer: true });
+  const mine = (await isTrainer(prisma, user, spaceId)) ? { trainerUserId: user.id } : {};
+  const sessions = await prisma.finInstitutionSession.findMany({ where: { spaceId, ...mine }, include: { attendance: true, cohort: { include: { members: true } } }, orderBy: { startsAt: 'desc' } });
   const out = [];
   for (const s of sessions) out.push(await sessionView(prisma, s, space.anonymityThreshold));
   return out;
@@ -308,13 +314,18 @@ export async function createSession(prisma, user, spaceId, body) {
     const assigned = await prisma.finPartnerCohortFormation.findFirst({ where: { cohortId: cohort.id, formationId: body.formationId } });
     if (!assigned) throw new HttpError(422, 'Assign the course to the cohort first', { reason: 'formationNotAssigned' });
   }
+  // The trainer who runs it must be a trainer of this institution.
+  if (body.trainerUserId && !(await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId, userId: body.trainerUserId, role: 'trainer' }, select: { id: true } }))) {
+    throw new HttpError(422, 'This person is not a trainer of the institution', { reason: 'notATrainer' });
+  }
   await prisma.finInstitutionSession.create({
-    data: { spaceId, cohortId: cohort.id, formationId: body.formationId ?? null, title: body.title, trainerName: body.trainerName, startsAt: new Date(body.startsAt), endsAt: new Date(body.endsAt), location: body.location ?? null, createdById: user.id },
+    data: { spaceId, cohortId: cohort.id, formationId: body.formationId ?? null, title: body.title, trainerName: body.trainerName, trainerUserId: body.trainerUserId ?? null, startsAt: new Date(body.startsAt), endsAt: new Date(body.endsAt), location: body.location ?? null, createdById: user.id },
   });
   return listSessions(prisma, user, spaceId);
 }
 
 export async function updateSession(prisma, user, spaceId, sessionId, { status }) {
+  await spaceOf(prisma, user, spaceId, 'institution');
   await sessionOf(prisma, user, spaceId, sessionId);
   await prisma.finInstitutionSession.update({ where: { id: sessionId }, data: { status } });
   return listSessions(prisma, user, spaceId);

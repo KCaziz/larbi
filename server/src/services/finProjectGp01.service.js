@@ -1,7 +1,9 @@
+import { statusChanges, NEAR_THRESHOLD } from './finTransition.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { accessTo, need } from './finDiaspora.service.js';
 import { cardStatus } from './finAeFormalities.service.js';
+import { registerFigures } from './finRegister.service.js';
 
 /**
  * test.txt V2-J, model GP01 (2026-12-23) — the auto-entrepreneur's project.
@@ -66,11 +68,45 @@ export function missionsView(stored) {
   };
 }
 
-export async function gp01View(prisma, ctx, projectId, now = new Date()) {
+/**
+ * GP01-F003 to F008 and F020: the project reads the auto-entrepreneur's register, never a second ledger — the collected
+ * turnover net of refunds, the expenses paid TTC, the cash margin, the receivables and payables still due, the cash, the
+ * taxable turnover and the ceiling. The real hourly rate is the collected turnover over the hours really worked (GP01-T007:
+ * 92 000 over 40 h = 2 300 DA/h). The ceiling ratio is « à vérifier » until the year is closed by its owner (GP01-T008).
+ */
+export function registerOf(r, missions) {
+  const g = r.gestion;
+  const hoursDone = (missions ?? []).reduce((n, m) => n + (m.hoursDone ?? 0), 0);
+  const closed = r.cloture?.fermee === true;
+  return {
+    annee: r.annee,
+    caEncaisseNet: g.caEncaisseNet,
+    caFactureNet: g.caFactureNet,
+    depensesNettes: g.depensesNettes,
+    marge: g.marge,
+    creances: g.creances?.reste ?? null,
+    dettes: g.dettes?.reste ?? null,
+    aRembourser: g.aRembourser?.clients ?? 0,
+    tresorerie: g.tresorerie?.fin?.total ?? null,
+    heuresReelles: hoursDone > 0 ? hoursDone : null,
+    tauxHoraireReel: hoursDone > 0 ? Math.round(g.caEncaisseNet / hoursDone) : null,
+    caImposable: r.caImposable?.net ?? null,
+    seuil: r.seuil ? { ...r.seuil, statut: closed ? 'valide' : 'a_verifier' } : null,
+    vide: r.vide,
+  };
+}
+
+export async function gp01View(prisma, ctx, projectId, now = new Date(), year = now.getUTCFullYear()) {
   const { project } = await accessTo(prisma, ctx, projectId);
   const business = await prisma.finBusiness.findUnique({ where: { id: ctx.business.id } });
   if (!isGp01(project, business)) return { applicable: false };
-  return { applicable: true, dossierTitulaire: holderFile(business, now), missions: missionsView(project.missions), version: project.version };
+  const figures = await registerFigures(prisma, business, year);
+  const registre = registerOf(figures, project.missions?.missions);
+  // GP01-F009 (2026-12-23): the project shows how close the ceiling is and the status history; preparing the move stays in the status screen, never automatic.
+  const changes = await statusChanges(prisma, business);
+  const part = registre.seuil?.part ?? null;
+  const evolution = { part, aPreparer: part != null && part >= NEAR_THRESHOLD, historique: changes.map((c) => ({ de: c.fromStatus, vers: c.toStatus, effectiveAt: c.effectiveAt })) };
+  return { applicable: true, dossierTitulaire: holderFile(business, now), missions: missionsView(project.missions), registre, evolution, version: project.version };
 }
 
 export async function saveGp01Missions(prisma, ctx, projectId, body, ifMatch) {

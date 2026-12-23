@@ -109,3 +109,12 @@ Une ligne d'achat peut être rattachée à une prestation, et son coût entre al
 ---
 
 **Pour répondre :** « 1 OK, 2 OK, 5 non… ». Seul le point 5 (Bourse Lab) demande vraiment un oui ou un non.
+
+---
+
+## Réponses du client (22/12, 22 h 34 à 22 h 38)
+
+- **Point 1, courtier, et point 5, Bourse Lab :** exclus de cette étape. Ils seront intégrés, avec l'ensemble de leurs fonctions, dans la deuxième phase. **Ne pas les construire maintenant.**
+- **Point 2, formateur :** « juste un espace tel qu'il est défini » : le formateur assure la formation et le suivi du travail du cycle de formation. La solution par défaut convient (ses séances, ses cohortes, la présence, les résultats anonymisés ; ni programmes, ni licences, ni invitations).
+- **Point 4, financement participatif :** le cahier décrit seulement le cheminement du processus, les étapes du financement participatif, et non une solution de financement participatif. À construire comme un parcours d'étapes, pas comme une plateforme. Le client relit cette étape dans son fichier et doit envoyer sa réponse : **attendre son retour avant de figer le contenu des étapes.**
+

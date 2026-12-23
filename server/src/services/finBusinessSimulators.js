@@ -146,15 +146,24 @@ export const BUSINESS_SIMULATORS = [
   },
   {
     code: 'leaseVsBuy',
-    inputs: [['price', 'money'], ['resaleValue', 'money'], ['leasePayment', 'money'], ['leaseMonths', 'months'], ['leaseResidual', 'money'], ['loanRate', 'ratio']],
-    run: ({ price, resaleValue, leasePayment, leaseMonths, leaseResidual, loanRate }) => {
+    // MES-0599 (CAL-0295, 23/12): with a discount rate typed by the person (never assumed), the same contractual flows
+    // discounted month by month at rate ÷ 12: the cash price today, the loan and lease payments at the end of each month,
+    // the final option and the resale at the end of the period. Without the rate, the discounted costs are « non calculé ».
+    inputs: [['price', 'money'], ['resaleValue', 'money'], ['leasePayment', 'money'], ['leaseMonths', 'months'], ['leaseResidual', 'money'], ['loanRate', 'ratio'], ['discountRate', 'ratio', true]],
+    run: ({ price, resaleValue, leasePayment, leaseMonths, leaseResidual, loanRate, discountRate = null }) => {
       const r = loanRate / 12;
       const loanPayment = leaseMonths > 0 ? (r === 0 ? price / leaseMonths : (price * r) / (1 - (1 + r) ** -leaseMonths)) : null;
+      const d = discountRate === null || discountRate === undefined ? null : discountRate / 12;
+      const annuity = d === null || !(leaseMonths > 0) ? null : d === 0 ? leaseMonths : (1 - (1 + d) ** -leaseMonths) / d;
+      const atEnd = d === null || !(leaseMonths > 0) ? null : (1 + d) ** -leaseMonths;
       return [
         out('cashCost', 'money', price - resaleValue),
         out('loanCost', 'money', loanPayment === null ? null : loanPayment * leaseMonths - resaleValue),
         out('leaseCost', 'money', leasePayment * leaseMonths + leaseResidual - resaleValue),
         out('cashUpFront', 'money', price),
+        out('cashCostPv', 'money', atEnd === null ? null : price - resaleValue * atEnd),
+        out('loanCostPv', 'money', atEnd === null || loanPayment === null ? null : loanPayment * annuity - resaleValue * atEnd),
+        out('leaseCostPv', 'money', atEnd === null ? null : leasePayment * annuity + (leaseResidual - resaleValue) * atEnd),
       ];
     },
   },

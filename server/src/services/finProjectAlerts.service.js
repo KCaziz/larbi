@@ -1,3 +1,4 @@
+import { repatriationState, tradeModelOf } from './finProjectTrade.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { accessTo, need, realRollingCash } from './finDiaspora.service.js';
@@ -28,6 +29,7 @@ async function gather(prisma, project, config, now) {
     thresholds,
     states: config?.states ?? {},
     managerName: project.managerName ?? null,
+    repatriation: tradeModelOf(project) === 'GP12' ? repatriationState(project.tradeFile ?? {}, now) : null,
     now,
   });
   return { alerts, thresholds, risks };

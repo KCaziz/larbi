@@ -595,6 +595,11 @@ function Smart({ d, set, canWrite }) {
                 <input value={o.proofRef ?? ''} disabled={!canWrite} maxLength={200} onChange={(e) => update(o.id, { proofRef: nullable(e.target.value) })} />
               </label>
             </div>
+            {(o.history ?? []).length > 0 && (
+              <p className="inv-muted" data-smart-history={o.id}>
+                {t('projectsSpace.dossier.smartHistory', { list: o.history.map((h) => `${h.period} : ${h.value}${o.unit ? ` ${o.unit}` : ''}`).join(' ; ') })}
+              </p>
+            )}
             <div className="business-form-row">
               <label>
                 {fieldLabel(t('projectsSpace.dossier.smartFields.resources'))}
@@ -680,7 +685,18 @@ function Chrono({ d, set, canWrite }) {
   const date = (period) => periodDate(c.startAt, c.unit, period);
   const schedule = useMemo(() => chronoSchedule(c.items), [c.items]);
   const periods = Math.max(6, ...[...schedule.values()].map((s) => s.end));
-  const toggleAfter = (item, id, on) => update(item.id, { after: on ? [...(item.after ?? []), id] : (item.after ?? []).filter((x) => x !== id) });
+  const toggleAfter = (item, id, on) => {
+    const types = { ...(item.linkTypes ?? {}) };
+    if (!on) delete types[id];
+    update(item.id, { after: on ? [...(item.after ?? []), id] : (item.after ?? []).filter((x) => x !== id), linkTypes: types });
+  };
+  // DATA-21: the kind of a link; end-to-start is the default and is not stored.
+  const setLinkType = (item, id, kind) => {
+    const types = { ...(item.linkTypes ?? {}) };
+    if (kind === 'fd') delete types[id];
+    else types[id] = kind;
+    update(item.id, { linkTypes: types });
+  };
   return (
     <>
       <p className="inv-muted">{t('projectsSpace.dossier.chronoIntro')}</p>
@@ -735,6 +751,11 @@ function Chrono({ d, set, canWrite }) {
                                 <input type="checkbox" data-after={other.id} checked={checked} disabled={!canWrite || loop || (!checked && (item.after ?? []).length >= 10)} onChange={(e) => toggleAfter(item, other.id, e.target.checked)} /> {other.label}
                                 {loop && <span className="inv-muted"> · {t('projectsSpace.dossier.dependencies.cycle')}</span>}
                               </label>
+                              {checked && (
+                                <select aria-label={t('projectsSpace.dossier.dependencies.kind')} data-link-type={other.id} value={item.linkTypes?.[other.id] ?? 'fd'} disabled={!canWrite} onChange={(e) => setLinkType(item, other.id, e.target.value)}>
+                                  {['fd', 'dd', 'ff'].map((x) => <option key={x} value={x}>{t(`projectsSpace.dossier.dependencies.kinds.${x}`)}</option>)}
+                                </select>
+                              )}
                             </li>
                           );
                         })}
@@ -844,6 +865,11 @@ function ChronoDates({ c, set, canWrite }) {
               <input value={item.proofRef ?? ''} disabled={!canWrite} maxLength={200} onChange={(e) => update(item.id, { proofRef: nullable(e.target.value) })} />
             </label>
           </div>
+          {item.expectedProof && (
+            <p className={item.status === 'fait' && !item.proofRef ? 'business-error' : 'inv-muted'} data-expected-proof={item.id}>
+              {k('expectedProof', { proof: item.expectedProof })}
+            </p>
+          )}
           <div className="business-form-row">
             <label>
               {fieldLabel(k('officialDue'))}

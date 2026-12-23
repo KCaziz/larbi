@@ -6135,7 +6135,18 @@
         "investEntriesMissing": "Renseignez d’abord le type de projet.",
         "tooManyPublics": "Six publics au plus sont suivis.",
         "smartFrozen": "La cible est figée depuis l’approbation : seules la mesure, le statut, le responsable et les moyens peuvent changer.",
-        "planningFrozen": "Le planning de référence est figé depuis l’approbation : T0, l’unité, les fenêtres et les échéances officielles ne bougent plus. Saisissez une date plus tardive dans la fenêtre révisée."
+        "planningFrozen": "Le planning de référence est figé depuis l’approbation : T0, l’unité, les fenêtres et les échéances officielles ne bougent plus. Saisissez une date plus tardive dans la fenêtre révisée.",
+        "freightInIncoterm": "L’Incoterm {{incoterm}} met déjà le transport principal à la charge du vendeur : il est compris dans le prix. Cochez « coût en plus » seulement s’il s’agit d’un autre trajet ou d’un supplément.",
+        "insuranceInIncoterm": "L’Incoterm {{incoterm}} met déjà l’assurance à la charge du vendeur : elle est comprise dans le prix. Cochez « coût en plus » seulement s’il s’agit d’une assurance complémentaire.",
+        "bankFileIncomplete": "Le règlement à l’étranger attend le dossier bancaire complet du projet (mode de paiement, agence, preuve fiscale).",
+        "actionProofRequired": "Une action faite doit indiquer sa preuve.",
+        "changeUnknown": "Cette demande de changement n’appartient pas au projet.",
+        "paymentUnknown": "Ce paiement n’est pas un paiement de l’organisation.",
+        "paymentReused": "Ce paiement est déjà rattaché à un autre flux.",
+        "paymentCurrency": "Le paiement n’est pas dans la devise du flux.",
+        "effectiveBeforePrevious": "La date d’effet ne peut pas précéder celle de la version précédente.",
+        "notAFirmMember": "Chaque collaborateur doit être membre du cabinet.",
+        "managerOnly": "Seul un responsable du cabinet peut faire cette affectation."
       },
       "print": {
         "action": "Imprimer ou enregistrer en PDF",
@@ -6643,7 +6654,10 @@
         "title": "Règlement de change",
         "notPublished": "Règle non publiée : à vérifier auprès de votre banque ou de la Banque d'Algérie avant toute opération.",
         "note": "FINCLUDIA ne transfère aucun fonds et ne calcule rien à partir de cette règle."
-      }
+      },
+      "tripsMonth": "{{total}} déplacements de micro-importation prévus en {{month}}, au-delà de la limite de {{limit}} par mois.",
+      "tripUndated": "Date du déplacement non saisie : il n’est pas compté dans la limite de déplacements du mois.",
+      "notIncluded": "Coût en plus, non compris dans le prix de l’Incoterm {{incoterm}}"
     },
     "dia": {
       "projectsTitle": "Projets suivis à distance",
@@ -6915,7 +6929,12 @@
           "goLeasing": "Leasing, ijara et mourabaha",
           "goStockPlace": "Entrepôts et ruptures de stock",
           "ratiosDegrading": "Quels ratios se dégradent ?",
-          "mvp": "Où en est mon MVP ?"
+          "mvp": "Où en est mon MVP ?",
+          "steering": "Où en sont mes indicateurs de pilotage ?",
+          "factoringCheck": "Puis-je financer mes factures ?",
+          "sharedFiles": "Quels dossiers financeurs ai-je partagés ?",
+          "cacQuestion": "Quel est mon coût d’acquisition ?",
+          "roundEffect": "Quel effet aurait cette levée ?"
         },
         "needs": {
           "client": "De quel client parlez-vous ?",
@@ -6972,7 +6991,12 @@
           "goCredit": "Le crédit professionnel et la capacité de remboursement sont dans la partie Financement.",
           "goLeasing": "Le leasing, l'ijara et la mourabaha se comparent dans la partie Financement.",
           "goStockPlace": "Les entrepôts, les niveaux de stock et les ruptures sont dans la partie Stock.",
-          "mvp": "Votre avancement est dans la partie « Validation »."
+          "mvp": "Votre avancement est dans la partie « Validation ».",
+          "steering": "Où en sont mes indicateurs de pilotage ?",
+          "factoringCheck": "Les factures qui remplissent les critères préalables déclarés ; le partenaire décidera seul de leur recevabilité.",
+          "sharedFiles": "Les dossiers partagés avec des financeurs, leur date et leur fin ; la révocation se fait dans la partie Financement.",
+          "cacQuestion": "Le coût d’acquisition : dépenses marketing ÷ nouveaux clients payants, par période saisie.",
+          "roundEffect": "Les scénarios de levée saisis et la part que prendrait le capital nouveau, dans ce modèle simplifié."
         },
         "open": "Ouvrir « {{part}} »",
         "notFollowed": "Ce chiffre n'est pas suivi dans votre espace pour le moment.",
@@ -7011,8 +7035,33 @@
           "LIB": "Espace libéral",
           "AE": "Espace auto-entrepreneur",
           "STP": "Espace startup",
-          "CFO": "Pilotage PME / PMI"
-        }
+          "CFO": "Pilotage PME / PMI",
+          "COH": "Cohortes et sessions"
+        },
+        "steeringAnswer": "Stade : {{stage}} ({{label}}). Prospects convertis : {{prospects}}. Progression du pilotage : {{pilot}}. Vélocité de sprint : {{velocity}}.",
+        "tradeNone": "Aucune opération en cours.",
+        "tradeMissing": "{{count}} pièce(s) sur {{required}} à compléter",
+        "tradeComplete": "dossier complet",
+        "tradeUnit": "coût rendu {{total}}, soit {{cost}} par unité",
+        "bottleneck": "Le goulot mesuré est {{name}} : utilisation {{utilisation}} %, charge {{load}} %, selon les heures saisies.",
+        "bottleneckNone": "Aucune ligne n’a d’heures disponibles saisies ce mois : pas de goulot mesuré.",
+        "ordersNone": "Aucune commande proposée : il manque les ventes moyennes ou une offre fournisseur, ou le stock suffit.",
+        "orderLine": "commander {{quantity}} avant le {{date}}",
+        "factoring": "{{count}} facture(s) présentent les critères préalables déclarés, pour {{amount}}.",
+        "sharesNone": "Aucun dossier partagé avec un financeur.",
+        "shareUntil": "partagé jusqu’au {{date}}, ouvert {{count}} fois",
+        "shareEnded": "partage terminé ou révoqué",
+        "cacAnswer": "Le coût d’acquisition calculé sur {{period}} est {{cac}} par nouveau client payant.",
+        "cacNone": "Aucune période d’acquisition saisie : le coût d’acquisition n’est pas calculé.",
+        "roundsNone": "Aucun scénario de levée saisi.",
+        "roundShare": "le capital nouveau représenterait {{share}} %",
+        "exportPaid": "payé {{paid}} sur {{invoiced}}",
+        "exportAge": "échue depuis {{count}} jour(s)",
+        "missionsNone": "Aucune prestation vendue sur la période.",
+        "missionRevenue": "facturé {{amount}}",
+        "missionNoCost": "coût direct non saisi",
+        "missionMargin": "marge {{margin}} ({{rate}})",
+        "missionPerHour": "{{amount}} par heure"
       },
       "search": {
         "title": "Rechercher",
@@ -7064,7 +7113,10 @@
         "period": "Période",
         "periodPlaceholder": "Période (AAAA ou AAAA-MM)",
         "status": "Statut",
-        "statusPlaceholder": "Statut"
+        "statusPlaceholder": "Statut",
+        "sourceAge": "source vérifiée il y a {{count}} jour(s)",
+        "sourceNeverChecked": "source jamais vérifiée",
+        "sourceStale": "à revérifier"
       },
       "sim": {
         "title": "Simulateurs et comparateurs",
@@ -7437,7 +7489,10 @@
         "netCost": "Coût net de l'équipement",
         "paybackMonths": "Délai de récupération",
         "ownContribution": "Apport relatif au prix",
-        "needToFinance": "Reste à financer (sans la subvention espérée)"
+        "needToFinance": "Reste à financer (sans la subvention espérée)",
+        "cashCostPv": "Coût net comptant actualisé",
+        "loanCostPv": "Coût net à crédit actualisé",
+        "leaseCostPv": "Coût net en location actualisé"
       },
       "comparators": {
         "equipmentFinancing": "Équipement : comptant, crédit ou location",
@@ -7872,7 +7927,9 @@
           "source": "Source",
           "conditions": "Conditions",
           "documents": "Pièces",
-          "warnings": "À vérifier"
+          "warnings": "À vérifier",
+          "personalShare": "Apport relatif (apport ÷ coût du projet)",
+          "leftToFinance": "Reste à financer après apport et plafond"
         },
         "best": {
           "couverture": "la plus large",
@@ -8230,7 +8287,8 @@
         "receivables": "Créances clients",
         "cashPlan": "Trésorerie à 13 semaines",
         "documents": "Pièces",
-        "projects": "Projets"
+        "projects": "Projets",
+        "loans": "Emprunts et échéances"
       },
       "consent": "J’accepte que cette demande et ce que j’ai coché soient transmis à {{partner}}.",
       "send": "Envoyer la demande",
@@ -8383,7 +8441,32 @@
       "joinDocument": "Joindre une pièce du coffre",
       "noDocument": "Aucune pièce",
       "joinConsent": "En envoyant, vous acceptez que ce financeur lise cette pièce. Il ne la lira plus si vous la révoquez ou la rendez confidentielle dans le coffre.",
-      "coverage": "Couverture de la préparation : {{ratio}} des pièces applicables sont validées."
+      "coverage": "Couverture de la préparation : {{ratio}} des pièces applicables sont validées.",
+      "journey": {
+        "title": "Parcours du financement participatif : {{done}} étape(s) sur {{total}}",
+        "current": "Étape en cours : {{step}}.",
+        "allDone": "Toutes les étapes sont faites.",
+        "show": "Voir le parcours",
+        "hide": "Masquer le parcours",
+        "status": "Statut",
+        "date": "Date",
+        "piece": "Pièce",
+        "noPiece": "Aucune pièce",
+        "statuses": {
+          "todo": "À faire",
+          "in_progress": "En cours",
+          "done": "Faite"
+        },
+        "steps": {
+          "preparation": "Préparation de la campagne",
+          "simulation": "Simulation de la levée et de la dilution",
+          "cipStatus": "Vérification du statut de la plateforme",
+          "diligences": "Contrôles et diligences de la campagne",
+          "information": "Fiche d’information de la campagne",
+          "followUp": "Suivi de la campagne",
+          "reports": "Rapports et obligations"
+        }
+      }
     },
     "pay": {
       "title": "Paie",
@@ -9745,6 +9828,41 @@
           "jours": "Jours",
           "mois": "Mois"
         }
+      },
+      "alerts": {
+        "heading": "Alertes sur indicateur",
+        "unread": "{{count}} non lue(s)",
+        "intro": "Choisissez un indicateur et votre propre seuil. L'alerte se déclenche une fois quand le seuil est franchi, puis attend que la valeur revienne. Aucun seuil bancaire ou réglementaire n'est proposé.",
+        "none": "Aucune alerte définie.",
+        "rule": {
+          "above": "au-dessus de {{threshold}}",
+          "below": "en dessous de {{threshold}}"
+        },
+        "version": "version {{version}}",
+        "paused": "en pause",
+        "crossed": "Seuil franchi (valeur actuelle : {{value}}).",
+        "within": "Dans le seuil (valeur actuelle : {{value}}).",
+        "reason": {
+          "notComputed": "Non évaluée : l'indicateur n'est pas calculé, faute de données.",
+          "indicatorUnavailable": "Non évaluée : cet indicateur n'est plus suivi pour votre activité.",
+          "staleData": "Non évaluée : la donnée date de {{days}} jours, au-delà de {{max}} jours."
+        },
+        "event": "Déclenchée le {{date}} : {{value}} pour un seuil de {{threshold}} (version {{version}})",
+        "readOn": "lue le {{date}}",
+        "markRead": "Marquer comme lue",
+        "pause": "Mettre en pause",
+        "resume": "Réactiver",
+        "remove": "Supprimer",
+        "indicator": "Indicateur",
+        "choose": "Choisir…",
+        "direction": "Sens",
+        "below": "Passe en dessous de",
+        "above": "Passe au-dessus de",
+        "threshold": "Seuil",
+        "create": "Créer l'alerte",
+        "thresholdNeeded": "Choisissez un indicateur et saisissez un seuil valide.",
+        "error": "L'opération n'a pas abouti. Réessayez.",
+        "freshness": "Une donnée de plus de 30 jours ne déclenche pas d'alerte."
       }
     },
     "prod": {
@@ -10175,7 +10293,8 @@
           "engage": "Engagé",
           "realise": "Réalisé",
           "abandonne": "Abandonné"
-        }
+        },
+        "stockTurnMonth": "mois {{month}}, comme le pilotage consolidé"
       }
     },
     "pur": {
@@ -10971,6 +11090,20 @@
       "statuses": {
         "active": "En cours",
         "repaid": "Remboursé"
+      },
+      "payments": {
+        "none": "Aucun remboursement enregistré ; {{count}} échéance(s) échue(s) selon le contrat, soit {{expected}}.",
+        "follow": "Payé : {{paid}} pour {{count}} échéance(s) échue(s) selon le contrat, soit {{expected}} attendus",
+        "capital": "capital remboursé {{amount}}",
+        "behind": "en retard de {{amount}} sur le contrat",
+        "indicative": "indicatif",
+        "paidAt": "Date du remboursement",
+        "amount": "Montant payé",
+        "principalPart": "Dont capital",
+        "record": "Enregistrer le remboursement",
+        "recorded": "Remboursement enregistré.",
+        "remove": "Retirer",
+        "removed": "Remboursement retiré ; son capital est de nouveau dû."
       }
     },
     "smallEntity": {
@@ -12403,7 +12536,10 @@
         "noSmart": "valider au moins un objectif chiffré",
         "holderFileIncomplete": "compléter le dossier du titulaire (auto-entrepreneur)",
         "criticalHypothesisUntested": "tester les hypothèses critiques du Canvas",
-        "criticalHypothesisNoDecision": "une hypothèse critique est invalidée : enregistrer une décision motivée (revue du projet)"
+        "criticalHypothesisNoDecision": "une hypothèse critique est invalidée : enregistrer une décision motivée (revue du projet)",
+        "exitDecisionMissing": "la décision de cession ou de transfert n’est pas prise (fiche du modèle, sortie)",
+        "criticalReservesOpen": "des réserves critiques restent ouvertes : la production n’est pas transférée",
+        "hseMajorOpen": "une non-conformité majeure du registre HSE est encore ouverte"
       },
       "errors": {
         "reasonRequired": "Un motif est obligatoire.",
@@ -12438,7 +12574,8 @@
         "currency": "Devise",
         "financingAsked": "Financement demandé",
         "financingConfirmed": "Financement confirmé",
-        "deadline": "Échéance"
+        "deadline": "Échéance",
+        "effectiveAt": "Date d’effet de cette mise à jour"
       },
       "kind": {
         "acquis": "Acquis",
@@ -12477,7 +12614,11 @@
       "previewSteps": "Étapes",
       "previewChecklist": "Points à contrôler",
       "previewIndicators": "Indicateurs",
-      "previewRisks": "Risques"
+      "previewRisks": "Risques",
+      "optional": "facultatif",
+      "revision": "Profil du projet, version {{revision}}, en vigueur depuis le {{date}}.",
+      "revisions": "{{count}} version(s) précédente(s)",
+      "revisionLine": "Version {{revision}}, en vigueur le {{date}} : {{values}}"
     },
     "work": {
       "title": "Travail du projet",
@@ -12559,8 +12700,23 @@
         "dueDateRequired": "Une échéance est nécessaire pour ouvrir.",
         "noPiece": "Indiquez la pièce justificative.",
         "projectOver": "Le projet est terminé.",
-        "staleVersion": "Quelqu’un a modifié cet élément. Rechargez."
-      }
+        "staleVersion": "Quelqu’un a modifié cet élément. Rechargez.",
+        "pieceFileLocked": "Cette version a déjà son fichier ou n’est plus un brouillon : ajoutez une nouvelle version.",
+        "prerequisiteOpen": "Une tâche attendue n’est pas encore acceptée : terminez-la d’abord.",
+        "taskCycle": "Ces prérequis créent une boucle entre tâches.",
+        "taskSelfDependency": "Une tâche ne peut pas s’attendre elle-même.",
+        "taskUnknown": "Une tâche nommée n’existe pas dans ce projet.",
+        "orderBreaksDependency": "Une tâche ne peut pas passer avant une tâche qu’elle attend."
+      },
+      "submittedOn": "soumise le {{date}}",
+      "acknowledgedOn": "accusé officiel le {{date}}",
+      "openFile": "Ouvrir {{name}}",
+      "attachFile": "Joindre le fichier de cette version",
+      "fileOpenFailed": "Le fichier n’a pas pu être ouvert.",
+      "waitsFor": "attend : {{tasks}}",
+      "moveUp": "Monter la tâche",
+      "moveDown": "Descendre la tâche",
+      "dependsOn": "Attend les tâches"
     },
     "planning": {
       "title": "Planning du projet",
@@ -12619,7 +12775,28 @@
       "errors": {
         "duplicateMission": "Chaque mission une seule fois.",
         "projectOver": "Le projet est terminé."
-      }
+      },
+      "hoursDone": "Heures réellement faites",
+      "register": "Chiffres du registre",
+      "registerIntro": "Lus dans votre registre des recettes et des dépenses de {{year}}, jamais ressaisis ici.",
+      "registerEmpty": "Aucune recette ni dépense enregistrée pour l'instant.",
+      "collected": "CA encaissé net",
+      "expenses": "Dépenses payées (TTC)",
+      "cashMargin": "Marge de trésorerie",
+      "realHourlyRate": "Taux horaire réel",
+      "hoursDoneTotal": "sur {{hours}} h faites",
+      "receivables": "Reste à encaisser",
+      "payables": "Reste à payer aux fournisseurs",
+      "cash": "Trésorerie",
+      "taxable": "CA imposable",
+      "ceilingShare": "{{pct}} % du plafond",
+      "ceilingToCheck": "{{pct}} % du plafond, à vérifier tant que l'année n'est pas clôturée",
+      "evolution": "Évolution du statut",
+      "evolutionNoShare": "La part du plafond n'est pas calculée : aucun encaissement enregistré cette année.",
+      "evolutionFar": "Le chiffre d'affaires encaissé atteint {{pct}} % du plafond. Le passage à un statut supérieur se prépare dans l'écran du statut, jamais automatiquement.",
+      "evolutionPrepare": "Le chiffre d'affaires encaissé atteint {{pct}} % du plafond : préparez le passage à un statut supérieur dans l'écran du statut.",
+      "evolutionChange": "Changement de statut : {{from}} vers {{to}}, effectif le {{date}}",
+      "registerYear": "Année du registre"
     },
     "tradeProject": {
       "titleImport": "Projet d’importation",
@@ -12682,7 +12859,34 @@
         "factDate": "Date du fait",
         "ruleVersion": "Version de la règle",
         "dueDate": "Échéance",
-        "dueSource": "Source de l’échéance"
+        "dueSource": "Source de l’échéance",
+        "carrier": "Transporteur",
+        "insurance": "Assurance",
+        "documents": "Documents de transport",
+        "declarationRef": "Déclaration en douane",
+        "duties": "Droits payés",
+        "receivedAt": "Date de réception",
+        "receptionProof": "Pièce de réception",
+        "serviceProof": "Preuve de la prestation",
+        "anomalies": "Anomalies",
+        "client": "Acheteur",
+        "contractRef": "Référence du contrat",
+        "quantity": "Quantité",
+        "unitPrice": "Prix unitaire en devise",
+        "currency": "Devise (code ISO)",
+        "incoterm": "Incoterm",
+        "paymentTerms": "Modalités de paiement",
+        "signedAt": "Date de signature",
+        "plannedQty": "Quantité prévue",
+        "deliveredQty": "Quantité livrée",
+        "invoiceRef": "Facture",
+        "deliveredAt": "Date de livraison",
+        "netRevenue": "Chiffre d'affaires net",
+        "transport": "Transport",
+        "fees": "Frais",
+        "otherCosts": "Autres coûts attribués",
+        "plannedMargin": "Marge prévue",
+        "fxGap": "Écart de change"
       },
       "value": {
         "resale": "Revente en l’état",
@@ -12757,10 +12961,69 @@
           "sold": "Unités revendues",
           "returned": "Retours",
           "lost": "Pertes",
-          "closedAt": "Clôture du voyage"
+          "closedAt": "Clôture du voyage",
+          "invoiceRef": "Facture d’achat",
+          "paymentRef": "Preuve de paiement",
+          "declarationRef": "Déclaration en douane",
+          "revenueNet": "Ventes nettes du lot",
+          "collected": "Montant encaissé",
+          "otherFees": "Autres frais non compris dans le coût rendu",
+          "plannedUnitPrice": "Prix de vente unitaire prévu"
+        },
+        "customsComplete": "Pièces douanières complètes",
+        "customsMissing": "Pièces douanières manquantes : {{pieces}}",
+        "marginMissing": "Marge du lot non calculée : ventes nettes ou coût unitaire manquant",
+        "margin": "Marge du lot : {{amount}} ({{rate}} %)",
+        "marginPlanned": "marge prévue : {{amount}}",
+        "openItems": "Reste à suivre après clôture : {{items}}",
+        "open": {
+          "invendus": "invendus",
+          "piecesDouane": "pièces douanières",
+          "encaissement": "encaissement"
         }
       },
-      "titleMicro": "Projet de micro-importation"
+      "titleMicro": "Projet de micro-importation",
+      "transport": "Acheminement et douane",
+      "transportState": {
+        "a_prouver": "Prestation de service : seule la preuve de la prestation est demandée, pas de transport.",
+        "preuve": "Prestation prouvée.",
+        "en_cours": "En cours : réception non confirmée par une pièce.",
+        "recu": "Réception confirmée par sa pièce."
+      },
+      "missing": "manque : {{missing}}",
+      "contract": "Contrat et offre en devises",
+      "contractState": {
+        "brouillon": "Brouillon : ce n'est pas une vente, aucune créance n'est comptée.",
+        "signe": "Contrat signé."
+      },
+      "delivery": "Livraison ou prestation",
+      "deliveryRate": "Livré : {{rate}} % ; objectif de 100 % atteint : {{reached}}",
+      "performance": "Marge et change",
+      "marginLine": "Marge {{margin}} ({{rate}} %), coûts {{costs}} ; écart avec la marge prévue {{planned}} ; écart de change à part {{fx}}",
+      "closing": "Clôture et suivi",
+      "receivable": "Facturé {{invoiced}}, encaissé {{paid}}, reste dû {{open}}",
+      "closingClear": "Rien ne reste à suivre.",
+      "followUp": {
+        "creanceOuverte": "Créance ouverte : {{amount}} ({{part}} %), elle reste suivie après la clôture.",
+        "rapatriementOuvert": "Rapatriement non soldé : il reste suivi.",
+        "livraisonIncomplete": "Livraison incomplète.",
+        "contratNonSigne": "Contrat non signé : pas de vente."
+      },
+      "duplicate": "Cet acheteur existe déjà (tiers ou autre projet d’export) : {{names}}. Vérifiez qu’il ne s’agit pas du même prospect avant de poursuivre.",
+      "costKind": {
+        "goods": "Marchandise",
+        "transport": "Transport",
+        "insurance": "Assurance",
+        "travel": "Voyage",
+        "duties": "Droits",
+        "customs_fees": "Frais de dédouanement",
+        "bank": "Frais bancaires",
+        "local_transport": "Transport local",
+        "other": "Autre"
+      },
+      "vatDeductible": "TVA des factures d’achat : {{amount}}",
+      "vatNone": "TVA : aucune facture d’achat rattachée",
+      "lotReception": "Lot {{lot}} : {{received}} reçus, {{losses}} perdus, {{net}} nets, {{out}} sortis, {{left}} restants"
     },
     "modelSheet": {
       "title": "Fiche du modèle {{model}}",
@@ -12876,7 +13139,11 @@
         "kind": "Type",
         "date": "Date",
         "from": "Compte de départ",
-        "to": "Compte d’arrivée"
+        "to": "Compte d’arrivée",
+        "payment": "Paiement réel correspondant",
+        "costType": "Type de coût",
+        "vat": "TVA de la ligne",
+        "vatRecoverable": "TVA récupérable selon le régime"
       },
       "nature": {
         "capex": "Investissement",
@@ -12908,7 +13175,43 @@
       "computable": "calculée",
       "missing": "non calculable — manque : {{items}}",
       "reconciled": "Le détail du réalisé ({{count}} ligne(s), {{total}}) correspond à la mesure.",
-      "notReconciled": "Le détail du réalisé ne correspond pas à la mesure."
+      "notReconciled": "Le détail du réalisé ne correspond pas à la mesure.",
+      "noPayment": "Aucun (flux déclaré)",
+      "paymentOption": "{{amount}} le {{date}} — pièce {{piece}}",
+      "reconciliation": "Rapprochement avec les paiements réels : {{reconciled}} rapproché(s), {{gaps}} avec un écart, {{declared}} seulement déclaré(s).",
+      "flowStatus": {
+        "declare": "{{id}} : déclaré, sans paiement réel rattaché.",
+        "ecart": "{{id}} : écart de {{amount}} avec le paiement, {{days}} jour(s) d’écart de date.",
+        "paiementIntrouvable": "{{id}} : le paiement rattaché n’existe plus."
+      },
+      "optional": "facultatif",
+      "costType": {
+        "direct": "direct",
+        "indirect": "indirect"
+      },
+      "costTypes": "Coûts directs : {{direct}} · indirects : {{indirect}} · non classés : {{other}}.",
+      "vat": "TVA récupérable : {{recoverable}} · TVA non récupérable : {{lost}}, soit un coût avec TVA non récupérable de {{total}}.",
+      "cashTitle": "Trésorerie prévisionnelle sur 36 mois",
+      "cashNote": "De {{from}} à {{to}} : dépenses du plan par mois, financements confirmés à leur mois prévu, apports moins retraits du porteur. Le financement demandé n’est pas compté. Ce n’est pas une écriture comptable.",
+      "cashUnknown": {
+        "noPeriod": "Non calculée : aucune ligne, aucun financement ni aucun flux n’a de mois.",
+        "rateMissing": "Non calculée : un montant en autre devise n’a pas son cours."
+      },
+      "cashCol": {
+        "scenario": "Scénario",
+        "final": "Solde à la fin",
+        "need": "Besoin maximal",
+        "firstNegative": "Premier mois négatif",
+        "month": "Mois",
+        "out": "Dépenses",
+        "funding": "Financement confirmé",
+        "own": "Apports nets",
+        "balance": "Solde cumulé"
+      },
+      "cashBase": "Base",
+      "cashNever": "jamais",
+      "cashMonths": "Détail mois par mois (base)",
+      "cashOutside": "{{amount}} de dépenses sans mois ou hors des 36 mois ne sont pas placées."
     },
     "projectAlerts": {
       "title": "Centre d’alertes du projet",
@@ -12971,6 +13274,21 @@
           "title": "Trésorerie du projet inconnue",
           "reason": "Un minimum de trésorerie est défini mais la trésorerie du projet n’est pas calculable.",
           "action": "Rattacher les factures du projet à sa clé analytique."
+        },
+        "repatriationLate": {
+          "title": "Rapatriement en retard de {{days}} jour(s)",
+          "reason": "L’échéance sourcée du rapatriement ({{due}}) est dépassée de {{days}} jour(s).",
+          "action": "Rapatrier ou documenter le retard auprès de la banque."
+        },
+        "repatriationNear": {
+          "title": "Rapatriement attendu dans {{days}} jour(s)",
+          "reason": "L’échéance sourcée du rapatriement ({{due}}) arrive dans {{days}} jour(s) (alerte à J-{{threshold}}).",
+          "action": "Préparer la preuve de rapatriement."
+        },
+        "riskReviewLate": {
+          "title": "Revue de risque en retard",
+          "reason": "Revue du risque « {{title}} » attendue le {{date}}.",
+          "action": "Revoir le risque : probabilité, impact et réponse."
         }
       },
       "saveStates": "Enregistrer le suivi des alertes",
@@ -13025,14 +13343,25 @@
         "evidence": "Preuve",
         "actionLabel": "Action à suivre",
         "actionOwner": "Responsable de l’action",
-        "actionDue": "Échéance de l’action"
+        "actionDue": "Échéance de l’action",
+        "change": "Demande de changement concernée"
       },
       "optional": "facultatif",
       "manageOnly": "Seul le responsable du projet enregistre une décision qui change son cours.",
       "proofHint": "Un pivot ou un arrêt exige sa preuve et au moins un impact.",
       "stopHint": "Enregistrer un arrêt n’abandonne pas le projet : le sponsor l’abandonne depuis le cycle de vie.",
       "save": "Enregistrer la revue",
-      "saved": "Revue enregistrée."
+      "saved": "Revue enregistrée.",
+      "actionLate": "(en retard)",
+      "linkedChange": "Décision sur la demande de changement n° {{number}}.",
+      "actionDoneOn": "{{label}} — faite le {{date}} (preuve : {{proof}})",
+      "actionProof": "Preuve de réalisation",
+      "markDone": "Marquer faite",
+      "reopen": "Rouvrir",
+      "actionDone": "Action marquée faite.",
+      "actionReopened": "Action rouverte.",
+      "noChange": "Aucune",
+      "changeOption": "N° {{number}} — {{title}}"
     },
     "projectGantt": {
       "title": "Diagramme de Gantt calculé",
@@ -13254,6 +13583,186 @@
         "gap": "écart",
         "notComputed": "non calculé"
       }
+    },
+    "startupIndicators": {
+      "title": "Indicateurs de pilotage",
+      "intro": "Calculés sur ce que vous avez saisi, du {{du}} au {{au}}. Une donnée absente affiche « non calculé ».",
+      "notComputed": "non calculé",
+      "stage": "Stade et label",
+      "labelUntil": "Label jusqu'au {{date}}",
+      "noLabel": "Pas de label",
+      "prospects": "Prospects convertis",
+      "prospectsDetail": "{{convertis}} converti(s) sur {{prospects}} prospect(s)",
+      "pilot": "Progression du pilotage",
+      "pilotDetail": "{{terminees}} étape(s) terminée(s) sur {{total}}",
+      "velocity": "Vélocité de sprint",
+      "velocityDetail": "Étapes terminées par période de 2 semaines, moyenne sur {{n}} période(s)",
+      "velocityYoung": "Moins de 2 semaines d'activité",
+      "setStage": "Stade déclaré",
+      "noStage": "Non déclaré",
+      "prospectsTitle": "Tiers suivis comme prospects",
+      "prospectSince": "Prospect depuis le {{date}}",
+      "saved": "Enregistré",
+      "projectTitle": "Indicateurs du projet",
+      "projectPilotDetail": "{{acceptes}} point(s) de tâches acceptées sur {{total}}",
+      "projectVelocityDetail": "Points des tâches acceptées par période de 2 semaines, moyenne sur {{n}} période(s)"
+    },
+    "projectCash": {
+      "title": "Trésorerie à 13 semaines du projet",
+      "intro": "Le solde part de l'apport. Les autres financements et les dépenses non payées sont placés à leur date ; un jalon est affiché dans sa semaine, sans montant.",
+      "apport": "Apport",
+      "alreadyIn": "Financements déjà reçus",
+      "alreadyPaid": "Dépenses déjà payées",
+      "start": "Solde de départ",
+      "week": "Semaine",
+      "weekOf": "S{{n}} ({{date}})",
+      "receipts": "Entrées",
+      "payments": "Sorties",
+      "cash": "Solde",
+      "milestones": "Jalons prévus",
+      "noMinimum": "Aucun minimum fixé : réglez-le dans le centre d'alertes pour être prévenu.",
+      "belowMinimum": "{{n}} semaine(s) sous le minimum de {{min}}.",
+      "undated": "{{amount}} de financements sans date prévue, hors plan.",
+      "later": "Au-delà de 13 semaines : {{receipts}} d'entrées et {{payments}} de sorties.",
+      "otherCurrency": "{{n}} ligne(s) dans une autre devise, comptées à part et jamais converties."
+    },
+    "projectHse": {
+      "title": "Registre HSE et technique",
+      "intro": "Risques et mesures, inspections datées, non-conformités et actions correctives, autorisations et leur échéance. Une non-conformité majeure ouverte bloque la réception du projet.",
+      "alert": {
+        "authorizationExpiring": "L'autorisation « {{label}} » expire le {{date}} (dans {{jours}} jour(s)).",
+        "authorizationExpired": "L'autorisation « {{label}} » a expiré le {{date}}.",
+        "majorNonConformity": "{{n}} non-conformité(s) majeure(s) ouverte(s) : la réception du projet est bloquée."
+      },
+      "kind": {
+        "risque": "Risques",
+        "inspection": "Inspections",
+        "non_conformite": "Non-conformités",
+        "autorisation": "Autorisations"
+      },
+      "category": {
+        "incendie": "Incendie",
+        "electrique": "Électrique",
+        "chimique": "Chimique",
+        "chute": "Chute",
+        "mecanique": "Mécanique",
+        "bruit": "Bruit",
+        "environnement": "Environnement",
+        "autre": "Autre"
+      },
+      "severity": {
+        "mineur": "Mineure",
+        "majeur": "Majeure"
+      },
+      "heldOn": "le {{date}}",
+      "expiresOn": "expire le {{date}}",
+      "corrective": "Action corrective",
+      "open": "Ouverte",
+      "closedOn": "Clôturée le {{date}}",
+      "close": "Clôturer",
+      "kindLabel": "Type",
+      "label": "Intitulé",
+      "categoryLabel": "Nature du risque",
+      "measure": "Mesure",
+      "heldAt": "Date de l'inspection",
+      "result": "Résultat",
+      "severityLabel": "Gravité",
+      "expiresAt": "Date d'expiration",
+      "add": "Ajouter au registre",
+      "saved": "Ligne ajoutée au registre",
+      "closed": "Ligne clôturée"
+    },
+    "projectMandates": {
+      "title": "Mandat d'un cabinet sur ce projet",
+      "intro": "Le cabinet ne voit que ce projet, et le mandat s'arrête tout seul à sa date de fin.",
+      "none": "Aucun mandat sur ce projet.",
+      "purpose": {
+        "montage_financement": "Montage du dossier de financement",
+        "suivi_comptable": "Suivi comptable du projet",
+        "revue": "Revue"
+      },
+      "dates": "du {{from}} au {{to}}",
+      "state": {
+        "en_vigueur": "en vigueur",
+        "a_venir": "à venir",
+        "termine": "terminé",
+        "revoque": "retiré"
+      },
+      "revoke": "Retirer le mandat",
+      "firm": "Cabinet",
+      "chooseFirm": "Choisir un cabinet",
+      "purposeLabel": "Objet du mandat",
+      "startsAt": "Début",
+      "endsAt": "Fin",
+      "consent": "Je donne au cabinet l'accès à ce projet seulement, pour la durée indiquée.",
+      "grant": "Donner le mandat",
+      "saved": "Mandat donné",
+      "revoked": "Mandat retiré"
+    },
+    "labelRequests": {
+      "title": "Demande de label et décision",
+      "intro": "La demande (dépôt, organisme, pièces, statut) puis la décision (date et numéro). Le label dure 4 ans, renouvelable 2 ans ; un rappel s'affiche 90 jours avant la fin.",
+      "current": "Label en vigueur du {{from}} au {{to}} ({{years}} ans).",
+      "expired": "Label terminé le {{to}}.",
+      "noLabel": "Pas de label enregistré.",
+      "reminder": "Le label se termine le {{date}}, dans {{days}} jour(s) : pensez au renouvellement.",
+      "filedOn": "déposée le {{date}}",
+      "status": {
+        "deposee": "déposée",
+        "instruction": "en instruction",
+        "accordee": "accordée",
+        "refusee": "refusée"
+      },
+      "decision": "décision n° {{number}} du {{date}}",
+      "pieces": "Pièces",
+      "decidedAt": "Date de la décision",
+      "number": "Numéro de la décision",
+      "to": {
+        "instruction": "Passer en instruction",
+        "accordee": "Accordée",
+        "refusee": "Refusée"
+      },
+      "filedAt": "Date de dépôt",
+      "organism": "Organisme",
+      "piecesHint": "Pièces jointes (une par ligne)",
+      "file": "Enregistrer la demande",
+      "saved": "Enregistré"
+    },
+    "projectKpis": {
+      "title": "Tableau de bord du modèle {{model}}",
+      "intro": "Les indicateurs propres au modèle du projet, avec leur mode de calcul et leur source. Un indicateur sans sa donnée est « non mesurable » et dit ce qui manque.",
+      "from": "Du",
+      "to": "Au",
+      "notMeasurable": "Non mesurable",
+      "states": {
+        "respecte": "Limite respectée",
+        "depasse": "Limite dépassée",
+        "ouvert": "Ouvert",
+        "apure": "Apuré",
+        "sans_objet": "Sans objet",
+        "attendu": "Attendu",
+        "en_retard": "En retard",
+        "rapatrie": "Rapatrié",
+        "a_valider": "À valider"
+      }
+    },
+    "projectFollowOn": {
+      "title": "Projet suivant",
+      "origin": "Ce projet fait suite à « {{name}} ». Ses coûts y restent ; pour mémoire : {{costs}}.",
+      "next": "Projet ouvert à la suite : {{name}}",
+      "ready": "Le dossier permet d’ouvrir le projet suivant (modèle {{model}}).",
+      "notReady": "Le projet suivant (modèle {{model}}) ne s’ouvre pas encore. À renseigner dans la fiche du modèle : {{missing}}.",
+      "carried": "Seuls les facteurs SWOT et les hypothèses confirmés et les stratégies sont repris ; le plan, les objectifs et les tâches ne le sont pas, et les coûts ne sont jamais comptés deux fois.",
+      "name": "Nom du projet suivant",
+      "open": "Ouvrir le projet suivant",
+      "opened": "Projet suivant ouvert"
+    },
+    "projectPurchases": {
+      "title": "Achats réels du projet",
+      "summary": "{{orders}} commande(s) rattachée(s) : {{matched}} rapprochée(s) avec réception et facture, {{receptionGaps}} écart(s) de réception, {{invoiceGaps}} écart(s) de facture, {{noInvoice}} sans facture.",
+      "line": "Commandé {{ordered}} · reçu et accepté {{received}} · facturé {{invoiced}}",
+      "receptionGap": "Quantité reçue différente de la commande",
+      "invoiceGap": "Facture différente du reçu : {{gap}}"
     }
   },
   "creditSim": {
@@ -15093,7 +15602,8 @@
       "cashPlan": "Plan de trésorerie",
       "documents": "Factures émises",
       "projects": "Projets",
-      "scenarios": "Scénarios"
+      "scenarios": "Scénarios",
+      "loans": "Emprunts et échéances"
     },
     "figures": {
       "tresorerie": "Trésorerie",
@@ -15330,7 +15840,24 @@
       "gap": "Écart",
       "none": "Non calculé"
     },
-    "joinedDocument": "Ouvrir la pièce jointe"
+    "joinedDocument": "Ouvrir la pièce jointe",
+    "loansCount": "{{n}} emprunt(s) en cours",
+    "coverage": {
+      "title": "Couverture des échéances sur 12 mois",
+      "indicative": "Indicatif",
+      "rule": "Trésorerie prévue en fin de mois divisée par l’échéance du mois, d’après le plan de trésorerie partagé. Ce n’est pas une décision de crédit.",
+      "none": "Aucun mois calculable : le plan de trésorerie ne couvre pas ces échéances.",
+      "summary": "{{below}} mois sur {{total}} calculables sous 1.",
+      "month": "Mois",
+      "cash": "Trésorerie prévue",
+      "instalment": "Échéance",
+      "ratio": "Couverture",
+      "reasons": {
+        "noCashPlan": "non calculable : pas de plan de trésorerie",
+        "beyondPlan": "non calculable : au-delà du plan",
+        "noInstalment": "sans échéance"
+      }
+    }
   },
   "myCohorts": {
     "title": "Formations proposées",
@@ -15648,6 +16175,14 @@
       "label": "Rechercher dans l'institution",
       "placeholder": "Programme, cohorte, formation, séance, formateur",
       "none": "Aucun élément ne correspond à la recherche."
+    },
+    "trainerIntro": "Vos séances : vous marquez la présence de vos participants et lisez le suivi anonymisé de votre cohorte. Les programmes, les cours, les places et les invitations ne sont pas ouverts au formateur.",
+    "trainerAccount": "Compte du formateur (voit seulement cette séance)",
+    "noTrainerAccount": "Aucun compte (nom seulement)",
+    "roleLabel": "Rôle dans l’institution",
+    "roles": {
+      "member": "Gestionnaire",
+      "trainer": "Formateur"
     }
   },
   "fields": {
@@ -16040,7 +16575,8 @@
       "pieceNotFound": "Cette pièce n’existe plus.",
       "roleForbidden": "Réservé au responsable du cabinet ou à un contrôleur.",
       "mandateNotFound": "Ce mandat n’existe plus.",
-      "liasseNotForRegime": "Ce formulaire n'appartient pas au régime de la déclaration."
+      "liasseNotForRegime": "Ce formulaire n'appartient pas au régime de la déclaration.",
+      "noFirmForAutoEntrepreneur": "Un auto-entrepreneur ne donne de mandat à aucun cabinet."
     },
     "addMember": "Ajouter un collaborateur",
     "addMemberHint": "Le collaborateur doit déjà avoir un compte FINCLUDIA ; l’espace Cabinet s’ouvre pour lui.",
@@ -16391,6 +16927,22 @@
         "anomalie": "Anomalie",
         "revue": "Revue"
       }
+    },
+    "projects": {
+      "title": "Projets confiés",
+      "intro": "Les projets dont une entreprise vous a confié un mandat en vigueur, et seulement eux.",
+      "none": "Aucun projet confié en ce moment.",
+      "until": "jusqu'au {{date}}",
+      "budget": "Budget",
+      "phase": "Étape",
+      "milestones": "Jalons",
+      "expenses": "Dépenses",
+      "fundings": "Financements",
+      "assignees": "Collaborateurs affectés à ce projet",
+      "assignedTo": "Réservé à {{count}} collaborateur(s) et aux responsables du cabinet.",
+      "wholeFirm": "Pas encore affecté : tous les membres du cabinet voient ce projet.",
+      "saveAssignees": "Enregistrer l’affectation",
+      "assigned": "Affectation enregistrée."
     }
   },
   "tax": {
@@ -19263,7 +19815,13 @@
         "after_one": "Attend {{count}} activité",
         "after_other": "Attend {{count}} activités",
         "cycle": "créerait une boucle",
-        "shift": "Décalée par les activités attendues : {{start}}–{{end}} au lieu de {{from}}–{{to}} (référence)"
+        "shift": "Décalée par les activités attendues : {{start}}–{{end}} au lieu de {{from}}–{{to}} (référence)",
+        "kind": "Type de lien",
+        "kinds": {
+          "fd": "fin → début",
+          "dd": "début → début",
+          "ff": "fin → fin"
+        }
       },
       "swotVersions": {
         "title": "Versions précédentes du SWOT",
@@ -19376,7 +19934,8 @@
           "4": "Jeudi",
           "5": "Vendredi",
           "6": "Samedi"
-        }
+        },
+        "expectedProof": "Preuve attendue : {{proof}}. L'activité n'est terminée qu'avec cette preuve, et après les activités qu'elle attend."
       },
       "smartRelative": "Échéance relative à T0 : {{due}}",
       "smartExpectedProof": "Preuve attendue : {{proof}}",
@@ -19389,7 +19948,8 @@
         "ecartee": "Écartée"
       },
       "towsReason": "Motif de la décision",
-      "towsFactors": "Facteurs croisés"
+      "towsFactors": "Facteurs croisés",
+      "smartHistory": "Mesures précédentes, gardées par le serveur : {{list}}"
     },
     "guide": {
       "intro": "Les douze modèles métiers de gestion de projet, avec leurs étapes, contrôles, indicateurs, risques, SWOT, objectifs SMART et chronogrammes, puis la méthode complète. Chaque dossier de projet part de l'un de ces modèles.",
@@ -21343,6 +21903,16 @@
         "inputsMissing": "Indisponible : indiquez vos frais fixes et la contribution visée (0 est une valeur valable).",
         "notComputable": "Indisponible avec ces valeurs."
       }
+    },
+    "purchases": {
+      "title": "Achats rattachés aux prestations",
+      "hint": "Rattachez une ligne d’achat à une prestation : son coût remplace, pour la période, le coût unitaire saisi à la main. Sans rattachement, le coût saisi reste utilisé.",
+      "none": "Aucune facture d’achat sur la période.",
+      "noService": "Déclarez d’abord une prestation ci-dessus pour pouvoir y rattacher un achat.",
+      "service": "Prestation",
+      "notAttached": "Non rattachée",
+      "saved": "Rattachement enregistré.",
+      "fromPurchases": "d’après les achats rattachés"
     }
   },
   "practice": {

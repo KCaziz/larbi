@@ -85,7 +85,8 @@ export function planningOf(chrono, frozen = null) {
 
 /** What the approval freezes in the planning: T0, the unit, and each activity's reference window and official date. */
 export function frozenPlanning(chrono) {
-  return { startAt: chrono?.startAt ?? null, unit: chrono?.unit ?? 'semaine', items: (chrono?.items ?? []).map((i) => ({ id: i.id, from: i.from, to: i.to, officialDue: i.officialDue ?? null })) };
+  // DATA-19 (2026-12-23): the frozen planning is version 1; each approved change that moves a window adds one.
+  return { version: 1, startAt: chrono?.startAt ?? null, unit: chrono?.unit ?? 'semaine', items: (chrono?.items ?? []).map((i) => ({ id: i.id, from: i.from, to: i.to, officialDue: i.officialDue ?? null })) };
 }
 
 /** The frozen parts a save would change: T0, the unit, an activity's reference window or official date, or its removal. */

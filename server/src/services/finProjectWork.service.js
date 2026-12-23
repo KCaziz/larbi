@@ -27,6 +27,19 @@ export const PIECE_STATES = ['draft', 'submitted', 'validated', 'rejected', 'ack
 export const CONFIDENTIALITY = ['internal', 'restricted', 'shared'];
 export const OBLIGATION_STATES = ['to_check', 'open', 'done', 'not_applicable'];
 
+/**
+ * GP10-F002 (2026-12-23): « mandat expiré : l’accès aux pièces est bloqué ». On a diaspora project, a person the project is
+ * shared with (the local representative) no longer reaches its pieces once the mandate of the model file has ended; the
+ * people who manage the project keep them.
+ */
+export function mandateExpired(project, access, now = new Date()) {
+  const end = project.dossier?.model === 'GP10' ? project.modelFile?.['GP10-F002']?.mandateEnd : null;
+  return access !== 'manage' && Boolean(end) && new Date(`${end}T23:59:59.999Z`) < now;
+}
+const guardMandate = (project, access) => {
+  if (mandateExpired(project, access)) throw new HttpError(403, 'The mandate has ended: the pieces are no longer reachable', { reason: 'mandateExpired' });
+};
+
 async function writable(prisma, ctx, projectId, wanted = 'contribute') {
   const { project, access } = await accessTo(prisma, ctx, projectId);
   need(access, wanted);
@@ -100,11 +113,62 @@ export async function deleteLot(prisma, ctx, projectId, id) {
 const taskView = (t) => ({
   id: t.id, lotId: t.workPackageId, titre: t.title, responsable: t.ownerName, valideur: t.validatorName, priorite: t.priority, poids: t.weight,
   dureeJours: t.durationDays, chargeHeures: t.effortHours, preuve: t.proofRef, etat: t.status, motif: t.statusNote, liens: t.links ?? [], cleRecurrence: t.recurrenceKey, version: t.version,
+  dependDe: Array.isArray(t.dependsOn) ? t.dependsOn : [], position: t.position ?? 0,
 });
+
+/**
+ * GP-F09 (2026-12-23): a task waits only for tasks of its project, never for itself, never in a loop. Pure: `all` maps each
+ * task id to its prerequisites as they would be after the change.
+ */
+export function taskDependencyError(all, id) {
+  const deps = all.get(id) ?? [];
+  if (deps.includes(id)) return 'taskSelfDependency';
+  if (deps.some((d) => !all.has(d))) return 'taskUnknown';
+  const seen = new Set();
+  const walk = (cur) => {
+    for (const d of all.get(cur) ?? []) {
+      if (d === id) return true;
+      if (seen.has(d)) continue;
+      seen.add(d);
+      if (walk(d)) return true;
+    }
+    return false;
+  };
+  return walk(id) ? 'taskCycle' : null;
+}
+
+/** GP-F09: an order is refused when a task would come before one of its prerequisites. */
+export function orderError(order, all) {
+  const at = new Map(order.map((id, i) => [id, i]));
+  for (const [id, deps] of all) for (const d of deps) if (at.has(id) && at.has(d) && at.get(d) > at.get(id)) return { reason: 'orderBreaksDependency', task: id, before: d };
+  return null;
+}
+
+async function checkDependencies(prisma, projectId, id, dependsOn) {
+  if (!dependsOn) return;
+  const rows = await prisma.finProjectTask.findMany({ where: { projectId }, select: { id: true, dependsOn: true } });
+  const all = new Map(rows.map((r) => [r.id, Array.isArray(r.dependsOn) ? r.dependsOn : []]));
+  all.set(id, [...new Set(dependsOn)]);
+  const why = taskDependencyError(all, id);
+  if (why) throw new HttpError(422, 'These prerequisites are not allowed', { reason: why });
+}
+
+/** GP-F09: the board in a new order; the prerequisites always come first. */
+export async function reorderTasks(prisma, ctx, projectId, ids) {
+  await writable(prisma, ctx, projectId);
+  const rows = await prisma.finProjectTask.findMany({ where: { projectId }, select: { id: true, dependsOn: true } });
+  const known = new Set(rows.map((r) => r.id));
+  if (ids.some((id) => !known.has(id)) || new Set(ids).size !== ids.length) throw new HttpError(422, 'Unknown or repeated task', { reason: 'taskUnknown' });
+  const err = orderError(ids, new Map(rows.map((r) => [r.id, Array.isArray(r.dependsOn) ? r.dependsOn : []])));
+  if (err) throw new HttpError(422, 'A task cannot come before its prerequisite', err);
+  await prisma.$transaction(ids.map((id, i) => prisma.finProjectTask.update({ where: { id }, data: { position: i + 1 } })));
+  await log(prisma, ctx, projectId, 'project.task.order', { order: ids });
+  return listTasks(prisma, ctx, projectId);
+}
 
 export async function listTasks(prisma, ctx, projectId) {
   await accessTo(prisma, ctx, projectId);
-  const tasks = await prisma.finProjectTask.findMany({ where: { projectId }, orderBy: { createdAt: 'asc' } });
+  const tasks = await prisma.finProjectTask.findMany({ where: { projectId }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] });
   const columns = Object.fromEntries(TASK_STATUSES.map((s) => [s, tasks.filter((t) => t.status === s).map(taskView)]));
   const total = tasks.reduce((sum, t) => sum + t.weight, 0);
   const done = tasks.filter((t) => t.status === 'accepted').reduce((sum, t) => sum + t.weight, 0);
@@ -124,10 +188,17 @@ export async function createTask(prisma, ctx, projectId, body) {
     const existing = await prisma.finProjectTask.findFirst({ where: { projectId, recurrenceKey: body.recurrenceKey } });
     if (existing) return { ...taskView(existing), dejaCreee: true };
   }
+  // A new task has no id yet: its prerequisites only need to exist (a loop needs an existing task pointing back).
+  if (body.dependsOn?.length) {
+    const found = await prisma.finProjectTask.count({ where: { projectId, id: { in: body.dependsOn } } });
+    if (found !== new Set(body.dependsOn).size) throw new HttpError(422, 'These prerequisites are not allowed', { reason: 'taskUnknown' });
+  }
+  const last = await prisma.finProjectTask.aggregate({ where: { projectId }, _max: { position: true } });
   const task = await prisma.finProjectTask.create({
     data: {
       projectId, workPackageId: body.workPackageId ?? null, title: body.title, ownerName: body.ownerName ?? null, validatorName: body.validatorName ?? null, priority: body.priority ?? 'normal', weight: body.weight ?? 1,
       durationDays: body.durationDays ?? null, effortHours: body.effortHours ?? null, proofRef: body.proofRef ?? null, links: body.links ?? [], recurrenceKey: body.recurrenceKey ?? null,
+      dependsOn: body.dependsOn ? [...new Set(body.dependsOn)] : [], position: (last._max.position ?? 0) + 1,
     },
   });
   await log(prisma, ctx, projectId, 'project.task', { task: task.id, title: task.title });
@@ -140,9 +211,11 @@ export async function updateTask(prisma, ctx, projectId, id, body) {
   if (!task) throw new HttpError(404, 'Task not found', { reason: 'taskNotFound' });
   if (body.version !== undefined && body.version !== task.version) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
   if (body.workPackageId !== undefined) await assertLot(prisma, projectId, body.workPackageId);
+  await checkDependencies(prisma, projectId, id, body.dependsOn);
   const map = { title: 'title', ownerName: 'ownerName', validatorName: 'validatorName', priority: 'priority', weight: 'weight', durationDays: 'durationDays', effortHours: 'effortHours', proofRef: 'proofRef', links: 'links', workPackageId: 'workPackageId' };
   const data = {};
   for (const [from, to] of Object.entries(map)) if (body[from] !== undefined) data[to] = body[from];
+  if (body.dependsOn !== undefined) data.dependsOn = [...new Set(body.dependsOn)];
   const { count } = await prisma.finProjectTask.updateMany({ where: { id, version: task.version }, data: { ...data, version: { increment: 1 } } });
   if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
   await log(prisma, ctx, projectId, 'project.task', { task: id, changed: Object.keys(data) });
@@ -169,7 +242,13 @@ export async function moveTask(prisma, ctx, projectId, id, body) {
     if (!task.proofRef) throw new HttpError(422, 'A task is accepted with its proof', { reason: 'noProof' });
   }
   if (to === 'review' && task.status === 'todo') throw new HttpError(422, 'A task is worked before it is reviewed', { reason: 'notStarted' });
-  const { count } = await prisma.finProjectTask.updateMany({ where: { id, version: task.version }, data: { status: to, statusNote: note, version: { increment: 1 } } });
+  // GP-F09: a task starts only once the tasks it waits for are accepted.
+  const deps = Array.isArray(task.dependsOn) ? task.dependsOn : [];
+  if (['doing', 'review', 'accepted'].includes(to) && task.status === 'todo' && deps.length > 0) {
+    const open = await prisma.finProjectTask.findMany({ where: { projectId, id: { in: deps }, status: { not: 'accepted' } }, select: { title: true } });
+    if (open.length > 0) throw new HttpError(422, 'A prerequisite is not accepted yet', { reason: 'prerequisiteOpen', tasks: open.map((x) => x.title) });
+  }
+  const { count } = await prisma.finProjectTask.updateMany({ where: { id, version: task.version }, data: { status: to, statusNote: note, acceptedAt: to === 'accepted' ? new Date() : null, version: { increment: 1 } } });
   if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
   await log(prisma, ctx, projectId, 'project.task.moved', { task: id, from: task.status, to: body.to, note });
   return taskView(await prisma.finProjectTask.findUnique({ where: { id } }));
@@ -179,16 +258,48 @@ export async function moveTask(prisma, ctx, projectId, id, body) {
 
 const pieceView = (p) => ({
   id: p.id, cle: p.pieceKey, version: p.version, libelle: p.label, auteur: p.authorId, confidentialite: p.confidentiality, etat: p.state, preuve: p.proofRef, note: p.note, le: p.createdAt,
+  // GP-F10 / DATA-44-45 (2026-12-23): the file of this version and its official dates.
+  fichier: p.fileKey ? { nom: p.fileName, type: p.fileMime, taille: p.fileSize, empreinte: p.fileSha256 } : null,
+  soumisLe: p.submittedAt ?? null, accepteLe: p.acceptedAt ?? null,
 });
 
+/**
+ * GP-F10 (2026-12-23): « dépôt de fichier » — the file goes on a draft version only, once: a version is never changed,
+ * a corrected file is a new version. The file becomes the proof of the piece when it had none.
+ */
+export async function attachPieceFile(prisma, ctx, projectId, id, stored, sha256) {
+  const project = await writable(prisma, ctx, projectId);
+  const piece = await prisma.finProjectPiece.findFirst({ where: { id, projectId: project.id } });
+  if (!piece) throw new HttpError(404, 'Piece not found', { reason: 'pieceNotFound' });
+  if (piece.fileKey || piece.state !== 'draft') throw new HttpError(409, 'A version keeps its file: add a new version', { reason: 'pieceFileLocked' });
+  const next = await prisma.finProjectPiece.update({
+    where: { id },
+    data: { fileKey: stored.storageKey, fileName: stored.originalName, fileMime: stored.mimeType, fileKind: stored.kind, fileSize: stored.sizeBytes, fileSha256: sha256, proofRef: piece.proofRef ?? `Fichier ${stored.originalName}`.slice(0, 200) },
+  });
+  await log(prisma, ctx, projectId, 'project.piece.file', { piece: piece.pieceKey, version: piece.version, sha256 });
+  return pieceView(next);
+}
+
+/** The stored file of a piece version, for whoever may read the project's pieces. */
+export async function pieceFile(prisma, ctx, projectId, id) {
+  const { project, access } = await accessTo(prisma, ctx, projectId);
+  guardMandate(project, access);
+  const piece = await prisma.finProjectPiece.findFirst({ where: { id, projectId: project.id } });
+  if (!piece?.fileKey) throw new HttpError(404, 'No file', { reason: 'noFile' });
+  return { storageKey: piece.fileKey, originalName: piece.fileName, mimeType: piece.fileMime, kind: piece.fileKind };
+}
+
 export async function listPieces(prisma, ctx, projectId) {
-  await accessTo(prisma, ctx, projectId);
+  const { project, access } = await accessTo(prisma, ctx, projectId);
+  guardMandate(project, access);
   const rows = await prisma.finProjectPiece.findMany({ where: { projectId }, orderBy: [{ pieceKey: 'asc' }, { version: 'desc' }] });
   return rows.map(pieceView);
 }
 
 /** A new piece, or a new version of a piece already there (same key): the earlier versions stay. */
 export async function addPiece(prisma, ctx, projectId, body) {
+  const { project, access } = await accessTo(prisma, ctx, projectId);
+  guardMandate(project, access);
   await writable(prisma, ctx, projectId);
   const last = await prisma.finProjectPiece.findFirst({ where: { projectId, pieceKey: body.pieceKey }, orderBy: { version: 'desc' } });
   const piece = await prisma.finProjectPiece.create({
@@ -213,7 +324,9 @@ export async function movePiece(prisma, ctx, projectId, id, body) {
     if (piece.authorId === ctx.member.userId) throw new HttpError(403, 'The author does not validate his own piece', { reason: 'sameAuthor' });
     need((await accessTo(prisma, ctx, project.id)).access, 'manage');
   }
-  const next = await prisma.finProjectPiece.update({ where: { id }, data: { state: body.to, note } });
+  // DATA-45: the submission and the official acknowledgement keep their own dates, distinct from the draft.
+  const dates = body.to === 'submitted' ? { submittedAt: new Date() } : body.to === 'acknowledged' ? { acceptedAt: new Date() } : {};
+  const next = await prisma.finProjectPiece.update({ where: { id }, data: { state: body.to, note, ...dates } });
   await log(prisma, ctx, projectId, 'project.piece.moved', { piece: piece.pieceKey, version: piece.version, from: piece.state, to: body.to });
   return pieceView(next);
 }

@@ -31,8 +31,9 @@ export const HOME_FIGURES = {
   'PUB-02': ['caFacture', 'encaissements', 'creances', 'echu', 'tresorerieDisponible'],
   'PUB-03': ['budget', 'tresorerieDisponible', 'autonomie', 'decaissements'],
   'PUB-04': ['tresorerieDisponible', 'autonomie', 'caFacture', 'budget'],
-  'PUB-05': ['tresorerieDisponible', 'encaissements', 'stock', 'creances', 'marge', 'seuil'],
-  'PUB-06': ['caFacture', 'marge', 'bfr', 'delaiClients', 'delaiFournisseurs', 'tresorerieDisponible'],
+  // R60-47 (MES-0308, 0501): the micro-enterprise also follows its supplier days, the PME its stock value.
+  'PUB-05': ['tresorerieDisponible', 'encaissements', 'stock', 'creances', 'marge', 'seuil', 'delaiFournisseurs'],
+  'PUB-06': ['caFacture', 'marge', 'bfr', 'stock', 'delaiClients', 'delaiFournisseurs', 'tresorerieDisponible'],
   'PUB-07': ['stock', 'marge', 'bfr', 'seuil', 'delaiFournisseurs', 'tresorerieDisponible'],
   // R25-01 (2026-12-02): the international solutions had the invoicing home of
   // the default. Tab 01_PUBLICS: the micro-importer follows its lots and its

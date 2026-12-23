@@ -4,7 +4,7 @@ import { FUNDING_FAMILY, fundingPlan, patrimonyView, projectView } from './finDi
 import { convert } from './finTradeView.service.js';
 import { PROJECT_NATURES } from '../constants/finDiaspora.js';
 import { projectSpaceOf } from '../constants/finProjects.js';
-import { frozenViolations } from '../utils/smartRules.js';
+import { frozenViolations, keepHistory } from '../utils/smartRules.js';
 import { planningViolations } from '../utils/planningRules.js';
 import { bmcViolations, duplicateHypotheses } from '../utils/hypothesisRules.js';
 
@@ -242,6 +242,11 @@ export async function saveDossier(prisma, ctx, id, body, ifMatch) {
   // V2-L: the nine blocks of the Canvas are frozen with the baseline; the tests of the hypotheses go on.
   const bmcBlocks = bmcViolations(project.baseline?.bmc, body.bmc);
   if (bmcBlocks.length > 0) throw new HttpError(422, 'The Canvas is frozen since the approval', { reason: 'bmcFrozen', blocks: bmcBlocks });
+  // SOC-F017: the measures of the past are kept by the server, whatever the screen sends back.
+  body = { ...body, smart: keepHistory(project.dossier?.smart, body.smart) };
+  // GP-F04, SOC-F006 (2026-12-23): the model version the dossier was built from is kept for good; a later version of the
+  // library never overwrites it, and a save cannot change it.
+  if (project.dossier?.templateVersion) body = { ...body, templateVersion: project.dossier.templateVersion };
   const duplicates = duplicateHypotheses(body.hypotheses);
   if (duplicates.length > 0) throw new HttpError(422, 'Each hypothesis once', { reason: 'duplicateHypothesis', ids: duplicates });
   return prisma.$transaction(async (tx) => {
@@ -563,7 +568,7 @@ export async function revokeShare(prisma, ctx, id, shareId) {
   if (!share) throw new HttpError(404, 'Share not found', { reason: 'shareNotFound' });
   await prisma.$transaction(async (tx) => {
     await tx.finBusinessProjectShare.update({ where: { id: shareId }, data: { revokedAt: new Date() } });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.unshared', objectType: 'project', objectId: id, details: {} });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.unshared', objectType: 'project', objectId: id, details: { shareId, memberId: share.memberId, access: share.access, purpose: share.purpose ?? null } });
   });
 }
 

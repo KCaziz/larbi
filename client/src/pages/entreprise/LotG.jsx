@@ -21,7 +21,7 @@ import { EmployeeDossier, EmployerFile, HrDashboard } from './HrFile.jsx';
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 const PARTNER_TYPES = ['accountant', 'bank', 'leasing', 'insurance', 'microfinance', 'crowdfunding', 'support', 'training', 'institution', 'other'];
-const SHAREABLE = ['profile', 'dashboard', 'receivables', 'cashPlan', 'documents', 'projects'];
+const SHAREABLE = ['profile', 'dashboard', 'receivables', 'cashPlan', 'documents', 'projects', 'loans'];
 
 // ---- partners ------------------------------------------------------------------
 
@@ -250,6 +250,7 @@ export function CampaignsSection({ business, can, run }) {
                   </li>
                 ))}
               </ul>
+              <CampaignJourney campaign={c} manage={manage} run={reload} />
               {manage && <CampaignActions campaign={c} business={business} run={reload} />}
               <CampaignReports campaign={c} manage={manage} run={reload} />
             </li>
@@ -318,6 +319,78 @@ function NewCampaign({ business, run }) {
         {t('business.g.createCampaign')}
       </Button>
     </form>
+  );
+}
+
+// Point 4 of the client: the crowdfunding process as a path of steps (ECR-0301 to ECR-0307), each with its status, its piece and its date.
+const JOURNEY_STATUSES = ['todo', 'in_progress', 'done'];
+
+function CampaignJourney({ campaign, manage, run }) {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const vault = useApi(open && manage ? '/fin/entreprise/coffre' : null);
+  const pieces = (vault.data?.documents ?? []).filter((d) => d.statut === 'actif');
+  const path = campaign.calcul.parcours;
+  const base = `/fin/entreprise/campagnes/${campaign.id}/parcours`;
+  const save = (step, patch) => {
+    const next = { statut: step.statut, date: step.date, pieceId: step.pieceId, ...patch };
+    return run(() => api.put(`${base}/${step.key}`, next), 'business.g.saved');
+  };
+  return (
+    <div className="trade-details">
+      <h3 className="pilot-subtitle">{t('business.g.journey.title', { done: path.faites, total: path.total })}</h3>
+      <p className="inv-muted inv-note">{path.etapeCourante ? t('business.g.journey.current', { step: t(`business.g.journey.steps.${path.etapeCourante}`) }) : t('business.g.journey.allDone')}</p>
+      <Button type="button" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? t('business.g.journey.hide') : t('business.g.journey.show')}
+      </Button>
+      {open && (
+        <ol className="trade-pieces">
+          {path.etapes.map((s) => (
+            <li key={s.key} className={s.statut === 'done' ? 'dia-status-validated' : 'dia-status-planned'}>
+              <span>
+                <strong>{t(`business.g.journey.steps.${s.key}`)}</strong>
+                {!manage && (
+                  <span className="inv-muted">
+                    {' '}
+                    · {t(`business.g.journey.statuses.${s.statut}`)}
+                    {s.date ? ` · ${formatDate(i18n.language, s.date)}` : ''}
+                  </span>
+                )}
+              </span>
+              {manage && (
+                <span className="business-form-row">
+                  <label>
+                    {fieldLabel(t('business.g.journey.status'))}
+                    <select value={s.statut} onChange={(e) => save(s, { statut: e.target.value, date: e.target.value === 'done' ? s.date ?? new Date().toISOString().slice(0, 10) : s.date })}>
+                      {JOURNEY_STATUSES.map((k) => (
+                        <option key={k} value={k}>
+                          {t(`business.g.journey.statuses.${k}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {fieldLabel(t('business.g.journey.date'))}
+                    <input type="date" value={s.date ? String(s.date).slice(0, 10) : ''} onChange={(e) => save(s, { date: e.target.value || null })} />
+                  </label>
+                  <label>
+                    {fieldLabel(t('business.g.journey.piece'))}
+                    <select value={s.pieceId ?? ''} onChange={(e) => save(s, { pieceId: e.target.value || null })}>
+                      <option value="">{t('business.g.journey.noPiece')}</option>
+                      {pieces.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.titre}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
   );
 }
 

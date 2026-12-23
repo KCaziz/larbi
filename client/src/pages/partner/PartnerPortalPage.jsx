@@ -112,9 +112,10 @@ export default function PartnerPortalPage() {
             {current && <p className="inv-muted inv-note">{t(`partnerPortal.kinds.${current.kind}`)}</p>}
             {current?.kind === 'financer' && <Financer key={current.id} spaceId={current.id} run={run} />}
             {current?.kind === 'financer' && <FinancerShares key={`shares-${current.id}`} spaceId={current.id} />}
-            {current?.kind === 'institution' && <Institution key={current.id} spaceId={current.id} run={run} />}
+            {current?.kind === 'institution' && current.role === 'trainer' && <Sessions key={`trainer-${current.id}`} spaceId={current.id} cohorts={[]} run={run} trainer />}
+            {current?.kind === 'institution' && current.role !== 'trainer' && <Institution key={current.id} spaceId={current.id} run={run} />}
             {/* ECR-0143 (2026-12-07): the offers and places the institution buys, and its invoices. */}
-            {current?.kind === 'institution' && <InstitutionSeats key={`seats-${current.id}`} spaceId={current.id} run={run} />}
+            {current?.kind === 'institution' && current.role !== 'trainer' && <InstitutionSeats key={`seats-${current.id}`} spaceId={current.id} run={run} />}
             {current?.kind === 'cip' && <Platform key={current.id} spaceId={current.id} />}
             {/* R23: the accounting firm (ECR-0129 to 0133). */}
             {current?.kind === 'accounting' && <AccountingFirm key={current.id} spaceId={current.id} run={run} />}
@@ -333,6 +334,14 @@ function File({ spaceId, id, run, onChange }) {
               )}
             </li>
           )}
+          {shared.loans && (
+            <li>
+              <span>
+                {t('partnerPortal.items.loans')} : {t('partnerPortal.loansCount', { n: shared.loans.length })}
+              </span>
+              {shared.couverture && <CoverageTable coverage={shared.couverture} currency={d.currency ?? currency} />}
+            </li>
+          )}
           {shared.cashPlan && (
             <li>
               <span>{t('partnerPortal.items.cashPlan')}</span>
@@ -533,6 +542,41 @@ function File({ spaceId, id, run, onChange }) {
 
 // ---- institution (ECR-0289 to 0294) -----------------------------------------------------------
 
+// Point 3 of the client: the month's cash the plan foresees ÷ the month's instalment, over 12 months. « Indicatif »: never a decision.
+function CoverageTable({ coverage, currency }) {
+  const { t, i18n } = useTranslation();
+  const times = (v) => `× ${v.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return (
+    <div className="trade-details">
+      <p className="inv-muted inv-note">
+        <span className="inv-badge">{t('partnerPortal.coverage.indicative')}</span> {t('partnerPortal.coverage.rule')}
+      </p>
+      <p className="inv-muted inv-note">{coverage.computedCount === 0 ? t('partnerPortal.coverage.none') : t('partnerPortal.coverage.summary', { below: coverage.below1, total: coverage.computedCount })}</p>
+      <table className="business-table">
+        <caption className="sr-only">{t('partnerPortal.coverage.title')}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t('partnerPortal.coverage.month')}</th>
+            <th scope="col">{t('partnerPortal.coverage.cash')}</th>
+            <th scope="col">{t('partnerPortal.coverage.instalment')}</th>
+            <th scope="col">{t('partnerPortal.coverage.ratio')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {coverage.months.map((m) => (
+            <tr key={m.month}>
+              <th scope="row">{m.month}</th>
+              <td>{m.cash === null ? '—' : formatAmount(i18n.language, m.cash, currency)}</td>
+              <td>{formatAmount(i18n.language, m.instalment, currency)}</td>
+              <td>{m.coverage === null ? t(`partnerPortal.coverage.reasons.${m.reason}`) : times(m.coverage)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Institution({ spaceId, run }) {
   const { t, i18n } = useTranslation();
   const view = useApi(`/fin/partenaire/espaces/${spaceId}/institution`);
@@ -660,7 +704,7 @@ function Institution({ spaceId, run }) {
     </section>
     {/* Lot I bis (ECR-0294): the institution's own courses and sessions. */}
     <OwnFormations spaceId={spaceId} run={run} onChange={view.reload} query={query} />
-    <Sessions key={data.programmes.length} spaceId={spaceId} cohorts={data.programmes.flatMap((p) => p.cohorts)} run={run} query={query} />
+    <Sessions key={data.programmes.length} spaceId={spaceId} cohorts={data.programmes.flatMap((p) => p.cohorts)} run={run} query={query} trainers={data.formateurs ?? []} />
     </>
   );
 }

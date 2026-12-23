@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import FirmProjects from './FirmProjects.jsx';
 import { useTranslation } from 'react-i18next';
 import { BookOpenCheck, UserMinus, UserPlus } from 'lucide-react';
 import { api, clearFirmContext, errorKey, setFirmContext } from '../../lib/api.js';
@@ -70,6 +71,7 @@ export default function AccountingFirm({ spaceId, run, view = null }) {
       {view && <h3 className="firm-view-title">{t(`firm.tabs.${tab}`)}</h3>}
       {tab === 'portfolio' && <FirmSearch base={base} onOpen={(row) => { setClient(row.mandateId); if (!view) setTab(OPENS[row.type] ?? 'portfolio'); }} />}
       {tab === 'portfolio' && <Portfolio {...shared} />}
+      {tab === 'portfolio' && <FirmProjects spaceId={spaceId} members={p.membres} isManager={p.moi.role === 'manager'} />}
       {tab === 'pieces' && <Pieces {...shared} />}
       {tab === 'exchange' && <Exchange {...shared} />}
       {tab === 'anomalies' && <Anomalies {...shared} />}

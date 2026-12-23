@@ -17,7 +17,7 @@ export async function changesView(prisma, ctx, projectId) {
   const { project } = await accessTo(prisma, ctx, projectId);
   const rows = await prisma.finProjectChange.findMany({ where: { projectId }, orderBy: { number: 'desc' } });
   const baseline = project.baseline ?? null;
-  return { referenceVersion: baseline ? (baseline.version ?? 1) : null, reference: baseline ? { budget: baseline.budget, figeLe: baseline.figeLe, historique: (baseline.historique ?? []).map((h) => ({ version: h.version, budget: h.budget, figeLe: h.figeLe, changement: h.changeId ?? null })) } : null, changements: rows.map(present), enAttente: rows.filter((r) => r.status === 'submitted').length };
+  return { referenceVersion: baseline ? (baseline.version ?? 1) : null, reference: baseline ? { budget: baseline.budget, figeLe: baseline.figeLe, versionPlanning: baseline.planning ? (baseline.planning.version ?? 1) : null, historique: (baseline.historique ?? []).map((h) => ({ version: h.version, versionPlanning: h.planning ? (h.planning.version ?? 1) : null, budget: h.budget, figeLe: h.figeLe, changement: h.changeId ?? null })) } : null, changements: rows.map(present), enAttente: rows.filter((r) => r.status === 'submitted').length };
 }
 
 export async function submitChange(prisma, ctx, projectId, body) {

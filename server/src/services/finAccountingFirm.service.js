@@ -85,6 +85,8 @@ export async function organisationMandates(prisma, ctx) {
  */
 export async function grantMandate(prisma, ctx, body) {
   if (body.consent !== true) throw new HttpError(422, 'A mandate needs explicit consent', { reason: 'consentRequired' });
+  // GP01-F010 / GP01-T010 (the client, 2026-12-20: « sans habilitation de comptable ni de cabinet »): an auto-entrepreneur gives no firm a mandate.
+  if (ctx.business.publicKey === 'PUB-02') throw new HttpError(422, 'An auto-entrepreneur gives no firm a mandate', { reason: 'noFirmForAutoEntrepreneur' });
   if (!body.documents && !body.finance && !body.financing && !body.payroll && !body.filing) throw new HttpError(422, 'A mandate covers at least one scope', { reason: 'scopeRequired' });
   const space = await prisma.finPartnerSpace.findFirst({ where: { id: body.spaceId, kind: 'accounting', active: true } });
   if (!space) throw new HttpError(404, 'Accounting firm not found', { reason: 'firmNotFound' });
@@ -260,7 +262,7 @@ export async function portfolio(prisma, user, spaceId, { status, memberId } = {}
   return {
     cabinet: { id: member.space.id, nom: member.space.name, exigeMfa: member.space.requireMfa },
     moi: { id: member.id, role: member.role, qualite: member.quality, qualiteRef: member.qualityRef, qualiteVerifiee: Boolean(member.qualityVerifiedAt) },
-    membres: members.map((row) => ({ id: row.id, role: row.role, nom: row.user.name, email: row.user.email, qualite: row.quality, qualiteVerifiee: Boolean(row.qualityVerifiedAt), mfa: Boolean(row.user.mfaEnabledAt) })),
+    membres: members.map((row) => ({ id: row.id, userId: row.userId, role: row.role, nom: row.user.name, email: row.user.email, qualite: row.quality, qualiteVerifiee: Boolean(row.qualityVerifiedAt), mfa: Boolean(row.user.mfaEnabledAt) })),
     clients,
     // R61-2: the same rate over every dossier the member sees.
     mesures: { tauxCorrection: correctionRate(allAnomalies) },

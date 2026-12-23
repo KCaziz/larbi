@@ -196,3 +196,29 @@ describe('R60-16 — ECR-0358, the import cash simulation starts from an operati
     assert.ok([403, 404].includes((await call('GET', `/operations/${op.id}/simulation-tresorerie/depart`, undefined, stranger)).status));
   });
 });
+
+describe('RGL-0134 — the cumulated limit of the micro-import', () => {
+  test('a third trip in the same month is flagged; another month and an undated trip are not counted', async () => {
+    const { call } = await setUp();
+    const mk = async (label, plannedAt) => (await call('POST', '/operations', { kind: 'micro_import', label, country: 'TR', currency: 'TRY', ...(plannedAt ? { plannedAt: day(plannedAt) } : {}) })).body.operation;
+    const a = await mk('Voyage 1', '2026-11-03');
+    const b = await mk('Voyage 2', '2026-11-14');
+    let view = (await findOp(call, b.id)).calcul.deplacementsDuMois;
+    assert.deepEqual([view.mois, view.total, view.plafond, view.depasse], ['2026-11', 2, 2, false]);
+    const c = await mk('Voyage 3', '2026-11-27');
+    const d = await mk('Voyage décembre', '2026-12-02');
+    const e = await mk('Voyage sans date');
+    view = (await findOp(call, c.id)).calcul.deplacementsDuMois;
+    assert.deepEqual([view.total, view.rang, view.depasse], [3, 3, true]);
+    assert.equal((await findOp(call, a.id)).calcul.deplacementsDuMois.depasse, true);
+    assert.equal((await findOp(call, d.id)).calcul.deplacementsDuMois.depasse, false);
+    const undated = (await findOp(call, e.id)).calcul.deplacementsDuMois;
+    assert.deepEqual([undated.mois, undated.depasse, undated.raison], [null, null, 'nonDate']);
+    // A cancelled trip no longer counts.
+    assert.equal((await call('PUT', `/operations/${c.id}`, { status: 'cancelled' })).status, 200);
+    assert.equal((await findOp(call, a.id)).calcul.deplacementsDuMois.depasse, false);
+    // An import that is not a micro-import has no trip count.
+    const imp = (await call('POST', '/operations', { kind: 'import', label: 'Machine', country: 'DE', currency: 'EUR', plannedAt: day('2026-11-05') })).body.operation;
+    assert.equal((await findOp(call, imp.id)).calcul.deplacementsDuMois, undefined);
+  });
+});

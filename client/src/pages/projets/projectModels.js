@@ -110,7 +110,10 @@ export function dossierFromModel(model, mode, tools) {
     : (plan.objectives ?? []).map((o) => ({ id: o.id, label: o.text.slice(0, 400), indicator: null, base: null, target: null, operator: '>=', unit: null, dueAt: null, owner: null, status: 'brouillon', measure: null }));
   const items = (plan.activities ?? []).map((a) => {
     const on = a.windows.map((w, i) => (w ? i + 1 : null)).filter(Boolean);
-    return { id: a.id, label: a.label.slice(0, 200), from: on[0] ?? 1, to: on[on.length - 1] ?? 1, prereq: a.prereq && a.prereq !== '—' ? a.prereq.slice(0, 200) : null, owner: a.owner ? a.owner.slice(0, 200) : null, status: 'a_faire' };
+    return { id: a.id, label: a.label.slice(0, 200), from: on[0] ?? 1, to: on[on.length - 1] ?? 1, prereq: a.prereq && a.prereq !== '—' ? a.prereq.slice(0, 200) : null, owner: a.owner ? a.owner.slice(0, 200) : null, status: 'a_faire',
+      // GP01-F015 to F019 (2026-12-23): the proof the model expects (« Porteur : SWOT, prix ») and the activities named in the prerequisite.
+      expectedProof: a.owner ? a.owner.slice(0, 200) : null,
+      after: [...new Set(String(a.prereq ?? '').replace(/A(\d+)\s*[–-]\s*A(\d+)/g, (_, x, y) => Array.from({ length: Math.max(0, Number(y) - Number(x)) + 1 }, (__, i) => `A${Number(x) + i}`).join(' ')).match(/A\d+/g) ?? [])].filter((id) => id !== a.id && (plan.activities ?? []).some((x) => x.id === id)).slice(0, 10) };
   });
   return {
     model: model.id,

@@ -18,7 +18,9 @@ const toNumber = (v) => (v === '' || v === null || v === undefined ? null : Numb
 export default function ProjectGp01({ base, currency = 'DZD' }) {
   const { t, i18n } = useTranslation();
   const k = (key, options) => t(`business.gp01.${key}`, options);
-  const gp01 = useApi(`${base}/gp01`);
+  // GP01-F020: the year of the register shown in the project.
+  const [year, setYear] = useState(new Date().getFullYear());
+  const gp01 = useApi(`${base}/gp01?annee=${year}`);
   const data = gp01.data;
   const [plan, setPlan] = useState({ availableHours: null, minHourlyRate: null, missions: [] });
   const [error, setError] = useState(null);
@@ -35,7 +37,7 @@ export default function ProjectGp01({ base, currency = 'DZD' }) {
     setError(null);
     setSaved(false);
     try {
-      const missions = plan.missions.map((m) => ({ id: m.id, client: m.client, object: m.object, priceNet: m.priceNet, hours: m.hours, ...(m.orderRef ? { orderRef: m.orderRef } : {}) }));
+      const missions = plan.missions.map((m) => ({ id: m.id, client: m.client, object: m.object, priceNet: m.priceNet, hours: m.hours, ...(m.hoursDone !== null && m.hoursDone !== undefined ? { hoursDone: m.hoursDone } : {}), ...(m.orderRef ? { orderRef: m.orderRef } : {}) }));
       await api.put(`${base}/gp01/missions`, { availableHours: plan.availableHours, minHourlyRate: plan.minHourlyRate, missions }, { ifMatch: data.version });
       setSaved(true);
       gp01.reload();
@@ -60,6 +62,49 @@ export default function ProjectGp01({ base, currency = 'DZD' }) {
         ))}
       </ul>
       {holder.executionBloquee && <p role="status" className="business-document-warning">{k('blocked')}</p>}
+      {data.registre && (
+        <>
+          <h4>{k('register')}</h4>
+          <p className="inv-muted">{k('registerIntro', { year: data.registre.annee })}</p>
+          <label className="pilot-inline">
+            {k('registerYear')}
+            <select id="gp01-year" value={year} onChange={(e) => setYear(Number(e.target.value))}>
+              {[0, 1, 2].map((n) => new Date().getFullYear() - n).map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </label>
+          {data.registre.vide ? (
+            <p className="inv-muted">{k('registerEmpty')}</p>
+          ) : (
+            <ul className="prod-kpis" id="gp01-register">
+              <li><span>{k('collected')}</span><strong>{money(data.registre.caEncaisseNet)}</strong></li>
+              <li><span>{k('expenses')}</span><strong>{money(data.registre.depensesNettes)}</strong></li>
+              <li><span>{k('cashMargin')}</span><strong>{money(data.registre.marge?.montant ?? null)}</strong>{data.registre.marge?.taux !== null && data.registre.marge?.taux !== undefined && <small>{data.registre.marge.taux} %</small>}</li>
+              <li><span>{k('realHourlyRate')}</span><strong>{money(data.registre.tauxHoraireReel)}</strong>{data.registre.heuresReelles !== null && <small>{k('hoursDoneTotal', { hours: data.registre.heuresReelles })}</small>}</li>
+              <li className={data.registre.creances > 0 ? 'is-alert' : ''}><span>{k('receivables')}</span><strong>{money(data.registre.creances)}</strong></li>
+              <li><span>{k('payables')}</span><strong>{money(data.registre.dettes)}</strong></li>
+              <li><span>{k('cash')}</span><strong>{money(data.registre.tresorerie)}</strong></li>
+              <li>
+                <span>{k('taxable')}</span>
+                <strong>{money(data.registre.caImposable)}</strong>
+                {data.registre.seuil && <small>{k(data.registre.seuil.statut === 'valide' ? 'ceilingShare' : 'ceilingToCheck', { pct: Math.round(data.registre.seuil.part * 1000) / 10 })}</small>}
+              </li>
+            </ul>
+          )}
+          {data.evolution && (
+            <div id="gp01-evolution">
+              <h4>{k('evolution')}</h4>
+              <p className={data.evolution.aPreparer ? 'business-error' : 'inv-muted'}>
+                {data.evolution.part === null ? k('evolutionNoShare') : k(data.evolution.aPreparer ? 'evolutionPrepare' : 'evolutionFar', { pct: Math.round(data.evolution.part * 1000) / 10 })}
+              </p>
+              {data.evolution.historique.length > 0 && (
+                <ul className="inv-muted">
+                  {data.evolution.historique.map((h) => <li key={String(h.effectiveAt)}>{k('evolutionChange', { from: h.de ?? '—', to: h.vers, date: String(h.effectiveAt).slice(0, 10) })}</li>)}
+                </ul>
+              )}
+            </div>
+          )}
+        </>
+      )}
 
       <h4>{k('missions')}</h4>
       <p className="inv-muted">{k('missionsIntro')}</p>
@@ -103,6 +148,10 @@ export default function ProjectGp01({ base, currency = 'DZD' }) {
                 <label>
                   {fieldLabel(k('hours'))}
                   <input inputMode="decimal" value={m.hours ?? ''} onChange={(e) => set(m.id, { hours: toNumber(e.target.value) })} />
+                </label>
+                <label>
+                  {fieldLabel(k('hoursDone'))}
+                  <input inputMode="decimal" value={m.hoursDone ?? ''} onChange={(e) => set(m.id, { hoursDone: toNumber(e.target.value) })} />
                 </label>
                 <label>
                   {fieldLabel(k('orderRef'))}

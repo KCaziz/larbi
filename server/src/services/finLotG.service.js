@@ -17,7 +17,7 @@ import { campaignCoverage } from './finFinancingMeasures.service.js';
 export const PARTNER_TYPES = ['accountant', 'bank', 'leasing', 'insurance', 'microfinance', 'crowdfunding', 'support', 'training', 'institution', 'other'];
 export const PARTNER_REQUEST_STATUSES = ['sent', 'received', 'in_review', 'answered', 'closed', 'withdrawn'];
 // What a request may carry from the organisation: chosen one by one, with consent.
-export const SHAREABLE_ITEMS = ['profile', 'dashboard', 'receivables', 'cashPlan', 'documents', 'projects'];
+export const SHAREABLE_ITEMS = ['profile', 'dashboard', 'receivables', 'cashPlan', 'documents', 'projects', 'loans'];
 
 const liveOffer = (now = new Date()) => ({ active: true, OR: [{ validUntil: null }, { validUntil: { gte: now } }] });
 
@@ -228,6 +228,35 @@ export const CAMPAIGN_STATUSES = ['preparing', 'open', 'closed', 'cancelled'];
 // The diligence checklist (ECR-0304): our list, from the client's screen.
 export const CAMPAIGN_CHECKS = ['business_plan', 'financials', 'legal_docs', 'use_of_funds', 'risk_disclosure', 'platform_contract', 'investor_information'];
 
+// QUESTIONS_AU_CLIENT point 4 (2026-12-23): the crowdfunding process as a path, not a platform. The steps follow the screens of the
+// referential (ECR-0301 to ECR-0307); their content is still to be sent by the client: only their keys live here, their wording is in
+// the language files, so it can change without touching the data. Each step: a status, a piece of the vault, a date.
+export const CAMPAIGN_JOURNEY_STEPS = ['preparation', 'simulation', 'cipStatus', 'diligences', 'information', 'followUp', 'reports'];
+export const JOURNEY_STATUSES = ['todo', 'in_progress', 'done'];
+
+export function journeyOf(campaign) {
+  const stored = campaign.journey && typeof campaign.journey === 'object' ? campaign.journey : {};
+  const steps = CAMPAIGN_JOURNEY_STEPS.map((key, i) => ({ key, rang: i + 1, statut: stored[key]?.status ?? 'todo', pieceId: stored[key]?.pieceId ?? null, date: stored[key]?.date ?? null, note: stored[key]?.note ?? null }));
+  const current = steps.find((s) => s.statut !== 'done') ?? null;
+  return { etapes: steps, faites: steps.filter((s) => s.statut === 'done').length, total: steps.length, etapeCourante: current?.key ?? null };
+}
+
+/** A step of the path: its status, the piece that proves it (an active document of the vault) and its date. A step done has its date. */
+export async function updateJourneyStep(prisma, ctx, id, step, { statut, pieceId = null, date = null, note = null }) {
+  if (!CAMPAIGN_JOURNEY_STEPS.includes(step)) throw new HttpError(404, 'Unknown step', { reason: 'stepNotFound' });
+  const campaign = await findCampaign(prisma, ctx, id);
+  if (statut === 'done' && !date) throw new HttpError(422, 'A step done has its date', { reason: 'dateRequired' });
+  if (pieceId && !(await prisma.finBusinessVaultDoc.findFirst({ where: { id: pieceId, businessId: ctx.business.id, status: 'actif' }, select: { id: true } }))) {
+    throw new HttpError(404, 'Document not found', { reason: 'vaultDocNotFound' });
+  }
+  const journey = { ...(campaign.journey && typeof campaign.journey === 'object' ? campaign.journey : {}), [step]: { status: statut, pieceId, date, note } };
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.finBusinessCampaign.update({ where: { id }, data: { journey, version: { increment: 1 } } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'campaign.journey', objectType: 'campaign', objectId: id, details: { step, status: statut } });
+    return journeyOf(updated);
+  });
+}
+
 export function campaignView(campaign, now = new Date()) {
   const live = campaign.commitments.filter((c) => !c.cancelledAt);
   const declared = live.reduce((sum, c) => sum + c.amount, 0);
@@ -247,6 +276,7 @@ export function campaignView(campaign, now = new Date()) {
     plateformeVerifiee: Boolean(campaign.platformCheckedAt && campaign.platformAuthorization),
     // R61-9 (IND-0907, 0908): preparation coverage = pieces validated ÷ pieces applicable, and the platform status as declared.
     couverture: campaignCoverage({ faits: done, attendus: checks.length, plateformeVerifiee: Boolean(campaign.platformCheckedAt && campaign.platformAuthorization) }),
+    parcours: journeyOf(campaign),
   };
 }
 

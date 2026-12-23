@@ -86,6 +86,8 @@ export default function PublicSchemes({ business }) {
         { key: 'coverage', of: (d, i) => <>{d.couverture === null ? '—' : formatRatio(i18n.language, d.couverture)}{tag('couverture', i)}</> },
         { key: 'ceiling', of: (d) => money(d.plafond) },
         { key: 'personal', of: (d, i) => <>{money(d.apportPersonnel)}{tag('apport', i)}</> },
+        { key: 'personalShare', of: (d) => (d.apportRelatif === null || d.apportRelatif === undefined ? '—' : formatRatio(i18n.language, d.apportRelatif)) },
+        { key: 'leftToFinance', of: (d) => money(d.resteAFinancer ?? null) },
         { group: 'cost' },
         { key: 'instalment', of: (d) => money(d.cout?.mensualite ?? null) },
         { key: 'interest', of: (d) => money(d.cout?.interets ?? null) },

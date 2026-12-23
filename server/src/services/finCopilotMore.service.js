@@ -2,6 +2,8 @@ import { publicDashboards } from './finBusinessDashboards.service.js';
 import { businessDashboard, businessCashPlan } from './finBusiness.service.js';
 import { ratiosInAlert } from './finRatios.service.js';
 import { validationBoard } from './finStartupValidation.service.js';
+import { listOperations } from './finTrade.service.js';
+import { OPEN_OPERATION_STATUSES } from '../constants/finTrade.js';
 
 /**
  * test.txt E1 (2026-12-22) — the copilot of the professional spaces, from 8 closed questions to those of the client's
@@ -74,7 +76,8 @@ export const MVP_INTENT = { intent: 'mvp', words: ['mon mvp', 'mvp', 'preuves ac
 
 // BOT-063 … BOT-086 (17_COPILOTE): the menu of each module. Asked by its name, the copilot does not guess a figure: it lists the parts
 // of the space (`tabs`) or the pages (`to`) that do the job, one click each; the screen only opens what the person's role reaches.
-// A module this application does not have (« Bourse Lab », the cohorts space) is absent: it is never answered with a made-up menu.
+// A module this application does not have (« Bourse Lab ») is absent: it is never answered with a made-up menu.
+// BOT-076 (2026-12-23): the cohorts — programme, cohort, session, status — open on the learner's « Mes cohortes » page.
 export const MODULE_MENUS = [
   { code: 'FAC', tabs: ['sales'], words: ['facturation professionnelle', 'module facturation', 'invoicing module', 'الفوترة المهنية'] },
   { code: 'COM', tabs: ['accounting'], words: ['module comptabilite', 'accounting module', 'وحدة المحاسبة'] },
@@ -88,6 +91,7 @@ export const MODULE_MENUS = [
   { code: 'CFD', tabs: ['funding'], words: ['financement participatif', 'crowdfunding'] },
   { code: 'COU', tabs: ['funding'], words: ['courtage', 'orientation financement', 'brokerage', 'السمسرة'] },
   { code: 'CAB', to: '/cabinet', words: ['espace comptable', 'cabinet comptable', 'accountant space', 'فضاء المحاسب'] },
+  { code: 'COH', to: '/app/mes-cohortes', words: ['mes cohortes', 'cohorte', 'programme de formation', 'session de formation', 'my cohorts', 'cohort', 'الأفواج', 'فوج'] },
   { code: 'EDU', to: '/formation', words: ['formations et progression', 'mes formations', 'training and progress', 'التكوين والتقدم'] },
   { code: 'RGL', tabs: ['watch'], words: ['reglementation et veille', 'reglementation', 'regulation and watch', 'التنظيم والمراقبة'] },
   { code: 'NWS', tabs: ['watch'], words: ['lettre d information', 'bulletin reglementaire', 'la newsletter', 'النشرة'] },
@@ -101,7 +105,17 @@ export const MODULE_MENUS = [
 ];
 const MODULE_INTENTS = MODULE_MENUS.map((m) => ({ intent: `menu${m.code}`, words: m.words }));
 
-export const MORE_INTENTS = [RATIO_INTENT, MVP_INTENT, ...INDICATOR_INTENTS, ...MODULE_INTENTS, ...GO_INTENTS, { intent: 'lost', words: LOST_WORDS }, { intent: 'whoOwes', words: ['relancer', 'relance', 'qui doit', 'qui me doit', 'chase', 'who owes', 'من يدين لي'] }];
+// QUESTIONS_AU_CLIENT points 10 to 13 (validated 2026-12-22): stage and label, prospects converted, pilot progress, sprint velocity.
+export const STEERING_INTENT = { intent: 'steering', words: ['stade', 'label', 'prospects convertis', 'prospect', 'progression du pilotage', 'velocite', 'sprint', 'stage and label', 'velocity', 'مؤشرات القيادة'] };
+// BOT-017 and BOT-025 (23/12): before « financement » of GO_INTENTS, so that their own words win.
+export const FACTORING_INTENT = { intent: 'factoringCheck', words: ['financer mes factures', 'factures mobilisables', 'affacturage', 'finance my invoices', 'factoring', 'تمويل فواتيري'] };
+export const SHARED_INTENT = { intent: 'sharedFiles', words: ['dossiers financeurs', 'ai je partage', 'dossiers partages', 'shared with financers', 'shared files', 'الملفات المشتركة'] };
+// BOT-089 and BOT-090 (23/12): the acquisition cost of the start-up, and the effect of a fundraising round.
+export const CAC_INTENT = { intent: 'cacQuestion', words: ['cout d acquisition', 'acquisition cost', 'customer acquisition', 'تكلفة الاكتساب'] };
+export const ROUND_INTENT = { intent: 'roundEffect', words: ['effet aurait cette levee', 'effet d une levee', 'effet de la levee', 'dilution', 'effect of this round', 'effect of a round', 'التخفيف'] };
+// BOT-050 (23/12): the margin of each service, from the profitability screen of the liberal profession and the micro-enterprise.
+export const MISSION_INTENT = { intent: 'missionMargin', words: ['mission est elle rentable', 'mission rentable', 'missions rentables', 'prestations rentables', 'rentabilite de mes prestations', 'rentabilite par mission', 'is my mission profitable', 'profitable mission', 'هل مهمتي مربحة'] };
+export const MORE_INTENTS = [RATIO_INTENT, MVP_INTENT, STEERING_INTENT, FACTORING_INTENT, SHARED_INTENT, CAC_INTENT, ROUND_INTENT, MISSION_INTENT, ...INDICATOR_INTENTS, ...MODULE_INTENTS, ...GO_INTENTS, { intent: 'lost', words: LOST_WORDS }, { intent: 'whoOwes', words: ['relancer', 'relance', 'qui doit', 'qui me doit', 'chase', 'who owes', 'من يدين لي'] }];
 
 /** Accents, punctuation and case removed: « Je n'ai pas… » and « je n ai pas » read the same. */
 export const plain = (text) =>
@@ -155,6 +169,11 @@ export async function answerMore(prisma, ctx, intent) {
     return answer;
   }
   if (intent === 'whoOwes') return whoOwes(prisma, ctx);
+  if (intent === 'steering') {
+    if (!ctx.permissions.includes('finance.read')) return { intent, go: { tab: 'home' } };
+    const { startupIndicators } = await import('./finStartupIndicators.service.js');
+    return { intent, steering: await startupIndicators(prisma, ctx, {}) };
+  }
   if (intent === 'mvp') {
     // « Avancement preuves acceptées »: only what the organisation wrote; nothing written is said, never a 0 %.
     if (!ctx.permissions.includes('validation.read')) return { intent, go: { tab: 'validation' } };
@@ -164,7 +183,91 @@ export async function answerMore(prisma, ctx, intent) {
   const menu = MODULE_MENUS.find((m) => `menu${m.code}` === intent);
   if (menu) return { intent, module: menu.code, ...(menu.tabs ? { goMany: menu.tabs.map((tab) => ({ tab })) } : {}), ...(menu.to ? { goTo: menu.to } : {}) };
   if (intent === 'ratiosDegrading') return { intent, ratiosAlert: await ratiosInAlert(prisma, ctx) };
+  // BOT-017: the invoices that meet the declared preliminary criteria, from the same check as the financing screen; the
+  // partner alone decides. Without the right to read it, the part of the space only.
+  if (intent === 'factoringCheck') {
+    if (!ctx.permissions.includes('factoring.read')) return { intent, go: { tab: 'funding' } };
+    const { financingCandidates } = await import('./finPassport.service.js');
+    const c = await financingCandidates(prisma, ctx, {});
+    return { intent, go: { tab: 'funding' }, factoring: { eligible: c.eligibles.length, excluded: c.exclues.length, amount: c.montantEligible } };
+  }
+  // BOT-089: the CAC of each channel for the latest period entered — marketing spent / new paying clients, « non
+  // calculé » without new payers (never 0); the alert when it exceeds the margin per client.
+  if (intent === 'cacQuestion') {
+    if (!ctx.permissions.includes('validation.read')) return { intent, go: { tab: 'validation' } };
+    const { startupLab } = await import('./finStartupLab.service.js');
+    const lab = (await startupLab(prisma, ctx)).acquisition ?? { lignes: [], cohortes: [] };
+    const last = lab.lignes.map((r) => r.periode).sort().at(-1) ?? null;
+    const total = lab.cohortes.find((c) => c.periode === last)?.cac ?? null;
+    return { intent, go: { tab: 'validation' }, cac: { period: last, total, rows: lab.lignes.filter((r) => r.periode === last).map((r) => ({ channel: r.canal, cac: r.cac, alert: r.alerteCac })) } };
+  }
+  // BOT-090: the round scenarios already entered, with the share the new capital would take in this simplified model.
+  if (intent === 'roundEffect') {
+    if (!ctx.permissions.includes('investors.read')) return { intent, go: { tab: 'funding' } };
+    const { rounds } = await import('./finInvestors.service.js');
+    const data = await rounds(prisma, ctx);
+    return { intent, go: { tab: 'funding' }, rounds: data.scenarios.map((r) => ({ id: r.id, label: r.libelle, investorsShare: r.resultat.partInvestisseurs, dilution: r.resultat.dilution })) };
+  }
+  // BOT-050: each service of the period with its revenue, its margin and its margin per hour; « non calculé » when its
+  // direct cost is not known (never 0). The profitability screen belongs to the liberal profession and the micro-enterprise.
+  if (intent === 'missionMargin') {
+    const open = ['PUB-01', 'PUB-05'].includes(ctx.business.publicKey);
+    if (!open || !ctx.permissions.includes('reports.read')) return { intent, go: { tab: 'reports' } };
+    const { profitability } = await import('./finProfitability.service.js');
+    const p = await profitability(prisma, ctx, {});
+    return {
+      intent,
+      go: { tab: 'reports' },
+      missions: { period: p.periode, rows: p.prestations.slice(0, 5).map((s) => ({ label: s.prestation, revenue: s.ca, margin: s.marge, marginRate: s.ratioMarge, marginPerHour: s.margeParHeure, negative: s.margeNegative })) },
+    };
+  }
+  // BOT-025: the financer files shared — to whom, when, until when, opened how often; revocation is on the screen.
+  if (intent === 'sharedFiles') {
+    if (!ctx.permissions.includes('finance.read')) return { intent, go: { tab: 'funding' } };
+    const { listPassports } = await import('./finPassport.service.js');
+    const shares = (await listPassports(prisma, ctx)).flatMap((p) => p.partages.map((s) => ({ id: s.id, passport: p.number, space: s.espace, sharedAt: s.consentAt, expiresAt: s.expiresAt, active: s.actif, openings: s.ouvertures })));
+    return { intent, go: { tab: 'funding' }, shares };
+  }
   const go = GO_INTENTS.find((i) => i.intent === intent);
+  // BOT-087, 100, 101, 106 (23/12): the trade questions also answer the organisation's own open operations — the pieces
+  // still missing and the landed cost per unit, the same figures as the operation's card (« non calculé » when a rate
+  // or the net quantity is missing, never 0). Only for a role that reads the trade; otherwise the part of the space only.
+  if (go && intent === 'goTrade' && ctx.permissions.includes('trade.read')) {
+    const operations = (await listOperations(prisma, ctx))
+      .filter((op) => OPEN_OPERATION_STATUSES.includes(op.status))
+      .slice(0, 5)
+      .map((op) => ({ id: op.id, label: op.label, kind: op.kind, required: op.calcul.dossier.required, accepted: op.calcul.dossier.accepted, missing: op.calcul.dossier.required - op.calcul.dossier.accepted, landed: op.calcul.coutRendu, unitCost: op.calcul.coutUnitaire }));
+    // BOT-088 and BOT-107: what the issued sale invoices of the export operations still owe — invoiced, paid, open, age.
+    const exportIds = (await prisma.finBusinessOperation.findMany({ where: { businessId: ctx.business.id, kind: 'export' }, select: { id: true } })).map((o) => o.id);
+    const invoices = exportIds.length === 0 ? [] : await prisma.finBusinessDocument.findMany({
+      where: { businessId: ctx.business.id, operationId: { in: exportIds }, docType: 'invoice', kind: 'sale', state: 'issued', archivedAt: null, deletedAt: null },
+      include: { payments: true },
+      orderBy: { issuedAt: 'asc' },
+    });
+    const now = Date.now();
+    const exportReceivables = invoices.map((d) => {
+      const invoiced = Math.round(d.amountExcl + d.taxAmount);
+      const paid = Math.round(d.payments.filter((p) => !p.deletedAt).reduce((x, p) => x + p.value, 0));
+      return { id: d.id, number: d.number, currency: d.currency, invoiced, paid, open: invoiced - paid, ageDays: d.dueAt ? Math.max(0, Math.floor((now - new Date(d.dueAt).getTime()) / 86_400_000)) : null };
+    }).filter((r) => r.open > 0);
+    return { intent, go: { tab: go.tab }, trade: { operations, exportReceivables } };
+  }
+  // BOT-018 (23/12): « Quelle machine ralentit l’atelier ? » — the line the steering marks as the bottleneck (the most
+  // loaded), with its utilisation and load of the month; none when no line has hours. Same figures as the steering.
+  if (go && intent === 'goProduction' && ctx.permissions.includes('production.read')) {
+    const { steeringOverview } = await import('./finProductionSteer.service.js');
+    const view = await steeringOverview(prisma, ctx, {});
+    const row = view.capacite.find((r) => r.goulot);
+    return { intent, go: { tab: go.tab }, bottleneck: row ? { name: row.nom, utilisation: row.tauxUtilisation, load: row.tauxCharge, month: view.mois } : null };
+  }
+  // BOT-020 (23/12): « Quand faut-il commander ? » — the orders the replenishment plan proposes, by date, with their
+  // quantity; an article whose average sales or offer is missing is not proposed (never a guessed quantity).
+  if (go && intent === 'goPurchasing' && ctx.permissions.includes('purchase.read')) {
+    const { supplyPlan } = await import('./finSupply.service.js');
+    const plan = await supplyPlan(prisma, ctx);
+    const orders = [...plan.calendrier].sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 5).map((c) => ({ id: c.id, name: c.nom, quantity: c.quantite, date: c.date }));
+    return { intent, go: { tab: go.tab }, orders };
+  }
   if (go) return { intent, go: { tab: go.tab } };
   if (intent === 'lost') return { intent, goMany: ['sales', 'steer', 'accounting', 'documents', 'funding', 'reports'].map((tab) => ({ tab })) };
   return null;

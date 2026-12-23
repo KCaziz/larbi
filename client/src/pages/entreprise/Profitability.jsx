@@ -156,7 +156,10 @@ export function ProfitabilitySection({ currency, can, run }) {
                   </th>
                   <td>{formatNumber(i18n.language, r.volume, { digits: 2 })}</td>
                   <td>{money(r.ca)}</td>
-                  <td>{money(r.coutDirect)}</td>
+                  <td>
+                    {money(r.coutDirect)}
+                    {r.sourceCout === 'achats' && <span className="inv-muted"> · {t('profitability.purchases.fromPurchases')}</span>}
+                  </td>
                   <td>{money(r.marge)}</td>
                   <td>{r.ratioMarge === null ? t('profitability.unavailable') : formatRatio(i18n.language, r.ratioMarge)}</td>
                   <td>{r.heures === null ? t('profitability.unavailable') : formatNumber(i18n.language, r.heures, { digits: 2 })}</td>
@@ -243,6 +246,67 @@ export function ProfitabilitySection({ currency, can, run }) {
           <Button type="submit">{t('profitability.save')}</Button>
         </form>
       )}
+      <AttachedPurchases
+        query={range.from && range.to ? `from=${range.from}&to=${range.to}` : ''}
+        services={[...d.prestations.filter((p) => p.id), ...d.sansVente]}
+        currency={currency}
+        canWrite={can('reports.write')}
+        run={run}
+        onChange={board.reload}
+      />
     </section>
+  );
+}
+
+// Point 14 of the client: a purchase line attached to a service — its cost then enters that service's profitability, in place of
+// the unit cost entered by hand for the period. Without an attachment, nothing changes.
+function AttachedPurchases({ query, services, currency, canWrite, run, onChange }) {
+  const { t, i18n } = useTranslation();
+  const list = useApi(`/fin/entreprise/rentabilite/achats?${query}`, { keep: true });
+  const lines = list.data?.lignes ?? [];
+  const attach = async (line, serviceProfileId) => {
+    const done = await run(() => api.put(`/fin/entreprise/rentabilite/achats/${line.id}`, { serviceProfileId: serviceProfileId || null }), 'profitability.purchases.saved');
+    if (done !== false) {
+      list.reload();
+      onChange();
+    }
+  };
+  return (
+    <div className="business-form">
+      <h3>{t('profitability.purchases.title')}</h3>
+      <p className="inv-muted">{t('profitability.purchases.hint')}</p>
+      {list.status === 'loading' && !list.data ? (
+        <LoadingState />
+      ) : lines.length === 0 ? (
+        <p className="business-empty">{t('profitability.purchases.none')}</p>
+      ) : services.length === 0 ? (
+        <p className="business-empty">{t('profitability.purchases.noService')}</p>
+      ) : (
+        <ul className="trade-pieces">
+          {lines.map((l) => (
+            <li key={l.id}>
+              <span>
+                <strong>{l.libelle}</strong> · {formatAmount(i18n.language, l.montant, l.devise ?? currency)}
+                <span className="inv-muted">
+                  {' '}
+                  · {[l.document, l.fournisseur].filter(Boolean).join(' · ')}
+                </span>
+              </span>
+              <label>
+                {t('profitability.purchases.service')}
+                <select value={l.prestationId ?? ''} disabled={!canWrite} onChange={(e) => attach(l, e.target.value)}>
+                  <option value="">{t('profitability.purchases.notAttached')}</option>
+                  {services.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.prestation}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

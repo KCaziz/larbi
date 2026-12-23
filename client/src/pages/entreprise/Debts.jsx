@@ -76,6 +76,8 @@ export function DebtSection({ business, can, run }) {
                       {loan.status === 'active' && ` · ${t('business.debt.next', { count: loan.prochaines.count, amount: money(loan.prochaines.amount) })}`}
                     </p>
                     {loan.guarantee && <p className="inv-muted inv-note">{t('business.debt.guaranteeLine', { guarantee: loan.guarantee })}</p>}
+                    {/* MES-0615: what was really paid, against what fell due to date. */}
+                    <LoanPayments loan={loan} business={business} write={write} run={reload} money={money} />
                     {write && loan.status === 'active' && <LoanUpdate loan={loan} business={business} run={reload} />}
                   </li>
                 ))}
@@ -198,6 +200,73 @@ function LoanUpdate({ loan, business, run }) {
       <Button type="button" variant="ghost" onClick={() => run(() => api.put(`/fin/entreprise/dettes/${loan.id}`, { status: 'repaid', version: loan.version }), 'business.debt.repaidOk')}>
         {t('business.debt.markRepaid')}
       </Button>
+    </div>
+  );
+}
+
+// MES-0615 (23/12): the instalments the bank took, recorded one by one; their part of capital lowers what remains owed.
+function LoanPayments({ loan, business, write, run, money }) {
+  const { t, i18n } = useTranslation();
+  const [form, setForm] = useState({ paidAt: '', amount: '', principalPart: '' });
+  const [key, setKey] = useState(newIdempotencyKey);
+  const s = loan.suivi;
+  return (
+    <div className="loan-payments">
+      <p className="inv-muted inv-note" id={`loan-follow-${loan.id}`}>
+        {s.cumulPaye === null
+          ? t('business.debt.payments.none', { count: s.echeancesEchues, expected: money(s.attenduADate) })
+          : t('business.debt.payments.follow', { paid: money(s.cumulPaye), count: s.echeancesEchues, expected: money(s.attenduADate) })}
+        {s.cumulCapital !== null && ` · ${t('business.debt.payments.capital', { amount: money(s.cumulCapital) })}`}
+        {s.ecartADate !== null && s.ecartADate > 0 && ` · ${t('business.debt.payments.behind', { amount: money(s.ecartADate) })}`}
+        {' '}
+        <span className="label-tag">{t('business.debt.payments.indicative')}</span>
+      </p>
+      {loan.remboursements.length > 0 && (
+        <ul className="trade-pieces">
+          {loan.remboursements.map((p) => (
+            <li key={p.id}>
+              <span>
+                {formatDate(i18n.language, p.paidAt)}
+                {p.principalPart !== null && <span className="inv-muted"> · {t('business.debt.payments.capital', { amount: money(p.principalPart) })}</span>}
+                {p.note && <span className="inv-muted"> · {p.note}</span>}
+              </span>
+              <strong>{money(p.amount)}</strong>
+              {write && (
+                <Button type="button" variant="ghost" onClick={() => run(() => api.delete(`/fin/entreprise/dettes/${loan.id}/remboursements/${p.id}`), 'business.debt.payments.removed')}>
+                  {t('business.debt.payments.remove')}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {write && loan.status === 'active' && (
+        <form
+          className="business-form-row"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const body = {
+              paidAt: iso(form.paidAt),
+              amount: toMinorUnits(form.amount, business.currency),
+              ...(form.principalPart !== '' ? { principalPart: toMinorUnits(form.principalPart, business.currency, { allowZero: true }) } : {}),
+            };
+            if (await run(() => api.post(`/fin/entreprise/dettes/${loan.id}/remboursements`, body, { idempotencyKey: key }), 'business.debt.payments.recorded')) {
+              setKey(newIdempotencyKey());
+              setForm({ paidAt: '', amount: '', principalPart: '' });
+            }
+          }}
+        >
+          <label>
+            {fieldLabel(t('business.debt.payments.paidAt'))}
+            <DateInput value={form.paidAt} onChange={(e) => setForm((f) => ({ ...f, paidAt: e.target.value }))} required />
+          </label>
+          <AmountField id={`loan-pay-${loan.id}`} label={t('business.debt.payments.amount')} currency={business.currency} value={form.amount} onChange={(v) => setForm((f) => ({ ...f, amount: v }))} required />
+          <AmountField id={`loan-cap-${loan.id}`} label={t('business.debt.payments.principalPart')} currency={business.currency} value={form.principalPart} onChange={(v) => setForm((f) => ({ ...f, principalPart: v }))} />
+          <Button type="submit" variant="ghost" disabled={!form.paidAt || form.amount === ''}>
+            {t('business.debt.payments.record')}
+          </Button>
+        </form>
+      )}
     </div>
   );
 }

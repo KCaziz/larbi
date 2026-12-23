@@ -73,6 +73,14 @@ describe('a project followed from abroad', () => {
     assert.equal((await call('GET', '/patrimoine', undefined, site)).status, 403);
     await call('DELETE', `/projets/${project.id}/partages/${share.id}`);
     assert.equal((await call('GET', '/projets', undefined, site)).body.projets.length, 0);
+    // SOC-F043 (2026-12-23): the revocation is immediate and kept in the journal with who lost what; the history has no
+    // route to change it, and a contributor cannot even read the organisation's journal.
+    assert.equal((await call('GET', `/projets/${project.id}`, undefined, site)).status, 404, 'revoked at once');
+    const entry = (await call('GET', '/journal')).body.journal.find((e) => e.action === 'project.unshared');
+    assert.equal(entry.details.memberId, siteMemberId);
+    assert.equal(entry.details.access, 'read');
+    for (const m of ['PUT', 'DELETE', 'PATCH']) assert.equal((await call(m, '/journal', {}, site)).status, 404, `no ${m} on the journal`);
+    assert.equal((await call('GET', '/journal', undefined, site)).status, 403, 'a contributor does not read the organisation journal');
   });
 });
 

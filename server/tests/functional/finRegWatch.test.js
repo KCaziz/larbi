@@ -199,12 +199,16 @@ describe('R25 — veille réglementaire : the organisations', () => {
       assert.equal((await t.request('POST', `/admin/veille/regles/${id}/publier`, { user: author })).status, 200);
       return id;
     };
-    const inForce = await publish({ title: 'Seuil de la franchise de TVA' });
+    const source = (await t.request('POST', '/admin/veille/sources', { user: author, json: { name: 'Journal officiel', authority: 'SGG', url: 'https://www.joradp.dz', frequencyDays: 30 } })).body;
+    const sourceId = source.source?.id ?? source.id;
+    const inForce = await publish({ title: 'Seuil de la franchise de TVA', sourceId });
     await publish({ title: 'Franchise de TVA abrogée', effectiveFrom: '2020-01-01', effectiveTo: '2020-12-31' });
     await publish({ title: 'Franchise de TVA des exportateurs', publics: ['PUB-07'] });
     const found = (await t.request('GET', '/fin/entreprise/recherche?q=franchise&type=rule', { user: pme.owner, headers: pme.as })).body.resultats;
     assert.deepEqual(found.map((r) => r.id), [inForce]);
     assert.match(found[0].subtitle, /inForce/);
+    // MES-0146: the result carries the age of its official source (the same measure as the watch); null only without a source.
+    assert.deepEqual([found[0].ageSource.resultat, found[0].ageSource.perimee], [0, false], 'checked today, within its 30 days');
   });
 
   test('only administrators reach the back-office; the sources say when they are due for a check', async () => {

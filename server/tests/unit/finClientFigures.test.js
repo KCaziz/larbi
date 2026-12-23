@@ -231,6 +231,11 @@ describe('D7 — public schemes: neutral ranking among dated sources, never an e
     assert.equal(r.dispositifs[0].couverture, 0.5);
     assert.equal(r.dispositifs[0].cout.interets, 0, 'a zero rate costs nothing');
     assert.equal(r.dispositifs[0].apportPersonnel, DA(100_000));
+    // R60-54 (MES-0138, MES-0139): 100 000 ÷ 2 000 000 = 5 %; 2 000 000 − 100 000 − 1 000 000 = 900 000 left to finance.
+    assert.equal(r.dispositifs[0].apportRelatif, 0.05);
+    assert.equal(r.dispositifs[0].resteAFinancer, DA(900_000));
+    assert.equal(r.dispositifs[1].apportRelatif, null, 'no personal share given: not computed');
+    assert.equal(r.dispositifs[1].resteAFinancer, null);
     assert.equal(r.dispositifs[1].cout.interets, DA(190_379.32));
     assert.equal(r.dispositifs[1].cout.frais, DA(20_000));
     assert.deepEqual(r.meilleurs, { couverture: [1], apport: [0], coutTotal: [0], delai: [1] });

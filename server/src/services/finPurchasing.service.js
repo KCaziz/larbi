@@ -189,6 +189,30 @@ const stripAmounts = (order) => ({
   factures: undefined,
 });
 
+/**
+ * GP06-F002, GP06-F003, GP08-F003, GP09-F003 (2026-12-23): the real purchases of a project — the orders linked to it, each with
+ * its receptions and supplier invoices, as the purchases screen computes them (order, reception, invoice: the gaps said,
+ * never corrected). Without « finance.read » the amounts are left out, as on the purchases screen.
+ */
+export async function projectPurchases(prisma, ctx, projectId) {
+  const data = await loadPurchasing(prisma, ctx.business.id);
+  const now = new Date();
+  const orders = data.orders.filter((o) => o.projectId === projectId).map((o) => orderView(o, data, now));
+  const withValues = ctx.permissions.includes('finance.read');
+  const rapproche = (o) => o.statut === 'received' && !o.ecartReception && o.ecartFacture === 0;
+  return {
+    commandes: withValues ? orders : orders.map(stripAmounts),
+    synthese: {
+      commandes: orders.length,
+      rapprochees: orders.filter(rapproche).length,
+      ecartsReception: orders.filter((o) => o.ecartReception).length,
+      ecartsFacture: orders.filter((o) => o.ecartFacture !== null && o.ecartFacture !== 0).length,
+      sansFacture: orders.filter((o) => o.facture === null && o.statut !== 'draft' && o.statut !== 'cancelled').length,
+      ...(withValues ? { total: money(sum(orders, (o) => o.total)), recu: money(sum(orders, (o) => o.valeurRecue)), facture: money(sum(orders, (o) => o.facture ?? 0)) } : {}),
+    },
+  };
+}
+
 export async function purchasingOverview(prisma, ctx, { mois } = {}) {
   const now = new Date();
   const month = mois ?? monthOf(now);

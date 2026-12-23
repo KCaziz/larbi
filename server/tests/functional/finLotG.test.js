@@ -80,3 +80,26 @@ describe('lot G', () => {
     assert.equal(view.plateformeVerifiee, false);
   });
 });
+
+describe('point 4 — parcours d’étapes du financement participatif', () => {
+  test('sept étapes du cahier, chacune avec statut, pièce et date ; une étape faite a sa date ; l’étape courante suit', async () => {
+    const { call } = await setUp();
+    const campaign = (await call('POST', '/campagnes', { name: 'Ligne 2', instrument: 'don', target: 500_000_00, currency: 'DZD' })).body.campagne;
+    const read = async () => (await call('GET', '/campagnes')).body.campagnes.find((c) => c.id === campaign.id).calcul.parcours;
+    let path = await read();
+    assert.deepEqual(path.etapes.map((s) => s.key), ['preparation', 'simulation', 'cipStatus', 'diligences', 'information', 'followUp', 'reports']);
+    assert.deepEqual([path.faites, path.total, path.etapeCourante], [0, 7, 'preparation']);
+    const step = (key, body) => call('PUT', `/campagnes/${campaign.id}/parcours/${key}`, body);
+    assert.equal((await step('preparation', { statut: 'done' })).body.error.details.reason, 'dateRequired');
+    assert.equal((await step('inconnue', { statut: 'todo' })).body.error.details.reason, 'stepNotFound');
+    assert.equal((await step('preparation', { statut: 'done', date: '2026-12-01', pieceId: '00000000-0000-4000-8000-000000000000' })).body.error.details.reason, 'vaultDocNotFound');
+    const doc = (await call('POST', '/coffre', { type: 'juridique', titre: 'Statuts' })).body.document;
+    const saved = await step('preparation', { statut: 'done', date: '2026-12-01', pieceId: doc.id });
+    assert.equal(saved.status, 200, JSON.stringify(saved.body).slice(0, 200));
+    await step('simulation', { statut: 'in_progress' });
+    path = await read();
+    assert.deepEqual([path.faites, path.etapeCourante], [1, 'simulation']);
+    assert.equal(path.etapes[0].pieceId, doc.id);
+    assert.equal(path.etapes[1].statut, 'in_progress');
+  });
+});

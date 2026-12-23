@@ -3,13 +3,15 @@ import { planningOf } from './planningRules.js';
 /**
  * test.txt V2-R (2026-12-23) — the computed Gantt of a project.
  *
- * A link is end-to-start: an activity waits for the end of the ones it follows (`after`). An overlap is allowed but
+ * A link is end-to-start by default: an activity waits for the end of the ones it follows (`after`). DATA-21: a link can
+ * also be start-to-start (`dd`: it starts once the other has started) or end-to-end (`ff`: it ends once the other has ended). An overlap is allowed but
  * shown, never hidden. The critical path is computed only when the data allow it (every activity has its window and at
  * least one link exists), in window units; otherwise it says why it is not computed. The delay is the revised or actual
  * end against the reference; nothing here writes: the reference stays intact, and a later end only suggests a revision.
  */
 
 const length = (item) => (item.revisedFrom && item.revisedTo ? item.revisedTo - item.revisedFrom + 1 : item.to - item.from + 1);
+const kindOf = (item, p) => item.linkTypes?.[p] ?? 'fd';
 const windowOf = (item) => (item.revisedFrom && item.revisedTo ? [item.revisedFrom, item.revisedTo] : [item.from, item.to]);
 
 /** Critical path by the classic forward and backward pass over the links; the unit is the window of the project. */
@@ -34,7 +36,8 @@ export function criticalPath(items) {
   const es = new Map();
   const ef = new Map();
   for (const id of order) {
-    const start = Math.max(0, ...(byId.get(id).after ?? []).map((p) => ef.get(p) ?? 0));
+    const it = byId.get(id);
+    const start = Math.max(0, ...(it.after ?? []).map((p) => { const k = kindOf(it, p); return k === 'dd' ? es.get(p) ?? 0 : k === 'ff' ? (ef.get(p) ?? 0) - length(it) : ef.get(p) ?? 0; }));
     es.set(id, start);
     ef.set(id, start + length(byId.get(id)));
   }
@@ -43,7 +46,8 @@ export function criticalPath(items) {
   const ls = new Map();
   for (const id of [...order].reverse()) {
     const next = succ.get(id) ?? [];
-    const finish = next.length === 0 ? duration : Math.min(...next.map((n) => ls.get(n)));
+    const len = length(byId.get(id));
+    const finish = next.length === 0 ? duration : Math.min(duration, ...next.map((n) => { const k = kindOf(byId.get(n), id); return k === 'dd' ? ls.get(n) + len : k === 'ff' ? lf.get(n) : ls.get(n); }));
     lf.set(id, finish);
     ls.set(id, finish - length(byId.get(id)));
   }
@@ -64,6 +68,7 @@ export function ganttOf(chrono, frozen = null) {
     const after = item.after ?? [];
     // Overlap: this activity starts in or before the window where a predecessor ends. Allowed, but shown.
     const overlaps = after
+      .filter((p) => kindOf(item, p) === 'fd')
       .map((p) => {
         const pw = windowOf(byId.get(p));
         return from <= pw[1] ? { avec: p, fenetres: Math.min(to, pw[1]) - from + 1 } : null;
@@ -71,11 +76,12 @@ export function ganttOf(chrono, frozen = null) {
       .filter(Boolean);
     // A prerequisite not lifted: this activity is under way or done while one it follows is not done.
     const started = item.status === 'en_cours' || item.status === 'fait' || Boolean(item.actualStart);
-    const notLifted = started ? after.filter((p) => byId.get(p).status !== 'fait' && !byId.get(p).actualEnd) : [];
+    const notLifted = started ? after.filter((p) => { const o = byId.get(p); if (kindOf(item, p) === 'dd') return o.status !== 'en_cours' && o.status !== 'fait' && !o.actualStart; if (kindOf(item, p) === 'ff') return item.status === 'fait' && o.status !== 'fait' && !o.actualEnd; return o.status !== 'fait' && !o.actualEnd; }) : [];
     const r = ref.get(a.id);
     return {
       ...a,
       apres: after,
+      typesLiens: Object.fromEntries(after.map((p) => [p, kindOf(item, p)])),
       fenetre: [from, to],
       retardFenetres: r ? to - r.to : null,
       chevauchements: overlaps,

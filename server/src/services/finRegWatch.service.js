@@ -380,14 +380,27 @@ async function announce(prisma, rule) {
   return reached;
 }
 
-function mailText(rules, intro = null) {
+// R60-54 (MES-0649, ECR-0298): the bulletin sent says how old the check of each official source is (CAL-0244), and when
+// it is out of date by the source's own frequency; a source never checked says so.
+function sourceLine(rule, now) {
+  if (rule.source === undefined) return null;
+  const age = sourceAge(rule.source?.lastCheckedAt ?? null, rule.source?.frequencyDays ?? null, now);
+  if (age.resultat === null) return '  Source : jamais vérifiée contre le texte officiel.';
+  const when = age.resultat === 0 ? 'aujourd’hui' : `il y a ${age.resultat} jour${age.resultat > 1 ? 's' : ''}`;
+  return `  Source vérifiée ${when} (le ${day(rule.source.lastCheckedAt)})${age.perimee ? ', à revérifier : fréquence de contrôle dépassée' : ''}.`;
+}
+
+export function mailText(rules, intro = null, now = new Date()) {
   const lines = rules.map((rule) =>
     [
       `• ${rule.title} (${rule.reference}${rule.article ? `, ${rule.article}` : ''})`,
       `  En vigueur le ${day(rule.effectiveFrom) ?? '—'}${rule.effectiveTo ? `, jusqu’au ${day(rule.effectiveTo)}` : ''}.`,
       `  ${rule.summary}`,
       `  Source officielle : ${rule.sourceUrl ?? rule.source?.url ?? '—'}`,
-    ].join('\n'),
+      sourceLine(rule, now),
+    ]
+      .filter(Boolean)
+      .join('\n'),
   );
   return [
     intro,
@@ -487,7 +500,7 @@ export async function watchOf(prisma, ctx, user) {
  */
 export async function applicableRules(prisma, business) {
   const today = startOfToday();
-  const rows = await prisma.finRegRule.findMany({ where: { status: 'published', OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }] }, orderBy: [{ effectiveFrom: 'desc' }, { publishedAt: 'desc' }], take: 500 });
+  const rows = await prisma.finRegRule.findMany({ where: { status: 'published', OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }] }, orderBy: [{ effectiveFrom: 'desc' }, { publishedAt: 'desc' }], take: 500, include: { source: { select: { lastCheckedAt: true, frequencyDays: true } } } });
   return rows.filter((row) => impactOn(row, business)).map((row) => ({ row, state: stateOf(row, today), impact: impactOn(row, business) }));
 }
 

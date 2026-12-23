@@ -44,7 +44,7 @@ export async function assertCohortPlace(prisma, cohort, space) {
   const state = await cohortPlaces(prisma, cohort.id);
   if (!state || state.taken < state.places) return;
   // Places given but not yet paid (or no longer in force): refused, but no quota was reached.
-  const members = state.places > 0 ? await prisma.finPartnerSpaceMember.findMany({ where: { spaceId: space.id }, select: { userId: true } }) : [];
+  const members = state.places > 0 ? await prisma.finPartnerSpaceMember.findMany({ where: { spaceId: space.id, role: { not: 'trainer' } }, select: { userId: true } }) : [];
   for (const { userId } of members) {
     // One notice per cohort and level of places: buying more makes a new quota a new fact.
     await createNotification(prisma, userId, { type: 'seats_quota', params: { institution: space.name, cohort: cohort.name, places: state.places }, link: '/partenaire', referenceId: `${cohort.id}:${state.places}` });

@@ -64,16 +64,44 @@ export function stockOf(voyage) {
   };
 }
 
-/** GP02-F008: the closing keeps the unsold and the follow-up; it deletes nothing. */
+/** GP02-F005: the customs pieces of a trip; delivered goods without them stay waiting, the missing ones named. */
+export const CUSTOMS_PIECES = ['invoiceRef', 'paymentRef', 'declarationRef'];
+export function customsOf(voyage) {
+  const c = voyage.customs ?? {};
+  const manquants = CUSTOMS_PIECES.filter((k) => !known(c[k]));
+  return { complet: manquants.length === 0, manquants, liberation: known(voyage.releaseProof) ? 'prouvee' : 'en_attente' };
+}
+
+/**
+ * GP02-F007 (case: 70 sold at 1 000, unit cost 700 → margin 21 000): the margin of a lot. The landed cost is spread over
+ * the units of the trip and only the units sold carry it (the unsold keep theirs); the trip's fees are in that landed cost,
+ * so « other fees » are only those not already in it — never counted twice. Without net sales or a unit cost: not computed.
+ */
+export function lotMargin(voyage) {
+  const unit = voyageBudget(voyage.budget).parUnite;
+  const sold = voyage.units?.sold ?? 0;
+  const s = voyage.sales ?? {};
+  const prevision = unit !== null && Number.isInteger(s.plannedUnitPrice) && Number.isInteger(voyage.budget?.units) ? (s.plannedUnitPrice - unit) * voyage.budget.units : null;
+  if (unit === null || !Number.isInteger(s.revenueNet)) return { realise: null, taux: null, coutVendu: null, prevision, manquant: unit === null ? 'coutUnitaire' : 'chiffreAffairesNet' };
+  const coutVendu = unit * sold;
+  const realise = s.revenueNet - coutVendu - (s.otherFees ?? 0);
+  return { realise, taux: s.revenueNet === 0 ? null : Math.round((realise / s.revenueNet) * 10_000) / 10_000, coutVendu, prevision, manquant: null };
+}
+
+/** GP02-F008: the closing keeps the unsold, the missing pieces and what is still to collect; it deletes nothing. */
 export function closingOf(voyage) {
   const stock = stockOf(voyage);
   const unsold = stock.restantes ?? 0;
-  return { cloture: known(voyage.closedAt), invendus: unsold, suiviProlonge: unsold > 0, preuveLiberation: known(voyage.releaseProof) };
+  const s = voyage.sales ?? {};
+  const aEncaisser = Number.isInteger(s.revenueNet) ? Math.max(0, s.revenueNet - (s.collected ?? 0)) : null;
+  const pieces = customsOf(voyage).manquants;
+  const ouvertes = [...(unsold > 0 ? ['invendus'] : []), ...(pieces.length ? ['piecesDouane'] : []), ...(aEncaisser ? ['encaissement'] : [])];
+  return { cloture: known(voyage.closedAt), invendus: unsold, aEncaisser, piecesManquantes: pieces, obligationsOuvertes: ouvertes, suiviProlonge: ouvertes.length > 0, preuveLiberation: known(voyage.releaseProof) };
 }
 
 export function microView(micro, now = new Date()) {
   const m = micro ?? {};
-  const voyages = (m.voyages ?? []).map((v) => ({ id: v.id, label: v.label ?? null, destination: v.destination ?? null, period: v.period ?? null, produits: productsCheck(v.products), budget: voyageBudget(v.budget), stock: stockOf(v), cloture: closingOf(v) }));
+  const voyages = (m.voyages ?? []).map((v) => ({ id: v.id, label: v.label ?? null, destination: v.destination ?? null, period: v.period ?? null, produits: productsCheck(v.products), budget: voyageBudget(v.budget), stock: stockOf(v), douane: customsOf(v), marge: lotMargin(v), cloture: closingOf(v) }));
   return { eligibilite: microEligibility(m, now), limites: limitCheck(m.voyages, m.limit), voyages };
 }
 

@@ -1,3 +1,5 @@
+import { DataStateLine } from './FreshnessMeasures.jsx';
+import { StockTurnLine } from './ProductionSteer.jsx';
 import { marginDetail } from '../../lib/marginDetail.js';
 import { AeActivity } from './AeActivity.jsx';
 import { StatusHistory } from './StatusHistory.jsx';
@@ -20,7 +22,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import AdultOnly from '../../components/fincludia/AdultOnly.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import { Measure } from './SalesMeasures.jsx';
-import ProgressionMeasures from './ProgressionMeasures.jsx';
+import ProgressionMeasures, { DisciplineLine } from './ProgressionMeasures.jsx';
 import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
 import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 import { CreateOrganisation, IdentitySection, LinkedAccountSection, ProAccountSection, JournalSection, MembersSection, OrganisationBar } from './Organisation.jsx';
@@ -65,6 +67,8 @@ import { DebtSection } from './Debts.jsx';
 import { RiskMapSection } from './RiskMap.jsx';
 import { RatiosSection } from './Ratios.jsx';
 import { ActionPlanSection } from './ActionPlan.jsx';
+import { StartupIndicatorsSection } from './StartupIndicators.jsx';
+import { LabelRequestsSection } from './LabelRequests.jsx';
 import { FinancingNeedSection } from './FinancingNeed.jsx';
 import { TransitionSection } from './Transition.jsx';
 import { BusinessModelSection, CapTableSection, ValuePropositionSection } from './StartupModel.jsx';
@@ -297,6 +301,7 @@ function BusinessSpace({ space }) {
           )}
           {/* ECR-0073 (2026-12-07): the cash register, at the top of the Micro-entreprise's home. */}
           {current === 'home' && can('cashbook.read') && <CashSection business={entreprise} can={can} run={run} />}
+          {current === 'home' && can('ledger.read') && <DataStateLine />}
           {/* R56-14 (ECR-0052, ECR-0264): the cockpit of the startup, the steering board of the ERP publics. */}
           {current === 'home' && ['PUB-03', 'PUB-04'].includes(entreprise.publicKey) && can('finance.read') && (
             <StartupCockpit currency={entreprise.currency} can={can} run={run} onOpen={(key) => tabs.includes(key) && setTab(key)} />
@@ -380,6 +385,9 @@ function BusinessSpace({ space }) {
                     {/* R61-4 (MES-0064; CAL-0099): payments received on invoices, refunds on credit notes deducted. */}
                     {tabs.includes('sales') && (
                       <ul className="customers-figures">
+                        {/* R60-45 (MES-0161, 0232, 0272; CAL-0080): the net turnover of the period, credit notes deducted; and what remains due (MES-0233, CAL-0086). */}
+                        <Measure id="caNet" label={t('salesMeasures.labels.caNet')} answer={dashboard.data?.mesuresVentes?.caNet} />
+                        <Measure id="creancesOuvertes" label={t('salesMeasures.labels.creancesOuvertes')} answer={dashboard.data?.mesuresVentes?.creancesOuvertes} />
                         <Measure id="encaissements" label={t('salesMeasures.labels.encaissements')} answer={dashboard.data?.mesuresVentes?.encaissements} />
                       </ul>
                     )}
@@ -446,10 +454,11 @@ function BusinessSpace({ space }) {
           {current === 'funding' && (
             <>
               {/* test.txt E5 (2026-12-22): the diagnosis of the financial need (startups, PME and, R60-23, the liberal professions: ECR-0200). */}
-              {['PUB-01', 'PUB-03', 'PUB-04', 'PUB-06'].includes(entreprise.publicKey) && can('financingneed.read') && <FinancingNeedSection currency={entreprise.currency} />}
+              {['PUB-01', 'PUB-03', 'PUB-04', 'PUB-05', 'PUB-06'].includes(entreprise.publicKey) && can('financingneed.read') && <FinancingNeedSection currency={entreprise.currency} />}
               <PartnersSection business={entreprise} can={can} run={run} />
               {/* Lot F bis: the financial passport (FAC-010) and the receivables to finance (FAC-011). */}
               {can('finance.read') && <PassportSection can={can} run={run} />}
+              {can('finance.read') && entreprise.publicKey === 'PUB-02' && <DisciplineLine measures={dashboard.data?.mesuresProgression} />}
               {/* R42: the receivables to finance and crowdfunding, for the publics that have them. */}
               {can('factoring.read') && <ReceivablesFinancingSection business={entreprise} can={can} run={run} />}
               {can('crowdfunding.read') && <CampaignsSection business={entreprise} can={can} run={run} />}
@@ -503,6 +512,7 @@ function BusinessSpace({ space }) {
           {current === 'watch' && <WatchSection onOpenCompany={can('org.update') ? () => setTab('company') : null} />}
 
           {current === 'stock' && <StockSection currency={entreprise.currency} canWrite={can('stock.write')} showValues={readsFinance} run={run} />}
+          {current === 'stock' && entreprise.publicKey === 'PUB-07' && can('production.read') && readsFinance && <StockTurnLine />}
           {/* Lot Q (2026-12-06, public_cible 05/06/07): the purchasing chain. */}
           {current === 'purchasing' && <ErpTab currency={entreprise.currency} can={can} showValues={readsFinance} run={run} />}
           {/* Lot Q, 2nd part (2026-12-06, public_cible 04/06/07): cost centres. */}
@@ -516,6 +526,8 @@ function BusinessSpace({ space }) {
             <>
               {/* test.txt E6 (2026-12-22): the plan of actions. */}
               {can('actions.read') && <ActionPlanSection can={can} run={run} onOpen={(key) => tabs.includes(key) && setTab(key)} />}
+              {entreprise.publicKey === 'PUB-03' && can('finance.read') && <StartupIndicatorsSection can={can} run={run} />}
+              {entreprise.publicKey === 'PUB-03' && can('org.read') && <LabelRequestsSection can={can} run={run} />}
               <StatementsShortcut can={can} tabs={tabs} home={spaceByKey(space).home} />
               <CashPlanSection currency={entreprise.currency} canWrite={can('cash.write')} run={run} industrial={entreprise.publicKey === 'PUB-07'} />
               {/* ECR-0084 / ECR-0122 (2026-12-07): the working capital. */}
@@ -550,7 +562,8 @@ function BusinessSpace({ space }) {
           {/* R56-13: ECR-0016, ECR-0189, ECR-0322, ECR-0349. */}
           {current === 'reports' && entreprise.publicKey !== 'PUB-02' && can('finance.read') && <TrendsSection currency={entreprise.currency} />}
           {/* R57-1 (ECR-0026, ECR-0197): the profitability of each service of a liberal profession. */}
-          {current === 'reports' && entreprise.publicKey === 'PUB-01' && can('reports.read') && <ProfitabilitySection currency={entreprise.currency} can={can} run={run} />}
+          {/* R60-46 (MES-0305, 0321): « Rentabilité » for the liberal profession and, at the user's request (23/12), the micro-enterprise. */}
+          {current === 'reports' && ['PUB-01', 'PUB-05'].includes(entreprise.publicKey) && can('reports.read') && <ProfitabilitySection currency={entreprise.currency} can={can} run={run} />}
           {current === 'reports' && entreprise.publicKey !== 'PUB-02' && <ExportCenterSection business={entreprise} />}
           {/* test.txt C4 (2026-12-16): the official statements also from the reports, not only Comptabilité → États officiels. */}
           {current === 'reports' && can('ledger.read') && (

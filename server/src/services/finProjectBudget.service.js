@@ -2,7 +2,14 @@ import { HttpError } from '../utils/httpError.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { accessTo, need } from './finDiaspora.service.js';
 import { projectView } from './finDiasporaView.service.js';
-import { basesOf, changedLines, frozenLines, measureRegistry, planProblem, planView, reconcile } from '../utils/projectBudgetRules.js';
+import { basesOf, changedLines, flowReconciliation, frozenLines, linkProblem, measureRegistry, planProblem, planView, reconcile } from '../utils/projectBudgetRules.js';
+
+// SOC-F031: the real payments of the organisation the owner's flows name.
+async function paymentsOf(prisma, ctx, flows) {
+  const ids = [...new Set((flows ?? []).map((f) => f.paymentId).filter(Boolean))];
+  if (ids.length === 0) return [];
+  return prisma.finBusinessPayment.findMany({ where: { id: { in: ids }, businessId: ctx.business.id, deletedAt: null }, select: { id: true, value: true, currency: true, receivedAt: true } });
+}
 
 /**
  * test.txt V2-M and V2-N (2026-12-23): the budget plan of a project and its register of measures. The plan is a JSON
@@ -31,7 +38,11 @@ export async function budgetView(prisma, ctx, projectId) {
   });
   // The plan compared with the reference budget: a plan that does not add up to it is shown, never silently corrected.
   const gap = plan.total === null ? null : Math.round((plan.total - bases.reference) * 100) / 100;
-  return { devise: project.currency, version: project.version, approuve: Boolean(project.budgetApprovedAt), plan, bases, ecartPlanReference: gap };
+  const flows = project.budgetPlan?.flows ?? [];
+  // The recent real payments a flow can be matched with (newest first).
+  const recent = await prisma.finBusinessPayment.findMany({ where: { businessId: ctx.business.id, deletedAt: null }, orderBy: { receivedAt: 'desc' }, take: 200, select: { id: true, value: true, currency: true, receivedAt: true, document: { select: { number: true, kind: true } } } });
+  const paiements = recent.map((p) => ({ id: p.id, montant: p.value, devise: p.currency, le: p.receivedAt, piece: p.document?.number ?? null, sens: p.document?.kind ?? null }));
+  return { devise: project.currency, version: project.version, approuve: Boolean(project.budgetApprovedAt), plan, bases, ecartPlanReference: gap, rapprochementFlux: flowReconciliation(flows, await paymentsOf(prisma, ctx, flows)), paiements };
 }
 
 export async function saveBudgetPlan(prisma, ctx, projectId, body, ifMatch) {
@@ -41,6 +52,8 @@ export async function saveBudgetPlan(prisma, ctx, projectId, body, ifMatch) {
   if (over(project)) throw new HttpError(422, 'The project is over', { reason: 'projectOver' });
   const problem = planProblem(body);
   if (problem) throw new HttpError(422, 'The budget plan is not consistent', problem);
+  const linked = linkProblem(body.flows, await paymentsOf(prisma, ctx, body.flows));
+  if (linked) throw new HttpError(422, 'A flow names a payment that cannot be its own', linked);
   for (const l of body.lines) {
     if (l.currency !== project.currency && !(l.rate && l.rateDate && l.rateSource)) {
       throw new HttpError(422, 'An amount in another currency needs its dated and sourced rate', { reason: 'rateRequired', path: ['lines', l.id] });

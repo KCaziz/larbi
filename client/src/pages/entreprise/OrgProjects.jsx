@@ -23,6 +23,13 @@ import ProjectAlerts from './ProjectAlerts.jsx';
 import ProjectReviews from './ProjectReviews.jsx';
 import ProjectCapacity from './ProjectCapacity.jsx';
 import ProjectReport from './ProjectReport.jsx';
+import ProjectCash from './ProjectCash.jsx';
+import ProjectHse from './ProjectHse.jsx';
+import ProjectIndicators from './ProjectIndicators.jsx';
+import ProjectKpis from './ProjectKpis.jsx';
+import ProjectFollowOn from './ProjectFollowOn.jsx';
+import ProjectPurchases from './ProjectPurchases.jsx';
+import ProjectMandates from './ProjectMandates.jsx';
 import ProjectPortfolio from './ProjectPortfolio.jsx';
 import ProjectModelMigration from './ProjectModelMigration.jsx';
 import ProjectGantt from './ProjectGantt.jsx';
@@ -109,6 +116,8 @@ export function OrgProjects({ business, can, run: report }) {
           <ProjectLifecycle key={`cycle-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
           <ProjectCharter key={`fiche-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
           <ProjectWork key={`travail-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
+          <ProjectIndicators key={`indicateurs-${project.id}-${project.version}`} base={`/fin/entreprise/projets/${project.id}`} />
+          <ProjectKpis key={`kpi-${project.id}-${project.version}`} base={`/fin/entreprise/projets/${project.id}`} />
           <ProjectPlanning key={`planning-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
           <ProjectGp01 key={`gp01-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} currency={project.currency} />
           <ProjectTrade key={`echanges-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} currency={project.currency} />
@@ -117,6 +126,10 @@ export function OrgProjects({ business, can, run: report }) {
           <ProjectHypotheses key={`hypotheses-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
           <ProjectBudget key={`budget-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
           <ProjectAlerts key={`alerts-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ProjectCash key={`cash-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} />
+          <ProjectHse key={`hse-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ProjectFollowOn key={`suite-${project.id}-${project.version}`} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ProjectPurchases key={`achats-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} currency={project.currency} />
           <ProjectReviews key={`reviews-${project.id}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
           <ProjectGantt key={`gantt-${project.id}-${project.version}`} base={`/fin/entreprise/projets/${project.id}`} />
           <ProjectChanges key={`changes-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
@@ -124,6 +137,7 @@ export function OrgProjects({ business, can, run: report }) {
           <ProjectCapacity key={`capacity-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
           <ProjectModelMigration key={`migration-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
           <ProjectReport key={`report-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} />
+          <ProjectMandates key={`mandates-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} run={run} canManage={project.acces === 'manage'} />
           <ProjectPortfolio currency={business.currency} />
         </>
       )}

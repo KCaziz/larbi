@@ -15,10 +15,10 @@ after(() => t.close());
 
 const C = (n) => Math.round(n * 100);
 const NOW = new Date('2026-12-23');
-const run = (id, input) => {
+const run = (id, input, all = {}) => {
   const model = id.slice(0, 4);
   const section = SHEETS[model].find((s) => s.id === id);
-  return section.calc(input, NOW);
+  return section.calc(input, NOW, all);
 };
 
 describe('GP03, the innovative project', () => {
@@ -97,7 +97,11 @@ describe('GP06, the small business', () => {
 describe('GP07, the liberal profession', () => {
   test('30 h out of 40 is 75 %; 50 000 billed and 20 000 received leave 30 000; 60 000 over 15 h is 4 000 an hour', () => {
     assert.equal(run('GP07-F003', { billableHours: 30, availableHours: 40 }).valeur, 75);
-    assert.equal(run('GP07-F004', { invoiced: C(50_000), received: C(20_000) }).valeur, C(30_000));
+    assert.equal(run('GP07-F004', { invoiced: C(50_000), received: C(20_000) }, { 'GP07-F002': { signed: true } }).valeur, C(30_000));
+    // GP07-F002 (2026-12-23): invoicing before the signed letter, or an invoice linked to an unsigned letter, is flagged.
+    assert.equal(run('GP07-F004', { invoiced: C(50_000), received: 0 }, { 'GP07-F002': { signed: false } }).etat, 'bloque');
+    assert.equal(run('GP07-F002', { client: 'X', signed: false, invoiceRef: 'F-12' }).etat, 'bloque');
+    assert.equal(run('GP07-F002', { client: 'X', fees: C(10_000), signed: true, quoteRef: 'D-3', invoiceRef: 'F-12' }).etat, 'ok');
     assert.equal(run('GP07-F005', { netFees: C(60_000), hours: 15, costs: C(20_000) }).valeur, C(4_000));
     assert.equal(run('GP07-F005', { netFees: C(60_000), hours: 0 }).etat, 'non_calcule');
     assert.equal(run('GP07-F001', { approvalRequired: true }).etat, 'bloque');
@@ -188,5 +192,77 @@ describe('the project sheet through the API', () => {
     const unknownField = await call('PUT', `${base}/modele`, { data: { 'GP05-F002': { cash: 1, surprise: 2 } } }, { 'If-Match': String(after.version) });
     assert.equal(unknownField.body.error.details.reason, 'invalidField');
     assert.equal((await call('PUT', `${base}/modele`, { data: {} }, { 'If-Match': String(view.version) })).status, 412, 'a stale version is refused');
+  });
+});
+
+describe('2026-12-23 — the remaining checks of the models, with the workbook cases', () => {
+  test('GP03-F003: test v1 then produce v2 — a test on an unknown version is blocked, on v1 it is fine', () => {
+    const versions = [{ version: 'v1', ip: 'Dépôt INAPI' }, { version: 'v2', ip: 'Dépôt INAPI' }];
+    assert.equal(run('GP03-F003', versions, { 'GP03-F004': [{ testerId: 'T1', version: 'v1', result: 'ok' }] }).etat, 'ok');
+    assert.equal(run('GP03-F003', versions, { 'GP03-F004': [{ testerId: 'T1', version: 'v3', result: 'ok' }] }).etat, 'bloque');
+  });
+  test('GP04-F004: cash 600 000, burn 100 000 → 6 months, 13 weeks covered, 36 months need 3 000 000 more', () => {
+    const r = run('GP04-F004', { cash: C(600_000), burn: C(100_000) });
+    assert.equal(r.valeur, 6);
+    assert.match(r.note, /13 semaines : couvertes/);
+    assert.match(r.note, /36 mois : 3000000 DA à financer/);
+  });
+  test('GP04-F005: 3 pilots with one not accepted → 66.67 %; an accepted release without criteria is blocked', () => {
+    assert.equal(run('GP04-F005', [{ release: 'MVP 1', criteria: 'parcours complet', accepted: true, pilots: 3, pilotsAccepted: 2 }]).valeur, 66.67);
+    assert.equal(run('GP04-F005', [{ release: 'MVP 1', accepted: true, pilots: 3, pilotsAccepted: 2 }]).etat, 'bloque');
+    assert.equal(run('GP04-F005', [{ release: 'MVP 1', criteria: 'a', pilots: 1 }, { release: 'mvp 1', criteria: 'b', pilots: 1 }]).etat, 'a_verifier');
+  });
+  test('GP05-F001: two projects share 35 h for 50 h → 15 h to arbitrate; a loop of dependencies is blocked', () => {
+    const r = run('GP05-F001', [{ project: 'A', hours: 30, capacity: 35 }, { project: 'B', hours: 20, dependsOn: 'A' }]);
+    assert.equal(r.etat, 'a_verifier');
+    assert.equal(r.valeur, 15);
+    assert.equal(run('GP05-F001', [{ project: 'A', hours: 10, capacity: 35, dependsOn: 'B' }, { project: 'B', hours: 10, dependsOn: 'A' }]).etat, 'bloque');
+  });
+  test('GP07-F006: client B attached to client A’s file is blocked', () => {
+    assert.equal(run('GP07-F006', [{ clientId: 'A', file: 'Bilan 2026', mandate: 'M1', visibility: 'privee' }, { clientId: 'B', file: 'bilan 2026', visibility: 'privee' }]).etat, 'bloque');
+    assert.equal(run('GP07-F006', [{ clientId: 'A', file: 'Bilan 2026', mandate: 'M1', visibility: 'equipe' }]).etat, 'ok');
+  });
+  test('GP08-F008: a suspended project with an open order keeps it; the essential payments come first', () => {
+    assert.equal(run('GP08-F008', { suspended: true, openOrders: 1 }).etat, 'a_verifier');
+    assert.equal(run('GP08-F008', { cash: C(100_000), essentialDue: C(150_000) }).etat, 'bloque');
+    const r = run('GP08-F008', { cash: C(200_000), essentialDue: C(150_000), otherDue: C(80_000) });
+    assert.equal(r.etat, 'a_verifier');
+    assert.equal(r.valeur, C(-30_000));
+  });
+  test('GP09-F007: a 2-day stop with the test not validated is blocked; the calendar window counts the days', () => {
+    assert.equal(run('GP09-F007', { from: '2026-12-28', to: '2026-12-29', days: 2, testValidated: false }).etat, 'bloque');
+    assert.equal(run('GP09-F007', { from: '2026-12-28', to: '2026-12-29', days: 2, testValidated: true }).valeur, 2);
+    assert.equal(run('GP09-F007', { from: '2026-12-28', to: '2026-12-30', days: 2, testValidated: true }).etat, 'a_verifier');
+  });
+  test('GP10-F006: a dividend approved without bank proof is flagged; with it but without its convention and tax proof too', () => {
+    assert.equal(run('GP10-F006', [{ nature: 'dividende', amount: C(1_000_000), approved: true, bankProof: false }]).etat, 'a_verifier');
+    assert.match(run('GP10-F006', [{ nature: 'dividende', amount: C(1_000_000), approved: true, bankProof: true }]).note, /convention/);
+    assert.equal(run('GP10-F006', [{ nature: 'dividende', amount: C(1_000_000), approved: true, bankProof: true, taxProof: true, convention: 'AG 2026' }]).etat, 'ok');
+  });
+});
+
+describe('2026-12-23 — the model checks read what the application already holds', () => {
+  test('GP05-F006: the payroll typed is compared with the bulletins of the month', () => {
+    const r = { period: '2026-11', payroll: C(300_000), rd: C(200_000), support: C(50_000) };
+    assert.equal(run('GP05-F006', r, { _ctx: { payroll: { period: '2026-11', status: 'validated', total: C(300_000) } } }).etat, 'ok');
+    assert.equal(run('GP05-F006', r, { _ctx: { payroll: { period: '2026-11', status: 'validated', total: C(320_000) } } }).valeur, C(20_000));
+    assert.equal(run('GP05-F006', r, { _ctx: { payroll: { period: '2026-11', status: null, total: null } } }).etat, 'a_verifier');
+    assert.equal(run('GP05-F006', r, { _ctx: { payroll: { period: '2026-11', status: 'draft', total: C(300_000) } } }).etat, 'a_verifier');
+  });
+  test('GP07-F007: a confirmed regime with no obligation tied is flagged', () => {
+    assert.equal(run('GP07-F007', { regime: 'IFU', confirmed: true }, { _ctx: { obligations: 0 } }).etat, 'a_verifier');
+    assert.equal(run('GP07-F007', { regime: 'IFU', confirmed: true }, { _ctx: { obligations: 2 } }).valeur, 2);
+  });
+  test('GP08-F005: a share to an unknown lot or outside the official chart is flagged', () => {
+    const rows = [{ source: C(100_000), lot: 'Atelier', account: '615', share: 60 }, { lot: 'Bureau', account: '626', share: 40 }];
+    assert.equal(run('GP08-F005', rows, { _ctx: { lots: ['atelier', 'bureau'] } }).etat, 'ok');
+    assert.equal(run('GP08-F005', rows, { _ctx: { lots: ['atelier'] } }).etat, 'a_verifier');
+    assert.equal(run('GP08-F005', [{ source: C(100_000), lot: 'Atelier', account: '999', share: 60 }], { _ctx: { lots: ['atelier'] } }).etat, 'a_verifier');
+  });
+  test('GP10-F003 and F005: a flow said received or a piece said verified needs its record on the project', () => {
+    assert.equal(run('GP10-F003', [{ id: 'F1', nature: 'apport', amount: 10_000, rate: 150, received: true }], { _ctx: { fundings: { count: 0, total: 0, currency: 'DZD' } } }).etat, 'a_verifier');
+    assert.equal(run('GP10-F003', [{ id: 'F1', nature: 'apport', amount: 10_000, rate: 150, received: true }], { _ctx: { fundings: { count: 1, total: 1_500_000, currency: 'DZD' } } }).etat, 'ok');
+    assert.equal(run('GP10-F005', [{ piece: 'Statuts', critical: true, verified: true }], { _ctx: { pieces: [] } }).etat, 'a_verifier');
+    assert.equal(run('GP10-F005', [{ piece: 'Statuts', critical: true, verified: true }], { _ctx: { pieces: ['statuts'] } }).etat, 'ok');
   });
 });

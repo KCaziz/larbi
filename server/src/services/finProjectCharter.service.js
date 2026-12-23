@@ -48,6 +48,9 @@ function qualificationView(project) {
     inconnus: allUnknown(q),
     bloquants: unknownFor(q),
     datee: q?.updatedAt ?? null,
+    revision: q?.revision ?? null,
+    effetLe: q?.effectiveAt ?? null,
+    revisions: (q?.history ?? []).map((h) => ({ revision: h.revision, effetLe: h.effectiveAt, le: h.updatedAt, valeurs: h.values })),
     version: project.version,
   };
 }
@@ -85,9 +88,17 @@ export async function saveQualification(prisma, ctx, id, body, ifMatch) {
   need(access, 'contribute');
   checkVersion(project, ifMatch);
   if (FROZEN_FROM.has(project.phase)) throw new HttpError(422, 'The qualification is frozen with the baseline', { reason: 'baselineFrozen' });
-  const next = { ...(project.qualification ?? {}) };
+  const prev = project.qualification ?? {};
+  const next = { ...prev };
   for (const key of FIELDS) if (body[key] !== undefined) next[key] = body[key] === '' ? null : body[key];
-  next.updatedAt = new Date().toISOString();
+  const now = new Date();
+  // DATA-08: each save is a new revision of the profile with its effective date; the earlier ones are kept, never rewritten.
+  const { history: _h, revision: _r, ...prevValues } = prev;
+  next.history = prev.revision ? [...(prev.history ?? []), { revision: prev.revision, effectiveAt: prev.effectiveAt ?? null, updatedAt: prev.updatedAt ?? null, values: Object.fromEntries(FIELDS.map((f) => [f, prevValues[f] ?? null])) }].slice(-30) : [];
+  next.revision = (prev.revision ?? 0) + 1;
+  next.effectiveAt = body.effectiveAt ?? now.toISOString().slice(0, 10);
+  if (prev.effectiveAt && next.effectiveAt < prev.effectiveAt) throw new HttpError(422, 'A new revision does not take effect before the previous one', { reason: 'effectiveBeforePrevious' });
+  next.updatedAt = now.toISOString();
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.finBusinessProject.updateMany({ where: { id, version: project.version }, data: { qualification: next, version: { increment: 1 } } });
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });

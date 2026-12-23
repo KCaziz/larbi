@@ -136,6 +136,33 @@ export function microImportIfu(cost, now = new Date()) {
 }
 
 /**
+ * RGL-0134 (23/12): the cumulated limit of the micro-import, two trips a month. The trips of the organisation are its
+ * micro-import operations that are not cancelled, counted by the month of their planned date. A trip with no planned
+ * date is not counted and says so (« non daté »): its month is unknown, it is never assumed.
+ */
+export function microImportTrips(operations = []) {
+  const trips = operations.filter((op) => op.kind === 'micro_import' && op.status !== 'cancelled');
+  const byMonth = {};
+  for (const op of trips) {
+    if (!op.plannedAt) continue;
+    const month = new Date(op.plannedAt).toISOString().slice(0, 7);
+    (byMonth[month] ??= []).push(op);
+  }
+  const out = {};
+  for (const op of trips) {
+    if (!op.plannedAt) {
+      out[op.id] = { mois: null, rang: null, total: null, plafond: IFU_MICRO_IMPORT.tripsPerMonth, depasse: null, raison: 'nonDate' };
+      continue;
+    }
+    const month = new Date(op.plannedAt).toISOString().slice(0, 7);
+    const list = byMonth[month].slice().sort((a, b) => new Date(a.plannedAt) - new Date(b.plannedAt) || new Date(a.createdAt) - new Date(b.createdAt));
+    const rank = list.findIndex((o) => o.id === op.id) + 1;
+    out[op.id] = { mois: month, rang: rank, total: list.length, plafond: IFU_MICRO_IMPORT.tripsPerMonth, depasse: list.length > IFU_MICRO_IMPORT.tripsPerMonth, raison: null };
+  }
+  return out;
+}
+
+/**
  * ECR-0365: the effect of a change of the rates on the landed cost, the unit
  * cost and the unit margin. Stressed rate = rate × (1 + variation). Nothing is
  * created or changed (CNV-12).

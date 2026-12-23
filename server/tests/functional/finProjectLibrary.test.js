@@ -80,6 +80,10 @@ describe('the library of the models (V2-K)', () => {
     const saved = ok.body.projet.dossier;
     assert.equal(saved.templateVersion, full.templateVersion);
     assert.deepEqual(saved.strategies[0].factorIds, [s1.id]);
+    // GP-F04, SOC-F006: a later version of the library never overwrites the version the dossier was built from.
+    const later = await call('PUT', `/projets/${project.id}/dossier`, { ...full, templateVersion: '2099.01', strategies: saved.strategies });
+    assert.equal(later.status, 200, JSON.stringify(later.body?.error ?? ''));
+    assert.equal(later.body.projet.dossier.templateVersion, full.templateVersion, 'the original version is kept');
   });
 });
 

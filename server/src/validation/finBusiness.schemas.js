@@ -1,3 +1,4 @@
+import { STARTUP_STAGES } from '../constants/activityProfile.js';
 import { z } from 'zod';
 import { CHECKLIST_STATES, MAX_CHECKLIST_PUBLICS, REFERENTIEL_FORMS, REFERENTIEL_PUBLICS } from '../constants/finReferentiel.js';
 import { MAX_STORED_AMOUNT } from './finData.schemas.js';
@@ -466,6 +467,8 @@ export const operationCostSchema = z
     rateDate: dayDate.optional().nullable(),
     rateSource: optionalText(120),
     paidAt: isoDate.optional().nullable(),
+    // GP11-F002: « this freight / insurance is not already in the price of the Incoterm ».
+    confirmNotIncluded: z.boolean().optional(),
   })
   .strict();
 
@@ -619,6 +622,8 @@ export const projectDossierSchema = z
             // V2-K: the due date relative to T0 from the model's library (S4 = end of week 4, M2 = end of month 2), and the proof expected.
             dueRelative: z.string().regex(/^[SM]\d{1,3}$/).optional().nullable(),
             expectedProof: optionalText(200),
+            // SOC-F017 (2026-12-23): the earlier measures, one per month — kept by the server, never rewritten by the screen.
+            history: z.array(z.object({ period: z.string().regex(/^\d{4}-\d{2}$/), value: z.number().finite(), measuredAt: dossierDay, source: optionalText(200) }).strict()).max(60).optional(),
           })
           .strict()
           .superRefine((o, ctx) => {
@@ -646,18 +651,26 @@ export const projectDossierSchema = z
         calendar: z.object({ workDays: z.array(z.number().int().min(0).max(6)).min(1).max(7).refine((d) => new Set(d).size === d.length, { message: 'Each day once' }), holidays: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(60).default([]) }).strict().optional(),
         items: z
           .array(z.object({ id: dossierId, label: shortText(200), from: z.number().int().min(1).max(104), to: z.number().int().min(1).max(104), prereq: optionalText(200), owner: optionalText(200), status: z.enum(CHRONO_STATUSES), after: z.array(dossierId).max(10).default([]),
+            // DATA-21 (2026-12-23): the kind of each link, by predecessor; without it, end-to-start.
+            linkTypes: z.record(dossierId, z.enum(['fd', 'dd', 'ff'])).optional(),
             // V2-H: the revised window, the actual dates with their proof, and an official due date the planning never moves.
             revisedFrom: z.number().int().min(1).max(104).optional().nullable(), revisedTo: z.number().int().min(1).max(104).optional().nullable(),
-            actualStart: dossierDay, actualEnd: dossierDay, proofRef: optionalText(200), officialDue: dossierDay, officialSource: optionalText(200) })
+            actualStart: dossierDay, actualEnd: dossierDay, proofRef: optionalText(200), officialDue: dossierDay, officialSource: optionalText(200),
+            // GP01-F015 to F019 (2026-12-23): the proof the model expects; such an activity is done only with its proof.
+            expectedProof: optionalText(200) })
             .strict()
             .refine((item) => item.to >= item.from, { message: 'The end comes after the start' })
             .refine((item) => (item.revisedFrom ?? null) === null ? (item.revisedTo ?? null) === null : (item.revisedTo ?? null) !== null && item.revisedTo >= item.revisedFrom, { message: 'A revised window has both ends, the end after the start', path: ['revisedTo'] })
             .refine((item) => !item.actualEnd || (item.actualStart && item.actualEnd >= item.actualStart), { message: 'An actual end follows an actual start', path: ['actualEnd'] })
             .refine((item) => !item.actualEnd || (item.proofRef ?? '').trim().length > 0, { message: 'An actual end needs its proof', path: ['proofRef'] })
+            .refine((item) => item.status !== 'fait' || !(item.expectedProof ?? '').trim() || (item.proofRef ?? '').trim().length > 0, { message: 'This activity is done with the proof it expects', path: ['proofRef'] })
             .refine((item) => !item.officialDue || (item.officialSource ?? '').trim().length > 0, { message: 'An official due date names its source', path: ['officialSource'] }))
           .max(60)
           // GP-T14: the activities waited for exist, and never wait for themselves, even through others.
-          .refine((items) => chronoDependencyError(items) === null, { message: 'The dependencies form a cycle or name an unknown activity' }),
+          .refine((items) => chronoDependencyError(items) === null, { message: 'The dependencies form a cycle or name an unknown activity' })
+          // GP01-F015 to F019: the next step waits — an activity is not done while one it waits for is still open.
+          .refine((items) => items.every((i) => i.status !== 'fait' || (i.after ?? []).every((id) => { const p = items.find((x) => x.id === id)?.status; return i.linkTypes?.[id] === 'dd' ? p === 'en_cours' || p === 'fait' : p === 'fait'; })), { message: 'An activity is done only after the ones it waits for' })
+          .refine((items) => items.every((i) => Object.keys(i.linkTypes ?? {}).every((id) => (i.after ?? []).includes(id))), { message: 'A link kind names an activity this one waits for' }),
       })
       .strict(),
     // test.txt B2: a file started before has no steps yet.
@@ -1139,6 +1152,10 @@ export const campaignSchema = z
   })
   .strict();
 
+// Point 4 of the client: a step of the crowdfunding path.
+export const campaignJourneyStepSchema = z
+  .object({ statut: z.enum(['todo', 'in_progress', 'done']), pieceId: z.string().uuid().nullable().optional(), date: isoDate.nullable().optional(), note: z.string().trim().max(300).nullable().optional() })
+  .strict();
 export const updateCampaignSchema = z
   .object({
     name: shortText(160).optional(),
@@ -1341,7 +1358,7 @@ export const bankMatchSchema = z.object({ lineId: z.string().uuid().nullable() }
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const partnerSpaceSchema = z.object({ name: shortText(160), kind: z.enum(SPACE_KINDS), licences: z.number().int().min(0).max(1_000_000).optional(), anonymityThreshold: z.number().int().min(1).max(100).optional() }).strict();
 export const partnerSpaceUpdateSchema = z.object({ name: shortText(160).optional(), licences: z.number().int().min(0).max(1_000_000).optional(), anonymityThreshold: z.number().int().min(1).max(100).optional(), active: z.boolean().optional() }).strict();
-export const partnerSpaceMemberSchema = z.object({ email: z.string().trim().email().max(254), role: z.enum(['manager', 'controller', 'member', 'expert', 'auditor']).optional() }).strict();
+export const partnerSpaceMemberSchema = z.object({ email: z.string().trim().email().max(254), role: z.enum(['manager', 'controller', 'member', 'expert', 'auditor', 'trainer']).optional() }).strict();
 export const platformLinkSchema = z.object({ spaceId: z.string().uuid().nullable() }).strict();
 export const campaignReportSchema = z.object({ from: isoDay, to: isoDay }).strict();
 export const partnerAnswerSchema = z.object({ body: z.string().trim().min(1).max(3000), replyToId: z.string().uuid().optional().nullable(), vaultDocId: z.string().uuid().optional().nullable() }).strict();
@@ -1456,7 +1473,7 @@ export const ownQuizSchema = z
   .strict();
 export const ownPublishSchema = z.object({ publish: z.boolean() }).strict();
 export const sessionSchema = z
-  .object({ cohortId: z.string().uuid(), formationId: z.string().uuid().optional().nullable(), title: shortText(160), trainerName: shortText(160), startsAt: isoDate, endsAt: isoDate, location: optionalText(200) })
+  .object({ cohortId: z.string().uuid(), formationId: z.string().uuid().optional().nullable(), title: shortText(160), trainerName: shortText(160), trainerUserId: z.string().uuid().optional().nullable(), startsAt: isoDate, endsAt: isoDate, location: optionalText(200) })
   .strict();
 export const sessionStatusSchema = z.object({ status: z.enum(['planned', 'done', 'cancelled']) }).strict();
 export const attendanceSchema = z.object({ memberId: z.string().uuid(), present: z.boolean() }).strict();
@@ -1726,6 +1743,8 @@ export const carrierMilestoneSchema = z.object({ milestone: z.enum(['pickup', 'd
 export const carrierProofFieldsSchema = z.object({ note: z.string().trim().max(300).optional() }).strict();
 
 // R57-1: what one unit of a service costs directly and takes in time (ECR-0026, ECR-0197).
+// Point 14 of the client: attach a purchase line to a service, or detach it.
+export const purchaseLineServiceSchema = z.object({ serviceProfileId: z.string().uuid().nullable() }).strict();
 export const serviceProfileSchema = z
   .object({
     label: z.string().trim().min(1).max(200),
@@ -1777,6 +1796,8 @@ export const projectGp01MissionsSchema = z
             priceNet: z.number().int().min(0).max(1e12).nullable(),
             days: z.number().int().min(0).max(3650).nullable().optional(),
             hours: z.number().min(0).max(10_000).nullable(),
+            // GP01-F007: the hours really worked on the mission (the planned ones are `hours`).
+            hoursDone: z.number().min(0).max(10_000).nullable().optional(),
             conditions: z.string().trim().max(500).nullable().optional(),
             orderRef: z.string().trim().max(80).nullable().optional(),
             testBudget: z.number().int().min(0).max(1e12).nullable().optional(),
@@ -1811,6 +1832,8 @@ export const projectQualificationSchema = z
     financingAsked: maybe(z.number().int().min(0)),
     financingConfirmed: maybe(z.number().int().min(0)),
     deadline: maybe(z.coerce.date()),
+    // DATA-08 (2026-12-23): the date this answer of the qualification takes effect; today when left out.
+    effectiveAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   })
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
@@ -1851,9 +1874,12 @@ const taskFields = {
   effortHours: z.number().min(0).max(100000).optional().nullable(),
   proofRef: z.string().trim().max(200).optional().nullable(),
   links: z.array(linkSchema).max(30).optional(),
+  // GP-F09 (2026-12-23): the tasks this one waits for.
+  dependsOn: z.array(uuid).max(20).optional(),
 };
 export const projectTaskSchema = z.object({ ...taskFields, recurrenceKey: z.string().trim().min(1).max(120).optional() }).strict();
 export const projectTaskUpdateSchema = z.object({ ...Object.fromEntries(Object.entries(taskFields).map(([k, v]) => [k, v.optional()])), version: z.number().int().optional() }).strict().refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
+export const projectTaskOrderSchema = z.object({ ids: z.array(uuid).min(1).max(500) }).strict();
 export const projectTaskMoveSchema = z.object({ to: z.enum(['todo', 'doing', 'blocked', 'review', 'accepted', 'rejected']), note: z.string().trim().max(300).optional() }).strict();
 export const projectPieceSchema = z
   .object({
@@ -1929,12 +1955,33 @@ export const projectTradeFileSchema = z
                 releaseProof: tradeText,
                 units: z.object({ received: z.number().int().min(0).max(1e7).optional(), sold: z.number().int().min(0).max(1e7).optional(), returned: z.number().int().min(0).max(1e7).optional(), lost: z.number().int().min(0).max(1e7).optional() }).strict().optional(),
                 closedAt: z.string().date().nullable().optional(),
+                // GP02-F005 (2026-12-23): the customs pieces of the trip, by reference.
+                customs: z.object({ invoiceRef: tradeText, paymentRef: tradeText, declarationRef: tradeText }).strict().optional(),
+                // GP02-F007 / F008: the net sales of the lot, what was collected, the other costs given to it once, the planned unit price.
+                sales: z.object({ revenueNet: z.number().int().min(0).max(1e13).nullable().optional(), collected: z.number().int().min(0).max(1e13).nullable().optional(), otherFees: z.number().int().min(0).max(1e13).nullable().optional(), plannedUnitPrice: z.number().int().min(0).max(1e13).nullable().optional() }).strict().optional(),
               })
               .strict(),
           )
           .max(50)
           .optional(),
       })
+      .strict()
+      .optional(),
+    // GP11-F004, GP12-F002, F004 and F007 (2026-12-23).
+    transport: z
+      .object({ carrier: tradeText, insurance: tradeText, documents: tradeText, declarationRef: tradeText, duties: z.number().int().min(0).max(1e13).nullable().optional(), receivedAt: z.string().date().nullable().optional(), receptionProof: tradeText, serviceProof: tradeText, anomalies: tradeText })
+      .strict()
+      .optional(),
+    contract: z
+      .object({ client: tradeText, contractRef: tradeText, quantity: z.number().int().min(0).max(1e9).nullable().optional(), unitPrice: z.number().int().min(0).max(1e13).nullable().optional(), currency: z.string().regex(/^[A-Z]{3}$/).nullable().optional(), incoterm: tradeText, dueDate: z.string().date().nullable().optional(), paymentTerms: tradeText, insurance: tradeText, signedAt: z.string().date().nullable().optional() })
+      .strict()
+      .optional(),
+    delivery: z
+      .object({ plannedQty: z.number().int().min(0).max(1e9).nullable().optional(), deliveredQty: z.number().int().min(0).max(1e9).nullable().optional(), invoiceRef: tradeText, deliveredAt: z.string().date().nullable().optional(), receptionProof: tradeText })
+      .strict()
+      .optional(),
+    performance: z
+      .object(Object.fromEntries(['netRevenue', 'transport', 'insurance', 'fees', 'otherCosts', 'plannedMargin'].map((k) => [k, z.number().int().min(0).max(1e13).nullable().optional()]).concat([['fxGap', z.number().int().min(-1e13).max(1e13).nullable().optional()]])))
       .strict()
       .optional(),
     repatriation: z
@@ -1966,6 +2013,10 @@ export const projectBudgetPlanSchema = z
             rate: z.number().positive().max(1e9).optional().nullable(),
             rateDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable(),
             rateSource: z.string().trim().max(120).optional().nullable(),
+            // SOC-F028 (2026-12-23): direct or indirect cost, and its VAT, recoverable or not under the regime.
+            costType: z.enum(['direct', 'indirect']).optional().nullable(),
+            vat: z.number().min(0).max(1e13).optional().nullable(),
+            vatRecoverable: z.boolean().optional().nullable(),
           })
           .strict(),
       )
@@ -1986,6 +2037,8 @@ export const projectBudgetPlanSchema = z
             from: z.string().trim().max(80).optional().nullable(),
             to: z.string().trim().max(80).optional().nullable(),
             note: z.string().trim().max(300).optional().nullable(),
+            // SOC-F031, DATA-38 (2026-12-23): the real payment of the organisation this flow is, if recorded.
+            paymentId: z.string().uuid().optional().nullable(),
           })
           .strict(),
       )
@@ -2023,8 +2076,13 @@ export const projectReviewSchema = z
     impacts: z.object({ cost: z.string().trim().max(300).optional(), delay: z.string().trim().max(300).optional(), quality: z.string().trim().max(300).optional(), compliance: z.string().trim().max(300).optional() }).strict().optional(),
     actions: z.array(z.object({ label: z.string().trim().min(1).max(200), owner: z.string().trim().max(160).optional().nullable(), dueAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable() }).strict()).max(20).optional(),
     decidedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    // DATA-42: the change request the review decides on.
+    changeId: z.string().uuid().optional().nullable(),
   })
   .strict();
+
+/** SOC-F038 (2026-12-23): the follow-up of one action of a review: done with its proof, or open again. */
+export const projectReviewActionSchema = z.object({ done: z.boolean(), proof: z.string().trim().max(300).optional().nullable() }).strict();
 
 /** test.txt V2-S (2026-12-23): a change request; V2-T: an import of allocations and the reversal of one. */
 export const projectChangeSchema = z
@@ -2079,4 +2137,37 @@ export const portfolioSchema = z
 // test.txt V2-V (2026-12-23): moving a project to another model; `apply` false only previews.
 export const projectModelMigrationSchema = z
   .object({ to: z.string().min(1).max(10), apply: z.boolean().default(false), choices: z.record(z.string().max(40), z.string().max(60)).default({}) })
+  .strict();
+
+// QUESTIONS_AU_CLIENT points 10 to 13 (validated 2026-12-22).
+export const startupIndicatorsQuerySchema = z.object({ du: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), au: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }).strict();
+// GP03-F008, GP04-F007, GP06-F008, GP07-F008: the follow-on project.
+export const projectFollowOnSchema = z.object({ name: z.string().trim().min(2).max(160) }).strict();
+export const startupStageSchema = z.object({ stage: z.enum(STARTUP_STAGES).nullable() }).strict();
+export const contactProspectSchema = z.object({ prospect: z.boolean() }).strict();
+
+// QUESTIONS_AU_CLIENT points 7, 8 and 9 (validated 2026-12-22).
+export const projectHseItemSchema = z
+  .object({
+    kind: z.enum(['risque', 'inspection', 'non_conformite', 'autorisation']),
+    label: z.string().trim().min(1).max(200),
+    category: z.enum(['incendie', 'electrique', 'chimique', 'chute', 'mecanique', 'bruit', 'environnement', 'autre']).optional().nullable(),
+    measure: z.string().trim().max(1000).optional().nullable(),
+    heldAt: isoDay.optional().nullable(),
+    result: z.string().trim().max(500).optional().nullable(),
+    severity: z.enum(['mineur', 'majeur']).optional().nullable(),
+    correctiveAction: z.string().trim().max(1000).optional().nullable(),
+    expiresAt: isoDay.optional().nullable(),
+  })
+  .strict();
+export const projectHseCloseSchema = z.object({ correctiveAction: z.string().trim().min(1).max(1000).optional() }).strict();
+export const labelRequestSchema = z.object({ filedAt: isoDay, organism: z.string().trim().min(1).max(160), pieces: z.array(z.string().trim().min(1).max(160)).max(30).optional() }).strict();
+export const labelDecisionSchema = z
+  .object({ version: z.number().int().min(1), status: z.enum(['instruction', 'accordee', 'refusee']), decidedAt: isoDay.optional().nullable(), decisionNumber: z.string().trim().min(1).max(60).optional().nullable() })
+  .strict();
+/** DATA-48 (2026-12-23): the collaborators of the firm a project mandate is assigned to. */
+export const firmProjectAssigneesSchema = z.object({ userIds: z.array(z.string().uuid()).max(50) }).strict();
+
+export const projectMandateSchema = z
+  .object({ spaceId: z.string().uuid(), purpose: z.enum(['montage_financement', 'suivi_comptable', 'revue']), startsAt: isoDay, endsAt: isoDay, consent: z.literal(true) })
   .strict();

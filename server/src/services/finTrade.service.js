@@ -8,8 +8,9 @@ import {
 import { HttpError } from '../utils/httpError.js';
 import { journal, checkVersion } from './finOrganization.service.js';
 import { confirmedValue } from './regulatoryParams.service.js';
-import { convert, fxScenario, landedCost, operationView } from './finTradeView.service.js';
+import { convert, fxScenario, landedCost, microImportTrips, operationView } from './finTradeView.service.js';
 import { stockLots } from './finBusinessPilot.service.js';
+import { bankState, tradeModelOf } from './finProjectTrade.service.js';
 
 /**
  * Micro-import and international trade (P13-05, lot D, 2026-11-24): the
@@ -75,9 +76,13 @@ export async function listOperations(prisma, { business }) {
   const documents = await prisma.finBusinessDocument.findMany({
     where: { businessId: business.id, archivedAt: null, deletedAt: null, OR: [{ operationId: { in: ids } }, { docType: 'credit_note' }] },
   });
+  const trips = microImportTrips(operations);
   return operations.map((operation) => ({
     ...operation,
-    calcul: operationView({ operation, costs: operation.costs, pieces: operation.pieces, moves: [...entries, ...draws], documents, base: business.currency }),
+    calcul: {
+      ...operationView({ operation, costs: operation.costs, pieces: operation.pieces, moves: [...entries, ...draws], documents, base: business.currency }),
+      ...(trips[operation.id] ? { deplacementsDuMois: trips[operation.id] } : {}),
+    },
   }));
 }
 
@@ -154,6 +159,16 @@ export async function updateOperation(prisma, ctx, id, body, ifMatch) {
  * organisation's, its rate, the date of the rate and its source are required
  * (DEC-015) ; in the same currency, no rate.
  */
+/** GP11-F002: the reason a cost kind is already in the price of the import's Incoterm, or null. */
+export function includedByIncoterm(operation, kind) {
+  if (!['import', 'micro_import'].includes(operation.kind) || !operation.incoterm) return null;
+  const row = INCOTERMS.find((r) => r.code === operation.incoterm);
+  if (!row) return null;
+  if (kind === 'transport' && row.mainCarriage === 'seller') return 'freightInIncoterm';
+  if (kind === 'insurance' && row.insurance === 'seller') return 'insuranceInIncoterm';
+  return null;
+}
+
 export async function addOperationCost(prisma, ctx, id, body) {
   const { business } = ctx;
   const operation = await findOperation(prisma, business.id, id);
@@ -166,6 +181,20 @@ export async function addOperationCost(prisma, ctx, id, body) {
     throw new HttpError(422, 'A cost in another currency needs its dated and sourced rate', { reason: 'rateRequired', currency: body.currency });
   }
   if (!foreign && body.rate) throw new HttpError(422, 'No rate in the organisation currency', { reason: 'rateNotNeeded' });
+  // GP11-F002 (2026-12-23): « éviter frais doubles inclus Incoterm » — when the seller pays the main carriage (or the
+  // insurance) under the import's Incoterm, the price already holds it: the same cost again is refused unless stated
+  // not included (a separate leg, an extra).
+  const doubled = includedByIncoterm(operation, body.kind);
+  if (doubled && body.confirmNotIncluded !== true) throw new HttpError(422, 'The Incoterm already includes this cost in the price', { reason: doubled, incoterm: operation.incoterm });
+  // GP11-F003 / GP12-F003 (2026-12-23): « pas de règlement sans sa preuve » — a payment abroad (a cost paid in another currency)
+  // of an operation followed by an import or export project waits for the project's bank file (method, agency, tax proof).
+  if (foreign && body.paidAt && operation.projectId) {
+    const project = await prisma.finBusinessProject.findFirst({ where: { id: operation.projectId, businessId: business.id }, select: { dossier: true, tradeFile: true } });
+    if (project && ['GP11', 'GP12'].includes(tradeModelOf(project))) {
+      const bank = bankState(project.tradeFile ?? {});
+      if (!bank.complet) throw new HttpError(422, 'The bank file of the project is incomplete', { reason: 'bankFileIncomplete', missing: bank.manquants });
+    }
+  }
   return prisma.$transaction(async (tx) => {
     const cost = await tx.finBusinessOperationCost.create({
       data: {

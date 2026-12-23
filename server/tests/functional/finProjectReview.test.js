@@ -96,6 +96,22 @@ describe('the reviews of a project through the API', () => {
     assert.equal((await call('PUT', `${base}/alertes`, { thresholds: { reviewDays: 14 } }, { 'If-Match': await version() })).status, 200);
     assert.equal((await call('GET', `${base}/revues`)).body.rythme.jours, 14);
 
+    // SOC-F038: an action is followed up with its proof; it cannot be done without one, and can be opened again.
+    const firstId = first.body.id;
+    assert.equal((await call('PUT', `${base}/revues/${firstId}/actions/0`, { done: true })).body.error.details.reason, 'actionProofRequired');
+    assert.equal((await call('PUT', `${base}/revues/${firstId}/actions/5`, { done: true, proof: 'Bon de commande' })).status, 404);
+    const doneA = await call('PUT', `${base}/revues/${firstId}/actions/0`, { done: true, proof: 'Bon de commande n° 18' });
+    assert.equal(doneA.status, 200, JSON.stringify(doneA.body));
+    assert.deepEqual([doneA.body.actions[0].faite, doneA.body.actions[0].preuve, doneA.body.decision], [true, 'Bon de commande n° 18', 'continue'], 'the decision itself is unchanged');
+    assert.equal((await call('GET', `${base}/revues`)).body.synthese.actionsOuvertes.length, 0);
+    assert.equal((await call('PUT', `${base}/revues/${firstId}/actions/0`, { done: false })).body.actions[0].faite, false);
+    assert.equal((await call('GET', `${base}/revues`)).body.synthese.actionsOuvertes[0].index, 0);
+    const logged = (await call('GET', '/journal')).body.journal.filter((e) => e.action === 'project.review.action.done' || e.action === 'project.review.action.reopened');
+    assert.equal(logged.length, 2, 'both moves are journalled');
+
+    // DATA-42: a review can name a change request of the project, and only one of it.
+    assert.equal((await call('POST', `${base}/revues`, { kind: 'weekly', decision: 'continue', reason: 'Dans les temps', changeId: '00000000-0000-4000-8000-000000000000' }, { 'Idempotency-Key': 'rev-6' })).body.error.details.reason, 'changeUnknown');
+
     // A stranger sees nothing.
     const stranger = await t.adult();
     assert.notEqual((await t.request('GET', `/fin/entreprise${base}/revues`, { user: stranger, headers: as })).status, 200);

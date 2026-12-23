@@ -39,6 +39,18 @@ export default function ProjectTrade({ base, currency = 'DZD' }) {
       <input maxLength={300} value={file[name]?.[key] ?? ''} onChange={(e) => part(name, key, text(e.target.value))} {...extra} />
     </label>
   );
+  // GP11-F004, GP12-F002, F004, F007: a number typed in units (an amount in its currency is kept in cents).
+  const numField = (name, key, cents = false) => (
+    <label key={`${name}.${key}`}>
+      {fieldLabel(k(`field.${key}`))}
+      <input
+        type="number"
+        step={cents ? '0.01' : '1'}
+        value={file[name]?.[key] === null || file[name]?.[key] === undefined ? '' : cents ? file[name][key] / 100 : file[name][key]}
+        onChange={(e) => part(name, key, e.target.value === '' ? null : cents ? Math.round(Number(e.target.value) * 100) : Math.round(Number(e.target.value)))}
+      />
+    </label>
+  );
   const choice = (name, key, values) => (
     <label key={`${name}.${key}`}>
       {fieldLabel(k(`field.${key}`))}
@@ -92,6 +104,11 @@ export default function ProjectTrade({ base, currency = 'DZD' }) {
         {data.eligibilite.bloques.map((b) => ` · ${k(`blocked.${b}`)}`).join('')}
       </p>
       )}
+      {data.doublons && (data.doublons.contacts.length > 0 || data.doublons.projets.length > 0) && (
+        <p className="business-error" id="trade-prospect-duplicate">
+          {k('duplicate', { names: [...data.doublons.contacts.map((c) => c.nom), ...data.doublons.projets.map((p) => p.nom)].join(', ') })}
+        </p>
+      )}
       <form onSubmit={save} className="business-form">
         {isMicro ? (
           <ProjectMicro file={file} setFile={setFile} data={data} money={money} />
@@ -132,6 +149,27 @@ export default function ProjectTrade({ base, currency = 'DZD' }) {
               {field('clearance', 'proofRef')}
               {field('clearance', 'closedAt', { type: 'date' })}
             </div>
+            <h4>{k('transport')}</h4>
+            <p className="inv-muted" data-transport={data.acheminement.statut}>
+              {k(`transportState.${data.acheminement.statut}`)}
+              {data.acheminement.manquants?.length > 0 && ` — ${k('missing', { missing: data.acheminement.manquants.map((m) => k(`field.${m}`)).join(', ') })}`}
+            </p>
+            <div className="business-form-row">
+              {data.acheminement.mode === 'service' ? (
+                field('transport', 'serviceProof')
+              ) : (
+                <>
+                  {field('transport', 'carrier')}
+                  {field('transport', 'insurance')}
+                  {field('transport', 'documents')}
+                  {field('transport', 'declarationRef')}
+                  {numField('transport', 'duties', true)}
+                  {field('transport', 'receivedAt', { type: 'date' })}
+                  {field('transport', 'receptionProof')}
+                  {field('transport', 'anomalies')}
+                </>
+              )}
+            </div>
           </>
         ) : (
           <>
@@ -145,6 +183,54 @@ export default function ProjectTrade({ base, currency = 'DZD' }) {
               {field('repatriation', 'dueSource')}
               {field('repatriation', 'proofRef')}
             </div>
+            <h4>{k('contract')}</h4>
+            <p className="inv-muted" data-contract={data.contrat.statut}>
+              {k(`contractState.${data.contrat.statut}`)}
+              {data.contrat.manquants.length > 0 && ` — ${k('missing', { missing: data.contrat.manquants.map((m) => k(`field.${m}`)).join(', ') })}`}
+            </p>
+            <div className="business-form-row">
+              {field('contract', 'client')}
+              {field('contract', 'contractRef')}
+              {numField('contract', 'quantity')}
+              {numField('contract', 'unitPrice', true)}
+              {field('contract', 'currency', { maxLength: 3 })}
+              {field('contract', 'incoterm')}
+              {field('contract', 'dueDate', { type: 'date' })}
+              {field('contract', 'paymentTerms')}
+              {field('contract', 'insurance')}
+              {field('contract', 'signedAt', { type: 'date' })}
+            </div>
+            <h4>{k('delivery')}</h4>
+            <p className="inv-muted" data-delivery={data.livraison.taux ?? ''}>
+              {data.livraison.taux === null ? k('notCalculated') : k('deliveryRate', { rate: Math.round(data.livraison.taux * 1000) / 10, reached: data.livraison.objectifAtteint ? k('value.yes') : k('value.no') })}
+            </p>
+            <div className="business-form-row">
+              {numField('delivery', 'plannedQty')}
+              {numField('delivery', 'deliveredQty')}
+              {field('delivery', 'invoiceRef')}
+              {field('delivery', 'deliveredAt', { type: 'date' })}
+              {field('delivery', 'receptionProof')}
+            </div>
+            <h4>{k('performance')}</h4>
+            <p className="inv-muted">
+              {data.marge.marge === null
+                ? k('notCalculated')
+                : k('marginLine', { margin: money(data.marge.marge), rate: Math.round(data.marge.taux * 10000) / 100, costs: money(data.marge.couts), planned: money(data.marge.ecartPrevu), fx: money(data.marge.ecartChange) })}
+            </p>
+            <div className="business-form-row">
+              {['netRevenue', 'transport', 'insurance', 'fees', 'otherCosts', 'plannedMargin', 'fxGap'].map((key) => numField('performance', key, true))}
+            </div>
+            <h4>{k('closing')}</h4>
+            {data.creance && <p className="inv-muted">{k('receivable', { invoiced: money(data.creance.invoiced), paid: money(data.creance.paid), open: money(data.creance.open) })}</p>}
+            {data.cloture.suivis.length === 0 ? (
+              <p className="inv-muted">{k('closingClear')}</p>
+            ) : (
+              <ul>
+                {data.cloture.suivis.map((x) => (
+                  <li key={x.cle} className="business-document-warning">{k(`followUp.${x.cle}`, { amount: money(x.reste ?? null), part: x.part === null || x.part === undefined ? '' : Math.round(x.part * 1000) / 10 })}</li>
+                ))}
+              </ul>
+            )}
           </>
         )}
           </>
@@ -162,6 +248,19 @@ export default function ProjectTrade({ base, currency = 'DZD' }) {
           <li key={o.id} data-operation={o.id}>
             {o.reference} · {money(o.coutRendu)} · {o.dossierPret ? '✓' : `✗ ${k('piecesMissing', { count: o.piecesManquantes.length })}`}{' '}
             <Button type="button" variant="ghost" onClick={() => link(o.id, false)}>{k('unfollow')}</Button>
+            {Object.keys(o.ventilation ?? {}).length > 0 && (
+              <p className="inv-muted" data-split={o.id}>
+                {Object.entries(o.ventilation).map(([kind, v]) => `${k(`costKind.${kind}`)} ${money(v)}`).join(' · ')}
+                {o.tva !== null && o.tva !== undefined ? ` · ${k('vatDeductible', { amount: money(o.tva) })}` : ` · ${k('vatNone')}`}
+              </p>
+            )}
+            {(o.receptions ?? []).length > 0 && (
+              <ul className="inv-muted" data-receptions={o.id}>
+                {o.receptions.map((r) => (
+                  <li key={r.lot}>{k('lotReception', { lot: r.lot, received: r.recu, losses: r.pertes, net: r.net, out: r.sorti, left: r.reste })}</li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>

@@ -76,12 +76,39 @@ export function cleanModelFile(model, data) {
 }
 
 /** Every check of the model, from what is recorded. A section nobody filled answers « non calculé ». */
-export function modelChecks(model, data, now = new Date()) {
+export function modelChecks(model, data, now = new Date(), context = null) {
+  // `_ctx`: what the application already holds for this project (payroll, lots, fundings, pieces, obligations), never typed again.
+  const all = { ...(data ?? {}), ...(context ? { _ctx: context } : {}) };
   return SHEETS[model].map((section) => {
     const value = data?.[section.id];
     const input = section.list ? (Array.isArray(value) ? value : []) : (value ?? {});
-    return { id: section.id, ...section.calc(input, now) };
+    return { id: section.id, ...section.calc(input, now, all) };
   });
+}
+
+const lowerOf = (v) => String(v ?? '').trim().toLowerCase();
+
+/**
+ * 2026-12-23 (GP05-F006, GP07-F007, GP08-F005, GP10-F003, GP10-F005): the real data a check compares the sheet with —
+ * the payroll of the month, the project's lots, its received fundings, its validated pieces, its obligations.
+ */
+export async function modelContext(prisma, ctx, project, model, data) {
+  const c = {};
+  if (model === 'GP05') {
+    const period = data?.['GP05-F006']?.period;
+    if (/^\d{4}-\d{2}$/.test(period ?? '')) {
+      const run = await prisma.finPayrollRun.findFirst({ where: { businessId: ctx.business.id, period }, include: { slips: true } });
+      c.payroll = run ? { period, status: run.status, total: Math.round(run.slips.reduce((s, x) => s + (x.gross ?? 0) + (x.employerContrib ?? 0), 0)) } : { period, status: null, total: null };
+    }
+  }
+  if (model === 'GP08') c.lots = (await prisma.finProjectWorkPackage.findMany({ where: { projectId: project.id }, select: { title: true } })).map((x) => lowerOf(x.title));
+  if (model === 'GP10') {
+    const fundings = await prisma.finBusinessProjectFunding.findMany({ where: { projectId: project.id, status: 'received' }, select: { amount: true, currency: true } });
+    c.fundings = { count: fundings.length, total: fundings.filter((f) => f.currency === project.currency).reduce((s, f) => s + f.amount, 0), currency: project.currency };
+    c.pieces = (await prisma.finProjectPiece.findMany({ where: { projectId: project.id, state: { in: ['validated', 'acknowledged'] } }, select: { label: true } })).map((x) => lowerOf(x.label));
+  }
+  if (model === 'GP07') c.obligations = await prisma.finProjectObligation.count({ where: { projectId: project.id, state: { not: 'not_applicable' } } });
+  return c;
 }
 
 export async function modelView(prisma, ctx, projectId) {
@@ -91,7 +118,7 @@ export async function modelView(prisma, ctx, projectId) {
   // The screen asks every project: a project of another model has nothing to show here.
   if (!model) return { applicable: false };
   const data = project.modelFile ?? {};
-  return { applicable: true, modele: model, version: project.version, sections: describe(model), donnees: data, controles: modelChecks(model, data) };
+  return { applicable: true, modele: model, version: project.version, sections: describe(model), donnees: data, controles: modelChecks(model, data, new Date(), await modelContext(prisma, ctx, project, model, data)) };
 }
 
 export async function saveModelFile(prisma, ctx, projectId, body, ifMatch) {
@@ -106,6 +133,6 @@ export async function saveModelFile(prisma, ctx, projectId, body, ifMatch) {
     const { count } = await tx.finBusinessProject.updateMany({ where: { id: projectId, version: project.version }, data: { modelFile: data, version: { increment: 1 } } });
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.modelFile', objectType: 'project', objectId: projectId, details: { model, avant: project.modelFile ?? null, apres: data } });
-    return { donnees: data, controles: modelChecks(model, data) };
+    return { donnees: data, controles: modelChecks(model, data, new Date(), await modelContext(tx, ctx, project, model, data)) };
   });
 }

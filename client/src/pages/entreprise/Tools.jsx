@@ -92,6 +92,19 @@ function CopilotPanel({ business, onOpen }) {
       return t('business.tools.copilot.ratiosAnswer.list', { ratios: r.enAlerte.map((x) => t(`business.ratios.names.${x.id}`)).join(', ') });
     }
     // BOT-052: the proofs accepted so far; BOT-063 … 086: the menu of a module.
+    // QUESTIONS_AU_CLIENT points 10 to 13: the four steering indicators, « non calculé » when a figure is missing.
+    if (answer.steering) {
+      const st = answer.steering;
+      const none = t('business.startupIndicators.notComputed');
+      const pct = (x) => (x === null ? none : `${Math.round(x * 1000) / 10} %`);
+      return t('business.tools.copilot.steeringAnswer', {
+        stage: st.stadeLabel.stade ? t(`identity.profile.options.stage.${st.stadeLabel.stade}`) : none,
+        label: st.stadeLabel.label.actif ? t('business.startupIndicators.labelUntil', { date: st.stadeLabel.label.finLe }) : t('business.startupIndicators.noLabel'),
+        prospects: pct(st.prospectsConvertis.taux),
+        pilot: pct(st.progressionPilotage.taux),
+        velocity: st.velociteSprint.velocite ?? none,
+      });
+    }
     if (answer.mvp) return answer.mvp.hypotheses + answer.mvp.milestones === 0 ? t('business.tools.copilot.mvpEmpty') : t('business.tools.copilot.mvpAnswer', { ...answer.mvp });
     if (answer.module) return t('business.tools.copilot.moduleLead', { module: t(`business.tools.copilot.modules.${answer.module}`) });
     if (answer.go || answer.goMany) return t(`business.tools.copilot.leads.${answer.intent}`);
@@ -143,7 +156,7 @@ function CopilotPanel({ business, onOpen }) {
       </div>
       {error && <p className="form-error">{error}</p>}
       <div className="inv-filters">
-        {[...MORE_SUGGESTED, ...(['PUB-06', 'PUB-07'].includes(business.publicKey) ? ['ratiosDegrading'] : []), ...(['PUB-03', 'PUB-04'].includes(business.publicKey) ? ['mvp'] : [])].map((intent) => (
+        {[...MORE_SUGGESTED, ...(['PUB-06', 'PUB-07'].includes(business.publicKey) ? ['ratiosDegrading'] : []), ...(['PUB-03', 'PUB-04'].includes(business.publicKey) ? ['mvp'] : []), ...(business.publicKey === 'PUB-03' ? ['steering'] : [])].map((intent) => (
           <button key={intent} type="button" className="inv-filter" onClick={() => ask({ intent, question })}>
             {t(`business.tools.copilot.questions.${intent}`)}
           </button>
@@ -173,6 +186,104 @@ function CopilotPanel({ business, onOpen }) {
                 <li key={r.number}>
                   <span>{r.number}{r.label ? ` — ${r.label}` : ''} <span className="inv-muted">· {formatDate(i18n.language, r.dueAt)}</span></span>
                   <strong>{money(r.outstanding)}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+          {/* BOT-088, 107: what the export invoices still owe; BOT-089: the CAC; BOT-090: the effect of the rounds entered. */}
+          {answer.trade?.exportReceivables?.length > 0 && (
+            <ul className="trade-pieces" id="copilot-export-receivables">
+              {answer.trade.exportReceivables.map((r) => (
+                <li key={r.id}>
+                  <span>{r.number ?? '—'} <span className="inv-muted">· {t('business.tools.copilot.exportPaid', { paid: formatAmount(i18n.language, r.paid, r.currency), invoiced: formatAmount(i18n.language, r.invoiced, r.currency) })}{r.ageDays ? ` · ${t('business.tools.copilot.exportAge', { count: r.ageDays })}` : ''}</span></span>
+                  <strong>{formatAmount(i18n.language, r.open, r.currency)}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+          {answer.cac && (
+            <p className="inv-muted" id="copilot-cac">
+              {answer.cac.period
+                ? t('business.tools.copilot.cacAnswer', { period: answer.cac.period, cac: money(answer.cac.total) })
+                : t('business.tools.copilot.cacNone')}
+            </p>
+          )}
+          {/* BOT-050: the margin of each service of the period. */}
+          {answer.missions && answer.missions.rows.length === 0 && <p className="inv-muted">{t('business.tools.copilot.missionsNone')}</p>}
+          {answer.missions && answer.missions.rows.length > 0 && (
+            <ul className="trade-pieces" id="copilot-missions">
+              {answer.missions.rows.map((r) => (
+                <li key={r.label}>
+                  <span>
+                    {r.label} · {t('business.tools.copilot.missionRevenue', { amount: money(r.revenue) })}
+                  </span>
+                  <strong className={r.negative ? 'fin-figure-unknown' : undefined}>
+                    {r.margin === null
+                      ? `${t('fincludia.notComputed')} — ${t('business.tools.copilot.missionNoCost')}`
+                      : t('business.tools.copilot.missionMargin', { margin: money(r.margin), rate: r.marginRate === null ? '—' : formatRatio(i18n.language, r.marginRate) })}
+                    {r.marginPerHour !== null && ` · ${t('business.tools.copilot.missionPerHour', { amount: money(r.marginPerHour) })}`}
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          )}
+          {answer.rounds && answer.rounds.length === 0 && <p className="inv-muted">{t('business.tools.copilot.roundsNone')}</p>}
+          {answer.rounds && answer.rounds.length > 0 && (
+            <ul className="trade-pieces" id="copilot-rounds">
+              {answer.rounds.map((r) => (
+                <li key={r.id}>
+                  <span>{r.label}</span>
+                  <strong>{r.investorsShare === null || r.investorsShare === undefined ? t('fincludia.notComputed') : t('business.tools.copilot.roundShare', { share: Math.round(r.investorsShare * 1000) / 10 })}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+          {/* BOT-017: the invoices meeting the declared criteria; BOT-025: the financer files shared. */}
+          {answer.factoring && (
+            <p className="inv-muted" id="copilot-factoring">
+              {t('business.tools.copilot.factoring', { count: answer.factoring.eligible, amount: money(answer.factoring.amount?.resultat) })}
+            </p>
+          )}
+          {answer.shares && answer.shares.length === 0 && <p className="inv-muted">{t('business.tools.copilot.sharesNone')}</p>}
+          {answer.shares && answer.shares.length > 0 && (
+            <ul className="trade-pieces" id="copilot-shares">
+              {answer.shares.map((sh) => (
+                <li key={sh.id}>
+                  <span>{sh.space ?? '—'} <span className="inv-muted">· {formatDate(i18n.language, sh.sharedAt)}</span></span>
+                  <strong>{sh.active ? t('business.tools.copilot.shareUntil', { date: formatDate(i18n.language, sh.expiresAt), count: sh.openings }) : t('business.tools.copilot.shareEnded')}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+          {/* BOT-018: the bottleneck of the month; BOT-020: the orders to place, by date. */}
+          {'bottleneck' in answer && (
+            <p className="inv-muted" id="copilot-bottleneck">
+              {answer.bottleneck
+                ? t('business.tools.copilot.bottleneck', { name: answer.bottleneck.name, utilisation: answer.bottleneck.utilisation ?? t('fincludia.notComputed'), load: answer.bottleneck.load ?? t('fincludia.notComputed') })
+                : t('business.tools.copilot.bottleneckNone')}
+            </p>
+          )}
+          {answer.orders && answer.orders.length === 0 && <p className="inv-muted">{t('business.tools.copilot.ordersNone')}</p>}
+          {answer.orders && answer.orders.length > 0 && (
+            <ul className="trade-pieces" id="copilot-orders">
+              {answer.orders.map((o) => (
+                <li key={o.id}>
+                  <span>{o.name}</span>
+                  <strong>{t('business.tools.copilot.orderLine', { quantity: o.quantity, date: formatDate(i18n.language, o.date) })}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+          {/* BOT-087, 100, 101, 106: the open operations, their missing pieces and their landed cost per unit. */}
+          {answer.trade && answer.trade.operations.length === 0 && <p className="inv-muted">{t('business.tools.copilot.tradeNone')}</p>}
+          {answer.trade && answer.trade.operations.length > 0 && (
+            <ul className="trade-pieces" id="copilot-trade">
+              {answer.trade.operations.map((op) => (
+                <li key={op.id}>
+                  <span>
+                    {op.label} <span className="inv-muted">· {op.missing > 0 ? t('business.tools.copilot.tradeMissing', { count: op.missing, required: op.required }) : t('business.tools.copilot.tradeComplete')}</span>
+                  </span>
+                  <strong>{op.unitCost?.resultat === null || op.unitCost?.resultat === undefined ? t('fincludia.notComputed') : t('business.tools.copilot.tradeUnit', { total: money(op.landed?.resultat), cost: money(op.unitCost.resultat) })}</strong>
                 </li>
               ))}
             </ul>
@@ -266,6 +377,14 @@ function SearchPanel({ onOpen }) {
               <li key={`${row.type}-${row.id}`}>
                 <span>
                   <span className="inv-badge">{t(`business.tools.search.types.${row.type}`)}</span> <strong>{row.title}</strong>
+                  {/* MES-0146: the age of the official source of a rule found. */}
+                  {row.type === 'rule' && row.ageSource && (
+                    <small className="inv-muted">
+                      {' '}
+                      · {row.ageSource.resultat === null ? t('business.tools.search.sourceNeverChecked') : t('business.tools.search.sourceAge', { count: row.ageSource.resultat })}
+                      {row.ageSource.perimee ? ` · ${t('business.tools.search.sourceStale')}` : ''}
+                    </small>
+                  )}
                 </span>
                 <Button type="button" variant="ghost" onClick={() => onOpen(TAB_OF[row.type])}>
                   {t('business.tools.search.open')}

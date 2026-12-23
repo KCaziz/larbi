@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { formatAmount, formatRatio } from '../../lib/format.js';
+import { useApi } from '../../lib/useApi.js';
 
 // R61-4 (2026-12-22): freshness of an information (CAL-0078), age of a regulatory source (CAL-0244), administrative
 // progress of a file (CAL-0079) and bank gap (CAL-0111), as the server computes them. A date missing says so: never
@@ -46,4 +47,17 @@ export function BankGapText({ gap }) {
   if (!gap) return null;
   if (gap.resultat === null) return <>{t(`freshness.reasons.${gap.raison}`)}</>;
   return <>{gap.resultat === 0 ? t('freshness.noGap') : t('freshness.gap', { amount: formatAmount(i18n.language, gap.resultat, gap.unite) })}</>;
+}
+
+// R60-53 (MES-0062, ECR-0174): the state of the books on the treasury — age of the latest entry, gap of the latest
+// bank check — for those who read the ledger.
+export function DataStateLine() {
+  const { t } = useTranslation();
+  const state = useApi('/fin/entreprise/etat-donnees');
+  if (!state.data) return null;
+  return (
+    <p className="inv-muted inv-note" data-measure="etatDonnees">
+      {t('exportCenter.dataState')} <AgeText age={state.data.age} /> · {t('freshness.bankGapLabel')} <BankGapText gap={state.data.rapprochement} />
+    </p>
+  );
 }

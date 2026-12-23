@@ -3,6 +3,7 @@ import { computed } from './finance/contract.js';
 import { assertCohortPlace, cohortPlaces } from './finInstitutionSeats.service.js';
 import { journal } from './finOrganization.service.js';
 import { businessCashPlan, businessDashboard } from './finBusiness.service.js';
+import { coverageByMonth } from './finBusinessDebt.service.js';
 import { campaignView } from './finLotG.service.js';
 import { FUNDING_FAMILY, fundingPlan } from './finDiasporaView.service.js';
 
@@ -23,6 +24,9 @@ import { FUNDING_FAMILY, fundingPlan } from './finDiasporaView.service.js';
 // F2: 'audit' — the statutory auditors' space (services/finAudit.service.js).
 export const SPACE_KINDS = ['financer', 'institution', 'cip', 'accounting', 'audit'];
 export const MEMBER_ROLES = ['manager', 'controller', 'member', 'expert', 'auditor'];
+// QUESTIONS_AU_CLIENT point 2 (2026-12-23): a « trainer » belongs to an institution only. He runs his own sessions, marks the
+// attendance and reads his cohorts' anonymised results; everything else of the institution is closed to him.
+export const TRAINER_ROLE = 'trainer';
 const FINANCER_STATUSES = ['received', 'in_review', 'answered', 'closed'];
 const DAY = 86400000;
 
@@ -45,7 +49,7 @@ export async function adminAddMember(prisma, id, { email, role }) {
   if (!user) throw new HttpError(404, 'No account with this e-mail', { reason: 'accountNotFound' });
   // R23: a role only means something in an accounting firm (manager,
   // controller, member); adding the same person again changes it.
-  const chosen = ['accounting', 'audit'].includes(space.kind) && MEMBER_ROLES.includes(role) ? role : 'member';
+  const chosen = ['accounting', 'audit'].includes(space.kind) && MEMBER_ROLES.includes(role) ? role : space.kind === 'institution' && role === TRAINER_ROLE ? TRAINER_ROLE : 'member';
   const member = await prisma.finPartnerSpaceMember.upsert({ where: { spaceId_userId: { spaceId: id, userId: user.id } }, update: role ? { role: chosen } : {}, create: { spaceId: id, userId: user.id, role: chosen } });
   // F2: a statutory auditor works from the « cabinet » space, beside the accounting firms.
   if (space.kind === 'audit') {
@@ -69,10 +73,12 @@ export async function mySpaces(prisma, user) {
   return rows.map((r) => ({ id: r.space.id, name: r.space.name, kind: r.space.kind, role: r.role }));
 }
 
-export async function spaceOf(prisma, user, spaceId, kind) {
+/** `trainer: true`: the few actions a trainer may do (his sessions and their attendance). Anywhere else he is refused. */
+export async function spaceOf(prisma, user, spaceId, kind, { trainer = false } = {}) {
   const member = await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId, userId: user.id, space: { active: true } }, include: { space: true } });
   // 404, not 403: a space one is not a member of does not exist for them.
   if (!member || (kind && member.space.kind !== kind)) throw new HttpError(404, 'Space not found', { reason: 'spaceNotFound' });
+  if (member.role === TRAINER_ROLE && !trainer) throw new HttpError(403, 'A trainer has no access to this part of the institution', { reason: 'trainerNotAllowed' });
   // complement 3: a firm that requires two-factor sign-in stays closed to a member who has not turned it on.
   if (member.space.requireMfa && !user.mfaEnabledAt) throw new HttpError(403, 'This firm requires two-factor sign-in', { reason: 'mfaRequiredByFirm' });
   return member.space;
@@ -167,6 +173,12 @@ export async function financerFile(prisma, user, spaceId, requestId) {
   if (items.includes('profile')) shared.profile = { name: b.name, tradeName: b.tradeName, legalForm: b.legalForm, sector: b.sector, wilaya: b.wilaya, publicKey: b.publicKey, currency: b.currency };
   if (items.includes('dashboard') || items.includes('receivables')) shared.dashboard = await businessDashboard(prisma, ctx);
   if (items.includes('cashPlan')) shared.cashPlan = await businessCashPlan(prisma, ctx);
+  // Point 3 of the client: the loans and their instalments, and — with them — the coverage of each month by the cash plan.
+  if (items.includes('loans')) {
+    const loans = await prisma.finBusinessLoan.findMany({ where: { businessId: b.id, status: 'active' }, orderBy: { endAt: 'asc' } });
+    shared.loans = loans.map((l) => ({ kind: l.kind, lender: l.lender, label: l.label, outstanding: l.outstanding, installment: l.installment, frequency: l.frequency, endAt: l.endAt }));
+    shared.couverture = coverageByMonth({ plan: shared.cashPlan ?? null, loans });
+  }
   if (items.includes('documents')) {
     shared.documents = await prisma.finBusinessDocument.findMany({ where: { businessId: b.id, deletedAt: null, archivedAt: null, state: 'issued' }, select: { docType: true, kind: true, number: true, issuedAt: true, dueAt: true, amountExcl: true, taxAmount: true, currency: true }, orderBy: { issuedAt: 'desc' }, take: 100 });
   }
@@ -377,6 +389,8 @@ export async function institutionView(prisma, user, spaceId) {
     espace: { id: space.id, name: space.name, licences: space.licences, seuil: space.anonymityThreshold },
     licences: { disponibles: space.licences, activees: used, utilisation: computed('E050', space.licences ? used / space.licences : null, { inputs: { disponibles: space.licences, activees: used } }) },
     programmes: out,
+    // The trainers of the institution: the manager names one on each session.
+    formateurs: (await prisma.finPartnerSpaceMember.findMany({ where: { spaceId, role: TRAINER_ROLE }, include: { user: { select: { email: true, name: true } } }, orderBy: { createdAt: 'asc' } })).map((m) => ({ userId: m.userId, email: m.user.email, name: m.user.name })),
     // The platform's courses, and the institution's own (lot I bis).
     formations: await prisma.formation.findMany({ where: { status: 'published', OR: [{ ownerSpaceId: null }, { ownerSpaceId: spaceId }] }, select: { id: true, title: true, ownerSpaceId: true }, orderBy: { title: 'asc' } }),
   };

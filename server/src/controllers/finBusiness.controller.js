@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { simulateImportCash } from '../services/finImportCash.service.js';
 import * as work from '../services/finProjectWork.service.js';
 import * as smart from '../services/finProjectSmart.service.js';
@@ -12,6 +13,15 @@ import * as portfolio from '../services/finPortfolio.service.js';
 import * as modelMigration from '../services/finProjectModelMigration.service.js';
 import * as employerExt from '../services/finEmployerExtension.service.js';
 import * as projectReportSvc from '../services/finProjectReport.service.js';
+import * as startupInd from '../services/finStartupIndicators.service.js';
+import * as projectKpi from '../services/finProjectKpi.service.js';
+import * as followOn from '../services/finProjectFollowOn.service.js';
+import { projectPurchases } from '../services/finPurchasing.service.js';
+import { accessTo as projectAccess, need as projectNeed } from '../services/finDiaspora.service.js';
+import * as projectCash from '../services/finProjectCash.service.js';
+import * as projectHse from '../services/finProjectHse.service.js';
+import * as labelReq from '../services/finLabelRequest.service.js';
+import * as projectMandate from '../services/finProjectMandate.service.js';
 import * as reviews from '../services/finProjectReview.service.js';
 import * as gantt from '../services/finProjectGantt.service.js';
 import * as changes from '../services/finProjectChange.service.js';
@@ -31,7 +41,7 @@ import { managementIndicators } from '../services/finManagementIndicators.servic
 import { listIndicatorEntries, saveIndicatorEntry } from '../services/finIndicatorEntries.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
-import { discardTemp, ingestUpload, removeStored } from '../services/storage.service.js';
+import { discardTemp, ingestUpload, readStored, removeStored } from '../services/storage.service.js';
 import { INTERNATIONAL_SOLUTIONS, spaceOfPublic } from '../constants/userSpaces.js';
 import { solutionsOf } from '../services/userSpaces.service.js';
 import { officialRate } from '../services/finExchange.service.js';
@@ -61,6 +71,7 @@ import {
   moveCommitment,
   searchOffers,
   updateCampaign,
+  updateJourneyStep,
   updateEmployee,
   withdrawRequest,
 } from '../services/finLotG.service.js';
@@ -530,7 +541,9 @@ export async function getProjectObjectives(req, res) {
 }
 
 export async function getProjectGp01(req, res) {
-  res.json(await gp01.gp01View(prisma, await resolve(req, 'project.read'), req.params.id));
+  // GP01-F020: the year of the register the project reads (this year by default).
+  const year = /^\d{4}$/.test(String(req.query.annee ?? '')) ? Number(req.query.annee) : undefined;
+  res.json(await gp01.gp01View(prisma, await resolve(req, 'project.read'), req.params.id, new Date(), year));
 }
 
 export async function putProjectGp01Missions(req, res) {
@@ -772,6 +785,11 @@ export async function postCampaign(req, res) {
 
 export async function putCampaign(req, res) {
   res.json({ campagne: await updateCampaign(prisma, await resolve(req, 'crowdfunding.manage'), req.params.id, req.body, req.get('if-match')) });
+}
+
+// Point 4 of the client: one step of the crowdfunding path.
+export async function putCampaignJourneyStep(req, res) {
+  res.json({ parcours: await updateJourneyStep(prisma, await resolve(req, 'crowdfunding.manage'), req.params.id, req.params.step, req.body) });
 }
 
 export async function postCommitment(req, res) {
@@ -1358,6 +1376,10 @@ export async function postProjectReview(req, res) {
   res.status(201).json(await reviews.addReview(prisma, await resolve(req, 'project.read'), req.params.id, req.body));
 }
 
+export async function putProjectReviewAction(req, res) {
+  res.json(await reviews.setReviewAction(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.params.index, req.body));
+}
+
 export async function getProjectAlerts(req, res) {
   res.json(await alerts.alertsView(prisma, await resolve(req, 'project.read'), req.params.id));
 }
@@ -1394,4 +1416,121 @@ export async function getEmployerExtension(req, res) {
 
 export async function getProjectReport(req, res) {
   res.json(await projectReportSvc.projectReport(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function getStartupIndicators(req, res) {
+  res.json(await startupInd.startupIndicators(prisma, await resolve(req, 'finance.read'), req.query));
+}
+
+export async function putStartupStage(req, res) {
+  res.json(await startupInd.setStartupStage(prisma, await resolve(req, 'org.update'), req.body));
+}
+
+export async function putContactProspect(req, res) {
+  res.json(await startupInd.setProspect(prisma, await resolve(req, 'contacts.write'), req.params.id, req.body));
+}
+
+export async function getProjectCash(req, res) {
+  res.json(await projectCash.projectCashView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function getProjectHse(req, res) {
+  res.json(await projectHse.hseView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function postProjectHse(req, res) {
+  res.status(201).json(await projectHse.addHseItem(prisma, await resolve(req, 'project.read'), req.params.id, req.body));
+}
+
+export async function putProjectHseClose(req, res) {
+  res.json(await projectHse.closeHseItem(prisma, await resolve(req, 'project.read'), req.params.id, req.params.item, req.body));
+}
+
+export async function getLabel(req, res) {
+  res.json(await labelReq.labelView(prisma, await resolve(req, 'org.read')));
+}
+
+export async function postLabelRequest(req, res) {
+  res.status(201).json(await labelReq.fileLabelRequest(prisma, await resolve(req, 'org.update'), req.body));
+}
+
+export async function putLabelRequest(req, res) {
+  res.json(await labelReq.decideLabelRequest(prisma, await resolve(req, 'org.update'), req.params.id, req.body));
+}
+
+export async function getProjectMandates(req, res) {
+  res.json(await projectMandate.projectMandates(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function postProjectMandate(req, res) {
+  res.status(201).json(await projectMandate.grantProjectMandate(prisma, await resolve(req, 'project.read'), req.params.id, req.body));
+}
+
+export async function deleteProjectMandate(req, res) {
+  res.json(await projectMandate.revokeProjectMandate(prisma, await resolve(req, 'project.read'), req.params.id, req.params.mandate));
+}
+
+export async function putFirmProjectAssignees(req, res) {
+  res.json(await projectMandate.assignFirmProject(prisma, req.params.id, req.user.id, req.params.sub, req.body));
+}
+
+export async function getFirmProjects(req, res) {
+  res.json(await projectMandate.firmProjects(prisma, req.params.id, req.user.id));
+}
+
+export async function getFirmProject(req, res) {
+  res.json(await projectMandate.firmProject(prisma, req.params.id, req.user.id, req.params.sub));
+}
+
+// GP06-F002/F003, GP08-F003, GP09-F003: the real orders, receptions and invoices of the project.
+export async function getProjectPurchases(req, res) {
+  const ctx = await resolve(req, 'project.read');
+  projectNeed((await projectAccess(prisma, ctx, req.params.id)).access, 'read');
+  res.json(await projectPurchases(prisma, ctx, req.params.id));
+}
+
+export async function getProjectFollowOn(req, res) {
+  res.json(await followOn.followOnView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function postProjectFollowOn(req, res) {
+  res.status(201).json(await followOn.openFollowOn(prisma, await resolve(req, 'project.read'), req.params.id, req.body));
+}
+
+// GP02-F019 to GP12-F018: the dashboard of the project's model, on a period.
+export async function getProjectKpis(req, res) {
+  res.json(await projectKpi.projectKpis(prisma, await resolve(req, 'project.read'), req.params.id, { du: req.query.du ?? null, au: req.query.au ?? null }));
+}
+
+export async function getProjectIndicators(req, res) {
+  res.json(await startupInd.projectIndicators(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+// GP-F10 (2026-12-23): the file of a project piece version.
+export async function postProjectPieceFile(req, res) {
+  let ctx;
+  try {
+    ctx = await resolve(req, 'project.read');
+    if (!req.file) throw new HttpError(400, 'A file is required', { reason: 'fileRequired' });
+  } catch (err) {
+    await discardTemp(req.file);
+    throw err;
+  }
+  const stored = await ingestUpload(req.file, ['image', 'document']);
+  const sha256 = createHash('sha256').update(await readStored(stored.storageKey)).digest('hex');
+  try {
+    res.status(201).json({ piece: await work.attachPieceFile(prisma, ctx, req.params.id, req.params.sub, stored, sha256) });
+  } catch (err) {
+    await removeStored([stored.storageKey]);
+    throw err;
+  }
+}
+
+export async function getProjectPieceFile(req, res) {
+  sendStoredMedia(res, await work.pieceFile(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub));
+}
+
+// GP-F09 (2026-12-23): the board in a new order.
+export async function putProjectTaskOrder(req, res) {
+  res.status(200).json(await work.reorderTasks(prisma, await resolve(req, 'project.read'), req.params.id, req.body.ids));
 }

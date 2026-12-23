@@ -21,9 +21,11 @@ export default function ProjectReviews({ project, base, run }) {
   const { t, i18n } = useTranslation();
   const k = (key, options) => t(`business.projectReviews.${key}`, options);
   const view = useApi(`${base}/revues`);
+  const changes = useApi(`${base}/changements`);
   const data = view.data;
-  const empty = { kind: 'weekly', decision: 'continue', reason: '', evidence: '', decidedAt: today(), impacts: {}, actionLabel: '', actionOwner: '', actionDue: '' };
+  const empty = { kind: 'weekly', decision: 'continue', reason: '', evidence: '', decidedAt: today(), impacts: {}, actionLabel: '', actionOwner: '', actionDue: '', changeId: '' };
   const [form, setForm] = useState(empty);
+  const [proofs, setProofs] = useState({});
   const [key, setKey] = useState(newIdempotencyKey());
   const canWrite = project.acces === 'manage' || project.acces === 'contribute';
   const canManage = project.acces === 'manage';
@@ -39,6 +41,7 @@ export default function ProjectReviews({ project, base, run }) {
       reason: form.reason.trim(),
       decidedAt: form.decidedAt,
       ...(form.evidence.trim() ? { evidence: form.evidence.trim() } : {}),
+      ...(form.changeId ? { changeId: form.changeId } : {}),
       ...(Object.keys(impacts).length > 0 ? { impacts } : {}),
       ...(form.actionLabel.trim() ? { actions: [{ label: form.actionLabel.trim(), ...(form.actionOwner.trim() ? { owner: form.actionOwner.trim() } : {}), ...(form.actionDue ? { dueAt: form.actionDue } : {}) }] } : {}),
     };
@@ -49,6 +52,13 @@ export default function ProjectReviews({ project, base, run }) {
       view.reload();
     }
   };
+  // SOC-F038: mark an action carried out with its proof, or open it again.
+  const setAction = async (reviewId, index, done) => {
+    const proof = (proofs[`${reviewId}-${index}`] ?? '').trim();
+    const ok = await run(() => api.put(`${base}/revues/${reviewId}/actions/${index}`, done ? { done, proof } : { done }), done ? 'business.projectReviews.actionDone' : 'business.projectReviews.actionReopened');
+    if (ok) view.reload();
+  };
+  const changeList = changes.data?.changements ?? [];
   const rhythm = data.rythme;
   const s = data.synthese;
   return (
@@ -70,7 +80,7 @@ export default function ProjectReviews({ project, base, run }) {
       {s.actionsOuvertes.length > 0 && (
         <ul>
           {s.actionsOuvertes.map((a, i) => (
-            <li key={`${a.reviewId}-${i}`}>{k('openAction', { label: a.label, owner: a.owner ?? k('noOwner'), date: a.dueAt ? formatDate(i18n.language, a.dueAt) : k('noDate') })}</li>
+            <li key={`${a.reviewId}-${i}`} className={a.enRetard ? 'business-document-warning' : undefined} data-action-late={a.enRetard ? 'yes' : 'no'}>{k('openAction', { label: a.label, owner: a.owner ?? k('noOwner'), date: a.dueAt ? formatDate(i18n.language, a.dueAt) : k('noDate') })} {a.enRetard ? k('actionLate') : ''}</li>
           ))}
         </ul>
       )}
@@ -81,6 +91,19 @@ export default function ProjectReviews({ project, base, run }) {
           </p>
           <p>{r.motif}</p>
           {r.preuve && <p className="inv-muted">{k('field.evidence')} : {r.preuve}</p>}
+          {r.changement && <p className="inv-muted">{k('linkedChange', { number: changeList.find((c) => c.id === r.changement)?.numero ?? '?' })}</p>}
+          {r.actions.map((a) => (
+            <div key={a.index} className="business-form-row" data-review-action={`${r.id}-${a.index}`}>
+              <span>{a.faite ? k('actionDoneOn', { label: a.label, date: formatDate(i18n.language, a.faiteLe), proof: a.preuve }) : a.label}</span>
+              {canWrite && !a.faite && (
+                <>
+                  <input aria-label={k('actionProof')} placeholder={k('actionProof')} maxLength={300} value={proofs[`${r.id}-${a.index}`] ?? ''} onChange={(e) => setProofs((p) => ({ ...p, [`${r.id}-${a.index}`]: e.target.value }))} />
+                  <Button type="button" variant="secondary" disabled={!(proofs[`${r.id}-${a.index}`] ?? '').trim()} onClick={() => setAction(r.id, a.index, true)}>{k('markDone')}</Button>
+                </>
+              )}
+              {canWrite && a.faite && <Button type="button" variant="secondary" onClick={() => setAction(r.id, a.index, false)}>{k('reopen')}</Button>}
+            </div>
+          ))}
           {IMPACTS.filter((x) => r.impacts?.[x]).map((x) => (
             <p key={x} className="inv-muted">{k(`impact.${x}`)} : {r.impacts[x]}</p>
           ))}
@@ -103,6 +126,15 @@ export default function ProjectReviews({ project, base, run }) {
               </select>
             </label>
             <label>{fieldLabel(k('field.date'))}<input required type="date" value={form.decidedAt} max={today()} onChange={(e) => setForm((f) => ({ ...f, decidedAt: e.target.value }))} /></label>
+            {changeList.length > 0 && (
+              <label>
+                {fieldLabel(`${k('field.change')} (${k('optional')})`)}
+                <select value={form.changeId} onChange={(e) => setForm((f) => ({ ...f, changeId: e.target.value }))}>
+                  <option value="">{k('noChange')}</option>
+                  {changeList.map((c) => <option key={c.id} value={c.id}>{k('changeOption', { number: c.numero, title: c.titre })}</option>)}
+                </select>
+              </label>
+            )}
           </div>
           {grave && !canManage && <p className="inv-muted">{k('manageOnly')}</p>}
           <label>{fieldLabel(k('field.reason'))}<textarea required rows={2} maxLength={600} value={form.reason} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))} /></label>

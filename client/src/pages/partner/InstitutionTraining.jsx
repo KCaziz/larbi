@@ -217,11 +217,11 @@ function FormationEditor({ formation, base, act }) {
   );
 }
 
-export function Sessions({ spaceId, cohorts, run, query = '' }) {
+export function Sessions({ spaceId, cohorts, run, query = '', trainers = [], trainer = false }) {
   const { t, i18n } = useTranslation();
   const base = `/fin/partenaire/espaces/${spaceId}/sessions`;
   const list = useApi(base);
-  const [form, setForm] = useState({ cohortId: cohorts[0]?.id ?? '', formationId: '', title: '', trainerName: '', date: today(), from: '09:00', to: '12:00', location: '' });
+  const [form, setForm] = useState({ cohortId: cohorts[0]?.id ?? '', formationId: '', title: '', trainerName: '', trainerUserId: '', date: today(), from: '09:00', to: '12:00', location: '' });
   const [open, setOpen] = useState(null);
   const set = (field) => (e) => setForm((p) => ({ ...p, [field]: e.target.value }));
   const act = async (action, okKey) => {
@@ -237,15 +237,15 @@ export function Sessions({ spaceId, cohorts, run, query = '' }) {
       <h2 id="own-sessions">
         <CalendarCheck size={18} aria-hidden="true" /> {t('institution.sessionsTitle')}
       </h2>
-      <p className="business-blocked-intro">{t('institution.sessionsIntro')}</p>
-      {cohorts.length === 0 ? (
+      <p className="business-blocked-intro">{t(trainer ? 'institution.trainerIntro' : 'institution.sessionsIntro')}</p>
+      {trainer ? null : cohorts.length === 0 ? (
         <p className="business-empty">{t('institution.noCohort')}</p>
       ) : (
         <form
           className="business-form"
           onSubmit={async (event) => {
             event.preventDefault();
-            const body = { cohortId: form.cohortId, title: form.title.trim(), trainerName: form.trainerName.trim(), startsAt: iso(form.date, form.from), endsAt: iso(form.date, form.to), ...(form.formationId ? { formationId: form.formationId } : {}), ...(form.location.trim() ? { location: form.location.trim() } : {}) };
+            const body = { cohortId: form.cohortId, title: form.title.trim(), trainerName: form.trainerName.trim(), ...(form.trainerUserId ? { trainerUserId: form.trainerUserId } : {}), startsAt: iso(form.date, form.from), endsAt: iso(form.date, form.to), ...(form.formationId ? { formationId: form.formationId } : {}), ...(form.location.trim() ? { location: form.location.trim() } : {}) };
             if (await act(() => api.post(base, body), 'institution.sessionCreated')) setForm((p) => ({ ...p, title: '', location: '' }));
           }}
         >
@@ -279,6 +279,19 @@ export function Sessions({ spaceId, cohorts, run, query = '' }) {
               {fieldLabel(t('institution.trainer'))}
               <input value={form.trainerName} onChange={set('trainerName')} maxLength={160} required />
             </label>
+            {trainers.length > 0 && (
+              <label>
+                {t('institution.trainerAccount')}
+                <select value={form.trainerUserId} onChange={set('trainerUserId')}>
+                  <option value="">{t('institution.noTrainerAccount')}</option>
+                  {trainers.map((f) => (
+                    <option key={f.userId} value={f.userId}>
+                      {f.name ? `${f.name} (${f.email})` : f.email}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
           <div className="business-form-row">
             <label>
@@ -344,7 +357,7 @@ export function Sessions({ spaceId, cohorts, run, query = '' }) {
                 <Button type="button" variant="ghost" disabled={s.masque} onClick={() => act(() => downloadCsv(`${base}/${s.id}/suivi.csv`, 'fincludia-suivi-session.csv'), 'institution.followUpDone')}>
                   {t('institution.followUpExport')}
                 </Button>
-                {s.status === 'planned' && (
+                {s.status === 'planned' && !trainer && (
                   <>
                     <Button type="button" variant="ghost" onClick={() => act(() => api.put(`${base}/${s.id}`, { status: 'done' }), 'institution.sessionUpdated')}>
                       {t('institution.markDone')}

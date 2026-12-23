@@ -1,7 +1,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boot } from '../helpers/server.js';
-import { basesOf, changedLines, frozenLines, inCurrency, measureRegistry, planProblem, planView, reconcile } from '../../src/utils/projectBudgetRules.js';
+import { basesOf, changedLines, flowReconciliation, frozenLines, inCurrency, linkProblem, measureRegistry, planProblem, planView, reconcile } from '../../src/utils/projectBudgetRules.js';
 
 // test.txt V2-M and V2-N (2026-12-23) — the budget plan (lot, period, nature, scenarios, owner flows) and the register of
 // measures: one figure per base, an unknown stays unknown, the approval freezes the lines, never an official entry.
@@ -80,6 +80,56 @@ describe('the rules of the budget plan', () => {
     assert.deepEqual(changedLines(frozen, LINES.slice(0, 2)), ['L3']);
     assert.deepEqual(changedLines(frozen, [...LINES, { id: 'L9', label: 'Nouveau', nature: 'opex', currency: 'DZD', amount: 1 }]), ['L9']);
     assert.deepEqual(changedLines(null, LINES), [], 'before the approval nothing is frozen');
+  });
+});
+
+describe('SOC-F028, SOC-F029, GP-F18 — cost types, VAT and the 36-month cash forecast', () => {
+  test('month by month for the base and each scenario; requested financing is not counted; computed by hand', () => {
+    const v = planView({
+      plan: {
+        lines: [
+          { id: 'L1', label: 'Machines', period: '2027-01', nature: 'capex', currency: 'DZD', amount: C(600_000), costType: 'direct', vat: C(114_000), vatRecoverable: false },
+          { id: 'L2', label: 'Loyer', period: '2027-02', nature: 'opex', currency: 'DZD', amount: C(200_000), costType: 'indirect', vat: C(38_000), vatRecoverable: true },
+        ],
+        scenarios: [{ id: 'S1', name: 'Prudent', capexPct: 10 }],
+        flows: [{ id: 'F1', kind: 'contribution', amount: C(500_000), currency: 'DZD', date: '2027-01-05' }],
+      },
+      currency: 'DZD',
+      fundings: [
+        { status: 'confirmed', amount: C(400_000), currency: 'DZD', expectedAt: new Date('2027-02-10T00:00:00Z') },
+        { status: 'planned', amount: C(9_999_999), currency: 'DZD', expectedAt: new Date('2027-01-01T00:00:00Z') },
+      ],
+    });
+    const t = v.tresorerie;
+    assert.deepEqual([t.suffisant, t.debut, t.fin, t.base.mois.length], [true, '2027-01', '2029-12', 36]);
+    // January: 500 000 in, 600 000 out → −100 000; February: 400 000 confirmed in, 200 000 out → +100 000.
+    assert.deepEqual(t.base.mois.slice(0, 2).map((m) => m.solde), [-C(100_000), C(100_000)]);
+    assert.deepEqual([t.base.premierMoisNegatif, t.base.besoinMax, t.base.soldeFinal], ['2027-01', C(100_000), C(100_000)]);
+    // Prudent: machines +10 % → January 500 000 − 660 000 = −160 000.
+    assert.equal(t.scenarios[0].mois[0].solde, -C(160_000));
+    assert.deepEqual(v.parTypeCout, { direct: C(600_000), indirect: C(200_000), nonClasse: 0 });
+    assert.deepEqual(v.tva, { recuperable: C(38_000), nonRecuperable: C(114_000), coutAvecTvaNonRecuperable: C(914_000) });
+    assert.equal(planView({ plan: { lines: [{ id: 'L', label: 'x', nature: 'opex', currency: 'DZD', amount: 1 }], scenarios: [], flows: [] }, currency: 'DZD' }).tresorerie.motif, 'noPeriod');
+    assert.equal(planView({ plan: { lines: [{ id: 'L', label: 'x', period: '2027-01', nature: 'opex', currency: 'EUR', amount: 1 }], scenarios: [], flows: [] }, currency: 'DZD' }).tresorerie.motif, 'rateMissing');
+  });
+});
+
+describe('SOC-F031 — the owner flows against the real payments', () => {
+  test('matched, with a gap, or only declared; a payment is used once and in its currency', () => {
+    const pay = [{ id: 'p1', value: C(500_000), currency: 'DZD', receivedAt: new Date('2027-01-12T09:00:00Z') }];
+    const r = flowReconciliation([
+      { id: 'F1', kind: 'contribution', amount: C(500_000), currency: 'DZD', date: '2027-01-10', paymentId: 'p1' },
+      { id: 'F2', kind: 'contribution', amount: C(100_000), currency: 'DZD', date: '2027-01-15' },
+    ], pay);
+    assert.deepEqual([r.rapproches, r.ecarts, r.declares], [1, 0, 1]);
+    assert.equal(r.lignes[0].ecartJours, 2, 'paid two days after the date of the flow');
+    const gap = flowReconciliation([{ id: 'F1', amount: C(450_000), currency: 'DZD', date: '2027-01-12', paymentId: 'p1' }], pay);
+    assert.deepEqual([gap.lignes[0].statut, gap.lignes[0].ecartMontant], ['ecart', -C(50_000)]);
+    assert.equal(flowReconciliation([{ id: 'F1', amount: 1, currency: 'DZD', date: '2027-01-12', paymentId: 'gone' }], pay).lignes[0].statut, 'paiementIntrouvable');
+    assert.equal(linkProblem([{ id: 'F1', currency: 'DZD', paymentId: 'zz' }], pay).reason, 'paymentUnknown');
+    assert.equal(linkProblem([{ id: 'F1', currency: 'EUR', paymentId: 'p1' }], pay).reason, 'paymentCurrency');
+    assert.equal(linkProblem([{ id: 'F1', currency: 'DZD', paymentId: 'p1' }, { id: 'F2', currency: 'DZD', paymentId: 'p1' }], pay).reason, 'paymentReused');
+    assert.equal(linkProblem([{ id: 'F1', currency: 'DZD', paymentId: 'p1' }], pay), null);
   });
 });
 
@@ -175,6 +225,21 @@ describe('the budget of a project through the API', () => {
     assert.match(measures.eventId, /^[0-9a-f]{16}$/);
     assert.equal(measures.mesures.find((m) => m.code === 'M-CFE').computable, false, 'no rest to do declared: not computable');
     assert.equal(measures.rapprochement.reconcilie, true);
+
+    // SOC-F031: a flow matched with a real payment of the organisation; another organisation's payment is refused.
+    const invoice = (await call('POST', '/documents', { kind: 'sale', label: 'Apport en compte', issuedAt: '2027-01-10T00:00:00.000Z', amountExcl: C(200_000), currency: 'DZD' })).body.document;
+    const paid = await call('POST', `/documents/${invoice.id}/reglements`, { value: C(200_000), currency: 'DZD', receivedAt: '2027-01-11T00:00:00.000Z' });
+    assert.ok(paid.status < 300, JSON.stringify(paid.body));
+    const current = (await call('GET', `${base}/budget-suivi`)).body;
+    const payment = current.paiements.find((p) => p.montant === C(200_000));
+    assert.ok(payment, 'the payment is offered to match');
+    const lines = current.plan.lignes.map(({ converted, ...l }) => l);
+    const flow = { id: 'F1', kind: 'contribution', amount: C(200_000), currency: 'DZD', date: '2027-01-10', paymentId: payment.id };
+    const saved = await call('PUT', `${base}/budget-suivi`, plan(lines, { flows: [flow] }), { 'If-Match': await version() });
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+    const rec = (await call('GET', `${base}/budget-suivi`)).body.rapprochementFlux;
+    assert.deepEqual([rec.rapproches, rec.lignes[0].ecartJours], [1, 1]);
+    assert.equal((await call('PUT', `${base}/budget-suivi`, plan(lines, { flows: [{ ...flow, paymentId: '00000000-0000-4000-8000-000000000000' }] }), { 'If-Match': await version() })).body.error.details.reason, 'paymentUnknown');
 
     // A stranger to the organisation sees nothing.
     const stranger = await t.adult();

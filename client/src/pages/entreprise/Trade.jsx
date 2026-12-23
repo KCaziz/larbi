@@ -347,6 +347,9 @@ function OperationCard({ op, business, can, write, items, incoterms, country, or
         {view.ifuMicro && <FigureCard label={t('business.trade.ifuMicro')} answer={view.ifuMicro.impot} />}
       </div>
       {view.ifuMicro?.depassePlafond && <p className="business-document-warning" id="micro-trip-ceiling">{t('business.trade.tripCeiling')}</p>}
+      {/* RGL-0134: the cumulated limit, two trips a month, counted by planned date; an undated trip is not counted. */}
+      {view.deplacementsDuMois?.depasse && <p className="business-document-warning" id="micro-trips-month">{t('business.trade.tripsMonth', { total: view.deplacementsDuMois.total, limit: view.deplacementsDuMois.plafond, month: view.deplacementsDuMois.mois })}</p>}
+      {view.deplacementsDuMois?.raison === 'nonDate' && <p className="inv-muted inv-note">{t('business.trade.tripUndated')}</p>}
       {!view.droitsDeclares && view.coutRendu.resultat !== null && op.kind !== 'export' && <p className="business-document-warning">{t('business.trade.excludingDuties')}</p>}
       <p className="inv-muted inv-note">
         {t('business.trade.fileState', { accepted: view.dossier.accepted, required: view.dossier.required, ratio: formatRatio(i18n.language, view.dossier.ratio ?? 0) })}
@@ -450,7 +453,7 @@ function OperationCard({ op, business, can, write, items, incoterms, country, or
 
 function NewCost({ op, business, run }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ kind: 'goods', label: '', amount: '', currency: op.currency, rate: '', rateDate: today(), rateSource: '', paid: false });
+  const [form, setForm] = useState({ kind: 'goods', label: '', amount: '', currency: op.currency, rate: '', rateDate: today(), rateSource: '', paid: false, notIncluded: false });
   const [key, setKey] = useState(newIdempotencyKey);
   const set = (field) => (event) => setForm((p) => ({ ...p, [field]: event.target.value }));
   const foreign = form.currency.trim().toUpperCase() !== business.currency;
@@ -470,6 +473,7 @@ function NewCost({ op, business, run }) {
           ...(form.label.trim() ? { label: form.label.trim() } : {}),
           ...(foreign ? (() => { const origin = rateOrigin(form, { max: today() }); return { rate: Number(String(form.rate).replace(',', '.')), rateDate: iso(origin.rateDate), rateSource: origin.rateSource }; })() : {}),
           ...(form.paid ? { paidAt: new Date().toISOString() } : {}),
+          ...(form.notIncluded ? { confirmNotIncluded: true } : {}),
         };
         if (await run(() => api.post(`/fin/entreprise/operations/${op.id}/couts`, body, { idempotencyKey: key }), 'business.trade.costAdded')) {
           setKey(newIdempotencyKey());
@@ -512,6 +516,12 @@ function NewCost({ op, business, run }) {
         <input type="checkbox" checked={form.paid} onChange={(e) => setForm((p) => ({ ...p, paid: e.target.checked }))} />
         {fieldLabel(t('business.trade.paidNow'))}
       </label>
+      {op.incoterm && ['transport', 'insurance'].includes(form.kind) && (
+        <label className="pilot-check">
+          <input id={`cost-not-included-${op.id}`} type="checkbox" checked={form.notIncluded} onChange={(e) => setForm((p) => ({ ...p, notIncluded: e.target.checked }))} />
+          {fieldLabel(t('business.trade.notIncluded', { incoterm: op.incoterm }))}
+        </label>
+      )}
       <Button type="submit" variant="secondary">
         <Plus size={16} aria-hidden="true" />
         {t('business.trade.addCost')}

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Wallet } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
-import { formatAmount } from '../../lib/format.js';
+import { formatAmount, formatDate } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
@@ -64,6 +64,56 @@ export default function ProjectBudget({ project, base, run }) {
       </p>
       <p className="inv-muted">{k('financing', { requested: money(data.plan.financement.demande), confirmed: money(data.plan.financement.confirme) })}</p>
       <p className="inv-muted">{k('flows', { contributions: money(data.plan.flux.apports), withdrawals: money(data.plan.flux.retraits), net: money(data.plan.flux.net) })}</p>
+      {data.rapprochementFlux && data.rapprochementFlux.lignes.length > 0 && (
+        <div id="budget-flow-reconciliation">
+          <p className="inv-muted" data-flows-reconciled={data.rapprochementFlux.rapproches}>{k('reconciliation', { reconciled: data.rapprochementFlux.rapproches, gaps: data.rapprochementFlux.ecarts, declared: data.rapprochementFlux.declares })}</p>
+          <ul>
+            {data.rapprochementFlux.lignes.filter((l) => l.statut !== 'rapproche').map((l) => (
+              <li key={l.id} className={l.statut === 'declare' ? 'inv-muted' : 'business-document-warning'}>{k(`flowStatus.${l.statut}`, { id: l.id, amount: l.ecartMontant === null ? '' : money(l.ecartMontant), days: l.ecartJours ?? 0 })}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <p className="inv-muted" id="budget-cost-types">{k('costTypes', { direct: money(data.plan.parTypeCout?.direct), indirect: money(data.plan.parTypeCout?.indirect), other: money(data.plan.parTypeCout?.nonClasse) })}</p>
+      {data.plan.tva && data.plan.tva.nonRecuperable !== null && (data.plan.tva.recuperable > 0 || data.plan.tva.nonRecuperable > 0) && (
+        <p className="inv-muted" id="budget-vat">{k('vat', { recoverable: money(data.plan.tva.recuperable), lost: money(data.plan.tva.nonRecuperable), total: money(data.plan.tva.coutAvecTvaNonRecuperable) })}</p>
+      )}
+      <div id="budget-cash-forecast">
+        <h4>{k('cashTitle')}</h4>
+        {!data.plan.tresorerie?.suffisant ? (
+          <p className="inv-muted">{k(`cashUnknown.${data.plan.tresorerie?.motif ?? 'noPeriod'}`)}</p>
+        ) : (
+          <>
+            <p className="inv-muted">{k('cashNote', { from: data.plan.tresorerie.debut, to: data.plan.tresorerie.fin })}</p>
+            <table className="business-table">
+              <thead><tr><th>{k('cashCol.scenario')}</th><th>{k('cashCol.final')}</th><th>{k('cashCol.need')}</th><th>{k('cashCol.firstNegative')}</th></tr></thead>
+              <tbody>
+                {[{ id: 'base', name: k('cashBase'), ...data.plan.tresorerie.base }, ...data.plan.tresorerie.scenarios].map((r) => (
+                  <tr key={r.id} data-cash-scenario={r.id}>
+                    <td>{r.name}</td>
+                    <td>{money(r.soldeFinal)}</td>
+                    <td>{money(r.besoinMax)}</td>
+                    <td className={r.premierMoisNegatif ? 'business-document-warning' : undefined}>{r.premierMoisNegatif ?? k('cashNever')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <details>
+              <summary>{k('cashMonths')}</summary>
+              <table className="business-table">
+                <thead><tr><th>{k('cashCol.month')}</th><th>{k('cashCol.out')}</th><th>{k('cashCol.funding')}</th><th>{k('cashCol.own')}</th><th>{k('cashCol.balance')}</th></tr></thead>
+                <tbody>
+                  {data.plan.tresorerie.base.mois.filter((m) => m.sorties || m.financement || m.apportsNets).map((m) => (
+                    <tr key={m.periode}><td>{m.periode}</td><td>{money(m.sorties)}</td><td>{money(m.financement)}</td><td>{money(m.apportsNets)}</td><td>{money(m.solde)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+            {data.plan.tresorerie.horsPeriode.depenses > 0 && <p className="inv-muted">{k('cashOutside', { amount: money(data.plan.tresorerie.horsPeriode.depenses) })}</p>}
+          </>
+        )}
+      </div>
 
       <form onSubmit={save} className="business-form">
         <h4>{k('linesTitle')}</h4>
@@ -82,6 +132,15 @@ export default function ProjectBudget({ project, base, run }) {
               </label>
               <label>{fieldLabel(k('field.amount'))}<input inputMode="decimal" value={toMajor(l.amount)} onChange={(e) => patch('lines', l.id, { amount: toMinor(e.target.value) })} /></label>
               <label>{fieldLabel(k('field.currency'))}<input maxLength={3} value={l.currency ?? currency} onChange={(e) => patch('lines', l.id, { currency: e.target.value.toUpperCase() })} /></label>
+              <label>
+                {fieldLabel(`${k('field.costType')} (${k('optional')})`)}
+                <select value={l.costType ?? ''} onChange={(e) => patch('lines', l.id, { costType: e.target.value || null })}>
+                  <option value="">—</option>
+                  {['direct', 'indirect'].map((x) => <option key={x} value={x}>{k(`costType.${x}`)}</option>)}
+                </select>
+              </label>
+              <label>{fieldLabel(`${k('field.vat')} (${k('optional')})`)}<input inputMode="decimal" value={l.vat ? toMajor(l.vat) : ''} onChange={(e) => patch('lines', l.id, { vat: e.target.value ? toMinor(e.target.value) : null })} /></label>
+              {l.vat ? <label className="pilot-check"><input type="checkbox" checked={l.vatRecoverable === true} onChange={(e) => patch('lines', l.id, { vatRecoverable: e.target.checked })} /> {k('field.vatRecoverable')}</label> : null}
               {l.currency && l.currency !== currency && (
                 <>
                   <label>{fieldLabel(k('field.rate'))}<input inputMode="decimal" value={l.rate ?? ''} onChange={(e) => patch('lines', l.id, { rate: Number(String(e.target.value).replace(',', '.')) || undefined })} /></label>
@@ -130,6 +189,13 @@ export default function ProjectBudget({ project, base, run }) {
               <label>{fieldLabel(k('field.amount'))}<input inputMode="decimal" value={toMajor(f.amount)} onChange={(e) => patch('flows', f.id, { amount: toMinor(e.target.value) })} /></label>
               <label>{fieldLabel(k('field.currency'))}<input maxLength={3} value={f.currency ?? currency} onChange={(e) => patch('flows', f.id, { currency: e.target.value.toUpperCase() })} /></label>
               <label>{fieldLabel(k('field.date'))}<input required type="date" value={f.date ?? ''} onChange={(e) => patch('flows', f.id, { date: e.target.value })} /></label>
+              <label>
+                {fieldLabel(`${k('field.payment')} (${k('optional')})`)}
+                <select data-flow-payment={f.id} value={f.paymentId ?? ''} onChange={(e) => patch('flows', f.id, { paymentId: e.target.value || null })}>
+                  <option value="">{k('noPayment')}</option>
+                  {(data.paiements ?? []).filter((p) => p.devise === (f.currency ?? currency)).map((p) => <option key={p.id} value={p.id}>{k('paymentOption', { amount: formatAmount(i18n.language, p.montant, p.devise), date: formatDate(i18n.language, p.le), piece: p.piece ?? '—' })}</option>)}
+                </select>
+              </label>
               {f.kind === 'transfer' && (
                 <>
                   <label>{fieldLabel(k('field.from'))}<input required maxLength={80} value={f.from ?? ''} onChange={(e) => patch('flows', f.id, { from: e.target.value })} /></label>

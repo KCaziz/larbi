@@ -77,6 +77,24 @@ export function SteeringPart({ currency, canWrite, showValues, run }) {
   );
 }
 
+// R60-53 (MES-0414, ECR-0238): the stock turnover and days of stock of the month, on the industrial stock screen —
+// the same figures as the consolidated steering (cost of sales ÷ average stock; average stock ÷ cost of sales × days).
+export function StockTurnLine() {
+  const { t } = useTranslation();
+  const { n } = useFormat();
+  const month = new Date().toISOString().slice(0, 7);
+  const steering = useApi(`${PROD}/pilotage?mois=${month}`);
+  const c = steering.data?.consolide;
+  if (!c) return null;
+  const missing = t('fincludia.notComputed');
+  return (
+    <p className="inv-muted inv-note" data-measure="rotationStock">
+      {t('business.prod.steer.kpi.stockTurn')} : {c.rotationStock === null ? missing : n(c.rotationStock)} · {t('business.prod.steer.kpi.stockDays')} :{' '}
+      {c.joursDeStock === null || c.joursDeStock === undefined ? missing : t('business.prod.steer.days', { count: c.joursDeStock })} · {t('business.prod.steer.stockTurnMonth', { month })}
+    </p>
+  );
+}
+
 // ---- ECR-0241: the month in one view -------------------------------------------------------------
 
 function Consolidated({ data, money }) {

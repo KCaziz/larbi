@@ -2713,6 +2713,8 @@ model FinBusiness {
   // renewed. While it runs (4 years, 6 if renewed) the tax on the result is exonerated; the declarations stay due.
   startupLabelAt       DateTime?                      @db.Date
   startupLabelRenewed  Boolean                        @default(false)
+  // QUESTIONS_AU_CLIENT point 10: the stage the startup declares (STARTUP_STAGES); null = not declared.
+  startupStage         String?                        @db.VarChar(20)
   // R45: the day the activity started (legal trigger): the G8 is due 30 days after it; the IFU's G12 not that year.
   activityStartedAt    DateTime?                      @db.Date
   // 2026-12-20: the activity the IBS rate follows (production 19 %, btph_tourisme 23 %, autres 26 %); null = not declared.
@@ -2806,6 +2808,7 @@ model FinBusiness {
   riskMapSetting       FinRiskMapSetting?
   retentionRules       FinBusinessRetentionRule[]
 
+  labelRequests    FinBusinessLabelRequest[]
   @@index([userId])
   @@map("fin_businesses")
 }
@@ -2929,6 +2932,8 @@ model FinBusinessContact {
   leadTimeDays       Int?
   riskFlaggedAt      DateTime?
   riskNote           String?                        @db.VarChar(300)
+  // QUESTIONS_AU_CLIENT point 11: the day the contact was recorded as a prospect; converted at its first issued invoice.
+  prospectAt         DateTime?
   purchaseOrders     FinBusinessPurchaseOrder[]
   salesOrders        FinBusinessSalesOrder[]
   recurringContracts FinBusinessRecurringContract[]
@@ -3049,10 +3054,14 @@ model FinBusinessDocumentLine {
   // draws it from the stock, oldest lot first.
   itemId     String?
   item       FinBusinessItem?    @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  // QUESTIONS_AU_CLIENT point 14 (2026-12-23): a purchase line attached to a service; its cost enters that service's profitability.
+  serviceProfileId String?
+  serviceProfile   FinBusinessServiceProfile? @relation(fields: [serviceProfileId], references: [id], onDelete: SetNull)
   createdAt  DateTime            @default(now())
 
   @@index([documentId])
   @@index([itemId])
+  @@index([serviceProfileId])
   @@map("fin_business_document_lines")
 }
 
@@ -3257,6 +3266,8 @@ model FinBusinessProject {
   tradeFile             Json?
   // V2-J GP03 to GP10 (2026-12-23): the sections of the model's own requirements (see constants/finProjectModelSheets.js).
   modelFile             Json?
+  // GP03-F008, GP04-F007, GP06-F008, GP07-F008: the project this one follows on from (its data carried once, its costs never moved).
+  originProjectId       String?                       @db.VarChar(36)
   // V2-U (2026-12-23): the hours a manager declares available per person; never guessed. V2-V: the data a model migration set aside.
   capacity              Json?
   modelArchive          Json?
@@ -3301,8 +3312,11 @@ model FinBusinessProject {
   changes               FinProjectChange[]
   allocations           FinProjectAllocation[]
 
+  hseItems         FinProjectHseItem[]
+  firmMandates     FinProjectFirmMandate[]
   @@index([businessId])
   @@index([costCenterId])
+  @@index([originProjectId])
   @@map("fin_business_projects")
 }
 
@@ -3632,6 +3646,8 @@ model FinBusinessCampaign {
   platformCheckedAt     DateTime?
   risks                 String?                         @db.Text
   checklist             Json
+  // QUESTIONS_AU_CLIENT point 4 (2026-12-23): the path of the crowdfunding process, step by step (status, piece, date).
+  journey               Json?
   status                String                          @default("preparing") @db.VarChar(12)
   version               Int                             @default(1)
   createdAt             DateTime                        @default(now())
@@ -4381,6 +4397,7 @@ model FinPartnerSpace {
   programs            FinPartnerProgram[]
   campaigns           FinBusinessCampaign[]
 
+  projectMandates  FinProjectFirmMandate[]
   @@map("fin_partner_spaces")
 }
 
@@ -4842,6 +4859,8 @@ model FinInstitutionSession {
   formation   Formation?                 @relation(fields: [formationId], references: [id], onDelete: SetNull)
   title       String                     @db.VarChar(160)
   trainerName String                     @db.VarChar(160)
+  // QUESTIONS_AU_CLIENT point 2 (2026-12-23): the trainer member of the space who runs the session; only they see it.
+  trainerUserId String?                  @db.VarChar(36)
   startsAt    DateTime
   endsAt      DateTime
   location    String?                    @db.VarChar(200)
@@ -4854,6 +4873,7 @@ model FinInstitutionSession {
   @@index([spaceId])
   @@index([cohortId])
   @@index([formationId])
+  @@index([trainerUserId])
   @@map("fin_institution_sessions")
 }
 
@@ -6687,9 +6707,30 @@ model FinBusinessLoan {
   createdById String?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
+  payments    FinBusinessLoanPayment[]
 
   @@index([businessId, status])
   @@map("fin_business_loans")
+}
+
+// MES-0615 (23/12): each instalment actually paid on a loan — the date, the amount, the part of capital it repaid (which
+// lowers what remains owed) and a note. Removing one restores what remains owed. Nothing is paid by FINCLUDIA: the
+// organisation records what its bank took.
+model FinBusinessLoanPayment {
+  id            String           @id @default(uuid())
+  loanId        String
+  loan          FinBusinessLoan  @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  businessId    String
+  paidAt        DateTime
+  amount        Float
+  principalPart Float?
+  note          String?          @db.VarChar(300)
+  createdById   String?
+  createdAt     DateTime         @default(now())
+
+  @@index([loanId, paidAt])
+  @@index([businessId])
+  @@map("fin_business_loan_payments")
 }
 
 // 2026-12-10: the technical incidents (server errors, slow answers, errors met by a browser), kept 30 days.
@@ -7371,6 +7412,7 @@ model FinBusinessServiceProfile {
   note           String?  @db.VarChar(300)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+  purchaseLines  FinBusinessDocumentLine[]
 
   @@unique([businessId, labelKey])
   @@map("fin_business_service_profiles")
@@ -7431,7 +7473,12 @@ model FinProjectTask {
   status        String                 @default("todo") @db.VarChar(10)
   statusNote    String?                @db.VarChar(300)
   links         Json?
+  // QUESTIONS_AU_CLIENT point 13: the day the task was accepted (its points count in that sprint).
+  acceptedAt    DateTime?
   recurrenceKey String?                @db.VarChar(120)
+  // GP-F09 (2026-12-23): the tasks this one waits for (ids of the same project) and its place in the board.
+  dependsOn     Json?
+  position      Int                    @default(0)
   version       Int                    @default(1)
   createdAt     DateTime               @default(now())
   updatedAt     DateTime               @updatedAt
@@ -7455,6 +7502,15 @@ model FinProjectPiece {
   state           String             @default("draft") @db.VarChar(12)
   proofRef        String?            @db.VarChar(200)
   note            String?            @db.VarChar(300)
+  // 2026-12-23 (GP-F10, DATA-44/45): the file of this version (never replaced) and its official dates.
+  fileKey         String?            @db.VarChar(255)
+  fileName        String?            @db.VarChar(255)
+  fileMime        String?            @db.VarChar(100)
+  fileKind        String?            @db.VarChar(12)
+  fileSize        Int?
+  fileSha256      String?            @db.Char(64)
+  submittedAt     DateTime?
+  acceptedAt      DateTime?
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
 
@@ -7594,6 +7650,8 @@ model FinProjectReview {
   evidence  String?            @db.VarChar(300)
   impacts   Json?
   actions   Json?
+  // DATA-42: the change request this review decides on, if any.
+  changeId  String?            @db.VarChar(36)
   authorId  String
   decidedAt DateTime
   createdAt DateTime           @default(now())
@@ -7649,4 +7707,107 @@ model FinProjectAllocation {
   @@index([projectId])
   @@index([sourceKind, sourceId], map: "fin_project_allocations_source_idx")
   @@map("fin_project_allocations")
+}
+
+// QUESTIONS_AU_CLIENT point 7 (2026-12-22): the HSE register of a project — risk, inspection, non-conformity, authorization.
+model FinProjectHseItem {
+  id               String             @id @default(uuid())
+  projectId        String
+  project          FinBusinessProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind             String             @db.VarChar(14)
+  label            String             @db.VarChar(200)
+  category         String?            @db.VarChar(20)
+  measure          String?            @db.VarChar(1000)
+  heldAt           DateTime?
+  result           String?            @db.VarChar(500)
+  severity         String?            @db.VarChar(6)
+  correctiveAction String?            @db.VarChar(1000)
+  expiresAt        DateTime?
+  status           String             @default("open") @db.VarChar(6)
+  closedAt         DateTime?
+  createdById      String
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([projectId, kind])
+  @@map("fin_project_hse_items")
+}
+
+// QUESTIONS_AU_CLIENT point 8 (2026-12-22): the label request (filing, organism, pieces, status) and its decision.
+model FinBusinessLabelRequest {
+  id             String      @id @default(uuid())
+  businessId     String
+  business       FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  filedAt        DateTime
+  organism       String      @db.VarChar(160)
+  pieces         Json?
+  status         String      @default("deposee") @db.VarChar(12)
+  decidedAt      DateTime?
+  decisionNumber String?     @db.VarChar(60)
+  createdById    String
+  version        Int         @default(1)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([businessId])
+  @@map("fin_business_label_requests")
+}
+
+// QUESTIONS_AU_CLIENT point 9 (2026-12-22): a firm's mandate limited to one project; it ends by itself at its end date.
+model FinProjectFirmMandate {
+  id          String             @id @default(uuid())
+  projectId   String
+  project     FinBusinessProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  spaceId     String
+  space       FinPartnerSpace    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  purpose     String             @db.VarChar(20)
+  startsAt    DateTime
+  endsAt      DateTime
+  revokedAt   DateTime?
+  grantedById String
+  // DATA-48: the collaborators of the firm the mandate is assigned to (user ids); null = every member of the firm.
+  assignees   Json?
+  createdAt   DateTime           @default(now())
+
+  @@index([projectId])
+  @@index([spaceId])
+  @@map("fin_project_firm_mandates")
+}
+
+// MES-0026, 0125, 0177 (23/12): an alert the person sets on any indicator of the dashboards — above or below a threshold
+// they choose (never a banking or regulatory threshold assumed). One event per crossing (the alert stays « breached »
+// until the value comes back), each event read once by someone; changing the threshold makes a new version.
+model FinBusinessIndicatorAlert {
+  id           String                           @id @default(uuid())
+  businessId   String
+  indicatorKey String                           @db.VarChar(80)
+  direction    String                           @db.VarChar(6)
+  threshold    Float
+  version      Int                              @default(1)
+  active       Boolean                          @default(true)
+  breached     Boolean                          @default(false)
+  createdById  String?
+  createdAt    DateTime                         @default(now())
+  updatedAt    DateTime                         @updatedAt
+  events       FinBusinessIndicatorAlertEvent[]
+
+  @@index([businessId, active])
+  @@map("fin_business_indicator_alerts")
+}
+
+model FinBusinessIndicatorAlertEvent {
+  id           String                    @id @default(uuid())
+  alertId      String
+  alert        FinBusinessIndicatorAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  businessId   String
+  value        Float
+  threshold    Float
+  alertVersion Int
+  triggeredAt  DateTime                  @default(now())
+  readAt       DateTime?
+  readById     String?
+
+  @@index([alertId, triggeredAt])
+  @@index([businessId, readAt])
+  @@map("fin_business_indicator_alert_events")
 }

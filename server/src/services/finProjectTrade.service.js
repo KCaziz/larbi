@@ -3,6 +3,7 @@ import { checkVersion, journal } from './finOrganization.service.js';
 import { accessTo, need } from './finDiaspora.service.js';
 import { operationView } from './finTradeView.service.js';
 import { microEligibility, microView, microViolations } from './finProjectMicro.service.js';
+import { closingState, contractState, deliveryState, exportMargin, transportState } from '../utils/exportRules.js';
 
 /**
  * test.txt V2-J, models GP11 (import) and GP12 (export) (2026-12-23).
@@ -87,7 +88,62 @@ async function operationsOf(prisma, business, projectId) {
   return rows.map((o) => ({
     id: o.id, reference: o.reference, kind: o.kind, country: o.country ?? null, currency: o.currency ?? null, status: o.status,
     calcul: operationView({ operation: o, costs: o.costs, pieces: o.pieces, moves, documents, base: business.currency }),
+    // GP11-F005: the VAT of the purchase invoices of the operation, in the base currency only (never converted here).
+    tva: vatOf(documents.filter((d) => d.operationId === o.id), business.currency),
   }));
+}
+
+/** GP11-F005: deductible VAT read on the purchase invoices of an operation; null without any purchase invoice. */
+export function vatOf(documents, base) {
+  const buys = documents.filter((d) => d.kind === 'purchase' && d.docType === 'invoice' && d.currency === base);
+  if (buys.length === 0) return null;
+  return buys.reduce((s, d) => s + (d.taxAmount ?? 0), 0);
+}
+
+/** GP11-F005: the landed cost split by nature (goods, transport, duties…), each line converted once. */
+export function costSplit(lines = []) {
+  const out = {};
+  for (const line of lines) if (line.converted !== null && line.converted !== undefined) out[line.kind] = (out[line.kind] ?? 0) + line.converted;
+  return out;
+}
+
+/** GP11-F008: the reception of each lot of an operation — received, lost, net, drawn, remaining. */
+export const lotReception = (lots = []) => lots.map((l) => ({ lot: l.lotRef ?? l.id, recu: l.received, pertes: l.losses, net: l.net, sorti: l.outs, reste: l.remaining, tauxAvarie: l.lossRate ?? null }));
+
+/** GP12-F005 / F008: what the sale invoices of the followed operations still owe — the single source, never typed again. */
+async function receivableOf(prisma, business, operations) {
+  const ids = operations.map((o) => o.id);
+  if (ids.length === 0) return null;
+  const invoices = await prisma.finBusinessDocument.findMany({ where: { businessId: business.id, operationId: { in: ids }, docType: 'invoice', kind: 'sale', state: 'issued', archivedAt: null, deletedAt: null }, include: { payments: true } });
+  if (invoices.length === 0) return null;
+  const invoiced = invoices.reduce((s, d) => s + d.amountExcl + d.taxAmount, 0);
+  const paid = invoices.reduce((s, d) => s + d.payments.filter((p) => !p.deletedAt).reduce((x, p) => x + p.value, 0), 0);
+  return { invoiced: Math.round(invoiced), paid: Math.round(paid), open: Math.round(invoiced - paid) };
+}
+
+function exportParts(file, receivable) {
+  const rapatriement = repatriationState(file);
+  const contrat = contractState(file);
+  const livraison = deliveryState(file);
+  return { rapatriement, contrat, livraison, marge: exportMargin(file), creance: receivable, cloture: closingState({ contract: contrat, delivery: livraison, receivable, repatriation: rapatriement }) };
+}
+
+/**
+ * GP12-F001 (2026-12-23): « pas de doublon de prospect ». The buyer of the export file is looked for among the organisation's
+ * contacts and in its other export projects (name compared without case, accents or spaces); found, it is shown, never merged.
+ */
+const fold = (v) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+export async function prospectDuplicates(prisma, business, project) {
+  const name = fold(project.tradeFile?.qualification?.counterpart);
+  if (!name) return { contacts: [], projets: [] };
+  const [contacts, projects] = await Promise.all([
+    prisma.finBusinessContact.findMany({ where: { businessId: business.id }, select: { id: true, name: true } }),
+    prisma.finBusinessProject.findMany({ where: { businessId: business.id, id: { not: project.id } }, select: { id: true, name: true, tradeFile: true } }),
+  ]);
+  return {
+    contacts: contacts.filter((c) => fold(c.name) === name).map((c) => ({ id: c.id, nom: c.name })),
+    projets: projects.filter((p) => fold(p.tradeFile?.qualification?.counterpart) === name).map((p) => ({ id: p.id, nom: p.name })),
+  };
 }
 
 export async function tradeView(prisma, ctx, projectId) {
@@ -106,12 +162,15 @@ export async function tradeView(prisma, ctx, projectId) {
     dossier: file,
     eligibilite: model === 'GP02' ? microEligibility(file.micro) : eligibility(model, file),
     banque: bankState(file),
-    ...(model === 'GP11' ? { apurement: clearanceState(file) } : model === 'GP12' ? { rapatriement: repatriationState(file) } : { micro: microView(file.micro) }),
+    ...(model === 'GP11' ? { apurement: clearanceState(file), acheminement: transportState(file) } : model === 'GP12' ? { ...exportParts(file, await receivableOf(prisma, ctx.business, operations)), doublons: await prospectDuplicates(prisma, ctx.business, project) } : { micro: microView(file.micro) }),
     operations: operations.map((o) => ({
       id: o.id, reference: o.reference, kind: o.kind, pays: o.country, devise: o.currency, statut: o.status,
       coutRendu: o.calcul.coutRendu.resultat, engage: o.calcul.engage, paye: o.calcul.paye,
       marge: o.calcul.marge.resultat, dossierPret: o.calcul.dossier.ready ?? null, piecesManquantes: o.calcul.dossier.missing ?? [],
+      ventilation: costSplit(o.calcul.lignes), tva: o.tva, receptions: lotReception(o.calcul.lots),
     })),
+    ventilation: operations.reduce((acc, o) => { for (const [k, v] of Object.entries(costSplit(o.calcul.lignes))) acc[k] = (acc[k] ?? 0) + v; return acc; }, {}),
+    tvaDeductible: operations.some((o) => o.tva !== null) ? operations.reduce((s, o) => s + (o.tva ?? 0), 0) : null,
     ecart: gapOf(reference, operations),
     devise: ctx.business.currency,
   };

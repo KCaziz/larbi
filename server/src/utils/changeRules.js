@@ -37,7 +37,7 @@ export function nextBaseline(baseline, proposal, { changeId, number, at }) {
   if (proposal?.budget !== undefined && proposal?.budget !== null) next.budget = proposal.budget;
   const windows = new Map((proposal?.planning ?? []).map((p) => [p.id, p]));
   if (baseline.planning && windows.size > 0) {
-    next.planning = { ...baseline.planning, items: baseline.planning.items.map((i) => (windows.has(i.id) ? { ...i, from: windows.get(i.id).from ?? i.from, to: windows.get(i.id).to ?? i.to } : i)) };
+    next.planning = { ...baseline.planning, version: (baseline.planning.version ?? 1) + 1, items: baseline.planning.items.map((i) => (windows.has(i.id) ? { ...i, from: windows.get(i.id).from ?? i.from, to: windows.get(i.id).to ?? i.to } : i)) };
   }
   return { baseline: next, windows };
 }

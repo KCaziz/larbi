@@ -118,3 +118,43 @@ describe('MES-0044 — tarif minimum d’équilibre d’une prestation sur le de
     assert.equal((await ask({ prestations: [] })).status, 400);
   });
 });
+
+describe('point 14 — achats rattachés aux prestations', () => {
+  test('une ligne d’achat rattachée remplace le coût saisi pour la période ; détachée, la saisie revient', async () => {
+    await sale([{ label: 'Pose', quantity: 4, unitPrice: DA(10_000) }]);
+    const profile = (await call('PUT', '/rentabilite/prestations', { label: 'Pose', directCost: DA(1_000) })).body;
+    const supplierId = (await call('POST', '/tiers', { kind: 'supplier', name: 'Fournisseur A' })).body.tiers.id;
+    const bought = await call('POST', '/documents', { docType: 'invoice', kind: 'purchase', number: 'FA-77', contactId: supplierId, label: 'Matériel', issuedAt: daysAgo(2), dueAt: daysAgo(-30), currency: 'DZD', lines: [{ label: 'Câbles', quantity: 1, unitPrice: DA(6_000) }, { label: 'Fournitures bureau', quantity: 1, unitPrice: DA(2_000) }] });
+    assert.equal(bought.status, 201, JSON.stringify(bought.body).slice(0, 300));
+    const pose = async () => (await call('GET', '/rentabilite')).body.prestations.find((p) => p.prestation === 'Pose');
+    assert.deepEqual([(await pose()).coutDirect, (await pose()).sourceCout], [DA(4_000), 'saisie'], 'not attached: 4 × the cost entered');
+
+    const lines = (await call('GET', '/rentabilite/achats')).body.lignes;
+    assert.equal(lines.length, 2);
+    const cables = lines.find((l) => l.libelle === 'Câbles');
+    assert.equal(cables.prestationId, null);
+    const attached = await call('PUT', `/rentabilite/achats/${cables.id}`, { serviceProfileId: profile.id });
+    assert.equal(attached.status, 200);
+    assert.deepEqual([(await pose()).coutDirect, (await pose()).sourceCout, (await pose()).marge], [DA(6_000), 'achats', DA(34_000)], 'the attached purchase is the cost');
+    assert.equal((await call('GET', '/rentabilite/achats')).body.lignes.find((l) => l.id === cables.id).prestationId, profile.id);
+
+    await call('PUT', `/rentabilite/achats/${cables.id}`, { serviceProfileId: null });
+    assert.equal((await pose()).sourceCout, 'saisie', 'detached: back to the cost entered');
+    assert.equal((await call('PUT', `/rentabilite/achats/${cables.id}`, { serviceProfileId: '00000000-0000-4000-8000-000000000000' })).body.error.details.reason, 'serviceNotFound');
+    assert.equal((await call('PUT', '/rentabilite/achats/00000000-0000-4000-8000-000000000000', { serviceProfileId: profile.id })).body.error.details.reason, 'lineNotFound');
+  });
+});
+
+describe('R60-46 — la rentabilité ouverte à la micro-entreprise (MES-0305, 0321)', () => {
+  test('une micro-entreprise déclare un produit et obtient son tarif minimum d’équilibre', async () => {
+    const owner = await t.adult();
+    const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Boulangerie', currency: 'DZD', publicKey: 'PUB-05' } });
+    const headers = { 'X-Organisation': created.body.entreprise.id };
+    const micro = (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers, json });
+    assert.equal((await micro('PUT', '/rentabilite/prestations', { label: 'Pain complet', directCost: DA(40) })).status < 400, true);
+    const res = await micro('POST', '/rentabilite/tarif-minimum', { prestations: ['Pain complet'], fraisIndirects: DA(10_000), contributionCible: DA(5_000), unites: 1_000 });
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.prestations[0].tarifMinimum, Math.round((DA(40) + DA(10_000) + DA(5_000)) / 1_000));
+    assert.equal((await micro('GET', '/rentabilite')).status, 200);
+  });
+});

@@ -155,11 +155,27 @@ describe('the alerts and the risks of a project through the API', () => {
     await call('PUT', `${base}/qualification`, { context: 'creation', objective: 'Ouvrir un atelier', activity: 'Menuiserie' });
     await call('POST', `${base}/budget/approuver`, {});
     await call('POST', `${base}/jalons`, { label: 'Gros œuvre', weight: 50 });
-    for (const to of ['framed', 'validating', 'approved']) assert.equal((await call('POST', `${base}/cycle`, { to })).status, 200, to);
-    const start = await call('POST', `${base}/cycle`, { to: 'running' });
-    assert.equal(start.status, 422);
-    assert.ok(JSON.stringify(start.body).includes('blockingRisk'), JSON.stringify(start.body));
+    for (const to of ['framed', 'validating']) { const r = await call('POST', `${base}/cycle`, { to }); assert.equal(r.status, 200, `${to} ${JSON.stringify(r.body).slice(0, 300)}`); }
+    // R08 (2026-12-22): an imperative control still open blocks the approval (J3) already, whatever the score.
+    const approval = await call('POST', `${base}/cycle`, { to: 'approved' });
+    assert.equal(approval.status, 422);
+    assert.ok(JSON.stringify(approval.body).includes('blockingRisk'), JSON.stringify(approval.body));
     assert.equal((await call('POST', `/risques-projets/${blocker.id}/cloturer`, { note: 'Autorisation obtenue' })).status, 200);
-    assert.equal((await call('POST', `${base}/cycle`, { to: 'running' })).status, 200, 'lifted: the start goes through');
+    assert.equal((await call('POST', `${base}/cycle`, { to: 'approved' })).status, 200, 'lifted: the approval goes through');
+    assert.equal((await call('POST', `${base}/cycle`, { to: 'running' })).status, 200, 'and the start');
+  });
+});
+
+describe('GP12-F006 — the repatriation reminders', () => {
+  test('J-30, J-7 and late, only on a sourced due date; nothing once repatriated or without a date', () => {
+    const t0 = thresholdsOf(null);
+    const now = new Date('2027-01-01T10:00:00Z');
+    const keys = (rep) => projectAlerts({ budget: 0, realised: null, thresholds: t0, repatriation: rep, now }).map((a) => a.key);
+    assert.deepEqual(keys({ statut: 'attendu', echeance: '2027-01-20' }), ['repatriation:J-30']);
+    assert.deepEqual(keys({ statut: 'attendu', echeance: '2027-01-05' }), ['repatriation:J-7']);
+    assert.deepEqual(keys({ statut: 'en_retard', echeance: '2026-12-20' }), ['repatriation:late']);
+    assert.deepEqual(keys({ statut: 'rapatrie', preuve: 'Swift' }), []);
+    assert.deepEqual(keys({ statut: 'a_valider' }), []);
+    assert.deepEqual(keys({ statut: 'attendu', echeance: '2027-03-01' }), [], 'far away: no reminder yet');
   });
 });

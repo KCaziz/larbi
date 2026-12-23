@@ -1,7 +1,8 @@
+import '../helpers/setup-env.js';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boot } from '../helpers/server.js';
-import { microEligibility, productsCheck, voyageBudget, limitCheck, stockOf, closingOf, microViolations } from '../../src/services/finProjectMicro.service.js';
+import { microEligibility, productsCheck, voyageBudget, limitCheck, stockOf, closingOf, microViolations, customsOf, lotMargin } from '../../src/services/finProjectMicro.service.js';
 
 // test.txt V2-J, model GP02 (2026-12-23) — the micro-importer's project. The cases are the client's own (recette GP02-F001 to F009).
 
@@ -75,6 +76,32 @@ describe('the rules of GP02', () => {
     assert.equal(reason({ voyages: [{ id: 'V1', units: { received: 10, sold: 2 } }] }), 'notReleased');
     assert.equal(reason({ voyages: [{ id: 'V1', releaseProof: 'Q', units: { received: 10, sold: 11 } }] }), 'salesExceedStock');
     assert.equal(reason({ voyages: [{ id: 'V1', releaseProof: 'Q', units: { received: 10, sold: 10 } }, { id: 'V2' }] }), null);
+  });
+});
+
+describe('GP02 margin per lot, customs pieces and closing (workbook cases)', () => {
+  test('GP02-T007: 70 sold at 1 000, unit cost 700 → margin 21 000, 30 %; the trip fees are never counted twice', () => {
+    const v = { budget: { purchase: 60_000, fees: 10_000, units: 100 }, units: { received: 100, sold: 70 }, releaseProof: 'Q1', sales: { revenueNet: 70_000 } };
+    const m = lotMargin(v);
+    assert.equal(m.coutVendu, 49_000, '70 × 700');
+    assert.equal(m.realise, 21_000);
+    assert.equal(m.taux, 0.3);
+    assert.equal(lotMargin({ ...v, sales: {} }).realise, null, 'no net sales: not computed, never 0');
+    assert.equal(lotMargin({ ...v, sales: { revenueNet: 70_000, otherFees: 1_000 } }).realise, 20_000, 'only fees outside the landed cost');
+    assert.equal(lotMargin({ ...v, sales: { revenueNet: 70_000, plannedUnitPrice: 1_000 } }).prevision, 30_000, 'forecast: (1 000 − 700) × 100');
+  });
+  test('GP02-T005: goods delivered without their customs piece stay waiting and name what is missing', () => {
+    const c = customsOf({ units: { received: 100 }, customs: { invoiceRef: 'F1', paymentRef: 'P1' } });
+    assert.deepEqual(c.manquants, ['declarationRef']);
+    assert.equal(c.liberation, 'en_attente');
+    assert.equal(stockOf({ units: { received: 100 } }).disponible, null, 'never available before the release proof');
+  });
+  test('GP02-T008: 30 unsold and open obligations — the closing keeps them and extends the follow-up', () => {
+    const c = closingOf({ units: { received: 100, sold: 70 }, releaseProof: 'Q1', closedAt: '2027-02-01', customs: { invoiceRef: 'F1' }, sales: { revenueNet: 70_000, collected: 50_000 } });
+    assert.equal(c.invendus, 30);
+    assert.equal(c.aEncaisser, 20_000);
+    assert.deepEqual(c.obligationsOuvertes, ['invendus', 'piecesDouane', 'encaissement']);
+    assert.equal(c.suiviProlonge, true);
   });
 });
 

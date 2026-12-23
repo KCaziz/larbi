@@ -72,3 +72,43 @@ Lancés seuls, après la suite complète : finLedgerSnapshot, finCockpits, finSt
   Cause : la contrainte de la migration 20270111130000_signatures n'accepte que objectType IN ('document', 'bulletin'), alors que le service finSignature.service.js enregistre maintenant objectType 'rapport'.
   À faire : une nouvelle migration qui remplace la contrainte pour accepter 'rapport' (ne pas modifier l'ancienne migration, elle est déjà appliquée en ligne), puis l'ajouter à larbi-en-ligne/mise-a-jour-base.sql.
 - ECR-0349 reste [~] tant que ce test échoue.
+
+---
+
+# Consignes de la session 1 pour la session 2 (23/12)
+
+## Où on en est
+- Tes tests R60 : finLedgerSnapshot, finCockpits, finStartupLab et finBusinessTools passent. La correction de la signature d'un rapport (migration 20270408120000_signature_rapport) est faite ; relance seulement tests/functional/finSignatures.test.js pour la confirmer, puis coche ECR-0349 si la ligne est complète.
+- Cas de recette TST : les 63 fichiers ont été relancés un par un par la session 1 (396 tests, 0 échec). Les 97 lignes [?] sont passées en [x]. Rien à refaire de ce côté.
+
+## Réponses du client du 22/12 (détail dans QUESTIONS_AU_CLIENT.md, fin du fichier)
+- Courtier (point 1) et Bourse Lab (point 5) : **deuxième phase, ne pas construire.**
+- Formateur (point 2) : la solution par défaut convient.
+- Financement participatif (point 4) : un **parcours d'étapes** du processus, pas une plateforme. Le client doit encore renvoyer le contenu des étapes : prépare la structure (étapes, statut, pièce, date) mais ne fige pas les libellés avant sa réponse.
+
+## Ce que tu fais, dans l'ordre
+1. **Point 2, formateur** : le rôle « formateur » distinct du gestionnaire de l'institution (ses séances et cohortes seulement, saisie de la présence, résultats anonymisés ; aucun accès aux programmes, licences, invitations). Contrôle côté serveur et test d'autorisation.
+2. **Point 3, couverture vue par le financeur** : trésorerie prévue du mois ÷ échéance du mois, sur 12 mois, à partir du plan partagé avec le financeur ; marqué « indicatif » ; « non calculable » sans plan de trésorerie.
+3. **Point 14, achats rattachés aux prestations** : une ligne d'achat peut être rattachée à une prestation et son coût entre dans la rentabilité de cette prestation ; sans rattachement, saisie manuelle comme aujourd'hui.
+4. **Point 4, financement participatif** : la structure du parcours d'étapes (voir plus haut), libellés en attente du client.
+5. Ensuite les familles de l'annexe : **SRV** (38 ouvertes), puis les petites familles **RGL, ORD, PIL, TDB, PAR, BOT, DEC, DRT, MES**. Même règle que d'habitude : chaque ligne vérifiée contre le code, cochée seulement avec une preuve.
+
+## Ce que fait la session 1 (n'y touche pas)
+- Indicateurs des points 10 à 13 (stade et label, prospects convertis, progression du pilotage, vélocité de sprint) et la famille **IND**.
+- Gestion de projet, points 6 à 9 (trésorerie 13 semaines du projet, registre HSE, demande et décision de label, mandat de cabinet par projet) et les lignes partielles **GP / SOC / DATA / R** de la gestion de projet V2.
+- Fichiers de la session 1 : client/src/pages/entreprise/Project*.jsx, OrgProjects.jsx, Staff.jsx (section extension employeur), server/src/services/finProject*.js, finPortfolio, finEmployerExtension, server/src/utils/{capacity,portfolio,modelMigration,projectReport,gantt,change,allocation,projectBudget,projectAlert,projectReview,planning}Rules.js, le bloc « project management, annex CAL-002 to CAL-057 » de finFormulas.js.
+
+## Règles communes
+- **Migrations** : la session 1 prend les numéros 20270409… à 20270430… ; toi **20270501120000 et suivants**. Toujours ajouter le bloc à larbi-en-ligne/mise-a-jour-base.sql.
+- **Textes** : relis le fichier de langue juste avant d'écrire, et ne touche que tes propres clés ; vérifie qu'un espace de noms n'existe pas déjà sous `business` avant de le créer.
+- **Tests légers seulement** : les fichiers touchés, pas de suite complète, pas de test navigateur. Ne jamais lancer de tests en même temps que la session 1 sur les bases partagées : si un test tourne déjà (`node --test` dans la liste des processus), attends.
+- Ne pas arrêter le serveur du port 4000 ; ne jamais lire le .env ; base = conteneur Docker larbi_mariadb_dev.
+- test.txt : ne rien supprimer, ajouter une note « → FAIT/PARTIEL 23/12 (…) », CRLF ; une ligne R60-x par lot dans SUIVI_RECETTE.md.
+- Pas de zip, pas de commit : l'utilisateur s'en charge.
+
+
+## Session 1, 23/12 vers 13 h 15 — à lire
+
+- Nous écrivons tous les deux dans test.txt en même temps. Relis toujours le fichier juste avant d’écrire et ne réécris que tes lignes (j’ai fait pareil : ORD-L1 à L3 cochés sur une relecture fraîche).
+- ORD-L1, ORD-L2 et ORD-L3 : cochés par la session 1 sur ses tests. ORD-L4 reste partiel, je n’y touche pas.
+- PIL-01 et PIL-02 : le classeur de pilotage rempli est dans LIVRABLES/FINCLUDIA_PRO_Gestion_Projet_Classeur_Pilotage_2026-12-23.xlsx, refait par LIVRABLES/remplir_classeur_pilotage.py. Ne le refais pas de ton côté.

@@ -1,6 +1,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boot } from '../helpers/server.js';
+import { PNG, fileForm } from '../helpers/fixtures.js';
 
 // test.txt V2-D, V2-E, V2-F (2026-12-23) — work packages and Kanban, versioned pieces, obligations, the SWOT factor.
 
@@ -24,7 +25,7 @@ async function setUp() {
   const as = { 'X-Organisation': created.body.entreprise.id };
   const call = (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers: as, json });
   const project = (await call('POST', '/projets', { name: 'Nouvel atelier', nature: 'construction', budget: C(2_000_000), currency: 'DZD' })).body.projet;
-  return { owner, call, project, base: `/projets/${project.id}` };
+  return { owner, as, call, project, base: `/projets/${project.id}` };
 }
 
 describe('work packages and the Kanban (V2-D)', () => {
@@ -129,5 +130,57 @@ describe('the SWOT factor (V2-F)', () => {
     assert.deepEqual(list.dossier.swot[0].links.map((l) => l.kind), ['objective', 'risk']);
     // The file can be saved back as it is, with its revision.
     assert.equal((await call('PUT', `${base}/dossier`, list.dossier)).status, 200);
+  });
+});
+
+describe('the file of a piece version (GP-F10, DATA-44, DATA-45)', () => {
+  test('a draft version takes its file once, which becomes its proof; then it is locked; dates of submission and acknowledgement are kept', async () => {
+    const { owner, as, call, base } = await setUp();
+    const piece = (await call('POST', `${base}/pieces`, { pieceKey: 'plan', label: 'Plan du local' })).body.piece;
+    const up = await t.request('POST', `/fin/entreprise${base}/pieces/${piece.id}/fichier`, { user: owner, headers: as, form: fileForm(PNG, { name: 'plan.png' }) });
+    assert.equal(up.status, 201, JSON.stringify(up.body).slice(0, 300));
+    assert.equal(up.body.piece.fichier.nom, 'plan.png');
+    assert.match(up.body.piece.fichier.empreinte, /^[0-9a-f]{64}$/);
+    assert.equal(up.body.piece.preuve, 'Fichier plan.png', 'the file is the proof');
+    const again = await t.request('POST', `/fin/entreprise${base}/pieces/${piece.id}/fichier`, { user: owner, headers: as, form: fileForm(PNG, { name: 'autre.png' }) });
+    assert.equal(again.status, 409);
+    assert.equal(again.body.error.details.reason, 'pieceFileLocked');
+    const file = await t.request('GET', `/fin/entreprise${base}/pieces/${piece.id}/fichier`, { user: owner, headers: as });
+    assert.equal(file.status, 200);
+    const submitted = (await call('POST', `${base}/pieces/${piece.id}/etat`, { to: 'submitted' })).body.piece;
+    assert.ok(submitted.soumisLe, 'the submission is dated');
+    assert.equal(submitted.accepteLe, null, 'no official acknowledgement yet');
+    const stranger = await t.adult();
+    assert.notEqual((await t.request('GET', `/fin/entreprise${base}/pieces/${piece.id}/fichier`, { user: stranger, headers: as })).status, 200, 'outside the organisation: no file');
+  });
+});
+
+
+describe('dependencies between tasks and the board order (GP-F09)', () => {
+  test('a task waits for its prerequisites, no loop, and the board never puts a task before what it waits for', async () => {
+    const { call, base } = await setUp();
+    const a = (await call('POST', `${base}/taches`, { title: 'Fondations', proofRef: 'PV-1' })).body.tache ?? (await call('GET', `${base}/taches`)).body.kanban.colonnes.todo[0];
+    const list = async () => (await call('GET', `${base}/taches`)).body.kanban;
+    const first = (await list()).colonnes.todo.find((x) => x.titre === 'Fondations');
+    const b = await call('POST', `${base}/taches`, { title: 'Murs', dependsOn: [first.id] });
+    assert.equal(b.status, 201, JSON.stringify(b.body).slice(0, 200));
+    const murs = (await list()).colonnes.todo.find((x) => x.titre === 'Murs');
+    assert.deepEqual(murs.dependDe, [first.id]);
+    // Murs cannot start while Fondations is not accepted.
+    const early = await call('POST', `${base}/taches/${murs.id}/etat`, { to: 'doing' });
+    assert.equal(early.status, 422);
+    assert.equal(early.body.error.details.reason, 'prerequisiteOpen');
+    // A loop is refused, and so is waiting for itself.
+    assert.equal((await call('PUT', `${base}/taches/${first.id}`, { dependsOn: [murs.id] })).body.error.details.reason, 'taskCycle');
+    assert.equal((await call('PUT', `${base}/taches/${first.id}`, { dependsOn: [first.id] })).body.error.details.reason, 'taskSelfDependency');
+    // The order: Murs before Fondations is refused; the right order is kept.
+    const bad = await call('PUT', `${base}/taches/ordre`, { ids: [murs.id, first.id] });
+    assert.equal(bad.status, 422);
+    assert.equal(bad.body.error.details.reason, 'orderBreaksDependency');
+    assert.equal((await call('PUT', `${base}/taches/ordre`, { ids: [first.id, murs.id] })).status, 200);
+    // Once Fondations is accepted, Murs can start.
+    for (const to of ['doing', 'review', 'accepted']) assert.equal((await call('POST', `${base}/taches/${first.id}/etat`, { to })).status, 200);
+    assert.equal((await call('POST', `${base}/taches/${murs.id}/etat`, { to: 'doing' })).status, 200);
+    void a;
   });
 });

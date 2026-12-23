@@ -389,6 +389,17 @@ export const MAX_XLSX_ROWS = 20000;
 export const fingerprint = (report) => createHash('sha256').update(JSON.stringify({ params: report.params, result: report.result })).digest('hex');
 const EXPORT_ACTION = [{ action: { endsWith: '.exported' } }, { action: { endsWith: '.downloaded' } }];
 
+// R60-53 (MES-0062, MES-0147, MES-0149 on ECR-0174 and ECR-0187): the same state of the books — age of the latest
+// entry and gap of the latest bank check — for the treasury and the documents screens; only for those who read the ledger.
+export async function dataState(prisma, ctx) {
+  const businessId = ctx.business.id;
+  const [lastEntry, lastCheck] = await Promise.all([
+    prisma.finLedgerEntry.aggregate({ where: { businessId }, _max: { createdAt: true } }),
+    prisma.finLedgerBankCheck.findFirst({ where: { businessId }, orderBy: { checkedAt: 'desc' } }),
+  ]);
+  return { age: informationAge(lastEntry._max.createdAt), rapprochement: bankGap(lastCheck, ctx.business.currency) };
+}
+
 export async function exportCenter(prisma, ctx) {
   const businessId = ctx.business.id;
   const [reports, entries] = await Promise.all([

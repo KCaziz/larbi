@@ -35,6 +35,16 @@ describe('the rules of the Gantt', () => {
   });
 
   test('without links, without durations or without activity the path is not computed and says why', () => {
+    // DATA-21: start-to-start and end-to-end links. A (1–4), B starts with A (dd) and lasts 2, C ends with A (ff) and lasts 1.
+    const kinds = criticalPath([{ id: 'A', from: 1, to: 4 }, { id: 'B', from: 1, to: 2, after: ['A'], linkTypes: { A: 'dd' } }, { id: 'C', from: 4, to: 4, after: ['A'], linkTypes: { A: 'ff' } }]);
+    assert.deepEqual([kinds.duree, kinds.marge.A, kinds.marge.B, kinds.marge.C], [4, 0, 2, 0]);
+    const g = ganttOf({ unit: 'semaine', items: [{ id: 'A', label: 'A', from: 1, to: 4, status: 'en_cours' }, { id: 'B', label: 'B', from: 2, to: 3, status: 'en_cours', after: ['A'], linkTypes: { A: 'dd' } }] });
+    const b = g.activites.find((x) => x.id === 'B');
+    assert.deepEqual([b.typesLiens.A, b.chevauchements.length, b.prerequisNonLeves.length], ['dd', 0, 0], 'a start-to-start overlap is normal and A has started');
+    // DATA-19: the frozen planning is version 1, an approved change that moves a window makes it 2.
+    const frozenB = { version: 1, budget: 100, planning: { version: 1, items: [{ id: 'A', from: 1, to: 4 }] } };
+    assert.equal(nextBaseline(frozenB, { planning: [{ id: 'A', to: 6 }] }, { changeId: 'c', number: 1, at: 'x' }).baseline.planning.version, 2);
+    assert.equal(nextBaseline(frozenB, { budget: 120 }, { changeId: 'c', number: 1, at: 'x' }).baseline.planning.version, 1, 'a budget-only change keeps the planning version');
     assert.equal(criticalPath([]).motif, 'noActivity');
     assert.equal(criticalPath([{ id: 'A', from: 1, to: 2 }]).motif, 'noLink');
     assert.equal(criticalPath([{ id: 'A', from: 1, to: 2 }, { id: 'B', from: 3, to: 2, after: ['A'] }]).motif, 'noDuration');

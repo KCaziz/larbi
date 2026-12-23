@@ -44,6 +44,12 @@ describe('the qualification of a project (V2-A)', () => {
     assert.deepEqual(q.bloquants, ['objective', 'activity']);
     const cleared = (await call('PUT', `/projets/${project.id}/qualification`, { context: '' })).body.qualification;
     assert.ok(cleared.inconnus.includes('context'), 'sent empty: unknown again');
+    // DATA-08: each save is a revision with its effective date; the earlier one is kept with its values.
+    assert.equal(q.revision, 1);
+    assert.deepEqual([cleared.revision, cleared.revisions.length, cleared.revisions[0].valeurs.context], [2, 1, 'creation']);
+    const dated = (await call('PUT', `/projets/${project.id}/qualification`, { employees: 3, effectiveAt: '2027-03-01' })).body.qualification;
+    assert.deepEqual([dated.revision, dated.effetLe, dated.revisions.length], [3, '2027-03-01', 2]);
+    assert.equal((await call('PUT', `/projets/${project.id}/qualification`, { employees: 4, effectiveAt: '2027-01-01' })).body.error.details.reason, 'effectiveBeforePrevious');
   });
 
   test('a value outside the lists is refused, and a stranger does not see the project', async () => {

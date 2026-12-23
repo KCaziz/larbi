@@ -9,6 +9,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import IndicatorAlerts from './IndicatorAlerts.jsx';
 
 // R30 (2026-12-03), the client: « chaque dashboard est spécifique, pas de
 // dashboard standard ». The dashboards of the organisation's public, named as
@@ -88,6 +89,7 @@ export default function PublicDashboards({ canEnter = false }) {
           );
         })}
       </div>
+      <IndicatorAlerts canSet={canEnter} />
     </section>
   );
 }

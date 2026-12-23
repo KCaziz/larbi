@@ -279,3 +279,20 @@ describe('rights on the cycle', () => {
     }
   });
 });
+
+describe('SRV-0203 — pas de trésorerie générée par un devis', () => {
+  test('un devis émis ne change pas le plan de trésorerie ; la facture, si', async () => {
+    const { call, clientId } = await setUp();
+    const plan = async () => (await call('GET', '/tresorerie')).body;
+    const sum = (p) => (p.semaines ?? []).reduce((s, w) => s + w.encaissements, 0);
+    await call('POST', '/tresorerie/soldes', { observedAt: new Date(Date.now() - 86_400_000).toISOString(), amount: DA(1_000) });
+    const before = sum(await plan());
+    const soon = new Date(Date.now() + 10 * 86_400_000).toISOString();
+    const quote = await call('POST', '/documents', { docType: 'quote', kind: 'sale', contactId: clientId, label: 'Devis', issuedAt: new Date().toISOString(), validUntil: soon, lines: [{ label: 'X', quantity: 1, unitPrice: DA(500) }], currency: 'DZD' });
+    assert.equal(quote.status, 201, JSON.stringify(quote.body).slice(0, 200));
+    assert.equal(sum(await plan()), before, 'a quote brings no cash');
+    const invoice = await call('POST', '/documents', { docType: 'invoice', kind: 'sale', contactId: clientId, label: 'Facture', issuedAt: new Date().toISOString(), dueAt: soon, lines: [{ label: 'X', quantity: 1, unitPrice: DA(500) }], currency: 'DZD' });
+    assert.equal(invoice.status, 201, JSON.stringify(invoice.body).slice(0, 200));
+    assert.ok(sum(await plan()) > before, 'the invoice does');
+  });
+});

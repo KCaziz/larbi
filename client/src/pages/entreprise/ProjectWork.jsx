@@ -16,7 +16,7 @@ const COLUMNS = ['todo', 'doing', 'blocked', 'review', 'accepted'];
 const NEXT = { todo: ['doing'], doing: ['review', 'blocked'], blocked: ['doing'], review: ['accepted', 'rejected'], accepted: [] };
 const PIECE_NEXT = { draft: ['submitted'], submitted: ['validated', 'rejected'], rejected: ['draft'], validated: ['acknowledged'], acknowledged: [] };
 const OBLIGATION_NEXT = { to_check: ['open', 'not_applicable'], open: ['done', 'not_applicable'], done: [], not_applicable: [] };
-const REASONS = ['reasonRequired', 'noProof', 'notStarted', 'lotCycle', 'sameAuthor', 'pieceMove', 'dueDateRequired', 'noPiece', 'projectOver', 'staleVersion'];
+const REASONS = ['prerequisiteOpen', 'taskCycle', 'taskSelfDependency', 'taskUnknown', 'orderBreaksDependency', 'pieceFileLocked', 'reasonRequired', 'noProof', 'notStarted', 'lotCycle', 'sameAuthor', 'pieceMove', 'dueDateRequired', 'noPiece', 'projectOver', 'staleVersion'];
 
 export default function ProjectWork({ base }) {
   const { t, i18n } = useTranslation();
@@ -27,7 +27,7 @@ export default function ProjectWork({ base }) {
   const obligations = useApi(`${base}/obligations`);
   const [error, setError] = useState(null);
   const [reason, setReason] = useState('');
-  const [task, setTask] = useState({ title: '', weight: '1', lotId: '' });
+  const [task, setTask] = useState({ title: '', weight: '1', lotId: '', dependsOn: [] });
   const [lot, setLot] = useState({ title: '', parentId: '' });
   const [piece, setPiece] = useState({ pieceKey: '', label: '' });
   const [obligation, setObligation] = useState({ ruleKey: '', period: '', trigger: '', label: '' });
@@ -52,8 +52,8 @@ export default function ProjectWork({ base }) {
   };
   const addTask = (e) => {
     e.preventDefault();
-    act('post', 'taches', { title: task.title, weight: Number(task.weight) || 0, ...(task.lotId ? { workPackageId: task.lotId } : {}) }, () => {
-      setTask({ title: '', weight: '1', lotId: '' });
+    act('post', 'taches', { title: task.title, weight: Number(task.weight) || 0, ...(task.lotId ? { workPackageId: task.lotId } : {}), ...(task.dependsOn.length ? { dependsOn: task.dependsOn } : {}) }, () => {
+      setTask({ title: '', weight: '1', lotId: '', dependsOn: [] });
       tasks.reload();
       lots.reload();
     });
@@ -66,6 +66,18 @@ export default function ProjectWork({ base }) {
       pieces.reload();
     });
   };
+  // GP-F10 (2026-12-23): the file of a draft version, once; a corrected file is a new version.
+  const uploadPiece = async (id, file) => {
+    if (!file) return;
+    setError(null);
+    try {
+      await api.upload(`${base}/pieces/${id}/fichier`, file);
+      pieces.reload();
+    } catch (err) {
+      const why = err instanceof ApiError ? err.details?.reason : null;
+      setError(REASONS.includes(why) ? k(`errors.${why}`) : invoicingError(t, err));
+    }
+  };
   const movePiece = (id, to) => act('post', `pieces/${id}/etat`, { to, ...(reason.trim() ? { note: reason.trim() } : {}) }, () => pieces.reload());
   const addObligation = (e) => {
     e.preventDefault();
@@ -77,6 +89,17 @@ export default function ProjectWork({ base }) {
   const moveObligation = (id, to) => act('post', `obligations/${id}/etat`, { to, ...(reason.trim() ? { note: reason.trim() } : {}) }, () => obligations.reload());
 
   const kanban = tasks.data?.kanban;
+  // GP-F09 (2026-12-23): every task in board order, to name the prerequisites and to move a task up or down.
+  const allTasks = kanban ? COLUMNS.flatMap((c) => kanban.colonnes[c]).sort((a, b) => a.position - b.position) : [];
+  const titleOf = new Map(allTasks.map((x) => [x.id, x.titre]));
+  const shift = (id, delta) => {
+    const ids = allTasks.map((x) => x.id);
+    const i = ids.indexOf(id);
+    const j = i + delta;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    act('put', 'taches/ordre', { ids }, () => tasks.reload());
+  };
   if (!kanban) return null;
   return (
     <div className="dia-shares" id="project-work">
@@ -122,6 +145,9 @@ export default function ProjectWork({ base }) {
                 <li key={x.id}>
                   {x.titre} · {k('weight')} {x.poids}
                   {x.motif && <span className="inv-muted"> · {x.motif}</span>}
+                  {x.dependDe.length > 0 && <span className="inv-muted"> · {k('waitsFor', { tasks: x.dependDe.map((d) => titleOf.get(d) ?? '?').join(', ') })}</span>}
+                  <Button type="button" variant="ghost" aria-label={k('moveUp')} onClick={() => shift(x.id, -1)}>↑</Button>
+                  <Button type="button" variant="ghost" aria-label={k('moveDown')} onClick={() => shift(x.id, 1)}>↓</Button>
                   {NEXT[column].map((to) => (
                     <Button key={to} type="button" variant="secondary" onClick={() => moveTask(x.id, to)}>{k(`to.${to}`)}</Button>
                   ))}
@@ -147,6 +173,14 @@ export default function ProjectWork({ base }) {
             {(lots.data?.lots ?? []).map((l) => <option key={l.id} value={l.id}>{l.titre}</option>)}
           </select>
         </label>
+        {allTasks.length > 0 && (
+          <label className="field">
+            {fieldLabel(k('dependsOn'))}
+            <select className="input" multiple value={task.dependsOn} onChange={(e) => setTask((p) => ({ ...p, dependsOn: [...e.target.selectedOptions].map((o) => o.value) }))}>
+              {allTasks.map((x) => <option key={x.id} value={x.id}>{x.titre}</option>)}
+            </select>
+          </label>
+        )}
         <Button type="submit">{k('addTask')}</Button>
       </form>
 
@@ -155,6 +189,20 @@ export default function ProjectWork({ base }) {
         {(pieces.data?.pieces ?? []).map((p) => (
           <li key={p.id}>
             {p.libelle} · v{p.version} · {k(`pieceState.${p.etat}`)}
+            {p.soumisLe && ` · ${k('submittedOn', { date: formatDate(p.soumisLe) })}`}
+            {p.accepteLe && ` · ${k('acknowledgedOn', { date: formatDate(p.accepteLe) })}`}
+            {p.fichier ? (
+              <Button type="button" variant="ghost" onClick={() => api.openFile(`${base}/pieces/${p.id}/fichier`).catch(() => setError(k('fileOpenFailed')))}>
+                {k('openFile', { name: p.fichier.nom })}
+              </Button>
+            ) : (
+              p.etat === 'draft' && (
+                <label className="field">
+                  {fieldLabel(k('attachFile'))}
+                  <input type="file" data-piece-file={p.id} onChange={(e) => uploadPiece(p.id, e.target.files?.[0])} />
+                </label>
+              )
+            )}
             {PIECE_NEXT[p.etat].map((to) => (
               <Button key={to} type="button" variant="secondary" onClick={() => movePiece(p.id, to)}>{k(`pieceTo.${to}`)}</Button>
             ))}

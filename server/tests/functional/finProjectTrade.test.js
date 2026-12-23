@@ -89,6 +89,9 @@ describe('the GP11 import project of an organisation', () => {
     assert.equal(linked.status, 200, JSON.stringify(linked.body));
     assert.equal(linked.body.operations.length, 1);
 
+    // GP11-F003: a payment abroad waits for the bank file of the project.
+    const early = await call('POST', `/operations/${op.id}/couts`, { kind: 'insurance', amount: C(100), currency: 'EUR', ...rated, paidAt: day('2026-11-11') });
+    assert.equal(early.body?.error?.details?.reason, 'bankFileIncomplete', JSON.stringify(early.body).slice(0, 200));
     const view = (await call('GET', `${base}/echanges`)).body;
     assert.equal(view.modele, 'GP11');
     assert.equal(view.eligibilite.statut, 'a_verifier');
@@ -103,6 +106,7 @@ describe('the GP11 import project of an organisation', () => {
     const after = (await call('GET', `${base}/echanges`)).body;
     assert.equal(after.eligibilite.statut, 'eligible');
     assert.equal(after.banque.complet, true);
+    assert.equal((await call('POST', `/operations/${op.id}/couts`, { kind: 'insurance', amount: C(100), currency: 'EUR', ...rated, paidAt: day('2026-11-11') })).status, 201, 'with the bank file complete, the payment abroad is recorded');
     assert.equal(after.apurement.statut, 'apure');
     assert.equal((await call('PUT', `${base}/echanges/dossier`, { qualification: { tradeType: 'resale' } }, { 'If-Match': String(view.version) })).status, 412, 'a stale version is refused');
     assert.equal((await call('PUT', `${base}/echanges/dossier`, { qualification: { tradeType: 'gifts' } }, { 'If-Match': String(after.version) })).status, 400, 'an unknown type is refused');

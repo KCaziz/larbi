@@ -67,6 +67,7 @@ export default function ProjectCharter({ base }) {
     const body = {};
     for (const field of [...TEXT, 'context', 'residence', 'statusKind', 'currency', 'deadline']) body[field] = form[field] ?? '';
     for (const field of NUMBERS) body[field] = form[field] === '' || form[field] === undefined || form[field] === null ? '' : Math.round(Number(form[field]));
+    if (form.newEffectiveAt) body.effectiveAt = form.newEffectiveAt;
     send('qualification', body, () => {
       qualification.reload();
       cycle.reload();
@@ -128,6 +129,21 @@ export default function ProjectCharter({ base }) {
           {fieldLabel(k('field.deadline'))}
           <input className="input" type="date" value={String(form.deadline ?? '').slice(0, 10)} onChange={set('deadline')} disabled={frozen} />
         </label>
+        <label className="field">
+          {fieldLabel(`${k('field.effectiveAt')} (${k('optional')})`)}
+          <input className="input" type="date" value={form.newEffectiveAt ?? ''} min={q.effetLe ?? undefined} onChange={set('newEffectiveAt')} disabled={frozen} />
+        </label>
+        {q.revision && <p className="inv-muted" data-qualification-revision={q.revision}>{k('revision', { revision: q.revision, date: q.effetLe ?? '—' })}</p>}
+        {q.revisions?.length > 0 && (
+          <details>
+            <summary>{k('revisions', { count: q.revisions.length })}</summary>
+            <ul>
+              {[...q.revisions].reverse().map((r) => (
+                <li key={r.revision}>{k('revisionLine', { revision: r.revision, date: r.effetLe ?? '—', values: Object.entries(r.valeurs).filter(([, v]) => v !== null && v !== '').map(([f, v]) => `${k(`field.${f}`)} : ${v}`).join(' · ') || '—' })}</li>
+              ))}
+            </ul>
+          </details>
+        )}
         {!frozen && <Button type="submit">{k('saveQualification')}</Button>}
       </form>
 

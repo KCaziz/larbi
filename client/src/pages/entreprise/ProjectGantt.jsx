@@ -41,7 +41,7 @@ export default function ProjectGantt({ base }) {
           {data.activites.map((a) => (
             <tr key={a.id} data-gantt-activity={a.id}>
               <td>{a.id} — {a.libelle}{a.critique ? ` (${k('criticalMark')})` : ''}</td>
-              <td>{a.apres.length > 0 ? a.apres.join(', ') : '—'}</td>
+              <td>{a.apres.length > 0 ? a.apres.map((p) => `${p} (${t(`projectsSpace.dossier.dependencies.kinds.${a.typesLiens?.[p] ?? 'fd'}`)})`).join(', ') : '—'}</td>
               <td>{a.fenetre[0]}–{a.fenetre[1]}</td>
               <td>{date(a.revisee.debut)} → {date(a.revisee.fin)}</td>
               <td>{a.retardJours === null ? k('noDate') : k('days', { count: a.retardJours })}</td>

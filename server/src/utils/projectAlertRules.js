@@ -70,7 +70,7 @@ const startOfDay = (d) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTC
  * The alerts of a project, from figures the server already computed. Each carries its owner, its reason, an action and
  * its status; a state saved by someone (`states[key]`) overrides the default « open ». `legal` is always false.
  */
-export function projectAlerts({ budget, realised, finalCost, milestones = [], risks = [], minCash = null, thresholds, states = {}, managerName = null, now = new Date() }) {
+export function projectAlerts({ budget, realised, finalCost, milestones = [], risks = [], minCash = null, thresholds, states = {}, managerName = null, repatriation = null, now = new Date() }) {
   const t = thresholds;
   const today = startOfDay(now);
   const out = [];
@@ -101,6 +101,18 @@ export function projectAlerts({ budget, realised, finalCost, milestones = [], ri
     const s = riskScores(r);
     if (r.blocker === true) push(`risk:${r.id}:blocker`, 'riskBlocker', 'high', { title: r.title }, r.ownerName, `Contrôle impératif non levé : « ${r.title} ». Aucun score ne le lève.`, 'Lever le contrôle ou clore le risque avec son motif.');
     if (s.effective >= t.riskThreshold) push(`risk:${r.id}:score`, 'riskHigh', 'high', { title: r.title, score: s.effective, threshold: t.riskThreshold }, r.ownerName, `Risque « ${r.title} » à ${s.effective}/25 (seuil interne ${t.riskThreshold}).`, 'Définir ou renforcer la réponse.');
+    // DATA-40 (2026-12-23): the review date of a risk, once passed, is an alert of its own.
+    if (r.reviewAt && startOfDay(new Date(r.reviewAt)) < today) push(`risk:${r.id}:review`, 'riskReviewLate', 'medium', { title: r.title, date: new Date(r.reviewAt).toISOString().slice(0, 10) }, r.ownerName, `Revue du risque « ${r.title} » attendue le ${new Date(r.reviewAt).toISOString().slice(0, 10)}.`, 'Revoir le risque : probabilité, impact, réponse.');
+  }
+  // GP12-F006 (2026-12-23): the repatriation of an export, only on a due date with its source (never invented): late, then
+  // J-30 and J-7 before it. Repatriated, or without a sourced date: no reminder.
+  if (repatriation?.echeance && (repatriation.statut === 'attendu' || repatriation.statut === 'en_retard')) {
+    const days = Math.round((startOfDay(new Date(repatriation.echeance)) - today) / dayMs);
+    if (days < 0) push('repatriation:late', 'repatriationLate', 'high', { days: -days, due: repatriation.echeance }, managerName, `Le rapatriement est en retard de ${-days} jour(s) sur l’échéance sourcée.`, 'Rapatrier ou documenter le retard auprès de la banque.');
+    else {
+      const reached = [7, 30].find((d) => days <= d);
+      if (reached !== undefined) push(`repatriation:J-${reached}`, 'repatriationNear', reached <= 7 ? 'high' : 'medium', { days, threshold: reached, due: repatriation.echeance }, managerName, `Le rapatriement est attendu dans ${days} jour(s).`, 'Préparer la preuve de rapatriement.');
+    }
   }
   if (t.cashMin === null) {
     // Nothing to compare with: said, never guessed.

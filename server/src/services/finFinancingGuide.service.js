@@ -145,6 +145,11 @@ export function comparePublicSchemes(input) {
     const couverture = financed === null ? null : Math.round((financed / amount) * 10_000) / 10_000;
     if (positive(ceiling) && ceiling < amount) avertissements.push('ceilingBelowNeed');
     const apport = personalShare === null ? null : round(amount * personalShare);
+    // R60-54 (MES-0138, MES-0139 on ECR-0184): the relative contribution (apport ÷ cost of the project, CAL-0138) and
+    // what is left to finance after the contribution and the scheme's ceiling (CAL-0139: need − contribution − what the
+    // scheme covers); unknown when the personal share or the ceiling is not given — never 0.
+    const apportRelatif = apport === null ? null : Math.round((apport / amount) * 10_000) / 10_000;
+    const resteAFinancer = apport === null || !positive(ceiling) ? null : Math.max(0, amount - apport - ceiling);
 
     let cout = null;
     if (financed !== null && annualRate !== null && positive(months)) {
@@ -165,6 +170,8 @@ export function comparePublicSchemes(input) {
       plafond: ceiling,
       couverture,
       apportPersonnel: apport,
+      apportRelatif,
+      resteAFinancer,
       cout,
       garantie: raw.guarantee ?? null,
       delaiJours: n(raw.delayDays),

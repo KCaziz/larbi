@@ -55,9 +55,11 @@ export function cadenceOf({ mode, days = null, reviews = [], milestones = [], no
 }
 
 /** The summary of the register: counts by decision and the last decision of each kind. */
-export function reviewSummary(reviews) {
+export function reviewSummary(reviews, now = new Date()) {
   const by = Object.fromEntries(REVIEW_DECISIONS.map((d) => [d, reviews.filter((r) => r.decision === d).length]));
   const last = reviews[0] ?? null;
-  const openActions = reviews.flatMap((r) => (r.actions ?? []).filter((a) => !a.doneAt).map((a) => ({ reviewId: r.id, label: a.label, owner: a.owner ?? null, dueAt: a.dueAt ?? null })));
+  // SOC-F038: the actions still to carry out, each with its place in its review and whether it is late.
+  const today = now.toISOString().slice(0, 10);
+  const openActions = reviews.flatMap((r) => (r.actions ?? []).map((a, index) => ({ a, index })).filter(({ a }) => !a.doneAt).map(({ a, index }) => ({ reviewId: r.id, index, label: a.label, owner: a.owner ?? null, dueAt: a.dueAt ?? null, enRetard: Boolean(a.dueAt) && a.dueAt < today })));
   return { total: reviews.length, parDecision: by, derniere: last ? { id: last.id, decision: last.decision, le: last.decidedAt } : null, actionsOuvertes: openActions };
 }

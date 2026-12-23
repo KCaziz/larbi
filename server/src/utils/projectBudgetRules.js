@@ -111,6 +111,73 @@ export function planView({ plan, currency, frozen, fundings = [] }) {
     financement: { demande: sumFunding(requested), confirme: sumFunding(confirmed), lignesDemandees: requested.length, lignesConfirmees: confirmed.length },
     flux: { apports: contributions, retraits: withdrawals, net: r2(contributions - withdrawals), virements: transfers.length, horsChiffreAffaires: true, liste: flows },
     previsionnel: { ecritureOfficielle: false },
+    // SOC-F028: direct and indirect costs apart; the VAT apart, and the non-recoverable part shown as a cost on top.
+    parTypeCout: { direct: totalOf(lines.filter((l) => l.costType === 'direct')), indirect: totalOf(lines.filter((l) => l.costType === 'indirect')), nonClasse: totalOf(lines.filter((l) => !l.costType)) },
+    tva: vatOf(lines, currency),
+    // SOC-F029, GP-F18: the cash forecast month by month over 36 months, for the base and each scenario.
+    tresorerie: cashForecast({ lines, scenarios: plan?.scenarios ?? [], fundings, flows, currency }),
+  };
+}
+
+function vatOf(lines, currency) {
+  const withVat = lines.filter((l) => typeof l.vat === 'number' && l.vat > 0);
+  const conv = (l) => inCurrency(l.vat, l.currency, currency, l.rate);
+  if (withVat.some((l) => conv(l) === null)) return { recuperable: null, nonRecuperable: null, coutAvecTvaNonRecuperable: null };
+  const recoverable = r2(sum(withVat.filter((l) => l.vatRecoverable === true), conv));
+  const lost = r2(sum(withVat.filter((l) => l.vatRecoverable !== true), conv));
+  const total = totalOf(lines);
+  return { recuperable: recoverable, nonRecuperable: lost, coutAvecTvaNonRecuperable: total === null ? null : r2(total + lost) };
+}
+
+const monthOf = (d) => (typeof d === 'string' ? d.slice(0, 7) : d instanceof Date ? d.toISOString().slice(0, 7) : null);
+const addMonths = (ym, n) => {
+  const [y, m] = ym.split('-').map(Number);
+  const t = y * 12 + (m - 1) + n;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`;
+};
+
+/**
+ * The cash forecast of the plan: for each month, the planned spending (moved by the scenario), the confirmed financing
+ * at its expected month, the owner's contributions less withdrawals (a transfer changes nothing), and the running balance.
+ * Requested financing is a hypothesis: it is never counted. What has no month is counted apart, never guessed.
+ */
+export function cashForecast({ lines, scenarios = [], fundings = [], flows = [], currency, months = 36 }) {
+  if (lines.some((l) => l.converted === null)) return { suffisant: false, motif: 'rateMissing' };
+  const confirmed = fundings.filter((f) => f.status === 'confirmed' || f.status === 'received');
+  const fundingIn = confirmed.map((f) => ({ month: monthOf(f.expectedAt), amount: inCurrency(f.amount, f.currency, currency, f.rate) }));
+  if (fundingIn.some((f) => f.amount === null)) return { suffisant: false, motif: 'rateMissing' };
+  const ownFlows = flows.filter((f) => f.kind !== 'transfer').map((f) => ({ month: monthOf(f.date), amount: inCurrency(f.kind === 'withdrawal' ? -f.amount : f.amount, f.currency, currency, f.rate) }));
+  const known = [...lines.map((l) => l.period), ...fundingIn.map((f) => f.month), ...ownFlows.map((f) => f.month)].filter(Boolean).sort();
+  if (known.length === 0) return { suffisant: false, motif: 'noPeriod' };
+  const start = known[0];
+  const periods = Array.from({ length: months }, (_, i) => addMonths(start, i));
+  const inside = new Set(periods);
+  const run = (capexPct, opexPct) => {
+    let balance = 0;
+    let firstNegative = null;
+    const rows = periods.map((p) => {
+      const out = r2(sum(lines.filter((l) => l.period === p), (l) => l.converted * (1 + ((l.nature === 'capex' ? capexPct : opexPct) ?? 0) / 100)));
+      const fin = r2(sum(fundingIn.filter((f) => f.month === p), (f) => f.amount));
+      const own = r2(sum(ownFlows.filter((f) => f.month === p && f.amount !== null), (f) => f.amount));
+      balance = r2(balance + fin + own - out);
+      if (balance < 0 && firstNegative === null) firstNegative = p;
+      return { periode: p, sorties: out, financement: fin, apportsNets: own, solde: balance };
+    });
+    return { mois: rows, soldeFinal: balance, premierMoisNegatif: firstNegative, besoinMax: r2(Math.max(0, ...rows.map((r) => -r.solde))) };
+  };
+  return {
+    suffisant: true,
+    debut: start,
+    fin: periods[periods.length - 1],
+    base: run(0, 0),
+    scenarios: scenarios.map((s) => ({ id: s.id, name: s.name, ...run(s.capexPct ?? 0, s.opexPct ?? 0) })),
+    horsPeriode: {
+      depenses: r2(sum(lines.filter((l) => !l.period || !inside.has(l.period)), (l) => l.converted)),
+      financements: fundingIn.filter((f) => !f.month || !inside.has(f.month)).length,
+      flux: ownFlows.filter((f) => !f.month || !inside.has(f.month)).length,
+    },
+    financementDemandeNonCompte: true,
+    ecritureOfficielle: false,
   };
 }
 
@@ -196,4 +263,37 @@ export function reconcile(view) {
     valeur: value,
     reconcilie: value !== null && detailTotal !== null && Math.abs(value - detailTotal) < 0.005,
   };
+}
+
+/**
+ * SOC-F031, DATA-38 (2026-12-23): the owner's flows against the real payments of the organisation. A flow linked to a
+ * payment is reconciled when the payment exists, in the same currency, and is not used by another flow; the gap in amount
+ * and in days is shown, never corrected. A flow with no payment stays « declared », not real.
+ */
+export function linkProblem(flows, payments) {
+  const byId = new Map(payments.map((p) => [p.id, p]));
+  const seen = new Set();
+  for (const f of flows ?? []) {
+    if (!f.paymentId) continue;
+    const p = byId.get(f.paymentId);
+    if (!p) return { reason: 'paymentUnknown', path: ['flows', f.id] };
+    if (seen.has(f.paymentId)) return { reason: 'paymentReused', path: ['flows', f.id] };
+    seen.add(f.paymentId);
+    if (p.currency !== f.currency) return { reason: 'paymentCurrency', path: ['flows', f.id] };
+  }
+  return null;
+}
+
+const dayOf = (d) => Math.floor(new Date(d).getTime() / 86_400_000);
+
+export function flowReconciliation(flows, payments) {
+  const byId = new Map(payments.map((p) => [p.id, p]));
+  const lignes = (flows ?? []).map((f) => {
+    const p = f.paymentId ? byId.get(f.paymentId) : null;
+    if (!p) return { id: f.id, statut: f.paymentId ? 'paiementIntrouvable' : 'declare', paiement: null, ecartMontant: null, ecartJours: null };
+    const ecartMontant = Math.round((f.amount - p.value) * 100) / 100;
+    const ecartJours = dayOf(p.receivedAt) - dayOf(`${f.date}T12:00:00Z`);
+    return { id: f.id, statut: ecartMontant === 0 ? 'rapproche' : 'ecart', paiement: { id: p.id, montant: p.value, le: p.receivedAt }, ecartMontant, ecartJours };
+  });
+  return { lignes, rapproches: lignes.filter((l) => l.statut === 'rapproche').length, ecarts: lignes.filter((l) => l.statut === 'ecart').length, declares: lignes.filter((l) => l.statut === 'declare').length };
 }

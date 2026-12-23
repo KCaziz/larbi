@@ -31,6 +31,14 @@ export async function profitability(prisma, { business }, { from, to, availableH
     if (d.docType === 'credit_note' && d.relatedId) credited.set(d.relatedId, (credited.get(d.relatedId) ?? 0) + d.amountExcl);
   }
   const byKey = new Map(profiles.map((p) => [p.labelKey, p]));
+  // Point 14 of the client: the purchase lines attached to a service, invoiced in the period (credit notes deducted in proportion).
+  const attached = new Map();
+  for (const d of documents) {
+    if (!isIssuedInvoice(d) || d.kind !== 'purchase' || d.currency !== business.currency) continue;
+    if (new Date(d.issuedAt) < start || new Date(d.issuedAt) > end) continue;
+    const ratio = d.amountExcl > 0 ? Math.max(0, (d.amountExcl - (credited.get(d.id) ?? 0)) / d.amountExcl) : 1;
+    for (const line of d.lines) if (line.serviceProfileId) attached.set(line.serviceProfileId, (attached.get(line.serviceProfileId) ?? 0) + line.amount * ratio);
+  }
   const rows = new Map();
   for (const d of documents) {
     if (!isIssuedInvoice(d) || d.kind !== 'sale' || d.currency !== business.currency) continue;
@@ -48,7 +56,9 @@ export async function profitability(prisma, { business }, { from, to, availableH
     .map(([k, row]) => {
       const profile = byKey.get(k) ?? null;
       const revenue = round(row.revenue);
-      const cost = profile?.directCost != null ? round(row.volume * profile.directCost) : null;
+      // Attached purchases replace the hand-entered unit cost for the period (never both: the same cost would count twice).
+      const purchases = profile && attached.has(profile.id) ? round(attached.get(profile.id)) : null;
+      const cost = purchases !== null ? purchases : profile?.directCost != null ? round(row.volume * profile.directCost) : null;
       const margin = cost === null ? null : revenue - cost;
       const hours = profile?.minutesPerUnit != null ? round2((row.volume * profile.minutesPerUnit) / 60) : null;
       const revenuePerHour = hours ? round(revenue / hours) : null;
@@ -59,6 +69,7 @@ export async function profitability(prisma, { business }, { from, to, availableH
         volume: round2(row.volume),
         ca: revenue,
         coutDirect: cost,
+        sourceCout: cost === null ? null : purchases !== null ? 'achats' : 'saisie',
         marge: margin,
         ratioMarge: margin !== null && revenue > 0 ? Math.round((margin / revenue) * 10000) / 10000 : null,
         heures: hours,
@@ -167,6 +178,38 @@ export async function saveServiceProfile(prisma, ctx, body) {
     });
     await journal(tx, { businessId: business.id, actorId: member.userId, action: 'profitability.saved', objectType: 'service', objectId: saved.id, details: { label: data.label } });
     return { id: saved.id };
+  });
+}
+
+/** Point 14: the purchase lines of the period, each with the service it is attached to (or none). */
+export async function purchaseLines(prisma, { business }, { from, to } = {}) {
+  const end = to ? new Date(to) : new Date();
+  const start = from ? new Date(from) : new Date(Date.UTC(end.getUTCFullYear(), 0, 1));
+  const documents = await prisma.finBusinessDocument.findMany({
+    where: { businessId: business.id, kind: 'purchase', archivedAt: null, deletedAt: null, issuedAt: { gte: start, lte: end } },
+    include: { lines: { orderBy: { position: 'asc' } }, contact: { select: { name: true } } },
+    orderBy: { issuedAt: 'desc' },
+  });
+  return {
+    periode: { du: start.toISOString().slice(0, 10), au: end.toISOString().slice(0, 10) },
+    lignes: documents
+      .filter((d) => isIssuedInvoice(d))
+      .flatMap((d) => d.lines.map((l) => ({ id: l.id, document: d.number ?? d.label, fournisseur: d.contact?.name ?? null, date: d.issuedAt, libelle: l.label, montant: l.amount, devise: d.currency, prestationId: l.serviceProfileId ?? null }))),
+  };
+}
+
+/** Point 14: attach a purchase line to a service of the organisation, or detach it (`serviceProfileId: null`). */
+export async function attachPurchaseLine(prisma, ctx, lineId, { serviceProfileId }) {
+  const { business, member } = ctx;
+  const line = await prisma.finBusinessDocumentLine.findFirst({ where: { id: lineId, document: { businessId: business.id, kind: 'purchase', deletedAt: null } } });
+  if (!line) throw new HttpError(404, 'Purchase line not found', { reason: 'lineNotFound' });
+  if (serviceProfileId && !(await prisma.finBusinessServiceProfile.findFirst({ where: { id: serviceProfileId, businessId: business.id } }))) {
+    throw new HttpError(404, 'Service not found', { reason: 'serviceNotFound' });
+  }
+  return prisma.$transaction(async (tx) => {
+    await tx.finBusinessDocumentLine.update({ where: { id: lineId }, data: { serviceProfileId: serviceProfileId ?? null } });
+    await journal(tx, { businessId: business.id, actorId: member.userId, action: 'profitability.purchaseAttached', objectType: 'documentLine', objectId: lineId, details: { serviceProfileId: serviceProfileId ?? null } });
+    return { id: lineId, prestationId: serviceProfileId ?? null };
   });
 }
 

@@ -34,3 +34,17 @@ export default function ProgressionMeasures({ measures }) {
     </section>
   );
 }
+
+// R60-53 (MES-0235, ECR-0206): the discipline of the closings, repeated on the auto-entrepreneur's professional passport.
+export function DisciplineLine({ measures }) {
+  const { t, i18n } = useTranslation();
+  const m = measures?.discipline;
+  if (!m) return null;
+  const known = m.resultat !== null && m.resultat !== undefined;
+  return (
+    <p className="inv-muted inv-note" data-measure="discipline">
+      {t('progressionMeasures.labels.discipline')} :{' '}
+      {known ? `${formatRatio(i18n.language, m.resultat)} (${t('progressionMeasures.counts.discipline', { done: m.entrees.cloturesFaites, due: m.entrees.cloturesDues })})` : `${t('fincludia.notComputed')}${m.raison ? ` — ${t(`progressionMeasures.reasons.${m.raison}`)}` : ''}`}
+    </p>
+  );
+}

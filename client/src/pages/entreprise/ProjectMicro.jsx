@@ -132,6 +132,31 @@ export default function ProjectMicro({ file, setFile, data, money }) {
                 {shown.cloture.cloture && shown.cloture.suiviProlonge && ` · ${k('followUp', { count: shown.cloture.invendus })}`}
               </p>
             )}
+            <div className="business-form-row">
+              {['invoiceRef', 'paymentRef', 'declarationRef'].map((key) => (
+                <label key={`${v.id}.c.${key}`}>
+                  {fieldLabel(k(`field.${key}`))}
+                  <input maxLength={300} value={v.customs?.[key] ?? ''} onChange={(e) => setVoyage(v.id, { customs: { ...(v.customs ?? {}), [key]: e.target.value === '' ? null : e.target.value } })} />
+                </label>
+              ))}
+            </div>
+            <div className="business-form-row">
+              {['revenueNet', 'collected', 'otherFees', 'plannedUnitPrice'].map((key) => (
+                <label key={`${v.id}.s.${key}`}>
+                  {fieldLabel(k(`field.${key}`))}
+                  <input type="number" min="0" step="0.01" value={v.sales?.[key] == null ? '' : v.sales[key] / 100} onChange={(e) => setVoyage(v.id, { sales: { ...(v.sales ?? {}), [key]: toCents(e.target.value) } })} />
+                </label>
+              ))}
+            </div>
+            {shown && (
+              <p className="inv-muted" data-lot-margin={v.id}>
+                {shown.douane.complet ? k('customsComplete') : k('customsMissing', { pieces: shown.douane.manquants.map((x) => k(`field.${x}`)).join(', ') })}
+                {' · '}
+                {shown.marge.realise === null ? k('marginMissing') : k('margin', { amount: money(shown.marge.realise), rate: shown.marge.taux === null ? '—' : Math.round(shown.marge.taux * 1000) / 10 })}
+                {shown.marge.prevision !== null && ` · ${k('marginPlanned', { amount: money(shown.marge.prevision) })}`}
+                {shown.cloture.obligationsOuvertes.length > 0 && ` · ${k('openItems', { items: shown.cloture.obligationsOuvertes.map((x) => k(`open.${x}`)).join(', ') })}`}
+              </p>
+            )}
             <Button type="button" variant="secondary" onClick={() => setMicro({ voyages: voyages.filter((x) => x.id !== v.id) })}>{k('remove')}</Button>
           </fieldset>
         );
