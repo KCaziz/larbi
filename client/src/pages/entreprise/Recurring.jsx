@@ -172,6 +172,34 @@ export function RecurringSection({ business, can, run }) {
         </>
       )}
 
+      {/* MES-0269: the MRR of each of the last three months, from start to end: won, raised, lowered, lost. */}
+      {v.mouvementsMrr && (
+        <>
+          <h3>{t('recurring.movements.title')}</h3>
+          <table className="pilot-table" id="recurring-mrr-movements">
+            <thead>
+              <tr>
+                <th>{t('recurring.month')}</th>
+                {['debut', 'nouveau', 'reactivation', 'expansion', 'contraction', 'perdu', 'fin'].map((k) => (
+                  <th key={k}>{t(`recurring.movements.${k}`)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {v.mouvementsMrr.mois.map((m) => (
+                <tr key={m.mois} data-month={m.mois}>
+                  <td>{new Intl.DateTimeFormat(i18n.language === 'tzm' ? 'fr' : i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m.mois}-01T00:00:00Z`))}</td>
+                  {['debut', 'nouveau', 'reactivation', 'expansion', 'contraction', 'perdu', 'fin'].map((k) => (
+                    <td key={k}>{money(m[k])}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {v.mouvementsMrr.sansHistorique > 0 && <p className="inv-muted">{t('recurring.movements.incomplete', { count: v.mouvementsMrr.sansHistorique })}</p>}
+        </>
+      )}
+
       <h3>{t('recurring.forecast')}</h3>
       <table className="pilot-table">
         <thead>

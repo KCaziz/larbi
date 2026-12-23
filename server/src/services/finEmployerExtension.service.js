@@ -19,7 +19,7 @@ export const missingOf = (e) => [
 export async function employerExtensionView(prisma, ctx, now = new Date()) {
   const employees = await prisma.finBusinessEmployee.findMany({
     where: { businessId: ctx.business.id, OR: [{ endedAt: null }, { endedAt: { gt: now } }] },
-    select: { id: true, fullName: true, contract: true, startedAt: true, baseSalary: true },
+    select: { id: true, fullName: true, contract: true, startedAt: true, baseSalary: true, dossier: true },
     orderBy: { startedAt: 'asc' },
   });
   const qualified = employees.filter((e) => missingOf(e).length === 0);
@@ -32,5 +32,8 @@ export async function employerExtensionView(prisma, ctx, now = new Date()) {
   const rulesValidated = rules.every((r) => r.confirmed);
   const triggered = qualified.length > 0;
   const state = !triggered ? 'inactive' : rulesValidated ? 'active' : 'rulesToConfirm';
-  return { state, triggered, qualifiedHires: qualified.length, incomplete, rules, rulesValidated, reusesStaffFile: true };
+  // TR04 (2026-12-23): each qualified hire says whether its affiliation is done (date and proof in the individual file);
+  // the extension never declares it in their place.
+  const affiliations = qualified.map((e) => ({ id: e.id, name: e.fullName, startedAt: e.startedAt, affiliatedAt: e.dossier?.affiliatedAt ?? null, state: !e.dossier?.affiliatedAt ? 'toDeclare' : e.dossier?.affiliationProof ? 'done' : 'proofMissing' }));
+  return { state, triggered, qualifiedHires: qualified.length, incomplete, rules, rulesValidated, reusesStaffFile: true, affiliations, affiliationsToDo: affiliations.filter((a) => a.state !== 'done').length };
 }

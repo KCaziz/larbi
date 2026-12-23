@@ -129,6 +129,11 @@ describe('ordres de fabrication, consommations, qualité (ECR-0112, ECR-0113, EC
     const tooMany = await call('POST', `/production/ordres/${order.id}/controles`, { checkedAt: day('2026-11-11'), processed: 100, scrap: 90, rework: 20, cause: 'machine' });
     assert.equal(tooMany.body.error.details.reason, 'scrapExceedsProcessed');
     assert.equal((await call('POST', `/production/ordres/${order.id}/controles`, { checkedAt: day('2026-11-11'), processed: 1000, scrap: 30, rework: 20, cause: 'machine' })).status, 201);
+    // R60-58 (REC-011 « lignes », « incidents »): the check is found by its cause, as an incident of its order; the workshop by its cost centre.
+    const incidents = (await call('GET', '/recherche?q=machine&module=production')).body.resultats.filter((r) => r.type === 'qualityCheck');
+    assert.deepEqual(incidents.map((r) => [r.title, r.statut]), [['OF-2026-0001', 'incident']]);
+    const sites = (await call('GET', '/recherche?q=CC-CUISSON')).body.resultats.filter((r) => r.type === 'productionSite');
+    assert.deepEqual(sites.map((r) => [r.title, r.statut]), [['Atelier cuisson', 'actif']]);
 
     const noProof = await call('POST', `/production/ordres/${order.id}/clore`, { goodQuantity: 970, scrapQuantity: 30 });
     assert.equal(noProof.status, 422);

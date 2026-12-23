@@ -15,7 +15,7 @@ after(() => t.close());
 
 const C = (n) => Math.round(n * 100);
 const DOSSIER = {
-  model: 'GP01', mode: 'structure', tools: ['smart', 'checklist'], swot: [], strategies: [], smart: [],
+  model: 'GP01', mode: 'structure', tools: ['smart', 'checklist'], swot: [{ id: 'S1', category: 'S', label: 'Savoir-faire du porteur', proof: null, impact: 3, urgency: 2, confirmed: false }], strategies: [], smart: [{ id: 'O1', label: 'Objectif validé', indicator: 'Mesure', base: 0, baseUnit: 'u', baseDate: '2027-01-04', target: 1, operator: '>=', unit: 'u', dueAt: '2027-06-30', owner: 'Porteur', status: 'valide', measure: null }],
   bmc: { segments: '', valeur: '', canaux: '', relations: '', revenus: '', ressources: '', activites: '', partenaires: '', couts: '' },
   chrono: { startAt: '2027-01-04', unit: 'semaine', items: [] }, checklist: [], indicators: [],
 };
@@ -50,6 +50,10 @@ describe('the qualification of a project (V2-A)', () => {
     const dated = (await call('PUT', `/projets/${project.id}/qualification`, { employees: 3, effectiveAt: '2027-03-01' })).body.qualification;
     assert.deepEqual([dated.revision, dated.effetLe, dated.revisions.length], [3, '2027-03-01', 2]);
     assert.equal((await call('PUT', `/projets/${project.id}/qualification`, { employees: 4, effectiveAt: '2027-01-01' })).body.error.details.reason, 'effectiveBeforePrevious');
+    // DATA-09, DATA-10: the legal form from its list; the tax and the exchange residences are two answers.
+    assert.equal((await call('PUT', `/projets/${project.id}/qualification`, { legalForm: 'societe_magique' })).status, 400);
+    const forms = (await call('PUT', `/projets/${project.id}/qualification`, { legalForm: 'sarl', fiscalResidence: 'algerie', exchangeResidence: 'non_resident', effectiveAt: '2027-03-01' })).body.qualification;
+    assert.deepEqual([forms.qualification.legalForm, forms.qualification.fiscalResidence, forms.qualification.exchangeResidence], ['sarl', 'algerie', 'non_resident']);
   });
 
   test('a value outside the lists is refused, and a stranger does not see the project', async () => {
@@ -77,7 +81,7 @@ describe('the charter and the baseline (V2-C)', () => {
     await call('PUT', `/projets/${project.id}`, { managerName: 'Karim' });
     await call('PUT', `/projets/${project.id}/qualification`, { context: 'creation', objective: 'Ouvrir un atelier', activity: 'Menuiserie' });
     await call('POST', `/projets/${project.id}/budget/approuver`, {});
-    await call('POST', `/projets/${project.id}/jalons`, { label: 'Gros œuvre', weight: 50 });
+    await call('POST', `/projets/${project.id}/jalons`, { label: 'Gros œuvre', weight: 50, dueAt: '2027-03-01' });
     await call('POST', '/risques-projets', { scope: 'Atelier', projectId: project.id, title: 'Retard', category: 'delai', probability: 2, impact: 2, ownerName: 'Karim' });
     for (const to of ['framed', 'validating', 'approved']) assert.equal((await call('POST', `/projets/${project.id}/cycle`, { to })).status, 200, to);
 
@@ -104,6 +108,7 @@ describe('the content fingerprint of an idempotent request (V2-I)', () => {
     const { call, project } = await setUp();
     const key = { 'Idempotency-Key': 'phase-0001' };
     await call('PUT', `/projets/${project.id}/dossier`, DOSSIER);
+    await call('PUT', `/projets/${project.id}/fiche`, { objective: 'Ouvrir un atelier', deliverables: ['Local'] });
     const first = await call('POST', `/projets/${project.id}/cycle`, { to: 'framed' }, key);
     assert.equal(first.status, 200);
     const again = await call('POST', `/projets/${project.id}/cycle`, { to: 'framed' }, key);

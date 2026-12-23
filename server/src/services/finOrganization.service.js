@@ -238,6 +238,8 @@ export async function createOrganization(prisma, user, input, space = null) {
 
 const memberView = (member) => ({
   id: member.id,
+  // DATA-14, DATA-17 (2026-12-23): the account of the member, to name an owner or a validator of the project's work.
+  userId: member.userId ?? null,
   email: member.email,
   name: member.user?.name ?? null,
   role: member.role,

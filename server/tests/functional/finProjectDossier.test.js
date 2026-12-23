@@ -125,10 +125,18 @@ describe('R45-C — the project file and the tools the person chooses', () => {
     assert.equal((await put({ ...base, models: ['GP12', 'GP11', 'GP08'] })).status, 400, 'two combined models at most');
     assert.equal((await put({ ...base, extensions: ['teleportation'] })).status, 400);
     assert.equal((await put({ ...base, etapes: [{ ...base.etapes[0], source: 'GP99' }] })).status, 400);
-    const saved = await put({ ...base, models: ['GP12'], extensions: ['employeur', 'devises'] });
+    // TR05: GP12 joins as a secondary model only on explicit confirmation.
+    assert.equal((await put({ ...base, models: ['GP12'] })).body.error.details.reason, 'secondaryModelConfirm');
+    const saved = await put({ ...base, models: ['GP12'], extensions: ['employeur', 'devises'], confirmModels: true });
     assert.equal(saved.status, 200, JSON.stringify(saved.body).slice(0, 200));
     assert.deepEqual([saved.body.projet.dossier.model, saved.body.projet.dossier.models, saved.body.projet.dossier.extensions], ['GP09', ['GP12'], ['employeur', 'devises']]);
     assert.deepEqual(saved.body.projet.dossier.etapes.map((e) => e.source), ['GP12', 'ext:employeur']);
+    // DATA-31: the Canvas has its own version, counted by the server whatever the screen sends.
+    const v1 = saved.body.projet.dossier.bmcVersion;
+    const same = await put({ ...saved.body.projet.dossier, bmcVersion: 99 });
+    assert.equal(same.body.projet.dossier.bmcVersion, v1, 'nothing changed in the blocks: same version');
+    const moved = await put({ ...saved.body.projet.dossier, bmc: { ...saved.body.projet.dossier.bmc, segments: 'Grossistes du port' } });
+    assert.equal(moved.body.projet.dossier.bmcVersion, v1 + 1);
   });
 
   test('a person the project is shared with in reading cannot write the file; an outsider does not see the project', async () => {

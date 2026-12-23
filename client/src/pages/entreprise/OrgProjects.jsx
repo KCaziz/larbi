@@ -21,6 +21,7 @@ import ProjectHypotheses from './ProjectHypotheses.jsx';
 import ProjectBudget from './ProjectBudget.jsx';
 import ProjectAlerts from './ProjectAlerts.jsx';
 import ProjectReviews from './ProjectReviews.jsx';
+import { ModuleGate, ModulesNote } from './ProjectModules.jsx';
 import ProjectCapacity from './ProjectCapacity.jsx';
 import ProjectReport from './ProjectReport.jsx';
 import ProjectCash from './ProjectCash.jsx';
@@ -31,6 +32,7 @@ import ProjectFollowOn from './ProjectFollowOn.jsx';
 import ProjectPurchases from './ProjectPurchases.jsx';
 import ProjectMandates from './ProjectMandates.jsx';
 import ProjectPortfolio from './ProjectPortfolio.jsx';
+import ProjectsTaskBoard from './ProjectsTaskBoard.jsx';
 import ProjectModelMigration from './ProjectModelMigration.jsx';
 import ProjectGantt from './ProjectGantt.jsx';
 import ProjectChanges from './ProjectChanges.jsx';
@@ -50,7 +52,13 @@ const MORE = [
 export function OrgProjects({ business, can, run: report }) {
   const { t } = useTranslation();
   const space = useApi('/fin/entreprise/projets');
-  const [chosen, setChosen] = useState(null);
+  // SOC-F008: the project chosen is kept for the session: coming back opens the same one.
+  const storeKey = `fincludia.projet.${business.id}`;
+  const [chosen, setChosenState] = useState(() => sessionStorage.getItem(storeKey));
+  const setChosen = (id) => {
+    sessionStorage.setItem(storeKey, id);
+    setChosenState(id);
+  };
   const run = async (action, okKey) => {
     const done = await report(action, okKey);
     if (done) space.reload();
@@ -113,6 +121,7 @@ export function OrgProjects({ business, can, run: report }) {
             </span>
           </div>
           <h3 className="pilot-subtitle">{t('orgProjects.dossierOf', { name: project.name })}</h3>
+          <ModulesNote project={project} />
           <ProjectLifecycle key={`cycle-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
           <ProjectCharter key={`fiche-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
           <ProjectWork key={`travail-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
@@ -133,12 +142,13 @@ export function OrgProjects({ business, can, run: report }) {
           <ProjectReviews key={`reviews-${project.id}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
           <ProjectGantt key={`gantt-${project.id}-${project.version}`} base={`/fin/entreprise/projets/${project.id}`} />
           <ProjectChanges key={`changes-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
-          <ProjectAnalytics key={`analytics-${project.id}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
-          <ProjectCapacity key={`capacity-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ModuleGate project={project} module="analytique"><ProjectAnalytics key={`analytics-${project.id}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} /></ModuleGate>
+          <ModuleGate project={project} module="capacite"><ProjectCapacity key={`capacity-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} /></ModuleGate>
           <ProjectModelMigration key={`migration-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
           <ProjectReport key={`report-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} />
-          <ProjectMandates key={`mandates-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} run={run} canManage={project.acces === 'manage'} />
-          <ProjectPortfolio currency={business.currency} />
+          <ModuleGate project={project} module="mandats"><ProjectMandates key={`mandates-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} run={run} canManage={project.acces === 'manage'} /></ModuleGate>
+          <ModuleGate project={project} module="portefeuille"><ProjectPortfolio currency={business.currency} /></ModuleGate>
+          <ModuleGate project={project} module="tachesProjets"><ProjectsTaskBoard /></ModuleGate>
         </>
       )}
     </section>

@@ -47,6 +47,13 @@ function EmployerExtension() {
           ))}
         </ul>
       )}
+      {(d.affiliations ?? []).length > 0 && (
+        <ul data-affiliations-todo={d.affiliationsToDo}>
+          {d.affiliations.map((a) => (
+            <li key={a.id}>{k(`affiliation.${a.state}`, { name: a.name })}</li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

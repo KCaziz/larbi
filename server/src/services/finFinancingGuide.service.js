@@ -57,6 +57,14 @@ const BY_NEED = {
   cashGap: ['treasuryCredit', 'receivableFinancing', 'ownFundsOrPartner'],
 };
 
+// MES-0593 (R60-59): routing by duration, guarantee and amount — rules of financial logic, no regulatory threshold. The
+// short term is one year at most (the accounting convention of the short term); a family is never removed, it is ranked
+// after the others with the reason, so the person still sees it.
+export const SHORT_TERM_MONTHS = 12;
+const SHORT_TERM = new Set(['receivableFinancing', 'treasuryCredit']);
+const LONG_TERM = new Set(['investmentLoan', 'leasing']);
+const NEEDS_GUARANTEE = new Set(['investmentLoan', 'stockFinancing']);
+
 /** The questions asked when no need was chosen (« Sans besoin : questionnaire pourquoi »). */
 export const QUESTIONS = ['why', 'amount', 'duration', 'documents'];
 
@@ -66,6 +74,9 @@ export function orientNeed(input) {
   const months = n(input?.months);
   const annualRate = n(input?.annualRate);
   const available = new Set((Array.isArray(input?.available) ? input.available : []).filter((d) => FINANCING_DOCUMENTS.includes(d)));
+  // MES-0593: whether the person can give a guarantee (true / false; unknown: not a criterion) and the own funds she has.
+  const guarantee = typeof input?.guaranteeAvailable === 'boolean' ? input.guaranteeAvailable : null;
+  const ownFunds = n(input?.ownFunds);
 
   if (!need) {
     return { calculable: false, besoin: null, questions: QUESTIONS, offreFerme: false, methodeSansPartenaire: true };
@@ -89,8 +100,18 @@ export function orientNeed(input) {
       avertissements.push('noRateToApply');
     }
     if (pieces.some((p) => !p.disponible)) avertissements.push('documentsMissing');
-    return { cle: key, conditions: def.conditions, pieces, cout, avertissements };
+    // MES-0593: the duration and the guarantee the family asks for, against what the person said.
+    const ecarts = [];
+    if (positive(months) && SHORT_TERM.has(key) && months > SHORT_TERM_MONTHS) ecarts.push('durationBeyondShortTerm');
+    if (positive(months) && LONG_TERM.has(key) && months <= SHORT_TERM_MONTHS) ecarts.push('durationShortForInvestment');
+    if (guarantee === false && NEEDS_GUARANTEE.has(key)) ecarts.push('guaranteeUnavailable');
+    avertissements.push(...ecarts);
+    return { cle: key, conditions: def.conditions, pieces, cout, avertissements, adaptee: ecarts.length === 0 };
   });
+  // Own funds that cover the whole amount put the own funds first; otherwise what is left to finance is said.
+  const covered = positive(amount) && ownFunds !== null && ownFunds >= amount;
+  const rank = (f) => (covered && f.cle === 'ownFundsOrPartner' ? -1 : f.adaptee ? 0 : 1);
+  familles.sort((a, b) => rank(a) - rank(b));
 
   // Readiness: the share of the documents the proposed families ask for that the person already has.
   const asked = [...new Set(familles.flatMap((f) => f.pieces.map((p) => p.cle)))];
@@ -101,6 +122,13 @@ export function orientNeed(input) {
     montant: amount,
     dureeMois: months,
     familles,
+    // MES-0593: the criteria used and what is left to finance after the own funds (null without amount or own funds).
+    routage: {
+      criteres: ['need', ...(positive(months) ? ['duration'] : []), ...(guarantee !== null ? ['guarantee'] : []), ...(ownFunds !== null && positive(amount) ? ['amount'] : [])],
+      apport: ownFunds,
+      resteAFinancer: positive(amount) && ownFunds !== null ? Math.max(0, amount - ownFunds) : null,
+      couvertParApport: covered,
+    },
     preparation: { part: asked.length ? Math.round((have.length / asked.length) * 100) / 100 : null, disponibles: have, manquantes: asked.filter((d) => !available.has(d)) },
     offreFerme: false,
     methodeSansPartenaire: true,

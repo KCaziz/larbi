@@ -13,6 +13,8 @@ import { invoicingError } from './Invoicing.jsx';
 // the obligations. The server decides every move; this only shows what it answers and asks for the reason when one is due.
 
 const COLUMNS = ['todo', 'doing', 'blocked', 'review', 'accepted'];
+// DATA-47: the official steps, as the server allows them.
+const OFFICIAL_NEXT = { inconnu: ['non_filed', 'filed'], non_filed: ['filed'], filed: ['accepted', 'rejected'], rejected: ['filed'], accepted: [] };
 const NEXT = { todo: ['doing'], doing: ['review', 'blocked'], blocked: ['doing'], review: ['accepted', 'rejected'], accepted: [] };
 const PIECE_NEXT = { draft: ['submitted'], submitted: ['validated', 'rejected'], rejected: ['draft'], validated: ['acknowledged'], acknowledged: [] };
 const OBLIGATION_NEXT = { to_check: ['open', 'not_applicable'], open: ['done', 'not_applicable'], done: [], not_applicable: [] };
@@ -25,10 +27,17 @@ export default function ProjectWork({ base }) {
   const tasks = useApi(`${base}/taches`);
   const pieces = useApi(`${base}/pieces`);
   const obligations = useApi(`${base}/obligations`);
+  // SOC-F011: what the reference rules propose, adopted one by one.
+  const proposals = useApi(`${base}/obligations/propositions`);
+  // DATA-14, DATA-15, DATA-17 (2026-12-23): owners and validators among the active members; the activity of the chronogram.
+  const members = useApi('/fin/entreprise/membres');
+  const planning = useApi(`${base}/planning`);
+  const people = (members.data?.membres ?? []).filter((m) => m.status === 'active' && m.userId);
+  const activities = planning.data?.planning?.activites ?? [];
   const [error, setError] = useState(null);
   const [reason, setReason] = useState('');
-  const [task, setTask] = useState({ title: '', weight: '1', lotId: '', dependsOn: [] });
-  const [lot, setLot] = useState({ title: '', parentId: '' });
+  const [task, setTask] = useState({ title: '', weight: '1', lotId: '', dependsOn: [], ownerId: '', validatorId: '', activityId: '' });
+  const [lot, setLot] = useState({ title: '', parentId: '', ownerId: '' });
   const [piece, setPiece] = useState({ pieceKey: '', label: '' });
   const [obligation, setObligation] = useState({ ruleKey: '', period: '', trigger: '', label: '' });
 
@@ -45,15 +54,15 @@ export default function ProjectWork({ base }) {
   };
   const addLot = (e) => {
     e.preventDefault();
-    act('post', 'lots', { title: lot.title, ...(lot.parentId ? { parentId: lot.parentId } : {}) }, () => {
-      setLot({ title: '', parentId: '' });
+    act('post', 'lots', { title: lot.title, ...(lot.parentId ? { parentId: lot.parentId } : {}), ...(lot.ownerId ? { ownerId: lot.ownerId } : {}) }, () => {
+      setLot({ title: '', parentId: '', ownerId: '' });
       lots.reload();
     });
   };
   const addTask = (e) => {
     e.preventDefault();
-    act('post', 'taches', { title: task.title, weight: Number(task.weight) || 0, ...(task.lotId ? { workPackageId: task.lotId } : {}), ...(task.dependsOn.length ? { dependsOn: task.dependsOn } : {}) }, () => {
-      setTask({ title: '', weight: '1', lotId: '', dependsOn: [] });
+    act('post', 'taches', { title: task.title, weight: Number(task.weight) || 0, ...(task.lotId ? { workPackageId: task.lotId } : {}), ...(task.dependsOn.length ? { dependsOn: task.dependsOn } : {}), ...(task.ownerId ? { ownerId: task.ownerId } : {}), ...(task.validatorId ? { validatorId: task.validatorId } : {}), ...(task.activityId ? { activityId: task.activityId } : {}) }, () => {
+      setTask({ title: '', weight: '1', lotId: '', dependsOn: [], ownerId: '', validatorId: '', activityId: '' });
       tasks.reload();
       lots.reload();
     });
@@ -86,6 +95,8 @@ export default function ProjectWork({ base }) {
       obligations.reload();
     });
   };
+  // DATA-47: the official status, with the proof typed in the reason field (receipt, reference).
+  const setOfficial = (id, status) => act('post', `obligations/${id}/officiel`, { status, ...(reason.trim() ? { ref: reason.trim() } : {}) }, () => obligations.reload());
   const moveObligation = (id, to) => act('post', `obligations/${id}/etat`, { to, ...(reason.trim() ? { note: reason.trim() } : {}) }, () => obligations.reload());
 
   const kanban = tasks.data?.kanban;
@@ -116,7 +127,7 @@ export default function ProjectWork({ base }) {
       <h4>{k('lots')}</h4>
       <ul className="trade-pieces">
         {(lots.data?.lots ?? []).map((l) => (
-          <li key={l.id}>{l.titre} · {k('taskCount', { count: l.taches })}</li>
+          <li key={l.id}>{l.titre} · {k('taskCount', { count: l.taches })}{l.responsable && <span className="inv-muted"> · {k('ownerIs', { name: l.responsable })}</span>}</li>
         ))}
       </ul>
       <form onSubmit={addLot} className="business-form">
@@ -129,6 +140,13 @@ export default function ProjectWork({ base }) {
           <select className="input" value={lot.parentId} onChange={(e) => setLot((p) => ({ ...p, parentId: e.target.value }))}>
             <option value="">{k('none')}</option>
             {(lots.data?.lots ?? []).map((l) => <option key={l.id} value={l.id}>{l.titre}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          {fieldLabel(k('lotOwner'))}
+          <select className="input" value={lot.ownerId} onChange={(e) => setLot((p) => ({ ...p, ownerId: e.target.value }))}>
+            <option value="">{k('none')}</option>
+            {people.map((m) => <option key={m.userId} value={m.userId}>{m.name ?? m.email}</option>)}
           </select>
         </label>
         <Button type="submit">{k('addLot')}</Button>
@@ -144,6 +162,9 @@ export default function ProjectWork({ base }) {
               {kanban.colonnes[column].map((x) => (
                 <li key={x.id}>
                   {x.titre} · {k('weight')} {x.poids}
+                  {x.responsable && <span className="inv-muted"> · {k('ownerIs', { name: x.responsable })}</span>}
+                  {x.valideur && <span className="inv-muted"> · {k('validatorIs', { name: x.valideur })}</span>}
+                  {x.activite && <span className="inv-muted"> · {k('activityIs', { id: x.activite })}</span>}
                   {x.motif && <span className="inv-muted"> · {x.motif}</span>}
                   {x.dependDe.length > 0 && <span className="inv-muted"> · {k('waitsFor', { tasks: x.dependDe.map((d) => titleOf.get(d) ?? '?').join(', ') })}</span>}
                   <Button type="button" variant="ghost" aria-label={k('moveUp')} onClick={() => shift(x.id, -1)}>↑</Button>
@@ -173,6 +194,29 @@ export default function ProjectWork({ base }) {
             {(lots.data?.lots ?? []).map((l) => <option key={l.id} value={l.id}>{l.titre}</option>)}
           </select>
         </label>
+        <label className="field">
+          {fieldLabel(k('taskOwner'))}
+          <select className="input" value={task.ownerId} onChange={(e) => setTask((p) => ({ ...p, ownerId: e.target.value }))}>
+            <option value="">{k('none')}</option>
+            {people.map((m) => <option key={m.userId} value={m.userId}>{m.name ?? m.email}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          {fieldLabel(k('taskValidator'))}
+          <select className="input" value={task.validatorId} onChange={(e) => setTask((p) => ({ ...p, validatorId: e.target.value }))}>
+            <option value="">{k('none')}</option>
+            {people.map((m) => <option key={m.userId} value={m.userId}>{m.name ?? m.email}</option>)}
+          </select>
+        </label>
+        {activities.length > 0 && (
+          <label className="field">
+            {fieldLabel(k('taskActivity'))}
+            <select className="input" value={task.activityId} onChange={(e) => setTask((p) => ({ ...p, activityId: e.target.value }))}>
+              <option value="">{k('none')}</option>
+              {activities.map((a) => <option key={a.id} value={a.id}>{a.id} — {a.libelle}</option>)}
+            </select>
+          </label>
+        )}
         {allTasks.length > 0 && (
           <label className="field">
             {fieldLabel(k('dependsOn'))}
@@ -222,6 +266,21 @@ export default function ProjectWork({ base }) {
       </form>
 
       <h4>{k('obligations')}</h4>
+      {proposals.data && (
+        <div data-obligation-proposals={proposals.data.propositions.length}>
+          {!proposals.data.regimeConnu && <p className="inv-muted">{k('proposalsNoRegime')}</p>}
+          {proposals.data.propositions.filter((o) => !o.dejaAjoutee).length > 0 && (
+            <ul className="trade-pieces">
+              {proposals.data.propositions.filter((o) => !o.dejaAjoutee).map((o) => (
+                <li key={`${o.ruleKey}-${o.period}`}>
+                  {o.label} · {o.period} · <span className="inv-muted">{o.source}{o.imperative ? ` · ${k('imperative')}` : ''}</span>
+                  <Button type="button" variant="secondary" onClick={() => act('post', 'obligations', { ruleKey: o.ruleKey, period: o.period, trigger: o.trigger, label: o.label }, () => { obligations.reload(); proposals.reload(); })}>{k('adopt')}</Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <ul className="trade-pieces">
         {(obligations.data?.obligations ?? []).map((o) => (
           <li key={o.id}>
@@ -231,6 +290,10 @@ export default function ProjectWork({ base }) {
             {o.enRetard && <strong> · {k('late')}</strong>}
             {OBLIGATION_NEXT[o.etat].map((to) => (
               <Button key={to} type="button" variant="secondary" onClick={() => moveObligation(o.id, to)}>{k(`obligationTo.${to}`)}</Button>
+            ))}
+            <span className="inv-muted" data-official={o.statutOfficiel}> · {k(`official.${o.statutOfficiel}`)}{o.preuveOfficielle ? ` (${o.preuveOfficielle})` : ''}</span>
+            {o.etat !== 'not_applicable' && (OFFICIAL_NEXT[o.statutOfficiel] ?? []).map((s) => (
+              <Button key={s} type="button" variant="secondary" onClick={() => setOfficial(o.id, s)}>{k(`officialTo.${s}`)}</Button>
             ))}
           </li>
         ))}

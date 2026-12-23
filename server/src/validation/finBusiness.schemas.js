@@ -23,7 +23,7 @@ import { CANDIDATE_STAGES, TRAINING_STATUSES, VACANCY_STATUSES } from '../servic
 import { HOLDING_CATEGORIES, HOLDING_KINDS, PROJECT_NATURES, PROJECT_STATUSES, SHARE_ACCESS, VALUATION_MODES } from '../constants/finDiaspora.js';
 import { EXPENSE_STAGES, PROJECT_TYPE_KEYS } from '../constants/finProjects.js';
 import { HYPOTHESIS_DECISIONS, HYPOTHESIS_LEVELS, hypothesisProblem } from '../utils/hypothesisRules.js';
-import { BMC_BLOCKS, CHRONO_STATUSES, CHRONO_UNITS, PROJECT_MODELS, PROJECT_MODES, PROJECT_TOOLS, SMART_OPERATORS, SMART_STATUSES, STEP_STATUSES, STEP_SOURCE, chronoDependencyError, PROJECT_EXTENSIONS, MAX_COMBINED_MODELS, SWOT_CATEGORIES, TOWS_KINDS, FORECAST_MAX_MONTHS } from '../constants/finProjectDossier.js';
+import { BMC_BLOCKS, CHRONO_STATUSES, CHRONO_UNITS, CHRONO_WINDOW_MAX, PROJECT_MODELS, PROJECT_MODES, PROJECT_TOOLS, SMART_OPERATORS, SMART_STATUSES, STEP_STATUSES, STEP_SOURCE, chronoDependencyError, PROJECT_EXTENSIONS, MAX_COMBINED_MODELS, SWOT_CATEGORIES, TOWS_KINDS, FORECAST_MAX_MONTHS } from '../constants/finProjectDossier.js';
 import { AE_RESIDENCES } from '../constants/finAeFormalities.js';
 import { RISK_CATEGORIES } from '../services/finRisk.service.js';
 import { PASSPORT_ITEMS } from '../services/finPassport.service.js';
@@ -552,6 +552,8 @@ const swotItem = z
   .superRefine((item, ctx) => {
     // A factor saved before the proof existed stays valid; one that carries the new fields (confidence, source, date) is held to it.
     if (item.confirmed && !(item.proof ?? '').trim() && (item.confidence || item.source || item.observedAt)) ctx.addIssue({ code: 'custom', path: ['proof'], message: 'A confirmed factor needs its proof' });
+    // SOC-F014 (2026-12-23): a confirmed factor with its proof says how sure it is (explicit confidence).
+    if (item.confirmed && (item.proof ?? '').trim() && !item.confidence && (item.source || item.observedAt)) ctx.addIssue({ code: 'custom', path: ['confidence'], message: 'A confirmed factor states its confidence' });
   });
 // V2-L (2026-12-23): a hypothesis of the Canvas and the test that settles it. The decision needs its proof, a test its method.
 const hypothesisSchema = z
@@ -569,6 +571,8 @@ const hypothesisSchema = z
     evidence: z.string().trim().max(300).nullable().optional(),
     result: z.string().trim().max(400).nullable().optional(),
     decision: z.enum(HYPOTHESIS_DECISIONS).optional(),
+    // GP-F14: the hypothesis of an approved Canvas it was taken from (quoted, never a proof here).
+    origine: z.object({ projectId: z.string().max(64), id: z.string().max(16), decision: z.enum(HYPOTHESIS_DECISIONS), resultat: z.string().max(400).optional() }).strict().optional(),
   })
   .strict()
   .superRefine((h, ctx) => {
@@ -581,6 +585,8 @@ export const projectDossierSchema = z
     // test.txt B4: the models combined with the main one, and the extensions chosen.
     models: z.array(z.enum(PROJECT_MODELS)).max(MAX_COMBINED_MODELS).refine((list) => new Set(list).size === list.length, { message: 'Each model once' }).default([]),
     extensions: z.array(z.enum(PROJECT_EXTENSIONS)).max(PROJECT_EXTENSIONS.length).refine((list) => new Set(list).size === list.length, { message: 'Each extension once' }).default([]),
+    // TR05, GP-F05, MOD19 (2026-12-23): a secondary model is added only on the person's explicit confirmation.
+    confirmModels: z.boolean().optional(),
     mode: z.enum(PROJECT_MODES),
     tools: z.array(z.enum(PROJECT_TOOLS)).max(PROJECT_TOOLS.length).refine((list) => new Set(list).size === list.length, { message: 'Each tool once' }),
     swot: z.array(swotItem).max(60),
@@ -607,6 +613,8 @@ export const projectDossierSchema = z
             unit: optionalText(30),
             dueAt: dossierDay,
             owner: optionalText(120),
+            // DATA-29 (2026-12-23): the owner as a member of the organisation (its user id); the name stays for an outside person.
+            ownerId: z.string().uuid().optional().nullable(),
             status: z.enum(SMART_STATUSES),
             measure: measureValue,
             // V2-G: the interval, the unit of the base, the date of the base, the means, and the measure with its date, source and proof.
@@ -635,26 +643,34 @@ export const projectDossierSchema = z
             if (o.baseUnit && o.unit && o.baseUnit !== o.unit) bad('baseUnit', 'The base and the target share one unit');
             // A measure entered before the date and the source existed stays valid; as soon as one is given, both are.
             if ((o.measuredAt || o.measureSource) && !(o.measuredAt && o.measureSource)) bad('measure', 'A measure needs its date and its source');
-            if (['valide', 'en_cours', 'atteint', 'non_atteint'].includes(o.status) && (o.target === null || o.target === undefined || !o.unit || !(o.dueAt || o.dueRelative) || !o.owner)) bad('status', 'A validated objective needs a target, a unit, a date and an owner');
+            if (['valide', 'en_cours', 'atteint', 'non_atteint'].includes(o.status) && (o.target === null || o.target === undefined || !o.unit || !(o.dueAt || o.dueRelative) || !(o.owner || o.ownerId))) bad('status', 'A validated objective needs a target, a unit, a date and an owner');
           }),
       )
       .max(30),
     bmc: z.object(Object.fromEntries(BMC_BLOCKS.map((key) => [key, z.string().trim().max(1000)]))).strict(),
     hypotheses: z.array(hypothesisSchema).max(150).optional(),
+    // GP-F14: the approved Canvas this one was taken from; written by the server, sent back as it is (the server keeps its own).
+    // DATA-31: sent back by the screen, always replaced by the server's count.
+    bmcVersion: z.number().int().min(1).optional(),
+    bmcSource: z.object({ projectId: z.string().max(64), nom: z.string().max(160), versionReference: z.number().int().min(1), figeLe: z.string().max(40).nullable(), reprisLe: z.string().max(40), par: z.string().max(64), hypothesesReprises: z.number().int().min(0) }).strict().optional().nullable(),
     // V2-F: where the SWOT was revised (J2, J3, J6); written by the life cycle, sent back as it is.
     swotRevision: z.array(z.object({ phase: z.string().max(12), at: z.string().max(40) }).strict()).max(10).optional(),
     chrono: z
       .object({
         startAt: dossierDay,
+        // R05 (2026-12-23): a later start once approved; it moves the revised dates only, never the reference T0.
+        revisedStartAt: dossierDay,
         unit: z.enum(CHRONO_UNITS),
         // V2-H: the working calendar (0 = Sunday) and the days off; without it, Sunday to Thursday.
         calendar: z.object({ workDays: z.array(z.number().int().min(0).max(6)).min(1).max(7).refine((d) => new Set(d).size === d.length, { message: 'Each day once' }), holidays: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(60).default([]) }).strict().optional(),
+        // SOC-F023: the firm horizon in windows from today; beyond it a window is indicative.
+        firmHorizon: z.number().int().min(1).max(730).optional().nullable(),
         items: z
-          .array(z.object({ id: dossierId, label: shortText(200), from: z.number().int().min(1).max(104), to: z.number().int().min(1).max(104), prereq: optionalText(200), owner: optionalText(200), status: z.enum(CHRONO_STATUSES), after: z.array(dossierId).max(10).default([]),
+          .array(z.object({ id: dossierId, label: shortText(200), from: z.number().int().min(1).max(730), to: z.number().int().min(1).max(730), prereq: optionalText(200), owner: optionalText(200), status: z.enum(CHRONO_STATUSES), after: z.array(dossierId).max(10).default([]),
             // DATA-21 (2026-12-23): the kind of each link, by predecessor; without it, end-to-start.
             linkTypes: z.record(dossierId, z.enum(['fd', 'dd', 'ff'])).optional(),
             // V2-H: the revised window, the actual dates with their proof, and an official due date the planning never moves.
-            revisedFrom: z.number().int().min(1).max(104).optional().nullable(), revisedTo: z.number().int().min(1).max(104).optional().nullable(),
+            revisedFrom: z.number().int().min(1).max(730).optional().nullable(), revisedTo: z.number().int().min(1).max(730).optional().nullable(),
             actualStart: dossierDay, actualEnd: dossierDay, proofRef: optionalText(200), officialDue: dossierDay, officialSource: optionalText(200),
             // GP01-F015 to F019 (2026-12-23): the proof the model expects; such an activity is done only with its proof.
             expectedProof: optionalText(200) })
@@ -672,7 +688,9 @@ export const projectDossierSchema = z
           .refine((items) => items.every((i) => i.status !== 'fait' || (i.after ?? []).every((id) => { const p = items.find((x) => x.id === id)?.status; return i.linkTypes?.[id] === 'dd' ? p === 'en_cours' || p === 'fait' : p === 'fait'; })), { message: 'An activity is done only after the ones it waits for' })
           .refine((items) => items.every((i) => Object.keys(i.linkTypes ?? {}).every((id) => (i.after ?? []).includes(id))), { message: 'A link kind names an activity this one waits for' }),
       })
-      .strict(),
+      .strict()
+      // GP-F15: no window beyond the last one of the unit (730 days, 104 weeks or 104 months), nor a firm horizon past it.
+      .refine((c) => { const max = CHRONO_WINDOW_MAX[c.unit]; return (c.firmHorizon ?? 1) <= max && c.items.every((i) => [i.from, i.to, i.revisedFrom, i.revisedTo].every((w) => (w ?? 1) <= max)); }, { message: 'A window goes beyond the last one of the unit', path: ['items'] }),
     // test.txt B2: a file started before has no steps yet.
     etapes: z
       .array(
@@ -891,6 +909,8 @@ export const offersCompareSchema = z
     horizonMonths: z.number().int().min(1).max(120),
     units: z.number().min(0).max(1_000_000_000).nullish(),
     volumeAmount: money.nullish(),
+    // MES-0605 (R60-59): the person's own limits, all optional.
+    constraints: z.object({ maxPerMonth: money.nullish(), maxSetup: money.nullish(), maxCommitmentMonths: z.number().int().min(0).max(600).nullish() }).strict().optional(),
     offers: z.array(offerRow).min(2).max(4),
   })
   .strict();
@@ -944,6 +964,9 @@ export const needOrientationSchema = z
     months: z.number().int().min(1).max(600).nullish(),
     annualRate: rate.nullish(),
     available: z.array(docKey).max(11).optional(),
+    // MES-0593 (R60-59): a guarantee the person can give (unknown when absent) and the own funds she has.
+    guaranteeAvailable: z.boolean().nullish(),
+    ownFunds: money.nullish(),
   })
   .strict();
 const publicScheme = z
@@ -1002,7 +1025,7 @@ export const guestReportSchema = z.object({ status: z.enum(['conform', 'reserves
 export const guestStatusSchema = z.object({ status: z.enum(['received', 'in_review', 'more_info', 'decided_outside']), note: z.string().trim().max(500).nullish() }).strict();
 
 // REC (2026-12-22): « type_objet » of the generic search contract — the kinds are the ones searchBusiness returns.
-export const SEARCH_TYPES = ['document', 'contact', 'operation', 'item', 'purchaseOrder', 'salesOrder', 'risk', 'action', 'payment', 'journalEntry', 'vaultDoc', 'workOrder', 'bom', 'hypothesis', 'member', 'formula', 'simulator', 'financing', 'rule', 'project', 'holding', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview', 'projectObligation', 'ledgerPeriod', 'payrollRun', 'report', 'campaign', 'projectExpense', 'projectFunding', 'position', 'training', 'vacancy'];
+export const SEARCH_TYPES = ['document', 'contact', 'operation', 'item', 'purchaseOrder', 'salesOrder', 'risk', 'action', 'payment', 'journalEntry', 'vaultDoc', 'workOrder', 'bom', 'hypothesis', 'member', 'formula', 'simulator', 'financing', 'rule', 'project', 'holding', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview', 'projectObligation', 'ledgerPeriod', 'payrollRun', 'report', 'campaign', 'projectExpense', 'projectFunding', 'position', 'training', 'vacancy', 'stockLot', 'reception', 'delivery', 'productionSite', 'qualityCheck', 'startupMilestone'];
 export const searchQuerySchema = z
   .object({
     q: z.string().trim().min(2).max(80),
@@ -1011,6 +1034,10 @@ export const searchQuerySchema = z
     module: z.enum(Object.keys(SEARCH_MODULES)).optional(),
     periode: z.string().regex(/^\d{4}(-\d{2})?$/).optional(),
     statut: z.string().trim().min(1).max(40).optional(),
+    // R60-58: an amount range in minor units of the organisation's currency, and the order of the results.
+    montantMin: z.coerce.number().int().min(0).max(1e15).optional(),
+    montantMax: z.coerce.number().int().min(0).max(1e15).optional(),
+    tri: z.enum(['pertinence', 'recent', 'montant']).optional(),
     page: z.coerce.number().int().min(1).max(1000).default(1),
     taille: z.coerce.number().int().min(1).max(100).default(30),
   })
@@ -1433,6 +1460,8 @@ export const passportSchema = z
   .object({ from: isoDate, to: isoDate, items: z.array(z.enum(PASSPORT_ITEMS)).max(PASSPORT_ITEMS.length) })
   .strict();
 export const consentSchema = z.object({ consent: z.literal(true) }).strict();
+// MOD06 (2026-12-23): the filters of the board of the tasks of every project.
+export const crossTasksQuerySchema = z.object({ owner: z.string().trim().min(1).max(160).optional(), projectId: z.string().uuid().optional() }).strict();
 export const disputeSchema = z.object({ disputed: z.boolean(), note: optionalText(300) }).strict();
 const rate01 = z.coerce.number().min(0).max(1);
 export const financingQuerySchema = z.object({ minAmount: z.coerce.number().int().min(0).max(MAX_STORED_AMOUNT).optional(), advanceRate: rate01.optional(), feeRate: rate01.optional() }).strict();
@@ -1812,6 +1841,12 @@ export const projectPhaseSchema = z
   .object({
     to: z.enum(['draft', 'framed', 'validating', 'approved', 'running', 'acceptance', 'closed', 'suspended', 'blocked', 'abandoned']),
     note: z.string().trim().max(300).optional(),
+    // LAT1, LAT2, J6 (2026-12-23): the action and next review of a pause, the proof of an abandon, the lessons and who follows what stays open.
+    action: z.string().trim().max(300).optional(),
+    nextReviewAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    proofRef: z.string().trim().max(200).optional(),
+    lessons: z.string().trim().max(2000).optional(),
+    remainingOwner: z.string().trim().max(160).optional(),
   })
   .strict();
 
@@ -1823,6 +1858,11 @@ export const projectQualificationSchema = z
     status: maybe(z.string().trim().max(160)),
     activity: maybe(z.string().trim().max(200)),
     residence: maybe(z.enum(['algerie', 'etranger', 'mixte'])),
+    // DATA-09 (2026-12-23): the legal form from a controlled list; DATA-10: the tax residence and the exchange residence
+    // are two answers (a non-resident for the exchange may be tax resident, and the reverse).
+    legalForm: maybe(z.enum(['auto_entrepreneur', 'personne_physique_ifu', 'personne_physique_reel', 'eurl', 'sarl', 'snc', 'spas', 'spa', 'association', 'cooperative', 'autre'])),
+    fiscalResidence: maybe(z.enum(['algerie', 'etranger'])),
+    exchangeResidence: maybe(z.enum(['resident', 'non_resident'])),
     partners: maybe(z.number().int().min(0).max(1000)),
     employees: maybe(z.number().int().min(0).max(100000)),
     context: maybe(z.enum(['creation', 'exploitation', 'croissance', 'changement_statut', 'international', 'financement', 'difficulte', 'cessation'])),
@@ -1850,13 +1890,15 @@ export const projectCharterSchema = z
 
 // V2-D and V2-E (2026-12-23): work packages, tasks, pieces and obligations of a project.
 const uuid = z.string().uuid();
-const linkSchema = z.object({ kind: z.enum(['objective', 'bmc', 'risk', 'milestone']), ref: z.string().trim().min(1).max(60) }).strict();
+const linkSchema = z.object({ kind: z.enum(['objective', 'bmc', 'risk', 'milestone', 'swot']), ref: z.string().trim().min(1).max(60) }).strict();
 export const projectLotSchema = z
   .object({
     parentId: uuid.optional().nullable(),
     title: z.string().trim().min(1).max(160),
     deliverable: z.string().trim().max(300).optional().nullable(),
     ownerName: z.string().trim().max(160).optional().nullable(),
+    // DATA-14: the owner as a member (its user id).
+    ownerId: z.string().uuid().optional().nullable(),
     acceptance: z.string().trim().max(300).optional().nullable(),
     targetCost: z.number().int().min(0).optional().nullable(),
     position: z.number().int().min(0).max(10000).optional(),
@@ -1868,6 +1910,10 @@ const taskFields = {
   title: z.string().trim().min(1).max(200),
   ownerName: z.string().trim().max(160).optional().nullable(),
   validatorName: z.string().trim().max(160).optional().nullable(),
+  // DATA-17, DATA-15: the owner and the validator as members; the one activity of the chronogram the task serves.
+  ownerId: z.string().uuid().optional().nullable(),
+  validatorId: z.string().uuid().optional().nullable(),
+  activityId: z.string().trim().min(1).max(40).optional().nullable(),
   priority: z.enum(['low', 'normal', 'high', 'critical']).optional(),
   weight: z.number().min(0).max(1000).optional(),
   durationDays: z.number().min(0).max(10000).optional().nullable(),
@@ -1900,6 +1946,18 @@ export const projectObligationSchema = z
     dueAt: z.coerce.date().optional().nullable(),
   })
   .strict();
+// DATA-47 (2026-12-23): the official status of an obligation, with its proof and date.
+// GP-F03, SOC-F004 (2026-12-23): the composition previewed before the dossier is instantiated.
+export const projectCompositionPreviewSchema = z
+  .object({
+    model: z.enum(PROJECT_MODELS),
+    models: z.array(z.enum(PROJECT_MODELS)).max(MAX_COMBINED_MODELS).default([]),
+    extensions: z.array(z.enum(PROJECT_EXTENSIONS)).max(PROJECT_EXTENSIONS.length).default([]),
+    mode: z.enum(PROJECT_MODES),
+    context: z.enum(['creation', 'exploitation', 'croissance', 'changement_statut', 'international', 'financement', 'difficulte', 'cessation']).optional(),
+  })
+  .strict();
+export const projectObligationOfficialSchema = z.object({ status: z.enum(['non_filed', 'filed', 'accepted', 'rejected']), ref: z.string().trim().max(200).optional(), at: z.coerce.date().optional() }).strict();
 export const projectObligationMoveSchema = z.object({ to: z.enum(['to_check', 'open', 'done', 'not_applicable']), note: z.string().trim().max(300).optional(), dueAt: z.coerce.date().optional(), pieceKey: z.string().trim().max(120).optional() }).strict();
 
 /** test.txt V2-J GP11/GP12 (2026-12-23): the trade file of an import or export project. Every field optional: an unknown stays unknown. */
@@ -2039,6 +2097,9 @@ export const projectBudgetPlanSchema = z
             note: z.string().trim().max(300).optional().nullable(),
             // SOC-F031, DATA-38 (2026-12-23): the real payment of the organisation this flow is, if recorded.
             paymentId: z.string().uuid().optional().nullable(),
+            // DATA-37 (2026-12-23): the event of the source (a bank line, an import) and the key that makes it enter once.
+            sourceEventId: z.string().trim().min(1).max(80).optional().nullable(),
+            idempotencyKey: z.string().trim().min(1).max(80).optional().nullable(),
           })
           .strict(),
       )
@@ -2093,13 +2154,23 @@ export const projectChangeSchema = z
     proposal: z
       .object({
         budget: z.number().positive().max(1e13).optional(),
-        planning: z.array(z.object({ id: z.string().min(1).max(40), from: z.number().int().min(1).max(104).optional(), to: z.number().int().min(1).max(104).optional() }).strict()).max(60).optional(),
+        planning: z.array(z.object({ id: z.string().min(1).max(40), from: z.number().int().min(1).max(730).optional(), to: z.number().int().min(1).max(730).optional() }).strict()).max(60).optional(),
       })
       .strict()
       .optional(),
   })
   .strict();
 export const projectChangeDecisionSchema = z.object({ decision: z.enum(['approved', 'rejected']), note: z.string().trim().max(300).optional().nullable() }).strict();
+// SOC-F036 (2026-12-23): the delegation of a project — each delegate's ceiling (rise of the budget in minor units, days the end
+// moves); a ceiling left empty is no limit. The size of the committee of an advanced project, 2 to 7.
+export const projectDelegationSchema = z
+  .object({
+    approvers: z.array(z.object({ userId: z.string().min(1).max(64), maxAmount: z.number().int().min(0).max(1e13).optional().nullable(), maxDelayDays: z.number().int().min(0).max(3650).optional().nullable() }).strict()).max(20),
+    committeeSize: z.number().int().min(2).max(7).optional().nullable(),
+  })
+  .strict();
+// GP-F14 (2026-12-23): the approved Canvas of another project, taken as the start of this one.
+export const projectCanvasReuseSchema = z.object({ sourceId: z.string().min(1).max(64), withHypotheses: z.boolean().optional() }).strict();
 export const projectAllocationImportSchema = z
   .object({
     rows: z
@@ -2136,7 +2207,7 @@ export const portfolioSchema = z
 
 // test.txt V2-V (2026-12-23): moving a project to another model; `apply` false only previews.
 export const projectModelMigrationSchema = z
-  .object({ to: z.string().min(1).max(10), apply: z.boolean().default(false), choices: z.record(z.string().max(40), z.string().max(60)).default({}) })
+  .object({ to: z.string().min(1).max(10), apply: z.boolean().default(false), choices: z.record(z.string().max(40), z.string().max(60)).default({}), decision: z.string().trim().max(500).optional(), proofRef: z.string().trim().max(200).optional() })
   .strict();
 
 // QUESTIONS_AU_CLIENT points 10 to 13 (validated 2026-12-22).

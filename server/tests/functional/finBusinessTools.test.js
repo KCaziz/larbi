@@ -111,6 +111,71 @@ describe('REC — contrat générique de recherche : module, période, pages', (
   });
 });
 
+// R60-58 (REC « filtres statut, période ou montant », « tri », « pagination »): the amount, the order and the status of each result.
+describe('REC — montant, tri et statut des résultats', () => {
+  test('le montant garde les pièces de la devise dans la fourchette, le tri suit le choix, le statut est rendu', async () => {
+    const call = await setUp();
+    const day = (offset) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const sale = (label, amount, currency = 'DZD', extra = {}) => call('POST', '/documents', { kind: 'sale', label, issuedAt: day(-3), amountExcl: amount, taxAmount: 0, currency, ...extra });
+    for (const [label, amount] of [['Mission Orion 1', 100_000], ['Mission Orion 2', 500_000], ['Mission Orion 3', 2_000_000]]) assert.ok((await sale(label, amount)).status < 400);
+    await call('POST', '/tiers', { kind: 'client', name: 'Orion SARL' });
+    const all = (await call('GET', '/recherche?q=orion')).body;
+    assert.equal(all.total, 4);
+    assert.equal(all.pages, 1);
+    const doc = all.resultats.find((r) => r.type === 'document');
+    assert.equal(doc.devise, 'DZD');
+    assert.equal(doc.statut, 'issued', 'the status the filter reads is returned');
+    assert.equal(all.resultats.find((r) => r.type === 'contact').statut, null, 'a contact carries no status');
+    // A range: only the documents with an amount in it; the contact has no amount and is not « 0 ».
+    const mid = (await call('GET', '/recherche?q=orion&montantMin=200000&montantMax=1000000')).body;
+    assert.deepEqual(mid.resultats.map((r) => r.montant), [500_000]);
+    assert.equal((await call('GET', '/recherche?q=orion&montantMin=0')).body.total, 3, 'an amount filter keeps only what carries an amount');
+    // The largest first, then the rest; the contact without an amount comes last.
+    const big = (await call('GET', '/recherche?q=orion&tri=montant')).body.resultats;
+    assert.deepEqual(big.map((r) => r.montant ?? null), [2_000_000, 500_000, 100_000, null]);
+    assert.equal((await call('GET', '/recherche?q=orion&tri=recent')).body.tri, 'recent');
+    // Inverted range: refused with its reason; an unknown order: refused.
+    const inverted = await call('GET', '/recherche?q=orion&montantMin=5&montantMax=1');
+    assert.equal(inverted.status, 422);
+    assert.equal(inverted.body.error.details.reason, 'amountRangeInverted');
+    assert.equal((await call('GET', '/recherche?q=orion&tri=hasard')).status, 400);
+    // Pages: the count of pages follows the size.
+    const paged = (await call('GET', '/recherche?q=orion&taille=3&page=2')).body;
+    assert.deepEqual([paged.pages, paged.resultats.length], [2, 1]);
+  });
+});
+
+// R60-58 (REC-010, 138 « lots, ruptures, réceptions »; REC-009, 212 « jalons »): the lots and what is left, the milestones.
+describe('REC — lots, ruptures et jalons', () => {
+  async function org(publicKey) {
+    const owner = await t.adult();
+    const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Atelier Nour', currency: 'DZD', publicKey } });
+    const as = { 'X-Organisation': created.body.entreprise.id };
+    return (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers: as, json });
+  }
+  test('un article dont les lots sont épuisés est « en rupture », un lot se trouve par sa référence ; un jalon par son libellé', async () => {
+    const call = await org('PUB-07');
+    const now = new Date().toISOString();
+    const used = (await call('POST', '/stock/articles', { name: 'Semoule fine', unit: 'kg' })).body.article;
+    const kept = (await call('POST', '/stock/articles', { name: 'Semoule grosse', unit: 'kg' })).body.article;
+    await call('POST', '/stock/articles', { name: 'Semoule extra', unit: 'kg' });
+    const lot = (await call('POST', '/stock/mouvements', { itemId: used.id, kind: 'in', quantity: 10, movedAt: now, totalCost: 100_000, lotRef: 'LOT-SEM-1' })).body.mouvement;
+    assert.ok((await call('POST', '/stock/mouvements', { itemId: used.id, kind: 'out', lotId: lot.id, quantity: 10, movedAt: now })).status < 400);
+    await call('POST', '/stock/mouvements', { itemId: kept.id, kind: 'in', quantity: 5, movedAt: now, totalCost: 50_000 });
+    const items = (await call('GET', '/recherche?q=semoule&type=item')).body.resultats;
+    const status = Object.fromEntries(items.map((r) => [r.title, r.statut]));
+    assert.deepEqual(status, { 'Semoule fine': 'rupture', 'Semoule grosse': 'disponible', 'Semoule extra': null }, 'never received: no stock status');
+    assert.equal((await call('GET', '/recherche?q=semoule&statut=rupture')).body.total, 1, 'only the item out of stock');
+    const lots = (await call('GET', '/recherche?q=LOT-SEM&module=stock')).body.resultats;
+    assert.deepEqual(lots.map((r) => [r.type, r.statut]), [['stockLot', 'epuise']]);
+
+    const startup = await org('PUB-03');
+    assert.ok((await startup('POST', '/validation/jalons', { label: 'Premier pilote signé' })).status < 400);
+    const found = (await startup('GET', '/recherche?q=pilote&module=validation')).body.resultats;
+    assert.deepEqual(found.map((r) => [r.type, r.statut]), [['startupMilestone', 'a_venir']]);
+  });
+});
+
 describe('REC — objets de projet dans la recherche', () => {
   test('lots et tâches d’un projet accessible sont trouvés, avec le projet comme contexte, et filtrables par module', async () => {
     const owner = await t.adult();
@@ -125,5 +190,18 @@ describe('REC — objets de projet dans la recherche', () => {
     assert.ok(found.some((r) => r.type === 'projectTask'), 'the task is found');
     assert.equal((await call('GET', '/recherche?q=Zéphyr&module=projects')).body.total, 2);
     assert.equal((await call('GET', '/recherche?q=Zéphyr&module=tiers')).body.total, 0);
+  });
+});
+
+// MES-0605 (R60-59): the route takes the person's limits and answers the compatibility of each offer.
+describe('MES-0605 — comparateur d’offres et limites', () => {
+  test('les limites sont acceptées et chaque offre est contrôlée ; une limite inconnue est refusée', async () => {
+    const call = await setUp();
+    const body = (constraints) => ({ kind: 'software', currency: 'DZD', horizonMonths: 12, constraints, offers: [{ label: 'A', monthlyCost: 500_000, commitmentMonths: 12, source: 'Grille', sourceDate: '2026-12-01' }, { label: 'B', monthlyCost: 2_000_000, commitmentMonths: 24, source: 'Grille', sourceDate: '2026-12-01' }] });
+    const r = await call('POST', '/comparateurs/offres', body({ maxPerMonth: 1_000_000, maxCommitmentMonths: 12 }));
+    assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 200));
+    assert.deepEqual(r.body.offres.map((o) => o.compatibilite.etat), ['compatible', 'incompatible']);
+    assert.deepEqual(r.body.compatibles, [0]);
+    assert.equal((await call('POST', '/comparateurs/offres', body({ maxDebt: 1 }))).status, 400);
   });
 });

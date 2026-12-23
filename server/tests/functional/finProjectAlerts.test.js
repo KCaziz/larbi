@@ -149,12 +149,12 @@ describe('the alerts and the risks of a project through the API', () => {
     assert.equal((await call('PUT', `${base}/alertes`, { thresholds: { riskThreshold: 5 } }, { 'If-Match': '0' })).status, 412);
 
     // The blocker stops the start of the execution whatever the score, until the risk is closed.
-    assert.equal((await call('PUT', `${base}/dossier`, { model: 'GP01', mode: 'structure', tools: ['smart', 'checklist'], swot: [], strategies: [], smart: [], bmc: { segments: 'A', valeur: 'B', canaux: 'C', relations: 'D', revenus: 'E', ressources: 'F', activites: 'G', partenaires: 'H', couts: 'I' }, chrono: { startAt: '2027-01-04', unit: 'semaine', items: [] }, checklist: [], indicators: [] }, { 'If-Match': await version() })).status, 200);
+    assert.equal((await call('PUT', `${base}/dossier`, { model: 'GP01', mode: 'structure', tools: ['smart', 'checklist'], swot: [], strategies: [], smart: [{ id: 'O1', label: 'Objectif validé', indicator: 'Mesure', base: 0, baseUnit: 'u', baseDate: '2027-01-04', target: 1, operator: '>=', unit: 'u', dueAt: '2027-06-30', owner: 'Porteur', status: 'valide', measure: null }], bmc: { segments: 'A', valeur: 'B', canaux: 'C', relations: 'D', revenus: 'E', ressources: 'F', activites: 'G', partenaires: 'H', couts: 'I' }, chrono: { startAt: '2027-01-04', unit: 'semaine', items: [] }, checklist: [], indicators: [] }, { 'If-Match': await version() })).status, 200);
     assert.equal((await call('PUT', `${base}/fiche`, { objective: 'Ouvrir un atelier', deliverables: ['Local'] })).status, 200);
     await call('PUT', base, { managerName: 'Karim' });
     await call('PUT', `${base}/qualification`, { context: 'creation', objective: 'Ouvrir un atelier', activity: 'Menuiserie' });
     await call('POST', `${base}/budget/approuver`, {});
-    await call('POST', `${base}/jalons`, { label: 'Gros œuvre', weight: 50 });
+    await call('POST', `${base}/jalons`, { label: 'Gros œuvre', weight: 50, dueAt: '2027-03-01' });
     for (const to of ['framed', 'validating']) { const r = await call('POST', `${base}/cycle`, { to }); assert.equal(r.status, 200, `${to} ${JSON.stringify(r.body).slice(0, 300)}`); }
     // R08 (2026-12-22): an imperative control still open blocks the approval (J3) already, whatever the score.
     const approval = await call('POST', `${base}/cycle`, { to: 'approved' });

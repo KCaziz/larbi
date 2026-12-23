@@ -4,6 +4,7 @@ import { accessTo, need } from './finDiaspora.service.js';
 import { bandOf } from './finRisk.service.js';
 import { baselineOf, unknownFor } from './finProjectCharter.service.js';
 import { holderFile, isGp01 } from './finProjectGp01.service.js';
+import { fundingPlan, projectView } from './finDiasporaView.service.js';
 
 /**
  * test.txt V2-B (2026-12-23) — the life cycle of a project, from the client's « gestion de projet » V2
@@ -21,6 +22,15 @@ import { holderFile, isGp01 } from './finProjectGp01.service.js';
  * What each gate asks is read from what the project already holds — never a default made up: a missing piece is
  * named, and nothing is moved while it is missing. DEFAULTS (to validate with the client): the requirement of each
  * gate below; the critical risk without a measure as the blocking control; the closing note as the closing balance.
+ *
+ * J0 to J6, LAT1, LAT2 (2026-12-23), what each line of the client's table asks, as DEFAULTS to validate:
+ *   J0 → J1  a provisional objective (the charter, the qualification or one objective of the file);
+ *   J1 → J2  an initial diagnostic (one SWOT factor, one block of the Canvas or one hypothesis);
+ *   J2 → J3  a planning reference (a chronogram with its T0 and activities, or dated milestones) and, when the project
+ *            declares a financing plan, the funds secured (received or confirmed) cover the need;
+ *   J5 → J6  the lessons learnt, and who follows the commitments still open when some remain;
+ *   LAT1     a pause names its action and the date of its next review (never in the past);
+ *   LAT2     an approved project is abandoned with its proof; the costs engaged and the obligations open are recorded.
  */
 
 export const PHASES = ['draft', 'framed', 'validating', 'approved', 'running', 'acceptance', 'closed'];
@@ -36,7 +46,7 @@ const REFUSABLE = new Set(['validating', 'approved', 'acceptance']);
 const ACTIVE = new Set(['framed', 'validating', 'approved', 'running', 'acceptance']);
 
 const include = {
-  milestones: { select: { status: true, label: true, dueAt: true, weight: true } },
+  milestones: { select: { id: true, status: true, label: true, dueAt: true, weight: true } },
   projectRisks: { select: { status: true, probability: true, impact: true, mitigation: true, blocker: true } },
   // SOC-F037 / R08: a critical hypothesis invalidated needs a recorded decision (a review) before the approval.
   reviews: { select: { id: true } },
@@ -47,11 +57,16 @@ const include = {
 };
 
 /** What the entry to `phase` asks of the project: the keys of what is missing. */
-export function missingFor(phase, project, note) {
+export function missingFor(phase, project, note, extra = {}) {
   const missing = [];
   const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
   if (phase === 'framed' && !hasText(project.dossier?.model)) missing.push('noModel');
+  // J0: the need is the project itself; its provisional objective is written somewhere.
+  if (phase === 'framed' && !hasText(project.charter?.objective) && !hasText(project.qualification?.objective) && !((project.dossier?.smart ?? []).some((o) => hasText(o.label)))) missing.push('noObjective');
   if (phase === 'validating') {
+    // J1: the initial diagnostic, whatever its tool.
+    const d = project.dossier ?? {};
+    if (!((d.swot ?? []).length > 0 || Object.values(d.bmc ?? {}).some(hasText) || (d.hypotheses ?? []).length > 0)) missing.push('noDiagnostic');
     if (!hasText(project.managerName)) missing.push('noManager');
     if (!(project.budget > 0)) missing.push('noBudget');
     // The qualification may stay unknown in a draft, but not when validation is asked.
@@ -59,12 +74,22 @@ export function missingFor(phase, project, note) {
   }
   if (phase === 'approved') {
     if (!project.budgetApprovedAt) missing.push('noBaseline');
+    // J3: the planning reference frozen with the budget: a chronogram from T0, or milestones that have their dates.
+    const chrono = project.dossier?.chrono;
+    if (!(chrono?.startAt && (chrono.items ?? []).length > 0) && !project.milestones.some((m) => m.dueAt)) missing.push('noPlanning');
+    // J3 « fonds confirmés si prérequis »: a project that declares its financing is approved with its need covered.
+    if ((project.fundings ?? []).length > 0) {
+      const plan = fundingPlan({ project, fundings: project.fundings });
+      if (plan.securise === null || plan.securise < plan.besoin) missing.push('fundsNotSecured');
+    }
     if (project.milestones.length === 0) missing.push('noMilestone');
     if (project.projectRisks.length === 0) missing.push('noRisk');
     if (!hasText(project.charter?.objective) || !(project.charter?.deliverables?.length > 0)) missing.push('noCharter');
     // V2-G: objectives that are only drafts are validated before the approval: the target is frozen with the baseline.
     const objectives = project.dossier?.smart ?? [];
-    if (objectives.length > 0 && objectives.every((o) => o.status === 'brouillon')) missing.push('noSmart');
+    // SOC-F016 (2026-12-23): « validation J3 » — at least one objective validated (complete: target, unit, due date,
+    // owner, checked when it leaves the draft); a project without any objective is not approved either.
+    if (objectives.length === 0 || objectives.every((o) => o.status === 'brouillon')) missing.push('noSmart');
     // SOC-F037 / R08 (2026-12-22): an imperative prerequisite still open blocks J3, whatever the score — a mandatory
     // control (blocker) not lifted; a critical hypothesis invalidated or without conclusion needs a motivated decision
     // (a review of the project), and a critical hypothesis still untested is tested first.
@@ -88,6 +113,9 @@ export function missingFor(phase, project, note) {
   }
   if ((phase === 'acceptance' || phase === 'closed') && (project.hseItems?.length ?? 0) > 0) missing.push('hseMajorOpen');
   if (phase === 'closed' && !hasText(note)) missing.push('noClosingNote');
+  // J6: the lessons, and a named person who follows what stays open (obligations, receivables).
+  if (phase === 'closed' && !hasText(extra.lessons)) missing.push('noLessons');
+  if (phase === 'closed' && (project.obligations ?? []).length > 0 && !hasText(extra.remainingOwner)) missing.push('remainingNotAssigned');
   // GP10-F008 / GP09-F008 (2026-12-23): the model's own end. A diaspora project closes only on the decision of the exit
   // (cession or transfer); an industrial project hands its production over only without a critical reserve open.
   const sheet = project.modelFile ?? {};
@@ -137,6 +165,8 @@ function lifecycleView(project, history = []) {
     modeCourt: mode === 'essentiel',
     etapes: PHASES.map((key) => ({ phase: key, jalon: GATE_OF[key], atteinte: PHASES.indexOf(key) <= PHASES.indexOf(phase === 'suspended' || phase === 'blocked' ? project.phaseBefore ?? 'draft' : phase) && phase !== 'abandoned' })),
     historique: history,
+    // LAT1: a pause shows the action decided and the date of its next review.
+    pause: (phase === 'suspended' || phase === 'blocked') && history[0]?.vers === phase ? { action: history[0].action, prochaineRevue: history[0].prochaineRevue } : null,
     // SOC-F039 / R10: closing or abandoning never deletes a commitment: the obligations still open stay listed, to follow.
     resteASuivre: terminal ? (project.obligations ?? []).map((o) => ({ id: o.id, libelle: o.label, etat: o.state, echeance: o.dueAt, regle: o.ruleKey, periode: o.period })) : [],
     version: project.version,
@@ -150,13 +180,18 @@ async function historyOf(prisma, ctx, id) {
     include: { actor: { select: { name: true } } },
     take: 30,
   });
-  return rows.map((row) => ({ le: row.createdAt, par: row.actor?.name ?? null, de: row.details?.from ?? null, vers: row.details?.to ?? null, motif: row.details?.note ?? null }));
+  return rows.map((row) => {
+    const d = row.details ?? {};
+    return { le: row.createdAt, par: row.actor?.name ?? null, de: d.from ?? null, vers: d.to ?? null, motif: d.note ?? null, action: d.action ?? null, prochaineRevue: d.nextReviewAt ?? null, preuve: d.proofRef ?? null, lecons: d.lessons ?? null, suiviPar: d.remainingOwner ?? null, coutsEngages: d.engaged ?? null, obligationsOuvertes: d.openObligations ?? null };
+  });
 }
 
 export async function projectLifecycle(prisma, ctx, id) {
   const { project } = await load(prisma, ctx, id);
   return lifecycleView(project, await historyOf(prisma, ctx, id));
 }
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /**
  * One move of the life cycle. `to` is the next gate, the previous one (a refusal), `suspended`, `blocked`,
@@ -169,6 +204,7 @@ export async function moveProjectPhase(prisma, ctx, id, body, ifMatch) {
   const from = project.phase;
   const to = body.to;
   const note = body.note?.trim() || null;
+  const extra = { action: body.action?.trim() || null, nextReviewAt: body.nextReviewAt ?? null, proofRef: body.proofRef?.trim() || null, lessons: body.lessons?.trim() || null, remainingOwner: body.remainingOwner?.trim() || null };
   if (from === 'closed' || from === 'abandoned') throw new HttpError(422, 'The project is over; its history stays', { reason: 'projectOver' });
   if (to === from) throw new HttpError(422, 'Already in that phase', { reason: 'samePhase' });
   const reasonNeeded = () => {
@@ -178,9 +214,15 @@ export async function moveProjectPhase(prisma, ctx, id, body, ifMatch) {
 
   if (to === 'abandoned') {
     reasonNeeded();
+    // LAT2: once approved, the abandon carries its proof (the decision, the letter, the minutes).
+    if (project.baselineAt && !extra.proofRef) throw new HttpError(422, 'An approved project is abandoned with its proof', { reason: 'proofRequired' });
   } else if (to === 'suspended' || to === 'blocked') {
     if (!ACTIVE.has(from)) throw new HttpError(422, 'Only an active project can be paused', { reason: 'notActive' });
     reasonNeeded();
+    // LAT1: the action decided and the date of the next review.
+    if (!extra.action) throw new HttpError(422, 'A pause names its action', { reason: 'actionRequired' });
+    if (!extra.nextReviewAt) throw new HttpError(422, 'A pause names its next review', { reason: 'nextReviewRequired' });
+    if (extra.nextReviewAt < todayIso()) throw new HttpError(422, 'The next review is not in the past', { reason: 'nextReviewPast' });
     data.phaseBefore = from;
   } else if (from === 'suspended' || from === 'blocked') {
     // Resuming: back to where it was, and only there.
@@ -192,7 +234,7 @@ export async function moveProjectPhase(prisma, ctx, id, body, ifMatch) {
   } else {
     const gates = crossed(from, to, project.dossier?.mode);
     if (!gates) throw new HttpError(422, 'The gates are crossed in order', { reason: 'inOrder' });
-    const missing = [...new Set(gates.flatMap((gate) => missingFor(gate, project, note)))];
+    const missing = [...new Set(gates.flatMap((gate) => missingFor(gate, project, note, extra)))];
     if (missing.length > 0) throw new HttpError(422, 'A requirement of the gate is missing', { reason: 'gateRequirements', missing });
     // The sponsor's gates inside a jump are the sponsor's too.
     if (gates.some((gate) => SPONSOR_ONLY.has(gate))) need(access, 'manage');
@@ -215,7 +257,12 @@ export async function moveProjectPhase(prisma, ctx, id, body, ifMatch) {
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.finBusinessProject.updateMany({ where: { id, version: project.version }, data: { ...data, version: { increment: 1 } } });
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.phase', objectType: 'project', objectId: id, details: { from, to, note } });
+    // LAT2 / J6: what the project had engaged and what stays open, recorded with the move (nothing is deleted).
+    const ending = to === 'abandoned' || to === 'closed';
+    const view = ending ? projectView({ project, expenses: project.expenses ?? [], milestones: project.milestones, documents: project.costCenter?.documents ?? [] }) : null;
+    const kept = Object.fromEntries(Object.entries(extra).filter(([, v]) => v !== null));
+    const facts = ending ? { engaged: { realise: view.realise?.resultat ?? null, engage: view.engage ?? null, paye: view.paye ?? null }, openObligations: (project.obligations ?? []).length } : {};
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.phase', objectType: 'project', objectId: id, details: { from, to, note, ...kept, ...facts } });
     const next = await tx.finBusinessProject.findUnique({ where: { id }, include });
     return lifecycleView({ ...project, ...next }, await historyOf(tx, ctx, id));
   });

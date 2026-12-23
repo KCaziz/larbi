@@ -1,4 +1,5 @@
 import { HttpError } from '../utils/httpError.js';
+import { beforeAfter } from '../utils/auditDiff.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { accessTo, need } from './finDiaspora.service.js';
 import { frozenTargets } from '../utils/smartRules.js';
@@ -37,12 +38,29 @@ const blank = (value) => value === undefined || value === null || (typeof value 
 export const unknownFor = (qualification) => REQUIRED_TO_VALIDATE.filter((field) => blank(qualification?.[field]));
 
 /** The fields still unknown, all of them, so a screen can say what is « à vérifier ». */
-export const FIELDS = ['statusKind', 'status', 'activity', 'residence', 'partners', 'employees', 'context', 'objective', 'resources', 'currency', 'financingAsked', 'financingConfirmed', 'deadline'];
+export const FIELDS = ['statusKind', 'status', 'legalForm', 'activity', 'residence', 'fiscalResidence', 'exchangeResidence', 'partners', 'employees', 'context', 'objective', 'resources', 'currency', 'financingAsked', 'financingConfirmed', 'deadline'];
 export const allUnknown = (qualification) => FIELDS.filter((field) => blank(qualification?.[field]));
 
-function qualificationView(project) {
+/**
+ * SOC-F040, GP-F06, TR03 (2026-12-23): after a change of status of the organisation (decided by its owner, dated), each
+ * project whose qualification is older says it is to requalify. Nothing moves by itself: no migration, no closed period
+ * recomputed; the objectives and the planning are revised by the team (a change request once the reference is frozen).
+ */
+export function requalificationOf(project, change) {
+  if (!change || project.phase === 'closed' || project.phase === 'abandoned') return null;
+  // Already requalified for this change, or born after it under the new status: nothing to do.
+  if (project.qualification?.statusChangeId === change.id) return null;
+  if (new Date(project.createdAt) > new Date(change.createdAt)) return null;
+  const at = new Date(change.effectiveAt).toISOString().slice(0, 10);
+  return { requise: true, changement: { id: change.id, de: change.fromStatus, vers: change.toStatus, effetLe: at, motif: change.reason }, aReviser: ['qualification', 'objectifs', 'planning'], voie: project.baselineAt ? 'demandeDeChangement' : 'dossier', automatique: false };
+}
+
+const lastChange = (prisma, ctx) => prisma.finBusinessStatusChange.findFirst({ where: { businessId: ctx.business.id }, orderBy: { effectiveAt: 'desc' } });
+
+function qualificationView(project, change = null) {
   const q = project.qualification ?? null;
   return {
+    requalification: requalificationOf(project, change),
     id: project.id,
     qualification: q,
     inconnus: allUnknown(q),
@@ -79,7 +97,7 @@ async function historyOf(prisma, ctx, id) {
 
 export async function projectQualification(prisma, ctx, id) {
   const { project } = await accessTo(prisma, ctx, id);
-  return qualificationView(project);
+  return qualificationView(project, await lastChange(prisma, ctx));
 }
 
 /** The answers of the qualification, dated; a field left out stays as it was, a field sent empty becomes unknown. */
@@ -87,7 +105,10 @@ export async function saveQualification(prisma, ctx, id, body, ifMatch) {
   const { project, access } = await accessTo(prisma, ctx, id);
   need(access, 'contribute');
   checkVersion(project, ifMatch);
-  if (FROZEN_FROM.has(project.phase)) throw new HttpError(422, 'The qualification is frozen with the baseline', { reason: 'baselineFrozen' });
+  // SOC-F040: a change of status reopens the qualification of a frozen project (the reference itself does not move).
+  const change = await lastChange(prisma, ctx);
+  const pending = requalificationOf(project, change);
+  if (FROZEN_FROM.has(project.phase) && !pending) throw new HttpError(422, 'The qualification is frozen with the baseline', { reason: 'baselineFrozen' });
   const prev = project.qualification ?? {};
   const next = { ...prev };
   for (const key of FIELDS) if (body[key] !== undefined) next[key] = body[key] === '' ? null : body[key];
@@ -98,12 +119,17 @@ export async function saveQualification(prisma, ctx, id, body, ifMatch) {
   next.revision = (prev.revision ?? 0) + 1;
   next.effectiveAt = body.effectiveAt ?? now.toISOString().slice(0, 10);
   if (prev.effectiveAt && next.effectiveAt < prev.effectiveAt) throw new HttpError(422, 'A new revision does not take effect before the previous one', { reason: 'effectiveBeforePrevious' });
+  if (pending) {
+    // The requalification takes effect on or after the change of status, never before it.
+    if (next.effectiveAt < pending.changement.effetLe) throw new HttpError(422, 'The requalification takes effect from the change of status', { reason: 'effectiveBeforeStatusChange', from: pending.changement.effetLe });
+    next.statusChangeId = pending.changement.id;
+  } else if (prev.statusChangeId) next.statusChangeId = prev.statusChangeId;
   next.updatedAt = now.toISOString();
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.finBusinessProject.updateMany({ where: { id, version: project.version }, data: { qualification: next, version: { increment: 1 } } });
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.qualification', objectType: 'project', objectId: id, details: { fields: Object.keys(body) } });
-    return qualificationView(await tx.finBusinessProject.findUnique({ where: { id } }));
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.qualification', objectType: 'project', objectId: id, details: { fields: Object.keys(body), avantApres: beforeAfter(prev, Object.fromEntries(FIELDS.filter((f) => body[f] !== undefined).map((f) => [f, next[f]]))) } });
+    return qualificationView(await tx.finBusinessProject.findUnique({ where: { id } }), change);
   });
 }
 
@@ -139,8 +165,9 @@ export function baselineOf(project) {
     objectifs: frozenTargets(project.dossier?.smart ?? []),
     planning: project.dossier?.chrono ? frozenPlanning(project.dossier.chrono) : null,
     bmc: frozenBmc(project.dossier?.bmc),
+    bmcVersion: project.dossier?.bmc ? (project.dossier.bmcVersion ?? 1) : null,
     budgetPlan: project.budgetPlan ? frozenLines(project.budgetPlan) : null,
-    jalons: project.milestones.map((m) => ({ label: m.label, dueAt: m.dueAt ?? null, weight: m.weight ?? null })),
+    jalons: project.milestones.map((m) => ({ id: m.id, label: m.label, dueAt: m.dueAt ?? null, weight: m.weight ?? null })),
     figeLe: new Date().toISOString(),
   };
 }

@@ -1,6 +1,6 @@
 import { HttpError } from '../utils/httpError.js';
 import { activeShare } from './finDiaspora.service.js';
-import { consolidate } from '../utils/portfolioRules.js';
+import { consolidate, consolidateRisks } from '../utils/portfolioRules.js';
 
 /**
  * test.txt V2-U, SOC-F045 (2026-12-23): a read-only consolidation of the projects the member can see. Nothing is stored:
@@ -10,7 +10,7 @@ export async function portfolioView(prisma, ctx, body) {
   const manage = ctx.permissions.includes('project.manage');
   const projects = await prisma.finBusinessProject.findMany({
     where: { businessId: ctx.business.id, ...(manage ? {} : { shares: { some: activeShare(ctx.member.id) } }) },
-    select: { id: true, name: true, currency: true, budget: true, phase: true, expenses: { select: { amount: true, currency: true, status: true, paidAt: true } } },
+    select: { id: true, name: true, currency: true, budget: true, phase: true, projectRisks: { select: { id: true, kind: true, title: true, category: true, probability: true, impact: true, residualProbability: true, residualImpact: true, evidence: true, blocker: true, ownerName: true, status: true } }, expenses: { select: { amount: true, currency: true, status: true, paidAt: true } } },
     orderBy: { createdAt: 'asc' },
   });
   const known = new Set(projects.map((p) => p.id));
@@ -25,5 +25,5 @@ export async function portfolioView(prisma, ctx, body) {
       commitments: { amount: Math.round(pending.filter((e) => e.currency === p.currency).reduce((s, e) => s + e.amount, 0)), otherCurrency: pending.filter((e) => e.currency !== p.currency).length },
     };
   });
-  return consolidate(rows, { currency: target, rates: body.rates, commonCosts: body.commonCosts });
+  return { ...consolidate(rows, { currency: target, rates: body.rates, commonCosts: body.commonCosts }), risques: consolidateRisks(projects.map((p) => ({ id: p.id, title: p.name, risks: p.projectRisks }))) };
 }

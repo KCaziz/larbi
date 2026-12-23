@@ -16,6 +16,7 @@ import * as projectReportSvc from '../services/finProjectReport.service.js';
 import * as startupInd from '../services/finStartupIndicators.service.js';
 import * as projectKpi from '../services/finProjectKpi.service.js';
 import * as followOn from '../services/finProjectFollowOn.service.js';
+import { steeringView } from '../services/finProjectSteering.service.js';
 import { projectPurchases } from '../services/finPurchasing.service.js';
 import { accessTo as projectAccess, need as projectNeed } from '../services/finDiaspora.service.js';
 import * as projectCash from '../services/finProjectCash.service.js';
@@ -24,6 +25,7 @@ import * as labelReq from '../services/finLabelRequest.service.js';
 import * as projectMandate from '../services/finProjectMandate.service.js';
 import * as reviews from '../services/finProjectReview.service.js';
 import * as gantt from '../services/finProjectGantt.service.js';
+import { modulesView } from '../services/finProjectModules.service.js';
 import * as changes from '../services/finProjectChange.service.js';
 import * as allocations from '../services/finProjectAllocation.service.js';
 import { projectCharter, projectQualification, saveCharter, saveQualification } from '../services/finProjectCharter.service.js';
@@ -716,8 +718,9 @@ export async function deleteProjectGuest(req, res) {
 }
 
 export async function getSearch(req, res) {
-  const { q, type, module, periode, statut, page, taille } = req.query;
-  res.json(await searchBusiness(prisma, await resolve(req, 'org.read'), q, type, { module, periode, statut, page, taille }));
+  const { q, type, module, periode, statut, montantMin, montantMax, tri, page, taille } = req.query;
+  if (montantMin !== undefined && montantMax !== undefined && montantMin > montantMax) throw new HttpError(422, 'The minimum is above the maximum', { reason: 'amountRangeInverted' });
+  res.json(await searchBusiness(prisma, await resolve(req, 'org.read'), q, type, { module, periode, statut, montantMin: montantMin ?? null, montantMax: montantMax ?? null, tri, page, taille }));
 }
 
 export async function postCopilot(req, res) {
@@ -1300,6 +1303,21 @@ export async function postProjectObligation(req, res) {
   res.status(201).json({ obligation: await work.addObligation(prisma, await resolve(req, 'project.read'), req.params.id, req.body) });
 }
 
+// GP-F03, SOC-F004 (2026-12-23): the composition previewed, nothing written.
+export async function postProjectCompositionPreview(req, res) {
+  res.json(await work.previewComposition(prisma, await resolve(req, 'project.read'), req.params.id, req.body));
+}
+
+// SOC-F011 (2026-12-23): the obligations the reference rules propose for a project.
+export async function getProjectObligationProposals(req, res) {
+  res.json(await work.obligationProposals(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+// DATA-47 (2026-12-23): the official status of an obligation.
+export async function postProjectObligationOfficial(req, res) {
+  res.status(200).json({ obligation: await work.setOfficialStatus(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.body) });
+}
+
 export async function postProjectObligationMove(req, res) {
   res.status(200).json({ obligation: await work.moveObligation(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.body) });
 }
@@ -1340,6 +1358,10 @@ export async function getProjectMeasures(req, res) {
   res.json(await budget.measuresView(prisma, await resolve(req, 'project.read'), req.params.id));
 }
 
+export async function getProjectModules(req, res) {
+  res.json(await modulesView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
 export async function getProjectGantt(req, res) {
   res.json(await gantt.ganttView(prisma, await resolve(req, 'project.read'), req.params.id));
 }
@@ -1354,6 +1376,35 @@ export async function postProjectChange(req, res) {
 
 export async function postProjectChangeDecision(req, res) {
   res.json(await changes.decideChange(prisma, await resolve(req, 'project.read'), req.params.id, req.params.changeId, req.body));
+}
+
+// SOC-F036 (2026-12-23): the delegation of the approvals of a project's changes.
+export async function putProjectDelegation(req, res) {
+  res.json(await changes.saveDelegation(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')));
+}
+
+// GP-F14 (2026-12-23): the approved Canvases this project may start from, and the copy of one.
+export async function getProjectCanvasSources(req, res) {
+  res.json(await hypotheses.canvasSources(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function postProjectCanvasReuse(req, res) {
+  res.json(await hypotheses.reuseCanvas(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')));
+}
+
+// MOD06 (2026-12-23): the tasks of every project the person reads, on one board.
+export async function getCrossProjectTasks(req, res) {
+  res.json(await work.crossProjectTasks(prisma, await resolve(req, 'project.read'), req.query));
+}
+
+// GP-F07, SOC-F008 (2026-12-23): the steering view of the projects the person reads.
+export async function getProjectsSteering(req, res) {
+  res.json(await steeringView(prisma, await resolve(req, 'project.read')));
+}
+
+// DATA-50 (2026-12-23): record the register of measures with the version of each formula.
+export async function postProjectMeasuresSnapshot(req, res) {
+  res.status(201).json(await budget.snapshotMeasures(prisma, await resolve(req, 'project.read'), req.params.id));
 }
 
 export async function getProjectAllocations(req, res) {

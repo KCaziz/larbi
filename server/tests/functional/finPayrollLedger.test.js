@@ -57,6 +57,16 @@ describe('payroll and accounting on default rules', () => {
     assert.equal(controlled.body.lot.comparaison, null, 'no previous run to compare');
     assert.equal((await call('POST', `/paie/lots/${run.id}/valider`)).body.error.details.reason, 'secondPersonRequired');
     assert.equal((await call('POST', `/paie/lots/${run.id}/valider`, {}, hr)).status, 200);
+    // MES-0554: the totals are frozen at the approval and checked again against the bulletins on every read.
+    const validated = (await call('GET', `/paie/lots/${run.id}`)).body.lot;
+    assert.deepEqual(validated.reconciliation, { etat: 'reconcilie', ecarts: [] });
+    assert.equal(validated.frozenTotals.net, validated.totaux.net);
+    const slip = validated.slips[0];
+    await t.prisma.finPayrollSlip.update({ where: { id: slip.id }, data: { net: slip.net + 100 } });
+    const tampered = (await call('GET', `/paie/lots/${run.id}`)).body.lot.reconciliation;
+    assert.equal(tampered.etat, 'ecart');
+    assert.deepEqual(tampered.ecarts, [{ champ: 'net', fige: slip.net, bulletins: slip.net + 100, ecart: 100 }]);
+    await t.prisma.finPayrollSlip.update({ where: { id: slip.id }, data: { net: slip.net } });
 
     assert.equal((await call('POST', '/compta/propositions')).body.creees, 1);
     assert.equal((await call('POST', '/compta/propositions')).body.creees, 0, 'one event, one entry');

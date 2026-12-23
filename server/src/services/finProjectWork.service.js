@@ -1,6 +1,10 @@
 import { HttpError } from '../utils/httpError.js';
+import { beforeAfter } from '../utils/auditDiff.js';
+import { TAX_OBLIGATIONS } from '../constants/finTaxRules.js';
+import { TOOLS_OF_MODE, extensionCompatibility } from '../constants/finProjectDossier.js';
+import { projectSpaceOf } from '../constants/finProjects.js';
 import { journal } from './finOrganization.service.js';
-import { accessTo, need } from './finDiaspora.service.js';
+import { accessTo, activeShare, need } from './finDiaspora.service.js';
 
 /**
  * test.txt V2-D and V2-E (2026-12-23) — the work of a project: its work packages (WBS), its tasks on a Kanban, its
@@ -22,7 +26,7 @@ import { accessTo, need } from './finDiaspora.service.js';
 
 export const TASK_STATUSES = ['todo', 'doing', 'blocked', 'review', 'accepted'];
 export const TASK_PRIORITIES = ['low', 'normal', 'high', 'critical'];
-export const LINK_KINDS = ['objective', 'bmc', 'risk', 'milestone'];
+export const LINK_KINDS = ['objective', 'bmc', 'risk', 'milestone', 'swot'];
 export const PIECE_STATES = ['draft', 'submitted', 'validated', 'rejected', 'acknowledged'];
 export const CONFIDENTIALITY = ['internal', 'restricted', 'shared'];
 export const OBLIGATION_STATES = ['to_check', 'open', 'done', 'not_applicable'];
@@ -46,13 +50,41 @@ async function writable(prisma, ctx, projectId, wanted = 'contribute') {
   if (project.phase === 'closed' || project.phase === 'abandoned') throw new HttpError(422, 'The project is over', { reason: 'projectOver' });
   return project;
 }
+/**
+ * DATA-14, DATA-17, SOC-F021 (2026-12-23): an owner or a validator chosen among the members is checked: an active member of
+ * the organisation. Its name is taken from the account when the screen sends none. An outside person keeps a name only.
+ */
+async function memberName(prisma, ctx, userId) {
+  if (!userId) return null;
+  const m = await prisma.finOrganizationMember.findFirst({ where: { businessId: ctx.business.id, userId, status: 'active' }, select: { email: true, user: { select: { name: true } } } });
+  if (!m) throw new HttpError(422, 'This person is not an active member of the organisation', { reason: 'memberUnknown' });
+  return m.user?.name ?? m.email;
+}
+async function people(prisma, ctx, body, pairs) {
+  const data = {};
+  for (const [idKey, nameKey] of pairs) {
+    if (body[idKey] === undefined) continue;
+    data[idKey] = body[idKey] ?? null;
+    const name = await memberName(prisma, ctx, body[idKey]);
+    if (name && !body[nameKey]) data[nameKey] = name;
+  }
+  return data;
+}
+/** DATA-15, DATA-16: the activity of the chronogram a task serves exists; a SWOT factor it links to exists. */
+function assertRefs(project, body) {
+  if (body.activityId && !(project.dossier?.chrono?.items ?? []).some((i) => i.id === body.activityId)) throw new HttpError(422, 'Unknown activity of the chronogram', { reason: 'activityUnknown' });
+  const factors = new Set((project.dossier?.swot ?? []).map((f) => f.id));
+  const bad = (body.links ?? []).filter((l) => l.kind === 'swot' && !factors.has(l.ref));
+  if (bad.length > 0) throw new HttpError(422, 'Unknown SWOT factor', { reason: 'factorUnknown', refs: bad.map((l) => l.ref) });
+}
+
 const log = (prisma, ctx, projectId, action, details = {}) =>
   journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action, objectType: 'project', objectId: projectId, details });
 
 // ---- work packages ---------------------------------------------------------------------------
 
 const lotView = (l, taskCount = 0) => ({
-  id: l.id, parentId: l.parentId, titre: l.title, livrable: l.deliverable, responsable: l.ownerName, critereReception: l.acceptance, coutCible: l.targetCost, rang: l.position, taches: taskCount,
+  id: l.id, parentId: l.parentId, titre: l.title, livrable: l.deliverable, responsable: l.ownerName, responsableId: l.ownerId ?? null, critereReception: l.acceptance, coutCible: l.targetCost, rang: l.position, taches: taskCount,
 });
 
 /** A parent may not be the package itself or one of its own descendants. */
@@ -81,8 +113,9 @@ export async function listLots(prisma, ctx, projectId) {
 export async function createLot(prisma, ctx, projectId, body) {
   await writable(prisma, ctx, projectId);
   if (body.parentId) await assertNoCycle(prisma, projectId, null, body.parentId);
+  const who = await people(prisma, ctx, body, [['ownerId', 'ownerName']]);
   const lot = await prisma.finProjectWorkPackage.create({
-    data: { projectId, parentId: body.parentId ?? null, title: body.title, deliverable: body.deliverable ?? null, ownerName: body.ownerName ?? null, acceptance: body.acceptance ?? null, targetCost: body.targetCost ?? null, position: body.position ?? 0 },
+    data: { projectId, parentId: body.parentId ?? null, title: body.title, deliverable: body.deliverable ?? null, ownerName: body.ownerName ?? null, ...who, acceptance: body.acceptance ?? null, targetCost: body.targetCost ?? null, position: body.position ?? 0 },
   });
   await log(prisma, ctx, projectId, 'project.lot', { lot: lot.id, title: lot.title });
   return lotView(lot);
@@ -95,8 +128,9 @@ export async function updateLot(prisma, ctx, projectId, id, body) {
   if (body.parentId !== undefined && body.parentId !== lot.parentId) await assertNoCycle(prisma, projectId, id, body.parentId);
   const data = {};
   for (const [from, to] of [['title', 'title'], ['deliverable', 'deliverable'], ['ownerName', 'ownerName'], ['acceptance', 'acceptance'], ['targetCost', 'targetCost'], ['position', 'position'], ['parentId', 'parentId']]) if (body[from] !== undefined) data[to] = body[from];
+  Object.assign(data, await people(prisma, ctx, body, [['ownerId', 'ownerName']]));
   const next = await prisma.finProjectWorkPackage.update({ where: { id }, data });
-  await log(prisma, ctx, projectId, 'project.lot', { lot: id, changed: Object.keys(body) });
+  await log(prisma, ctx, projectId, 'project.lot', { lot: id, changed: Object.keys(body), avantApres: beforeAfter(lot, data) });
   return lotView(next);
 }
 
@@ -111,7 +145,7 @@ export async function deleteLot(prisma, ctx, projectId, id) {
 // ---- tasks and Kanban ------------------------------------------------------------------------
 
 const taskView = (t) => ({
-  id: t.id, lotId: t.workPackageId, titre: t.title, responsable: t.ownerName, valideur: t.validatorName, priorite: t.priority, poids: t.weight,
+  id: t.id, lotId: t.workPackageId, titre: t.title, responsable: t.ownerName, responsableId: t.ownerId ?? null, valideur: t.validatorName, valideurId: t.validatorId ?? null, activite: t.activityId ?? null, priorite: t.priority, poids: t.weight,
   dureeJours: t.durationDays, chargeHeures: t.effortHours, preuve: t.proofRef, etat: t.status, motif: t.statusNote, liens: t.links ?? [], cleRecurrence: t.recurrenceKey, version: t.version,
   dependDe: Array.isArray(t.dependsOn) ? t.dependsOn : [], position: t.position ?? 0,
 });
@@ -181,8 +215,10 @@ async function assertLot(prisma, projectId, lotId) {
 }
 
 export async function createTask(prisma, ctx, projectId, body) {
-  await writable(prisma, ctx, projectId);
+  const project = await writable(prisma, ctx, projectId);
   await assertLot(prisma, projectId, body.workPackageId);
+  assertRefs(project, body);
+  const who = await people(prisma, ctx, body, [['ownerId', 'ownerName'], ['validatorId', 'validatorName']]);
   if (body.recurrenceKey) {
     // A recurring task is made once for an operation and a period: the second call returns the first.
     const existing = await prisma.finProjectTask.findFirst({ where: { projectId, recurrenceKey: body.recurrenceKey } });
@@ -196,7 +232,7 @@ export async function createTask(prisma, ctx, projectId, body) {
   const last = await prisma.finProjectTask.aggregate({ where: { projectId }, _max: { position: true } });
   const task = await prisma.finProjectTask.create({
     data: {
-      projectId, workPackageId: body.workPackageId ?? null, title: body.title, ownerName: body.ownerName ?? null, validatorName: body.validatorName ?? null, priority: body.priority ?? 'normal', weight: body.weight ?? 1,
+      projectId, workPackageId: body.workPackageId ?? null, title: body.title, ownerName: body.ownerName ?? null, validatorName: body.validatorName ?? null, ...who, activityId: body.activityId ?? null, priority: body.priority ?? 'normal', weight: body.weight ?? 1,
       durationDays: body.durationDays ?? null, effortHours: body.effortHours ?? null, proofRef: body.proofRef ?? null, links: body.links ?? [], recurrenceKey: body.recurrenceKey ?? null,
       dependsOn: body.dependsOn ? [...new Set(body.dependsOn)] : [], position: (last._max.position ?? 0) + 1,
     },
@@ -206,7 +242,8 @@ export async function createTask(prisma, ctx, projectId, body) {
 }
 
 export async function updateTask(prisma, ctx, projectId, id, body) {
-  await writable(prisma, ctx, projectId);
+  const project = await writable(prisma, ctx, projectId);
+  assertRefs(project, body);
   const task = await prisma.finProjectTask.findFirst({ where: { id, projectId } });
   if (!task) throw new HttpError(404, 'Task not found', { reason: 'taskNotFound' });
   if (body.version !== undefined && body.version !== task.version) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
@@ -216,9 +253,11 @@ export async function updateTask(prisma, ctx, projectId, id, body) {
   const data = {};
   for (const [from, to] of Object.entries(map)) if (body[from] !== undefined) data[to] = body[from];
   if (body.dependsOn !== undefined) data.dependsOn = [...new Set(body.dependsOn)];
+  if (body.activityId !== undefined) data.activityId = body.activityId ?? null;
+  Object.assign(data, await people(prisma, ctx, body, [['ownerId', 'ownerName'], ['validatorId', 'validatorName']]));
   const { count } = await prisma.finProjectTask.updateMany({ where: { id, version: task.version }, data: { ...data, version: { increment: 1 } } });
   if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
-  await log(prisma, ctx, projectId, 'project.task', { task: id, changed: Object.keys(data) });
+  await log(prisma, ctx, projectId, 'project.task', { task: id, changed: Object.keys(data), avantApres: beforeAfter(task, data) });
   return taskView(await prisma.finProjectTask.findUnique({ where: { id } }));
 }
 
@@ -227,6 +266,7 @@ export async function updateTask(prisma, ctx, projectId, id, body) {
  * reason. A reason is required to block and to refuse; accepting needs the proof and a task in review.
  */
 export async function moveTask(prisma, ctx, projectId, id, body) {
+  const { access } = await accessTo(prisma, ctx, projectId);
   await writable(prisma, ctx, projectId);
   const task = await prisma.finProjectTask.findFirst({ where: { id, projectId } });
   if (!task) throw new HttpError(404, 'Task not found', { reason: 'taskNotFound' });
@@ -237,9 +277,17 @@ export async function moveTask(prisma, ctx, projectId, id, body) {
     to = 'doing';
   }
   if ((body.to === 'blocked' || body.to === 'rejected') && (!note || note.length < 3)) throw new HttpError(422, 'A reason is required', { reason: 'reasonRequired' });
+  // SOC-F021: a task is executed with an owner.
+  if (to === 'doing' && task.status === 'todo' && !task.ownerId && !(task.ownerName ?? '').trim()) throw new HttpError(422, 'A task is started with its owner', { reason: 'ownerRequired' });
   if (to === 'accepted') {
     if (task.status !== 'review') throw new HttpError(422, 'A task is accepted from review', { reason: 'notInReview' });
     if (!task.proofRef) throw new HttpError(422, 'A task is accepted with its proof', { reason: 'noProof' });
+  }
+  // DATA-17, D04: the right to accept. A named validator accepts or refuses alone; the owner never accepts their own task.
+  if (to === 'accepted' || body.to === 'rejected') {
+    if (task.validatorId && task.validatorId !== ctx.member.userId) throw new HttpError(403, 'Only the validator of this task decides', { reason: 'notTheValidator' });
+    if (!task.validatorId && task.ownerId && task.ownerId === ctx.member.userId && access !== 'manage') throw new HttpError(403, 'The owner does not accept their own task', { reason: 'ownTaskAccept' });
+    if (task.validatorId && task.ownerId === ctx.member.userId) throw new HttpError(403, 'The owner does not accept their own task', { reason: 'ownTaskAccept' });
   }
   if (to === 'review' && task.status === 'todo') throw new HttpError(422, 'A task is worked before it is reviewed', { reason: 'notStarted' });
   // GP-F09: a task starts only once the tasks it waits for are accepted.
@@ -337,7 +385,78 @@ const obligationView = (o, now = new Date()) => ({
   id: o.id, regle: o.ruleKey, periode: o.period, faitGenerateur: o.trigger, libelle: o.label, echeance: o.dueAt, etat: o.state, motifSansObjet: o.notApplicableReason, piece: o.pieceKey,
   // A rule that is not known says « à vérifier »: never a due date made up.
   aVerifier: o.state === 'to_check', enRetard: o.state === 'open' && Boolean(o.dueAt) && new Date(o.dueAt) < now,
+  // DATA-47: the official status, apart from the follow-up; unknown until someone records it with its proof.
+  statutOfficiel: o.officialStatus ?? 'inconnu', preuveOfficielle: o.officialRef ?? null, statutOfficielLe: o.officialAt ?? null,
 });
+
+/**
+ * SOC-F011 (2026-12-23): the obligations the reference rules propose for this project — the tax calendar of the
+ * organisation's regime (the employer ones only with the employer extension or staff declared), and the bank domiciliation
+ * of an international operation. Nothing is created here: the person adopts each one (one per rule, period and trigger),
+ * and it starts « à vérifier » with no due date invented. An imperative one is never set « sans objet ». DEFAULTS to validate.
+ */
+const PERIOD_OF = { creation: 'creation', monthly: 'mensuel', quarterly: 'trimestriel', semiannual: 'semestriel', annual: 'annuel' };
+export const IMPERATIVE_RULES = new Set([...TAX_OBLIGATIONS.filter((o) => !o.optional && !o.conditional).map((o) => `fiscal:${o.key}`), 'change:DOMICILIATION']);
+
+export function proposedObligations({ regime, employer, international, creation }) {
+  const out = [];
+  for (const o of TAX_OBLIGATIONS) {
+    if (!regime || !o.regimes.includes(regime) || o.optional || o.conditional) continue;
+    if (o.employer && !employer) continue;
+    if (o.due.kind === 'creation' && !creation) continue;
+    out.push({ ruleKey: `fiscal:${o.key}`, period: PERIOD_OF[o.due.kind] ?? o.due.kind, trigger: o.due.kind === 'creation' ? 'debut_activite' : 'regime', label: `${o.form} (${o.key})`, imperative: true, source: 'calendrier fiscal du référentiel' });
+  }
+  if (international && !out.some((o) => o.ruleKey === 'change:DOMICILIATION')) out.push({ ruleKey: 'change:DOMICILIATION', period: 'operation', trigger: 'operation_internationale', label: 'Domiciliation bancaire de l’opération', imperative: true, source: 'réglementation des changes' });
+  // SOC-F004: « empêcher doublons d'obligations » — one per rule, period and trigger.
+  const seen = new Set();
+  return out.filter((o) => { const k = `${o.ruleKey}|${o.period}|${o.trigger}`; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+/**
+ * GP-F03, SOC-F004 (2026-12-23): the composition previewed before it is instantiated — main model, combined models,
+ * context, extensions and mode: what each extension is worth for this profile, the tools of the mode, and the
+ * obligations it brings, each one once even when two parts of the composition bring it. Nothing is written.
+ */
+export async function previewComposition(prisma, ctx, projectId, body) {
+  const { project } = await accessTo(prisma, ctx, projectId);
+  const publicKey = ctx.business.publicKey ?? null;
+  const extensions = extensionCompatibility(publicKey, projectSpaceOf(publicKey).functions, body.extensions ?? []);
+  const models = [body.model, ...(body.models ?? [])];
+  const twice = new Set(models).size !== models.length;
+  const kept = extensions.filter((e) => e.compatible).map((e) => e.key);
+  const facts = {
+    regime: ctx.business.taxRegime ?? null,
+    employer: kept.includes('employeur') || (project.qualification?.employees ?? 0) > 0,
+    international: models.some((m) => m === 'GP11' || m === 'GP12') || kept.some((e) => e === 'international' || e === 'devises'),
+    creation: (body.context ?? project.qualification?.context) === 'creation',
+  };
+  return {
+    compatible: !twice && extensions.every((e) => e.compatible),
+    modeles: models,
+    modeleEnDouble: twice,
+    extensions,
+    mode: body.mode,
+    outils: TOOLS_OF_MODE[body.mode] ?? [],
+    regimeConnu: Boolean(facts.regime),
+    obligations: proposedObligations(facts),
+    confirmationRequise: (body.models ?? []).length > 0 || kept.length > 0,
+  };
+}
+
+export async function obligationProposals(prisma, ctx, projectId) {
+  const { project } = await accessTo(prisma, ctx, projectId);
+  const d = project.dossier ?? {};
+  const models = [d.model, ...(d.models ?? [])];
+  const facts = {
+    regime: ctx.business.taxRegime ?? null,
+    employer: (d.extensions ?? []).includes('employeur') || (project.qualification?.employees ?? 0) > 0,
+    international: models.some((m) => m === 'GP11' || m === 'GP12') || (d.extensions ?? []).some((e) => e === 'international' || e === 'devises'),
+    creation: project.qualification?.context === 'creation',
+  };
+  const existing = await prisma.finProjectObligation.findMany({ where: { projectId }, select: { ruleKey: true, period: true, trigger: true } });
+  const has = new Set(existing.map((o) => `${o.ruleKey}|${o.period}|${o.trigger}`));
+  return { regimeConnu: Boolean(facts.regime), propositions: proposedObligations(facts).map((o) => ({ ...o, dejaAjoutee: has.has(`${o.ruleKey}|${o.period}|${o.trigger}`) })) };
+}
 
 export async function listObligations(prisma, ctx, projectId) {
   await accessTo(prisma, ctx, projectId);
@@ -358,6 +477,25 @@ export async function addObligation(prisma, ctx, projectId, body) {
   return obligationView(created);
 }
 
+/**
+ * DATA-47 (2026-12-23): the official status of an obligation — not filed, filed, accepted, rejected — recorded with its proof
+ * (receipt, reference) and its date; « accepted » or « rejected » only after « filed ». It never moves the internal state.
+ */
+export const OFFICIAL_STATUSES = ['non_filed', 'filed', 'accepted', 'rejected'];
+const OFFICIAL_NEXT = { null: ['non_filed', 'filed'], non_filed: ['filed'], filed: ['accepted', 'rejected'], rejected: ['filed'], accepted: [] };
+export async function setOfficialStatus(prisma, ctx, projectId, id, body) {
+  const { access } = await accessTo(prisma, ctx, projectId);
+  need(access, 'contribute');
+  const row = await prisma.finProjectObligation.findFirst({ where: { id, projectId } });
+  if (!row) throw new HttpError(404, 'Obligation not found', { reason: 'obligationNotFound' });
+  if (row.state === 'not_applicable') throw new HttpError(422, 'An obligation without object has no official status', { reason: 'obligationNotApplicable' });
+  if (!(OFFICIAL_NEXT[row.officialStatus ?? 'null'] ?? []).includes(body.status)) throw new HttpError(422, 'This official status does not follow the current one', { reason: 'officialStepNotAllowed', from: row.officialStatus ?? null });
+  if (body.status !== 'non_filed' && !body.ref?.trim()) throw new HttpError(422, 'An official status needs its proof', { reason: 'officialProofRequired' });
+  const next = await prisma.finProjectObligation.update({ where: { id }, data: { officialStatus: body.status, officialRef: body.ref?.trim() || null, officialAt: body.at ?? new Date() } });
+  await log(prisma, ctx, projectId, 'project.obligation.official', { rule: row.ruleKey, avant: row.officialStatus ?? null, apres: body.status, preuve: body.ref ?? null });
+  return obligationView(next);
+}
+
 export async function moveObligation(prisma, ctx, projectId, id, body) {
   // SOC-F039 / R10: an obligation outlives the project — once it is closed or abandoned, it is still followed to its end.
   const { access } = await accessTo(prisma, ctx, projectId);
@@ -367,6 +505,7 @@ export async function moveObligation(prisma, ctx, projectId, id, body) {
   const note = body.note?.trim() || null;
   const data = { state: body.to };
   if (body.to === 'not_applicable') {
+    if (IMPERATIVE_RULES.has(row.ruleKey)) throw new HttpError(422, 'An imperative obligation is never without object', { reason: 'imperativeObligation' });
     if (!note || note.length < 3) throw new HttpError(422, 'A reason is required', { reason: 'reasonRequired' });
     data.notApplicableReason = note;
   }
@@ -382,4 +521,30 @@ export async function moveObligation(prisma, ctx, projectId, id, body) {
   const next = await prisma.finProjectObligation.update({ where: { id }, data });
   await log(prisma, ctx, projectId, 'project.obligation.moved', { rule: row.ruleKey, from: row.state, to: body.to });
   return obligationView(next);
+}
+
+/**
+ * MOD06 (2026-12-23): the tasks of every project the person may read, on one board (public A, multi-projets). The managers
+ * see every project, the others only those shared with them in force. Read only: a task is moved from its own project.
+ * `projectId` and `owner` filter; each task says its project.
+ */
+export async function crossProjectTasks(prisma, ctx, { owner = null, projectId = null } = {}) {
+  const manage = ctx.permissions.includes('project.manage');
+  const projects = await prisma.finBusinessProject.findMany({
+    where: { businessId: ctx.business.id, phase: { notIn: ['closed', 'abandoned'] }, ...(manage ? {} : { shares: { some: activeShare(ctx.member.id) } }) },
+    select: { id: true, name: true, phase: true, dossier: true },
+    orderBy: { createdAt: 'asc' },
+  });
+  const ids = projects.filter((p) => !projectId || p.id === projectId).map((p) => p.id);
+  const tasks = ids.length === 0 ? [] : await prisma.finProjectTask.findMany({ where: { projectId: { in: ids }, ...(owner ? { ownerName: owner } : {}) }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] });
+  const name = new Map(projects.map((p) => [p.id, p.name]));
+  const row = (t) => ({ ...taskView(t), projet: { id: t.projectId, nom: name.get(t.projectId) } });
+  const owners = [...new Set(tasks.map((t) => t.ownerName).filter(Boolean))].sort();
+  return {
+    projets: projects.map((p) => ({ id: p.id, nom: p.name, mode: p.dossier?.mode ?? 'essentiel', taches: tasks.filter((t) => t.projectId === p.id).length })),
+    responsables: owners,
+    colonnes: Object.fromEntries(TASK_STATUSES.map((st) => [st, tasks.filter((t) => t.status === st).map(row)])),
+    nombre: tasks.length,
+    lectureSeule: true,
+  };
 }

@@ -56,6 +56,7 @@ export function OfferCompare({ business }) {
           horizonMonths: whole(shared.horizonMonths),
           units: decimal(shared.units),
           volumeAmount: minor(shared.volumeAmount),
+          constraints: { maxPerMonth: minor(shared.maxPerMonth), maxSetup: minor(shared.maxSetup), maxCommitmentMonths: whole(shared.maxCommitmentMonths) },
           offers: offers.map((o) => ({
             label: o.label.trim(),
             setupCost: minor(o.setupCost),
@@ -96,6 +97,12 @@ export function OfferCompare({ business }) {
         <div className="business-form-row">
           <Text id="offer-units" type="number" label={k('units')} value={shared.units} onChange={setShare('units')} hint={k('unitsHint')} />
           <Text id="offer-volume" type="number" label={k('volume', { currency })} value={shared.volumeAmount} onChange={setShare('volumeAmount')} hint={k('volumeHint')} />
+        </div>
+        {/* MES-0605: the person's own limits; each offer is checked against them. */}
+        <div className="business-form-row">
+          <Text id="offer-max-month" type="number" label={k('constraints.maxPerMonth', { currency })} value={shared.maxPerMonth} onChange={setShare('maxPerMonth')} hint={k('constraints.hint')} />
+          <Text id="offer-max-setup" type="number" label={k('constraints.maxSetup', { currency })} value={shared.maxSetup} onChange={setShare('maxSetup')} />
+          <Text id="offer-max-commitment" type="number" label={k('constraints.maxCommitmentMonths')} value={shared.maxCommitmentMonths} onChange={setShare('maxCommitmentMonths')} />
         </div>
         {offers.map((o, i) => (
           <fieldset key={i} className="trade-details">
@@ -174,6 +181,24 @@ export function OfferCompare({ business }) {
                   <td key={o.index}>{o.source ? `${o.source} (${o.dateSource})` : k('noSource')}</td>
                 ))}
               </tr>
+              {result.compatibles !== null && (
+                <tr id="offer-compatibility">
+                  <th scope="row">{k('row.compatibility')}</th>
+                  {result.offres.map((o) => (
+                    <td key={o.index} data-compatibility={o.compatibilite?.etat}>
+                      <strong>{k(`constraints.states.${o.compatibilite.etat}`)}</strong>
+                      {o.compatibilite.controles
+                        .filter((c) => c.etat !== 'respectee')
+                        .map((c) => (
+                          <small key={c.cle} className="inv-muted">
+                            {' '}
+                            · {k(`constraints.check.${c.etat}`, { item: k(`constraints.short.${c.cle}`) })}
+                          </small>
+                        ))}
+                    </td>
+                  ))}
+                </tr>
+              )}
               <tr>
                 <th scope="row">{k('row.warnings')}</th>
                 {result.offres.map((o) => (

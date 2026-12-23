@@ -4,6 +4,7 @@ import { checkVersion, journal } from './finOrganization.service.js';
 import { accessTo, need, realRollingCash } from './finDiaspora.service.js';
 import { projectView } from './finDiasporaView.service.js';
 import { alertSummary, projectAlerts, riskSummary, thresholdsOf } from '../utils/projectAlertRules.js';
+import { loadOf } from '../utils/capacityRules.js';
 
 /**
  * test.txt V2-O and V2-P (2026-12-23): the centre of alerts of a project and the register of its risks seen with the
@@ -19,6 +20,9 @@ async function gather(prisma, project, config, now) {
   const cash = realRollingCash(project, now);
   const minCash = cash ? Math.min(...cash.semaines.map((w) => w.cash)) : null;
   const thresholds = thresholdsOf(config);
+  // SOC-F026: the overloads, only against a declared capacity.
+  const tasks = await prisma.finProjectTask.findMany({ where: { projectId: project.id }, select: { ownerName: true, effortHours: true, status: true } });
+  const load = loadOf(tasks, project.capacity?.people ?? []);
   const alerts = projectAlerts({
     budget: project.baseline?.budget ?? project.budget,
     realised: view.realise.resultat,
@@ -30,9 +34,18 @@ async function gather(prisma, project, config, now) {
     states: config?.states ?? {},
     managerName: project.managerName ?? null,
     repatriation: tradeModelOf(project) === 'GP12' ? repatriationState(project.tradeFile ?? {}, now) : null,
+    // MOD13 (2026-12-23): an alert shows only in the public and the context that use its module: the capacity is hidden
+    // in the essential mode (MOD08), so is its overload; the data stay and the alert returns with the mode.
+    overloaded: (project.dossier?.mode ?? 'essentiel') === 'essentiel' ? [] : load.people.filter((p) => p.status === 'overload'),
     now,
   });
   return { alerts, thresholds, risks };
+}
+
+/** GP-F07: the counts of a project's alerts, for its card on the steering view. */
+export async function alertCountsOf(prisma, project, now = new Date()) {
+  const { alerts } = await gather(prisma, project, project.alertConfig, now);
+  return alertSummary(alerts);
 }
 
 export async function alertsView(prisma, ctx, projectId, now = new Date()) {

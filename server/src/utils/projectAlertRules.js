@@ -70,7 +70,7 @@ const startOfDay = (d) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTC
  * The alerts of a project, from figures the server already computed. Each carries its owner, its reason, an action and
  * its status; a state saved by someone (`states[key]`) overrides the default « open ». `legal` is always false.
  */
-export function projectAlerts({ budget, realised, finalCost, milestones = [], risks = [], minCash = null, thresholds, states = {}, managerName = null, repatriation = null, now = new Date() }) {
+export function projectAlerts({ budget, realised, finalCost, milestones = [], risks = [], minCash = null, thresholds, states = {}, managerName = null, repatriation = null, overloaded = [], now = new Date() }) {
   const t = thresholds;
   const today = startOfDay(now);
   const out = [];
@@ -113,6 +113,10 @@ export function projectAlerts({ budget, realised, finalCost, milestones = [], ri
       const reached = [7, 30].find((d) => days <= d);
       if (reached !== undefined) push(`repatriation:J-${reached}`, 'repatriationNear', reached <= 7 ? 'high' : 'medium', { days, threshold: reached, due: repatriation.echeance }, managerName, `Le rapatriement est attendu dans ${days} jour(s).`, 'Préparer la preuve de rapatriement.');
     }
+  }
+  // SOC-F026, GP-F16 (2026-12-23): a person loaded beyond the capacity a manager declared (hours against hours only).
+  for (const p of overloaded) {
+    push(`capacity:${p.name}`, 'capacityOverload', 'medium', { name: p.name, hours: Math.abs(p.remaining) }, managerName, `${p.name} est chargé(e) de ${Math.abs(p.remaining)} h au-delà de la capacité déclarée.`, 'Réaffecter une tâche, décaler une échéance ou revoir la capacité.');
   }
   if (t.cashMin === null) {
     // Nothing to compare with: said, never guessed.

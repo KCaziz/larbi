@@ -30,6 +30,15 @@ export function planProblem(plan) {
       ids.add(`${group}:${row.id}`);
     }
   }
+  // DATA-37: one flow per source event and per key; the same event never enters twice.
+  const keys = new Set();
+  const events = new Set();
+  for (const f of plan?.flows ?? []) {
+    if (f.idempotencyKey && keys.has(f.idempotencyKey)) return { reason: 'flowKeyReused', path: ['flows', f.id] };
+    if (f.sourceEventId && events.has(f.sourceEventId)) return { reason: 'flowEventReused', path: ['flows', f.id] };
+    if (f.idempotencyKey) keys.add(f.idempotencyKey);
+    if (f.sourceEventId) events.add(f.sourceEventId);
+  }
   for (const f of plan?.flows ?? []) {
     if (f.kind === 'transfer') {
       if (!f.from || !f.to) return { reason: 'transferNeedsTwoLegs', path: ['flows', f.id] };
@@ -72,7 +81,22 @@ function groupBy(rows, key) {
 }
 
 /** The plan as the screen draws it: totals by nature, period and lot; scenarios; financing; owner flows. */
-export function planView({ plan, currency, frozen, fundings = [] }) {
+/**
+ * MOD10 (2026-12-23): how many months the cash forecast covers. A creation is followed over 36 months; another project over
+ * its real duration (start to target date, at least 1 month, at most 36); without a known duration, 36 by DEFAULT.
+ */
+export function cashHorizon({ context = null, startAt = null, targetAt = null } = {}) {
+  if (context === 'creation') return { mois: 36, motif: 'creation' };
+  if (startAt && targetAt) {
+    const s = new Date(startAt);
+    const e = new Date(targetAt);
+    const months = (e.getUTCFullYear() - s.getUTCFullYear()) * 12 + (e.getUTCMonth() - s.getUTCMonth()) + 1;
+    if (months >= 1) return { mois: Math.min(36, months), motif: 'dureeReelle' };
+  }
+  return { mois: 36, motif: 'defaut' };
+}
+
+export function planView({ plan, currency, frozen, fundings = [], horizon = { mois: 36, motif: 'defaut' } }) {
   const lines = (plan?.lines ?? []).map((l) => ({ ...l, converted: inCurrency(l.amount, l.currency, currency, l.rate) }));
   const missingRates = lines.filter((l) => l.converted === null).length;
   const byNature = Object.fromEntries(NATURES.map((n) => [n, totalOf(lines.filter((l) => l.nature === n))]));
@@ -115,7 +139,7 @@ export function planView({ plan, currency, frozen, fundings = [] }) {
     parTypeCout: { direct: totalOf(lines.filter((l) => l.costType === 'direct')), indirect: totalOf(lines.filter((l) => l.costType === 'indirect')), nonClasse: totalOf(lines.filter((l) => !l.costType)) },
     tva: vatOf(lines, currency),
     // SOC-F029, GP-F18: the cash forecast month by month over 36 months, for the base and each scenario.
-    tresorerie: cashForecast({ lines, scenarios: plan?.scenarios ?? [], fundings, flows, currency }),
+    tresorerie: { ...cashForecast({ lines, scenarios: plan?.scenarios ?? [], fundings, flows, currency, months: horizon.mois }), horizon },
   };
 }
 
@@ -220,10 +244,50 @@ export const PROJECT_MEASURES = [
 export const MEASURE_VERSION = '1.0';
 
 /**
+ * DATA-50 (2026-12-23): the versions of each measure's formula, oldest first. A new version is ADDED here with its date and
+ * what changed — never written over — so a value recorded earlier can still say which formula produced it. The last one is
+ * the formula in force. Every measure starts at 1.0, the definition of the 23/12/2026.
+ */
+export const MEASURE_FORMULA_HISTORY = Object.fromEntries(PROJECT_MEASURES.map((m) => [m.code, [{ version: '1.0', depuis: '2026-12-23', formule: m.formula, changement: 'première définition' }]]));
+
+/** The version in force of a measure, and its history. */
+export function formulaOf(code) {
+  const versions = MEASURE_FORMULA_HISTORY[code] ?? [{ version: MEASURE_VERSION, depuis: null, formule: null, changement: null }];
+  const current = versions[versions.length - 1];
+  return { version: current.version, depuis: current.depuis, historique: versions };
+}
+
+/** What a recorded register keeps of each measure: its value, its unit and the version of the formula that gave it. */
+export const measureSnapshot = (register) => register.mesures.map((m) => ({ code: m.code, valeur: m.value, unite: m.unit, version: m.version }));
+
+/** A recorded register read again: each measure says whether its formula has changed since it was recorded. */
+export function snapshotView(rows) {
+  return rows.map((r) => ({
+    ...r,
+    mesures: (r.mesures ?? []).map((m) => ({ ...m, formuleChangee: formulaOf(m.code).version !== m.version })),
+  }));
+}
+
+/**
  * Build the register from the project's computed figures (the same ones the home and the report read).
  * `view` is the output of projectView; the register adds nothing of its own to the numbers.
  */
-export function measureRegistry({ view, now = new Date() }) {
+/**
+ * DATA-30 (2026-12-23): how fresh the facts behind a measure are — the date of the last expense, milestone or financing of
+ * its section; older than 30 days (a DEFAULT) the measure is « ancien », with no fact at all « sansDonnee ». A value is
+ * never refreshed by itself.
+ */
+export const FRESH_DAYS = 30;
+const SECTION_FACTS = { depenses: ['depenses'], budget: ['depenses'], jalons: ['jalons'], financement: ['financements', 'depenses'] };
+export function freshnessOf(section, lastFacts = {}, now = new Date()) {
+  const dates = (SECTION_FACTS[section] ?? []).map((k) => lastFacts[k]).filter(Boolean).map((d) => new Date(d));
+  if (dates.length === 0) return { dernierFait: null, ageJours: null, etat: 'sansDonnee' };
+  const last = new Date(Math.max(...dates.map((d) => d.getTime())));
+  const age = Math.floor((now - last) / 86_400_000);
+  return { dernierFait: last.toISOString().slice(0, 10), ageJours: age, etat: age > FRESH_DAYS ? 'ancien' : 'frais' };
+}
+
+export function measureRegistry({ view, lastFacts = {}, now = new Date() }) {
   const measures = PROJECT_MEASURES.map((def) => {
     const answer = view[def.key];
     const value = answer?.resultat ?? null;
@@ -233,12 +297,14 @@ export function measureRegistry({ view, now = new Date() }) {
       code: def.code,
       scope: 'project',
       label: def.label,
-      formula: def.formula,
-      version: MEASURE_VERSION,
+      formula: formulaOf(def.code).historique.at(-1).formule ?? def.formula,
+      version: formulaOf(def.code).version,
+      versionDepuis: formulaOf(def.code).depuis,
+      versions: formulaOf(def.code).historique,
       period: def.period,
       unit: answer?.unite ?? null,
       source: 'dépenses, jalons et financements du projet',
-      freshness: { calculeLe: answer?.calcule_le ?? now.toISOString(), etat: 'frais' },
+      freshness: { calculeLe: answer?.calcule_le ?? now.toISOString(), ...freshnessOf(def.section, lastFacts, now) },
       value,
       computable: value !== null,
       missing,

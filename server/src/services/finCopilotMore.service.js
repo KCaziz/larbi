@@ -2,8 +2,9 @@ import { publicDashboards } from './finBusinessDashboards.service.js';
 import { businessDashboard, businessCashPlan } from './finBusiness.service.js';
 import { ratiosInAlert } from './finRatios.service.js';
 import { validationBoard } from './finStartupValidation.service.js';
-import { listOperations } from './finTrade.service.js';
-import { OPEN_OPERATION_STATUSES } from '../constants/finTrade.js';
+import { listOperations, operationScenario } from './finTrade.service.js';
+import { INCOTERMS, OPEN_OPERATION_STATUSES } from '../constants/finTrade.js';
+import { convert } from './finTradeView.service.js';
 
 /**
  * test.txt E1 (2026-12-22) — the copilot of the professional spaces, from 8 closed questions to those of the client's
@@ -66,7 +67,7 @@ export const GO_INTENTS = [
 ];
 
 /** « Je suis perdu » and the like: the parts of the space, one click each — never a guess. */
-export const LOST_WORDS = ['perdu', 'je ne trouve pas', 'cette fonction', 'prochaine action', 'next action', 'aide', 'lost', 'help', 'can t find', 'ضائع', 'مساعدة'];
+export const LOST_WORDS = ['perdu', 'je ne trouve pas', 'cette fonction', 'aide', 'lost', 'help', 'can t find', 'ضائع', 'مساعدة'];
 
 // BOT-016 (test.txt E4): « Quels ratios se dégradent ? » — the ratios past the limits the organisation set. First, so that its words win over « ratios » of the reports.
 export const RATIO_INTENT = { intent: 'ratiosDegrading', words: ['ratios se degradent', 'ratio se degrade', 'ratios degrades', 'ratios deteriorating', 'which ratios', 'ratios worsening', 'نسب تتدهور'] };
@@ -115,7 +116,9 @@ export const CAC_INTENT = { intent: 'cacQuestion', words: ['cout d acquisition',
 export const ROUND_INTENT = { intent: 'roundEffect', words: ['effet aurait cette levee', 'effet d une levee', 'effet de la levee', 'dilution', 'effect of this round', 'effect of a round', 'التخفيف'] };
 // BOT-050 (23/12): the margin of each service, from the profitability screen of the liberal profession and the micro-enterprise.
 export const MISSION_INTENT = { intent: 'missionMargin', words: ['mission est elle rentable', 'mission rentable', 'missions rentables', 'prestations rentables', 'rentabilite de mes prestations', 'rentabilite par mission', 'is my mission profitable', 'profitable mission', 'هل مهمتي مربحة'] };
-export const MORE_INTENTS = [RATIO_INTENT, MVP_INTENT, STEERING_INTENT, FACTORING_INTENT, SHARED_INTENT, CAC_INTENT, ROUND_INTENT, MISSION_INTENT, ...INDICATOR_INTENTS, ...MODULE_INTENTS, ...GO_INTENTS, { intent: 'lost', words: LOST_WORDS }, { intent: 'whoOwes', words: ['relancer', 'relance', 'qui doit', 'qui me doit', 'chase', 'who owes', 'من يدين لي'] }];
+// BOT-023 (R60-57): « Quelle est ma prochaine action ? » — the plan of actions: the rules raised, then the open actions.
+export const NEXT_INTENT = { intent: 'nextAction', words: ['prochaine action', 'prochaines actions', 'que dois je faire', 'quoi faire maintenant', 'next action', 'what should i do next', 'الإجراء التالي'] };
+export const MORE_INTENTS = [NEXT_INTENT, RATIO_INTENT, MVP_INTENT, STEERING_INTENT, FACTORING_INTENT, SHARED_INTENT, CAC_INTENT, ROUND_INTENT, MISSION_INTENT, ...INDICATOR_INTENTS, ...MODULE_INTENTS, ...GO_INTENTS, { intent: 'lost', words: LOST_WORDS }, { intent: 'whoOwes', words: ['relancer', 'relance', 'qui doit', 'qui me doit', 'chase', 'who owes', 'من يدين لي'] }];
 
 /** Accents, punctuation and case removed: « Je n'ai pas… » and « je n ai pas » read the same. */
 export const plain = (text) =>
@@ -156,6 +159,88 @@ async function indicatorsFor(prisma, ctx, entry) {
   return { intent: entry.intent, indicators, currency: dashboards.devise };
 }
 
+// BOT-104 (R60-56): the four costs an Incoterm shares out. The organisation is the buyer of an import, the seller of an export.
+const INCOTERM_CHARGES = ['exportClearance', 'mainCarriage', 'insurance', 'importClearance'];
+
+/** BOT-104: what the Incoterm of an operation leaves to the organisation — from the table of the Incoterms, never a guess. */
+export function incotermShare(operation) {
+  const row = INCOTERMS.find((r) => r.code === operation.incoterm);
+  if (!row) return null;
+  const side = operation.kind === 'export' ? 'seller' : 'buyer';
+  return { code: row.code, version: operation.incotermVersion ?? null, place: operation.namedPlace ?? null, side, mine: INCOTERM_CHARGES.filter((c) => row[c] === side), risk: row.risk };
+}
+
+/**
+ * BOT-103 (R60-56): the cash a micro-import trip needs — the goods and the other costs entered, converted into the
+ * organisation's currency. A cost without its rate cannot be converted: the total is then null and the costs left out are
+ * counted, never a total that quietly ignores them (the same rule as the import cash simulation, R60-16).
+ */
+export function tripCashNeed(operation, base) {
+  const lines = operation.costs.map((c) => ({ kind: c.kind, converted: convert(c.amount, c.currency, base, c.rate) }));
+  if (lines.length === 0) return { goods: null, others: null, total: null, withoutRate: 0, lines: 0 };
+  const part = (rows) => (rows.length === 0 ? 0 : rows.some((r) => r.converted === null) ? null : rows.reduce((x, r) => x + r.converted, 0));
+  const goods = part(lines.filter((l) => l.kind === 'goods'));
+  const others = part(lines.filter((l) => l.kind !== 'goods'));
+  return { goods, others, total: goods === null || others === null ? null : goods + others, withoutRate: lines.filter((l) => l.converted === null).length, lines: lines.length };
+}
+
+/**
+ * BOT-019, BOT-098 (R60-56): « Pourquoi le coût unitaire monte ? » / « Que coûte mon produit ? » — for each product, the
+ * material cost per good unit of its last two finished orders (the figure of the order's card, ECR-0234) and the change
+ * between them, beside the standard cost of its latest bill of materials. An order without a valued draw has no unit
+ * cost: it is skipped, never counted as 0. The cause is read on the orders (draws, scrap) and the comparison of versions.
+ */
+export function unitCostTrend({ ordres = [], nomenclatures = [] }) {
+  const byProduct = new Map();
+  for (const o of ordres) {
+    if (o.statut !== 'done' || o.coutMatiereUnitaire === null || o.coutMatiereUnitaire === undefined) continue;
+    const list = byProduct.get(o.productId) ?? [];
+    list.push(o);
+    byProduct.set(o.productId, list);
+  }
+  const rows = [];
+  for (const [productId, list] of byProduct) {
+    list.sort((a, b) => new Date(a.closLe ?? 0) - new Date(b.closLe ?? 0));
+    const last = list.at(-1);
+    const previous = list.length > 1 ? list.at(-2) : null;
+    const bom = nomenclatures.filter((n) => n.productId === productId).at(-1) ?? null;
+    rows.push({
+      productId,
+      product: last.produit,
+      order: last.numero,
+      unitCost: last.coutMatiereUnitaire,
+      previousOrder: previous?.numero ?? null,
+      previousUnitCost: previous?.coutMatiereUnitaire ?? null,
+      change: previous ? last.coutMatiereUnitaire - previous.coutMatiereUnitaire : null,
+      scrap: last.quantiteRebut ?? null,
+      standard: bom?.coutStandard?.total ?? null,
+      bomChange: bom?.comparaison?.ecartCout ?? null,
+    });
+  }
+  // The largest rise first: the question is « why does it rise ».
+  return rows.sort((a, b) => (b.change ?? -Infinity) - (a.change ?? -Infinity)).slice(0, 5);
+}
+
+/** BOT-049 (R60-56): « Qui est disponible ? » — the staff under contract today, minus an approved absence covering today. */
+export async function availableToday(prisma, ctx, now = new Date()) {
+  const employees = await prisma.finBusinessEmployee.findMany({
+    where: { businessId: ctx.business.id, startedAt: { lte: now }, OR: [{ endedAt: null }, { endedAt: { gte: now } }] },
+    include: { absences: { where: { status: 'approved', startsAt: { lte: now }, endsAt: { gte: new Date(now.getTime() - 86_400_000) } } } },
+    orderBy: { fullName: 'asc' },
+  });
+  // An absence ending today still covers today (its end date is a day, not an instant).
+  const covers = (a) => new Date(a.startsAt) <= now && new Date(a.endsAt).toISOString().slice(0, 10) >= now.toISOString().slice(0, 10);
+  const away = employees.filter((e) => e.absences.some(covers));
+  return {
+    date: now.toISOString().slice(0, 10),
+    available: employees.filter((e) => !away.includes(e)).map((e) => ({ id: e.id, name: e.fullName, position: e.position })),
+    away: away.map((e) => {
+      const a = e.absences.find(covers);
+      return { id: e.id, name: e.fullName, position: e.position, kind: a.kind, until: a.endsAt };
+    }),
+  };
+}
+
 /** The answer of one of the new questions, or null when the intent is not one of them. */
 export async function answerMore(prisma, ctx, intent) {
   const entry = INDICATOR_INTENTS.find((i) => i.intent === intent);
@@ -165,6 +250,17 @@ export async function answerMore(prisma, ctx, intent) {
       // The 13 weeks of cash are said in weeks, from the plan the organisation already reads.
       const plan = await businessCashPlan(prisma, ctx, {});
       return { ...answer, forecast: plan.depart ? { week: plan.premiereTension ?? null, lowest: plan.plusBas ?? null } : null };
+    }
+    // BOT-105 (R60-56): « Quel impact si le change évolue de 5 % ? » — for each open operation, the effect on its landed cost
+    // of every foreign rate raised by 5 %, the same scenario as the operation's screen (« non calculé » without a rate).
+    if (intent === 'exchange' && ctx.permissions.includes('trade.read')) {
+      const open = (await listOperations(prisma, ctx)).filter((op) => OPEN_OPERATION_STATUSES.includes(op.status)).slice(0, 5);
+      const fx = [];
+      for (const op of open) {
+        const sc = await operationScenario(prisma, ctx, op.id, { variation: 0.05 });
+        fx.push({ id: op.id, label: op.label, variation: 0.05, before: sc.reference.total, after: sc.scenario.total, effect: sc.effet });
+      }
+      return { ...answer, fx };
     }
     return answer;
   }
@@ -182,6 +278,15 @@ export async function answerMore(prisma, ctx, intent) {
   }
   const menu = MODULE_MENUS.find((m) => `menu${m.code}` === intent);
   if (menu) return { intent, module: menu.code, ...(menu.tabs ? { goMany: menu.tabs.map((tab) => ({ tab })) } : {}), ...(menu.to ? { goTo: menu.to } : {}) };
+  // BOT-023 (R60-57): the next action — what the rules raise now (cash in tension, a ratio past its limit, a critical risk
+  // without a plan, a late review), then the open actions of the plan, late and high priority first. Nothing invented.
+  if (intent === 'nextAction') {
+    if (!ctx.permissions.includes('actions.read')) return { intent, goMany: ['sales', 'steer', 'accounting', 'documents', 'funding', 'reports'].map((tab) => ({ tab })) };
+    const { actionPlan } = await import('./finActionPlan.service.js');
+    const plan = await actionPlan(prisma, ctx);
+    const open = plan.actions.filter((a) => a.statut === 'open').sort((a, b) => Number(b.enRetard) - Number(a.enRetard)).slice(0, 3);
+    return { intent, go: { tab: 'steer' }, next: { raised: plan.declenchees.slice(0, 3), actions: open.map((a) => ({ id: a.id, title: a.titre, dueAt: a.echeance, late: a.enRetard, priority: a.priorite, owner: a.responsable?.nom ?? null })), none: plan.declenchees.length === 0 && open.length === 0 } };
+  }
   if (intent === 'ratiosDegrading') return { intent, ratiosAlert: await ratiosInAlert(prisma, ctx) };
   // BOT-017: the invoices that meet the declared preliminary criteria, from the same check as the financing screen; the
   // partner alone decides. Without the right to read it, the part of the space only.
@@ -236,7 +341,19 @@ export async function answerMore(prisma, ctx, intent) {
     const operations = (await listOperations(prisma, ctx))
       .filter((op) => OPEN_OPERATION_STATUSES.includes(op.status))
       .slice(0, 5)
-      .map((op) => ({ id: op.id, label: op.label, kind: op.kind, required: op.calcul.dossier.required, accepted: op.calcul.dossier.accepted, missing: op.calcul.dossier.required - op.calcul.dossier.accepted, landed: op.calcul.coutRendu, unitCost: op.calcul.coutUnitaire }));
+      .map((op) => ({
+        id: op.id,
+        label: op.label,
+        kind: op.kind,
+        required: op.calcul.dossier.required,
+        accepted: op.calcul.dossier.accepted,
+        missing: op.calcul.dossier.required - op.calcul.dossier.accepted,
+        landed: op.calcul.coutRendu,
+        unitCost: op.calcul.coutUnitaire,
+        // BOT-104 and BOT-103 (R60-56): the costs the Incoterm leaves to the organisation, and the cash of a micro-import trip.
+        incoterm: incotermShare(op),
+        ...(op.kind === 'micro_import' ? { cashNeed: tripCashNeed(op, ctx.business.currency) } : {}),
+      }));
     // BOT-088 and BOT-107: what the issued sale invoices of the export operations still owe — invoiced, paid, open, age.
     const exportIds = (await prisma.finBusinessOperation.findMany({ where: { businessId: ctx.business.id, kind: 'export' }, select: { id: true } })).map((o) => o.id);
     const invoices = exportIds.length === 0 ? [] : await prisma.finBusinessDocument.findMany({
@@ -258,7 +375,13 @@ export async function answerMore(prisma, ctx, intent) {
     const { steeringOverview } = await import('./finProductionSteer.service.js');
     const view = await steeringOverview(prisma, ctx, {});
     const row = view.capacite.find((r) => r.goulot);
-    return { intent, go: { tab: go.tab }, bottleneck: row ? { name: row.nom, utilisation: row.tauxUtilisation, load: row.tauxCharge, month: view.mois } : null };
+    // BOT-019, BOT-098: the unit cost of the last finished orders — only for those who read the figures (DRT-007).
+    let unitCosts = null;
+    if (ctx.permissions.includes('finance.read')) {
+      const { productionOverview } = await import('./finProduction.service.js');
+      unitCosts = unitCostTrend(await productionOverview(prisma, ctx));
+    }
+    return { intent, go: { tab: go.tab }, bottleneck: row ? { name: row.nom, utilisation: row.tauxUtilisation, load: row.tauxCharge, month: view.mois } : null, ...(unitCosts ? { unitCosts } : {}) };
   }
   // BOT-020 (23/12): « Quand faut-il commander ? » — the orders the replenishment plan proposes, by date, with their
   // quantity; an article whose average sales or offer is missing is not proposed (never a guessed quantity).
@@ -268,6 +391,21 @@ export async function answerMore(prisma, ctx, intent) {
     const orders = [...plan.calendrier].sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 5).map((c) => ({ id: c.id, name: c.nom, quantity: c.quantite, date: c.date }));
     return { intent, go: { tab: go.tab }, orders };
   }
+  // BOT-012 (R60-57): « Comment créer mon entreprise ? » — the creation path of the organisation: the steps done, those
+  // left, the next one and the part of the space that does it. The same path as the creation screen.
+  if (go && intent === 'goCreate' && ctx.permissions.includes('validation.read')) {
+    const { creationPath } = await import('./finStartupValidation.service.js');
+    const path = await creationPath(prisma, ctx);
+    const left = path.steps.filter((s) => !s.done && !s.optional);
+    return { intent, go: { tab: left[0]?.tab ?? go.tab }, creation: { done: path.faites, total: path.total, ready: path.pret, created: path.creeeLe, next: left[0] ?? null, left: left.map((s) => s.key) } };
+  }
+  // BOT-022, BOT-099 (R60-56): the checks of a passport of the last twelve months, what is still missing.
+  if (go && (intent === 'goPassport' || intent === 'goDocuments') && ctx.permissions.includes('finance.read')) {
+    const { passportReadiness } = await import('./finPassport.service.js');
+    return { intent, go: { tab: go.tab }, passport: await passportReadiness(prisma, ctx) };
+  }
+  // BOT-049 (R60-56): who is available today — only for a role that reads the staff.
+  if (go && intent === 'goLeave' && ctx.permissions.includes('hr.read')) return { intent, go: { tab: go.tab }, staff: await availableToday(prisma, ctx) };
   if (go) return { intent, go: { tab: go.tab } };
   if (intent === 'lost') return { intent, goMany: ['sales', 'steer', 'accounting', 'documents', 'funding', 'reports'].map((tab) => ({ tab })) };
   return null;

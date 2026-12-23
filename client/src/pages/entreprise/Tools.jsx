@@ -30,9 +30,9 @@ import IslamicChoice from './IslamicChoice.jsx';
 
 const SUGGESTED = ['clientBalance', 'invoiceStatus', 'earned', 'cashNow', 'cashNegative', 'overdue', 'stock', 'budget'];
 // E1 (2026-12-22): the other closed questions, shown after the first eight and recognised in a typed question as well.
-const MORE_SUGGESTED = ['margin', 'runway', 'breakEven', 'bfr', 'threshold', 'provision', 'deadlines', 'forecast', 'whoOwes', 'goInvoice', 'goFinancing', 'goPassport', 'goReport', 'goClosing', 'lost'];
+const MORE_SUGGESTED = ['margin', 'runway', 'breakEven', 'bfr', 'threshold', 'provision', 'deadlines', 'forecast', 'whoOwes', 'goInvoice', 'goFinancing', 'goPassport', 'goReport', 'goClosing', 'nextAction', 'lost'];
 // Where a search result opens.
-const TAB_OF = { position: 'hr', training: 'hr', vacancy: 'hr', campaign: 'funding', projectExpense: 'projects', projectFunding: 'projects', document: 'sales', contact: 'sales', operation: 'trade', item: 'stock', project: 'projects', holding: 'projects', purchaseOrder: 'purchasing', salesOrder: 'sales', risk: 'risks', formula: 'tools', action: 'steer', payment: 'sales', journalEntry: 'accounting', vaultDoc: 'documents', workOrder: 'production', bom: 'production', hypothesis: 'validation', member: 'team', simulator: 'tools', financing: 'funding', rule: 'watch', projectLot: 'projects', projectTask: 'projects', projectMilestone: 'projects', projectPiece: 'projects', projectChange: 'projects', projectReview: 'projects', projectObligation: 'projects', ledgerPeriod: 'accounting', payrollRun: 'payroll', report: 'reports' };
+const TAB_OF = { position: 'hr', training: 'hr', vacancy: 'hr', campaign: 'funding', projectExpense: 'projects', projectFunding: 'projects', document: 'sales', contact: 'sales', operation: 'trade', item: 'stock', project: 'projects', holding: 'projects', purchaseOrder: 'purchasing', salesOrder: 'sales', risk: 'risks', formula: 'tools', action: 'steer', payment: 'sales', journalEntry: 'accounting', vaultDoc: 'documents', workOrder: 'production', bom: 'production', hypothesis: 'validation', member: 'team', simulator: 'tools', financing: 'funding', rule: 'watch', projectLot: 'projects', projectTask: 'projects', projectMilestone: 'projects', projectPiece: 'projects', projectChange: 'projects', projectReview: 'projects', projectObligation: 'projects', ledgerPeriod: 'accounting', payrollRun: 'payroll', report: 'reports', stockLot: 'stock', reception: 'purchasing', delivery: 'sales', productionSite: 'production', qualityCheck: 'production', startupMilestone: 'validation' };
 
 function useFormat(currency) {
   const { t, i18n } = useTranslation();
@@ -53,7 +53,7 @@ export function ToolsSection({ business, can, onOpen }) {
     <>
       {readsFinance && <CopilotPanel business={business} onOpen={onOpen} />}
       {can('corrections.read') && <DataCorrectionsPanel onOpen={onOpen} />}
-      <SearchPanel onOpen={onOpen} />
+      <SearchPanel business={business} onOpen={onOpen} />
       <SimulatorsPanel business={business} />
     </>
   );
@@ -284,6 +284,115 @@ function CopilotPanel({ business, onOpen }) {
                     {op.label} <span className="inv-muted">· {op.missing > 0 ? t('business.tools.copilot.tradeMissing', { count: op.missing, required: op.required }) : t('business.tools.copilot.tradeComplete')}</span>
                   </span>
                   <strong>{op.unitCost?.resultat === null || op.unitCost?.resultat === undefined ? t('fincludia.notComputed') : t('business.tools.copilot.tradeUnit', { total: money(op.landed?.resultat), cost: money(op.unitCost.resultat) })}</strong>
+                  {/* BOT-104: the costs the Incoterm leaves to the organisation; BOT-103: the cash of a micro-import trip. */}
+                  {op.incoterm && (
+                    <span className="inv-muted" data-incoterm={op.incoterm.code}>
+                      {t('business.tools.copilot.tradeIncoterm', { code: op.incoterm.code, place: op.incoterm.place ?? '—' })}{' '}
+                      {op.incoterm.mine.length === 0 ? t('business.tools.copilot.tradeIncotermNone') : op.incoterm.mine.map((c) => t(`business.trade.columns.${c}`)).join(', ')}
+                    </span>
+                  )}
+                  {op.kind === 'micro_import' && !op.incoterm && <span className="inv-muted">{t('business.tools.copilot.tradeIncotermMissing')}</span>}
+                  {op.cashNeed && (
+                    <span className="inv-muted" data-trip-cash={op.cashNeed.total ?? ''}>
+                      {op.cashNeed.lines === 0
+                        ? t('business.tools.copilot.tripNone')
+                        : op.cashNeed.total === null
+                          ? `${t('fincludia.notComputed')} — ${t('business.tools.copilot.tripNoRate', { count: op.cashNeed.withoutRate })}`
+                          : t('business.tools.copilot.tripNeed', { total: money(op.cashNeed.total), goods: money(op.cashNeed.goods), others: money(op.cashNeed.others) })}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {/* BOT-012: the creation path — done, left, the next step. */}
+          {answer.creation && (
+            <p className="inv-muted" id="copilot-creation">
+              {answer.creation.created
+                ? t('business.tools.copilot.creationCreated', { date: formatDate(i18n.language, answer.creation.created) })
+                : answer.creation.ready
+                  ? t('business.tools.copilot.creationReady', { done: answer.creation.done, total: answer.creation.total })
+                  : t('business.tools.copilot.creationNext', { done: answer.creation.done, total: answer.creation.total, step: t(`startupCreation.steps.${answer.creation.next.key}.title`) })}
+            </p>
+          )}
+          {/* BOT-023: what the rules raise now, then the open actions of the plan. */}
+          {answer.next && answer.next.none && <p className="inv-muted">{t('business.tools.copilot.nextNone')}</p>}
+          {answer.next && !answer.next.none && (
+            <ul className="trade-pieces" id="copilot-next">
+              {answer.next.raised.map((r, i) => (
+                <li key={`r-${i}`} data-raised={r.cle}>
+                  <span>{t(`business.actions.raised.${r.cle}`, { ...r.params, ratio: r.params.ratio ? t(`business.ratios.names.${r.params.ratio}`) : '' })}</span>
+                  <strong>{t('business.tools.copilot.nextRule')}</strong>
+                </li>
+              ))}
+              {answer.next.actions.map((a) => (
+                <li key={a.id}>
+                  <span>{a.title}{a.owner ? <span className="inv-muted"> · {a.owner}</span> : null}</span>
+                  <strong>{a.dueAt ? t(a.late ? 'business.tools.copilot.nextLate' : 'business.tools.copilot.nextDue', { date: formatDate(i18n.language, a.dueAt) }) : t('business.tools.copilot.nextNoDate')}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+          {/* BOT-022, BOT-099: the checks of a passport of the last twelve months, what is still missing. */}
+          {answer.passport && (
+            <div id="copilot-passport">
+              <p className="inv-muted">
+                {answer.passport.missing.length === 0 ? t('business.tools.copilot.passportReady') : t('business.tools.copilot.passportMissing', { count: answer.passport.missing.length, total: answer.passport.checks.length })}
+                {answer.passport.provisional ? ` ${t('business.tools.copilot.passportProvisional')}` : ''}
+                {answer.passport.last ? ` ${t('business.tools.copilot.passportLast', { number: answer.passport.last.number })}` : ''}
+              </p>
+              <ul className="passport-checks">
+                {answer.passport.checks.map((check) => (
+                  <li key={check.key} className={check.ok ? 'ok' : ''} data-check={check.key}>
+                    {check.ok ? '✓ ' : '○ '}
+                    {t(`business.passport.checks.${check.key}`)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {/* BOT-019, BOT-098: the material cost per good unit of the last finished orders, and its change. */}
+          {answer.unitCosts && answer.unitCosts.length === 0 && <p className="inv-muted">{t('business.tools.copilot.unitCostNone')}</p>}
+          {answer.unitCosts && answer.unitCosts.length > 0 && (
+            <ul className="trade-pieces" id="copilot-unit-costs">
+              {answer.unitCosts.map((r) => (
+                <li key={r.productId}>
+                  <span>
+                    {r.product} <span className="inv-muted">· {r.order}{r.standard !== null ? ` · ${t('business.tools.copilot.unitCostStandard', { amount: money(r.standard) })}` : ''}</span>
+                  </span>
+                  <strong>
+                    {money(r.unitCost)}
+                    {r.change !== null && ` · ${t('business.tools.copilot.unitCostChange', { change: money(r.change), order: r.previousOrder })}`}
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          )}
+          {/* BOT-049: who is available today, who is away and until when. */}
+          {answer.staff && (
+            <div id="copilot-staff">
+              <p className="inv-muted">{t('business.tools.copilot.staffToday', { available: answer.staff.available.length, away: answer.staff.away.length })}</p>
+              {answer.staff.away.length > 0 && (
+                <ul className="trade-pieces">
+                  {answer.staff.away.map((e) => (
+                    <li key={e.id}>
+                      <span>{e.name} <span className="inv-muted">· {e.position}</span></span>
+                      <strong>{t(`business.g.absenceKinds.${e.kind}`)} · {t('business.tools.copilot.staffUntil', { date: formatDate(i18n.language, e.until) })}</strong>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {answer.staff.available.length > 0 && <p className="inv-muted">{answer.staff.available.map((e) => e.name).join(', ')}</p>}
+            </div>
+          )}
+          {/* BOT-105: the effect of every foreign rate raised by 5 % on the landed cost of each open operation. */}
+          {answer.fx && answer.fx.length === 0 && <p className="inv-muted">{t('business.tools.copilot.fxNone')}</p>}
+          {answer.fx && answer.fx.length > 0 && (
+            <ul className="trade-pieces" id="copilot-fx">
+              {answer.fx.map((r) => (
+                <li key={r.id}>
+                  <span>{r.label}</span>
+                  <strong>{r.effect?.resultat === null || r.effect?.resultat === undefined ? t('fincludia.notComputed') : t('business.tools.copilot.fxLine', { effect: money(r.effect.resultat), after: money(r.after) })}</strong>
                 </li>
               ))}
             </ul>
@@ -333,8 +442,13 @@ function CopilotPanel({ business, onOpen }) {
 
 // ---- universal search (REC-001) ------------------------------------------------------
 
-function SearchPanel({ onOpen }) {
-  const { t } = useTranslation();
+// R60-58: the modules of the generic search contract (server SEARCH_MODULES) and the orders a person may choose.
+const SEARCH_MODULES = ['finance', 'tiers', 'trade', 'stock', 'production', 'projects', 'actions', 'ledger', 'payroll', 'hr', 'reports', 'vault', 'validation', 'team', 'formulas', 'simulators', 'financing', 'regulatory', 'patrimony'];
+const SEARCH_SORTS = ['pertinence', 'recent', 'montant'];
+
+function SearchPanel({ business, onOpen }) {
+  const { t, i18n } = useTranslation();
+  const currency = business?.currency ?? 'DZD';
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');
   useEffect(() => {
@@ -344,9 +458,23 @@ function SearchPanel({ onOpen }) {
   const [kind, setKind] = useState('');
   const [periode, setPeriode] = useState('');
   const [statut, setStatut] = useState('');
-  const filters = `${kind ? `&type=${kind}` : ''}${/^\d{4}(-\d{2})?$/.test(periode) ? `&periode=${periode}` : ''}${statut.trim() ? `&statut=${encodeURIComponent(statut.trim())}` : ''}`;
+  const [module, setModule] = useState('');
+  const [minText, setMinText] = useState('');
+  const [maxText, setMaxText] = useState('');
+  const [tri, setTri] = useState('pertinence');
+  // A new search or a new filter starts again on the first page: the page is kept only for the filters it was chosen with.
+  const filterKey = [debounced, kind, module, periode, statut, minText, maxText, tri].join('\u0001');
+  const [paging, setPaging] = useState({ key: '', page: 1 });
+  const page = paging.key === filterKey ? paging.page : 1;
+  const setPage = (next) => setPaging({ key: filterKey, page: typeof next === 'function' ? next(page) : next });
+  // An amount typed in the organisation's currency, sent in minor units; a text that is not an amount is left out, never read as 0.
+  const min = minText.trim() ? toMinorUnits(minText, currency, { allowZero: true }) : null;
+  const max = maxText.trim() ? toMinorUnits(maxText, currency, { allowZero: true }) : null;
+  const inverted = min !== null && max !== null && min > max;
+  const filters = `${kind ? `&type=${kind}` : ''}${module ? `&module=${module}` : ''}${/^\d{4}(-\d{2})?$/.test(periode) ? `&periode=${periode}` : ''}${statut.trim() ? `&statut=${encodeURIComponent(statut.trim())}` : ''}${min !== null && !inverted ? `&montantMin=${min}` : ''}${max !== null && !inverted ? `&montantMax=${max}` : ''}${tri !== 'pertinence' ? `&tri=${tri}` : ''}&page=${page}&taille=20`;
   const results = useApi(debounced.length >= 2 ? `/fin/entreprise/recherche?q=${encodeURIComponent(debounced)}${filters}` : null);
   const rows = results.data?.resultats ?? [];
+  const pages = results.data?.pages ?? 1;
 
   return (
     <section aria-labelledby="business-search">
@@ -364,6 +492,28 @@ function SearchPanel({ onOpen }) {
       </select>
       <input id="business-search-period" value={periode} onChange={(e) => setPeriode(e.target.value)} maxLength={7} placeholder={t('business.tools.search.periodPlaceholder')} aria-label={t('business.tools.search.period')} />
       <input id="business-search-status" value={statut} onChange={(e) => setStatut(e.target.value)} maxLength={40} placeholder={t('business.tools.search.statusPlaceholder')} aria-label={t('business.tools.search.status')} />
+      <select id="business-search-module" value={module} onChange={(e) => setModule(e.target.value)} aria-label={t('business.tools.search.module')}>
+        <option value="">{t('business.tools.search.allModules')}</option>
+        {SEARCH_MODULES.map((m) => (
+          <option key={m} value={m}>
+            {t(`business.tools.search.modules.${m}`)}
+          </option>
+        ))}
+      </select>
+      <input id="business-search-min" inputMode="decimal" value={minText} onChange={(e) => setMinText(e.target.value)} maxLength={18} placeholder={t('business.tools.search.amountMin', { currency })} aria-label={t('business.tools.search.amountMin', { currency })} />
+      <input id="business-search-max" inputMode="decimal" value={maxText} onChange={(e) => setMaxText(e.target.value)} maxLength={18} placeholder={t('business.tools.search.amountMax', { currency })} aria-label={t('business.tools.search.amountMax', { currency })} />
+      <select id="business-search-sort" value={tri} onChange={(e) => setTri(e.target.value)} aria-label={t('business.tools.search.sort')}>
+        {SEARCH_SORTS.map((x) => (
+          <option key={x} value={x}>
+            {t(`business.tools.search.sorts.${x}`)}
+          </option>
+        ))}
+      </select>
+      {(minText.trim() || maxText.trim()) && (
+        <p className="inv-muted" id="business-search-amount-note">
+          {inverted ? t('business.tools.search.amountInverted') : (minText.trim() && min === null) || (maxText.trim() && max === null) ? t('business.tools.search.amountInvalid') : t('business.tools.search.amountNote', { currency })}
+        </p>
+      )}
       {debounced.length >= 2 &&
         (results.status === 'loading' && !results.data ? (
           <LoadingState />
@@ -377,6 +527,9 @@ function SearchPanel({ onOpen }) {
               <li key={`${row.type}-${row.id}`}>
                 <span>
                   <span className="inv-badge">{t(`business.tools.search.types.${row.type}`)}</span> <strong>{row.title}</strong>
+                  {/* R60-58: the status and the amount an object carries. */}
+                  {row.statut && <small className="inv-muted" data-status={row.statut}> · {t(`business.tools.search.statuses.${row.statut}`, { defaultValue: row.statut })}</small>}
+                  {row.montant !== undefined && row.montant !== null && <small className="inv-muted"> · {formatAmount(i18n.language, row.montant, row.devise)}</small>}
                   {/* MES-0146: the age of the official source of a rule found. */}
                   {row.type === 'rule' && row.ageSource && (
                     <small className="inv-muted">
@@ -393,6 +546,17 @@ function SearchPanel({ onOpen }) {
             ))}
           </ul>
         ))}
+      {debounced.length >= 2 && results.data && results.data.total > 0 && (
+        <div className="inv-filters" id="business-search-pages">
+          <span className="inv-muted">{t('business.tools.search.count', { count: results.data.total, page: results.data.page, pages })}</span>
+          <button type="button" className="inv-filter" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+            {t('business.tools.search.previous')}
+          </button>
+          <button type="button" className="inv-filter" disabled={page >= pages} onClick={() => setPage((p) => Math.min(pages, p + 1))}>
+            {t('business.tools.search.next')}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

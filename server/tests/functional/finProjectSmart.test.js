@@ -16,7 +16,7 @@ after(() => t.close());
 const C = (n) => Math.round(n * 100);
 const goal = (patch = {}) => ({ id: 'O1', label: 'Obtenir 3 commandes pilotes', indicator: 'Commandes signées', base: 0, baseDate: '2027-01-04', baseUnit: 'commandes', target: 3, operator: '>=', unit: 'commandes', dueAt: '2027-02-01', owner: 'Porteur', status: 'en_cours', measure: null, ...patch });
 const dossier = (smart) => ({
-  model: 'GP01', mode: 'structure', tools: ['smart', 'checklist'], swot: [], strategies: [], smart,
+  model: 'GP01', mode: 'structure', tools: ['smart', 'checklist'], swot: [{ id: 'S1', category: 'S', label: 'Savoir-faire du porteur', proof: null, impact: 3, urgency: 2, confirmed: false }], strategies: [], smart,
   bmc: { segments: '', valeur: '', canaux: '', relations: '', revenus: '', ressources: '', activites: '', partenaires: '', couts: '' },
   chrono: { startAt: '2027-01-04', unit: 'semaine', items: [] }, checklist: [], indicators: [],
 });
@@ -34,7 +34,7 @@ async function setUp() {
     await call('PUT', `${base}/qualification`, { context: 'creation', objective: 'Ouvrir un atelier', activity: 'Menuiserie' });
     await call('PUT', `${base}/fiche`, { objective: 'Ouvrir un atelier', deliverables: ['Atelier équipé'] });
     await call('POST', `${base}/budget/approuver`, {});
-    await call('POST', `${base}/jalons`, { label: 'Gros œuvre', weight: 50 });
+    await call('POST', `${base}/jalons`, { label: 'Gros œuvre', weight: 50, dueAt: '2027-03-01' });
     await call('POST', '/risques-projets', { scope: 'Atelier', projectId: project.id, title: 'Retard', category: 'delai', probability: 2, impact: 2, ownerName: 'Karim' });
     await call('POST', `${base}/cycle`, { to: 'framed' });
     await call('POST', `${base}/cycle`, { to: 'validating' });

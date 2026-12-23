@@ -1,6 +1,7 @@
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { accessTo, need } from './finDiaspora.service.js';
+import { recordMeasures } from './finProjectBudget.service.js';
 import { GRAVE_DECISIONS, cadenceOf, reviewProblem, reviewSummary } from '../utils/projectReviewRules.js';
 
 /**
@@ -47,6 +48,8 @@ export async function addReview(prisma, ctx, projectId, body, now = new Date()) 
       data: { projectId, kind: body.kind, decision: body.decision, reason: body.reason, evidence: body.evidence ?? null, impacts: body.impacts ?? {}, actions: (body.actions ?? []).map((a) => ({ label: a.label, owner: a.owner ?? null, dueAt: a.dueAt ?? null, doneAt: null })), changeId: body.changeId ?? null, authorId: ctx.member.userId, decidedAt },
     });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.review', objectType: 'project', objectId: projectId, details: { decision: body.decision, type: body.kind, reviewId: row.id, changeId: body.changeId ?? null } });
+    // DATA-50: a review decides on figures; they are recorded with it, each with the version of its formula.
+    await recordMeasures(tx, ctx, project, 'revue', now);
     return present(row, now);
   });
 }

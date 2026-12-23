@@ -68,3 +68,30 @@ describe('R61-2 — accounting measures worked by hand', () => {
     assert.deepEqual([correctionRate([]).resultat, correctionRate([]).raison], [null, 'noAnomaly']);
   });
 });
+
+// MES-0465 (R60-59): the overall check of the balance — balance gap, balance-sheet gap, depreciation, provisions.
+describe('MES-0465 — contrôle d’ensemble de la balance', () => {
+  test('balanced books with fixed assets and no depreciation: « to check »; with a depreciation: in order', async () => {
+    const { balanceCheck, statements, trialBalance } = await import('../../src/services/finLedgerView.js');
+    const entry = (date, lines) => ({ date, lines: lines.map(([account, debit, credit]) => ({ account, debit, credit })) });
+    const entries = [
+      entry('2026-03-01', [['218', 500_000, 0], ['512', 0, 500_000]]),
+      entry('2026-03-10', [['512', 300_000, 0], ['706', 0, 300_000]]),
+    ];
+    const run = (list) => {
+      const balance = trialBalance(list, {});
+      return balanceCheck(balance, statements(balance), list, {});
+    };
+    const first = run(entries);
+    assert.equal(first.etat, 'aVerifier');
+    assert.deepEqual(first.controles.map((c) => [c.cle, c.etat]), [['balance', 'ok'], ['bilan', 'ok'], ['amortissements', 'aVerifier'], ['provisions', 'sansMouvement']]);
+    const second = run([...entries, entry('2026-12-31', [['681', 100_000, 0], ['2818', 0, 100_000]])]);
+    assert.equal(second.etat, 'ok');
+    assert.equal(second.controles.find((c) => c.cle === 'amortissements').etat, 'ok');
+    // A gap in the balance itself (an unbalanced line set): « ecart » with the amount.
+    const broken = run([entry('2026-03-01', [['512', 1000, 0], ['706', 0, 900]])]);
+    assert.equal(broken.etat, 'ecart');
+    assert.deepEqual(broken.controles[0], { cle: 'balance', valeur: 100, etat: 'ecart' });
+    assert.equal(run([]).etat, 'sansObjet', 'nothing validated: nothing to say');
+  });
+});

@@ -40,6 +40,8 @@ export default function NeedOrientation({ business }) {
           months: form.months ? Math.round(Number(form.months)) : null,
           annualRate: rate === null ? null : rate / 100,
           available: form.available,
+          guaranteeAvailable: form.guarantee === 'yes' ? true : form.guarantee === 'no' ? false : null,
+          ownFunds: form.ownFunds === undefined || form.ownFunds === '' ? null : toMinorUnits(form.ownFunds, currency, { allowZero: true }),
         }),
       );
     } catch (err) {
@@ -93,6 +95,21 @@ export default function NeedOrientation({ business }) {
           <small className="inv-muted">{k('annualRateHint')}</small>
         </label>
       </div>
+      {/* MES-0593: the guarantee and the own funds route the need too. */}
+      <div className="firm-row">
+        <label>
+          <span className="label-text">
+            {fieldLabel(k('guarantee'))}
+            <span className="label-tag">{t('fincludia.optional')}</span>
+          </span>
+          <select id="no-guarantee" value={form.guarantee ?? ''} onChange={(e) => set('guarantee')(e.target.value)}>
+            <option value="">{k('guaranteeUnknown')}</option>
+            <option value="yes">{k('guaranteeYes')}</option>
+            <option value="no">{k('guaranteeNo')}</option>
+          </select>
+        </label>
+        <AmountField id="no-own-funds" label={k('ownFunds')} currency={currency} value={form.ownFunds ?? ''} onChange={set('ownFunds')} />
+      </div>
       <fieldset className="inv-lines">
         <legend>{fieldLabel(k('documents'))}</legend>
         <div className="firm-row">
@@ -126,9 +143,15 @@ export default function NeedOrientation({ business }) {
             <strong>{k('readiness')} : {formatRatio(i18n.language, result.preparation.part ?? 0)}</strong>
             {result.preparation.manquantes.length > 0 && <> — {k('missingList')} : {result.preparation.manquantes.map((d) => k(`docs.${d}`)).join(', ')}</>}
           </p>
+          {result.routage && (
+            <p className="inv-note" id="need-orientation-routing">
+              {k('routing.criteria', { list: result.routage.criteres.map((c) => k(`routing.keys.${c}`)).join(', ') })}
+              {result.routage.couvertParApport ? ` ${k('routing.covered')}` : result.routage.resteAFinancer !== null ? ` ${k('routing.left', { amount: money(result.routage.resteAFinancer) })}` : ''}
+            </p>
+          )}
           <div className="tools-options">
             {result.familles.map((f) => (
-              <section key={f.cle} className="inv-lines" data-family={f.cle}>
+              <section key={f.cle} className="inv-lines" data-family={f.cle} data-fit={f.adaptee ? 'yes' : 'no'}>
                 <h4>{k(`families.${f.cle}.name`)}</h4>
                 <p>{k(`families.${f.cle}.text`)}</p>
                 <p className="inv-muted">{k('conditionsTitle')}</p>

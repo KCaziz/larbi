@@ -6,7 +6,30 @@
  * Amounts are integers in the target currency (centimes); a converted amount is rounded once.
  */
 
+import { RISK_THRESHOLD_DEFAULT, riskScores } from './projectAlertRules.js';
+
 export const EXCLUDED_PHASES = ['suspended', 'abandoned'];
+
+/**
+ * MOD09 (2026-12-23): the risks of the projects consolidated (public A, read only). Only the open risks (not the incidents)
+ * count; a mandatory control is always shown first whatever its score; a residual score counts only with its evidence.
+ * `projects`: { id, title, risks: [risk rows] }.
+ */
+export function consolidateRisks(projects, threshold = RISK_THRESHOLD_DEFAULT) {
+  const rows = projects.flatMap((p) => (p.risks ?? []).filter((r) => r.status === 'open' && (r.kind ?? 'risk') === 'risk').map((r) => ({ projet: p.id, titreProjet: p.title, id: r.id, titre: r.title, categorie: r.category, responsable: r.ownerName ?? null, score: riskScores(r).effective, bloquant: r.blocker === true })));
+  const sorted = [...rows].sort((a, b) => Number(b.bloquant) - Number(a.bloquant) || b.score - a.score);
+  return {
+    seuil: threshold,
+    ouverts: rows.length,
+    bloquants: rows.filter((r) => r.bloquant).length,
+    auDessusDuSeuil: rows.filter((r) => r.score >= threshold).length,
+    parProjet: projects.map((p) => {
+      const mine = rows.filter((r) => r.projet === p.id);
+      return { id: p.id, titre: p.title, ouverts: mine.length, bloquants: mine.filter((r) => r.bloquant).length, scoreMax: mine.length ? Math.max(...mine.map((r) => r.score)) : null };
+    }),
+    principaux: sorted.filter((r) => r.bloquant || r.score >= threshold).slice(0, 20),
+  };
+}
 
 /** `projects`: { id, title, currency, budget, phase, commitments }; `rates`: [{ currency, rate, source, date }]; `commonCosts`: [{ key, label, amount, projectIds }]. */
 export function consolidate(projects, { currency, rates = [], commonCosts = [] }) {

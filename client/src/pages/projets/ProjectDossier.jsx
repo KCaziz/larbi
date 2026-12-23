@@ -11,7 +11,7 @@ import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
-import { BMC_BLOCKS, CHRONO_STATUSES, MODELS_OF_PUBLIC, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, STEP_STATUSES, STEP_TABS, EXTENSION_STEPS, PROJECT_EXTENSIONS, chronoSchedule, wouldCycle, DEFAULT_FORECAST, FORECAST_SCENARIOS, forecastScenario, financingPlan, rollingCash, combineModel, toggleExtension, uncombineModel, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
+import { BMC_BLOCKS, CHRONO_STATUSES, CHRONO_UNITS, CHRONO_WINDOW_MAX, MODELS_OF_PUBLIC, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, STEP_STATUSES, STEP_TABS, EXTENSION_STEPS, PROJECT_EXTENSIONS, chronoSchedule, wouldCycle, DEFAULT_FORECAST, FORECAST_SCENARIOS, forecastScenario, financingPlan, rollingCash, combineModel, toggleExtension, uncombineModel, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
 import { TAB_SLUGS, tabGroupsOf, tabLabelKey } from '../entreprise/businessTabs.js';
 import { spaceByKey, spaceOfPublicKey } from '../../config/spaces.js';
 import '../outils/FiscalSocial.css';
@@ -64,6 +64,36 @@ function StartDossier({ project, frame, models, run }) {
   const [modelId, setModelId] = useState(frame.modeleParDefaut ?? 'GP06');
   const model = models.find((m) => m.id === modelId);
   const [mode, setMode] = useState(() => modeOfModel(models.find((m) => m.id === (frame.modeleParDefaut ?? 'GP06'))));
+  // GP-F03, SOC-F004 (2026-12-23): the composition — combined model, extensions — previewed by the server against the
+  // organisation's profile, then confirmed before the dossier is instantiated.
+  const [extra, setExtra] = useState('');
+  const [extensions, setExtensions] = useState([]);
+  const [confirmed, setConfirmed] = useState(false);
+  const [preview, setPreview] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    if (!modelId) return undefined;
+    api
+      .post(`/fin/entreprise/projets/${project.id}/dossier/apercu`, { model: modelId, models: extra ? [extra] : [], extensions, mode })
+      .then((r) => {
+        if (!alive) return;
+        // A changed composition is confirmed again.
+        setPreview(r);
+        setConfirmed(false);
+      })
+      .catch(() => alive && setPreview(null));
+    return () => {
+      alive = false;
+    };
+  }, [project.id, modelId, extra, extensions, mode]);
+  const extraModel = models.find((m) => m.id === extra);
+  const build = () => {
+    let d = dossierFromModel(model, mode, frame.modes?.[mode] ?? ['checklist']);
+    if (extraModel) d = combineModel(d, extraModel);
+    for (const key of extensions) d = toggleExtension(d, key, true);
+    return extraModel ? { ...d, confirmModels: true } : d;
+  };
+  const blocked = preview && (!preview.compatible || (preview.confirmationRequise && !confirmed));
   return (
     <section aria-labelledby="dossier-start" className="dossier-start">
       <h3 id="dossier-start" className="pilot-subtitle">{t('projectsSpace.dossier.startTitle')}</h3>
@@ -98,7 +128,51 @@ function StartDossier({ project, frame, models, run }) {
         </div>
       )}
       <p className="inv-muted">{t('projectsSpace.dossier.modeTools', { tools: (frame.modes?.[mode] ?? []).map((k) => t(`projectsSpace.dossier.tools.${k}`)).join(', ') })}</p>
-      <Button type="button" onClick={() => run(() => save(project, dossierFromModel(model, mode, frame.modes?.[mode] ?? ['checklist'])), 'projectsSpace.dossier.started')}>
+      <fieldset className="project-model" id="dossier-start-composition">
+        <legend>{t('projectsSpace.dossier.composition.title')}</legend>
+        <label>
+          {fieldLabel(t('projectsSpace.dossier.composition.add'))}
+          <select id="dossier-start-combine" value={extra} onChange={(e) => setExtra(e.target.value)}>
+            <option value="">{t('projectsSpace.dossier.startCompose.noCombined')}</option>
+            {models.filter((m) => m.id !== modelId).map((m) => (
+              <option key={m.id} value={m.id}>{m.title}</option>
+            ))}
+          </select>
+        </label>
+        <div className="dossier-extensions" role="group" aria-label={t('projectsSpace.dossier.composition.extensions')}>
+          {PROJECT_EXTENSIONS.map((key) => {
+            const check = preview?.extensions.find((e) => e.key === key);
+            return (
+              <label key={key} className="pilot-inline">
+                <input type="checkbox" id={`dossier-start-ext-${key}`} checked={extensions.includes(key)} onChange={(e) => setExtensions((list) => (e.target.checked ? [...list, key] : list.filter((k) => k !== key)))} />
+                {t(`projectsSpace.dossier.extensions.${key}`)}
+                {check && !check.compatible && <span className="business-document-warning"> · {t(`projectsSpace.dossier.startCompose.refused.${check.motif}`)}</span>}
+              </label>
+            );
+          })}
+        </div>
+        {preview && (
+          <div id="dossier-start-preview" data-compatible={preview.compatible}>
+            <h4 className="pilot-subtitle">{t('projectsSpace.dossier.startCompose.preview')}</h4>
+            <p>{t('projectsSpace.dossier.startCompose.models', { models: preview.modeles.join(' + ') })}</p>
+            {preview.modeleEnDouble && <p className="business-document-warning">{t('projectsSpace.dossier.startCompose.twice')}</p>}
+            <p className="inv-muted">{preview.regimeConnu ? t('projectsSpace.dossier.startCompose.obligations', { count: preview.obligations.length }) : t('business.work.proposalsNoRegime')}</p>
+            {preview.obligations.length > 0 && (
+              <ul className="trade-pieces">
+                {preview.obligations.map((o) => (
+                  <li key={`${o.ruleKey}-${o.period}-${o.trigger}`}>{o.label} · {o.period}</li>
+                ))}
+              </ul>
+            )}
+            {preview.confirmationRequise && preview.compatible && (
+              <label className="pilot-inline">
+                <input type="checkbox" id="dossier-start-confirm" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} /> {t('projectsSpace.dossier.startCompose.confirm')}
+              </label>
+            )}
+          </div>
+        )}
+      </fieldset>
+      <Button type="button" disabled={Boolean(blocked)} onClick={() => run(() => save(project, build()), 'projectsSpace.dossier.started')}>
         {t('projectsSpace.dossier.start')}
       </Button>
     </section>
@@ -241,7 +315,8 @@ function Composition({ d, models, canWrite, setD }) {
             variant="secondary"
             disabled={!next}
             onClick={() => {
-              setD((p) => combineModel(p, next));
+              // TR05: the click is the explicit confirmation the server asks for a secondary model.
+              setD((p) => ({ ...combineModel(p, next), confirmModels: true }));
               setTarget('');
             }}
           >
@@ -373,7 +448,7 @@ function Swot({ d, set, canWrite, projectId }) {
       <div className="swot-grid">
         {['S', 'W', 'O', 'T'].map((cat) => (
           <section key={cat} className={`swot-cell swot-${cat}`} aria-labelledby={`swot-${cat}`}>
-            <h4 id={`swot-${cat}`}>{t(`projectsSpace.dossier.swot.${cat}`)}</h4>
+            <h4 id={`swot-${cat}`}>{t(`projectsSpace.dossier.swot.${cat}`)} <span className="inv-muted">· {t(`projectsSpace.dossier.swotScope.${cat === 'S' || cat === 'W' ? 'interne' : 'externe'}`)}</span></h4>
             <ul>
               {d.swot
                 .filter((f) => f.category === cat)
@@ -397,6 +472,15 @@ function Swot({ d, set, canWrite, projectId }) {
                       <label className="pilot-check">
                         <input type="checkbox" checked={f.confirmed} disabled={!canWrite} onChange={(e) => update(f.id, { confirmed: e.target.checked })} /> {t('projectsSpace.dossier.confirmed')}
                       </label>
+                      {/* SOC-F014: the confidence is explicit; a confirmed factor carries its proof. */}
+                      <label>
+                        {t('projectsSpace.dossier.confidence')}
+                        <select value={f.confidence ?? ''} disabled={!canWrite} onChange={(e) => update(f.id, { confidence: e.target.value || undefined })}>
+                          <option value="">{t('projectsSpace.dossier.confidenceUnknown')}</option>
+                          {['low', 'medium', 'high'].map((c) => <option key={c} value={c}>{t(`projectsSpace.dossier.confidenceLevel.${c}`)}</option>)}
+                        </select>
+                      </label>
+                      <input aria-label={t('projectsSpace.dossier.factorProof')} placeholder={t('projectsSpace.dossier.factorProof')} value={f.proof ?? ''} disabled={!canWrite} maxLength={300} onChange={(e) => update(f.id, { proof: e.target.value || null })} />
                       {canWrite && (
                         <button type="button" className="icon-button" aria-label={t('projectsSpace.dossier.remove')} onClick={() => set('swot', (list) => list.filter((x) => x.id !== f.id))}>
                           <Trash2 size={14} aria-hidden="true" />
@@ -504,6 +588,9 @@ function SwotVersions({ projectId }) {
 }
 
 function Smart({ d, set, canWrite }) {
+  // DATA-29 (2026-12-23): the owner of an objective may be a member of the organisation; the name stays for an outside person.
+  const memberList = useApi('/fin/entreprise/membres');
+  const members = (memberList.data?.membres ?? []).filter((m) => m.status === 'active' && m.userId);
   const { t } = useTranslation();
   const update = (id, patch) => set('smart', (list) => list.map((o) => (o.id === id ? { ...o, ...patch } : o)));
   return (
@@ -564,8 +651,17 @@ function Smart({ d, set, canWrite }) {
               </label>
               <label>
                 {fieldLabel(t('projectsSpace.dossier.smartFields.owner'))}
-                <input value={o.owner ?? ''} disabled={!canWrite} maxLength={120} onChange={(e) => update(o.id, { owner: nullable(e.target.value) })} />
+                <input value={o.owner ?? ''} disabled={!canWrite} maxLength={120} onChange={(e) => update(o.id, { owner: nullable(e.target.value), ownerId: null })} />
               </label>
+              {members.length > 0 && (
+                <label>
+                  {fieldLabel(t('projectsSpace.dossier.smartFields.ownerMember'))}
+                  <select value={o.ownerId ?? ''} disabled={!canWrite} onChange={(e) => { const m = members.find((x) => x.userId === e.target.value); update(o.id, { ownerId: e.target.value || null, ...(m ? { owner: (m.name ?? m.email).slice(0, 120) } : {}) }); }}>
+                    <option value="">—</option>
+                    {members.map((m) => <option key={m.userId} value={m.userId}>{m.name ?? m.email}</option>)}
+                  </select>
+                </label>
+              )}
               <label>
                 {fieldLabel(t('projectsSpace.dossier.smartFields.status'))}
                 <select value={o.status} disabled={!canWrite} onChange={(e) => update(o.id, { status: e.target.value })}>
@@ -683,6 +779,7 @@ function Chrono({ d, set, canWrite }) {
   const update = (id, patch) => set('chrono', (ch) => ({ ...ch, items: ch.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) }));
   const prefix = t(`projectsSpace.dossier.unitShort.${c.unit}`);
   const date = (period) => periodDate(c.startAt, c.unit, period);
+  const windowMax = CHRONO_WINDOW_MAX[c.unit] ?? 104;
   const schedule = useMemo(() => chronoSchedule(c.items), [c.items]);
   const periods = Math.max(6, ...[...schedule.values()].map((s) => s.end));
   const toggleAfter = (item, id, on) => {
@@ -709,7 +806,7 @@ function Chrono({ d, set, canWrite }) {
         <label>
           {fieldLabel(t('projectsSpace.dossier.unit'))}
           <select value={c.unit} disabled={!canWrite} onChange={(e) => set('chrono', (ch) => ({ ...ch, unit: e.target.value }))}>
-            {['semaine', 'mois'].map((u) => <option key={u} value={u}>{t(`projectsSpace.dossier.units.${u}`)}</option>)}
+            {CHRONO_UNITS.map((u) => <option key={u} value={u}>{t(`projectsSpace.dossier.units.${u}`)}</option>)}
           </select>
         </label>
       </div>
@@ -770,9 +867,9 @@ function Chrono({ d, set, canWrite }) {
                   )}
                 </th>
                 <td className="chrono-window">
-                  <input aria-label={t('projectsSpace.dossier.from')} type="number" min={1} max={104} value={item.from} disabled={!canWrite} onChange={(e) => update(item.id, { from: Math.max(1, Number(e.target.value) || 1), to: Math.max(item.to, Number(e.target.value) || 1) })} />
+                  <input aria-label={t('projectsSpace.dossier.from')} type="number" min={1} max={windowMax} value={item.from} disabled={!canWrite} onChange={(e) => update(item.id, { from: Math.max(1, Number(e.target.value) || 1), to: Math.max(item.to, Number(e.target.value) || 1) })} />
                   –
-                  <input aria-label={t('projectsSpace.dossier.to')} type="number" min={item.from} max={104} value={item.to} disabled={!canWrite} onChange={(e) => update(item.id, { to: Math.max(item.from, Number(e.target.value) || item.from) })} />
+                  <input aria-label={t('projectsSpace.dossier.to')} type="number" min={item.from} max={windowMax} value={item.to} disabled={!canWrite} onChange={(e) => update(item.id, { to: Math.max(item.from, Number(e.target.value) || item.from) })} />
                   {c.startAt && <span className="inv-muted chrono-dates">{formatDate(i18n.language, date(item.from))}</span>}
                 </td>
                 {Array.from({ length: periods }, (_, i) => {
@@ -823,11 +920,15 @@ function ChronoDates({ c, set, canWrite }) {
     const next = on ? [...days, day].sort() : days.filter((x) => x !== day);
     if (next.length > 0) setCalendar({ workDays: next });
   };
-  const int = (value) => (value === '' ? null : Math.max(1, Math.min(104, Math.round(Number(value)))));
+  const int = (value) => (value === '' ? null : Math.max(1, Math.min(CHRONO_WINDOW_MAX[c.unit] ?? 104, Math.round(Number(value)))));
   return (
     <details className="chrono-dates" id="chrono-dates">
       <summary>{k('title')}</summary>
       <p className="inv-muted">{k('intro')}</p>
+      <label>
+        {fieldLabel(k('revisedStartAt'))}
+        <DateInput id="chrono-revised-start" value={c.revisedStartAt ?? ''} disabled={!canWrite} onChange={(e) => set('chrono', (ch) => ({ ...ch, revisedStartAt: e.target.value || null }))} />
+      </label>
       <fieldset>
         <legend>{k('workDays')}</legend>
         {WEEK.map((day) => (
@@ -846,11 +947,11 @@ function ChronoDates({ c, set, canWrite }) {
           <div className="business-form-row">
             <label>
               {fieldLabel(k('revisedFrom'))}
-              <input type="number" min="1" max="104" value={item.revisedFrom ?? ''} disabled={!canWrite} onChange={(e) => update(item.id, { revisedFrom: int(e.target.value) })} />
+              <input type="number" min="1" max={CHRONO_WINDOW_MAX[c.unit] ?? 104} value={item.revisedFrom ?? ''} disabled={!canWrite} onChange={(e) => update(item.id, { revisedFrom: int(e.target.value) })} />
             </label>
             <label>
               {fieldLabel(k('revisedTo'))}
-              <input type="number" min="1" max="104" value={item.revisedTo ?? ''} disabled={!canWrite} onChange={(e) => update(item.id, { revisedTo: int(e.target.value) })} />
+              <input type="number" min="1" max={CHRONO_WINDOW_MAX[c.unit] ?? 104} value={item.revisedTo ?? ''} disabled={!canWrite} onChange={(e) => update(item.id, { revisedTo: int(e.target.value) })} />
             </label>
             <label>
               {fieldLabel(k('actualStart'))}

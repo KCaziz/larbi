@@ -5,9 +5,9 @@ import { HttpError } from '../utils/httpError.js';
 import { ASSET_THRESHOLD, AUTO_ACCOUNTS, EXPENSE_ACCOUNT_OF, SCF_CODES } from '../constants/finEmployerRules.js';
 import { computed } from './finance/contract.js';
 import { checkVersion, journal } from './finOrganization.service.js';
-import { entryGap, ledgerMeasures } from './finLedgerMeasures.service.js';
+import { correctionRate, entryGap, ledgerMeasures } from './finLedgerMeasures.service.js';
 import { employerRules } from './finPayrollEngine.js';
-import { chartOf, entryTotals, generalLedger, isValidAccount, ledgerAnomalies, parseChartFile, parseEntriesFile, statements, suggestAccount, trialBalance } from './finLedgerView.js';
+import { balanceCheck, chartOf, entryTotals, generalLedger, isValidAccount, ledgerAnomalies, parseChartFile, parseEntriesFile, statements, suggestAccount, trialBalance } from './finLedgerView.js';
 
 /**
  * P13-05, lot G, second part — accounting (ECR-0108, 0243 to 0250, 0330), on
@@ -61,6 +61,22 @@ const linesData = (lines) => lines.map((l, i) => ({ position: i + 1, account: l.
 
 // ---- overview, balance, ledger, statements ------------------------------------------------
 
+/**
+ * MES-0473 (R60-59): the journal of the anomalies — each one the checks find is written once, closed when it is no longer
+ * found, reopened if it comes back; the correction rate (CAL-0262) is read from it. Returns the journal's rows.
+ */
+export async function syncAnomalyLog(prisma, businessId, anomalies, now = new Date()) {
+  const keyOf = (a) => `${a.kind}:${a.entryId ?? a.period ?? a.number ?? ''}`;
+  const current = new Map(anomalies.map((a) => [keyOf(a), a]));
+  const keys = [...current.keys()];
+  if (keys.length) {
+    await prisma.finLedgerAnomalyLog.createMany({ data: keys.map((key) => ({ businessId, key, kind: current.get(key).kind, entryId: current.get(key).entryId ?? null, number: current.get(key).number ?? null })), skipDuplicates: true });
+    await prisma.finLedgerAnomalyLog.updateMany({ where: { businessId, key: { in: keys }, resolvedAt: { not: null } }, data: { resolvedAt: null } });
+  }
+  await prisma.finLedgerAnomalyLog.updateMany({ where: { businessId, resolvedAt: null, ...(keys.length ? { key: { notIn: keys } } : {}) }, data: { resolvedAt: now } });
+  return prisma.finLedgerAnomalyLog.findMany({ where: { businessId }, orderBy: { firstSeenAt: 'asc' }, take: 5000 });
+}
+
 /** The accounting screen: chart, mapping coverage, balance, statements, anomalies, closings, reconciliations. */
 export async function ledgerOverview(prisma, ctx, { from, to } = {}) {
   const businessId = ctx.business.id;
@@ -82,6 +98,8 @@ export async function ledgerOverview(prisma, ctx, { from, to } = {}) {
   const warnings = rules.comptaProvisoire ? [PROVISIONAL] : [];
   const mapped = mappings.filter((m) => m.account).length;
   const closed = periods.filter((p) => p.status === 'closed').map((p) => p.period);
+  const anomalies = ledgerAnomalies(entries, { closedPeriods: closed });
+  const log = await syncAnomalyLog(prisma, businessId, anomalies);
   return {
     provisoire: rules.comptaProvisoire,
     plan: chart,
@@ -93,13 +111,13 @@ export async function ledgerOverview(prisma, ctx, { from, to } = {}) {
       resultatNet: computed('E046', validated.length ? states.resultat.resultat : null, { inputs: { periode_fin: to ?? null }, currency, warnings }),
       bfr: computed('E047', validated.length ? states.gestion.bfr : null, { inputs: { periode_fin: to ?? null }, currency, warnings }),
     },
-    anomalies: ledgerAnomalies(entries, { closedPeriods: closed }),
+    anomalies,
     periodes: withMonthOnMonth(periods),
     exercices: years,
     rapprochements: checks.map((c) => ({ ...c, ecart: computed('E045', c.statementBalance - c.bookBalance, { inputs: { compte: c.account, date: c.checkedAt }, currency }) })),
     compteurs: { brouillons: entries.length - validated.length, validees: validated.length },
     // R61-2: the checks of the books shown above every view (CAL-0256, 0259, 0255, 0215), on what the view reads.
-    mesures: ledgerMeasures({ entries: afterCut(entries, cut), checks, mappings, currency }),
+    mesures: { ...ledgerMeasures({ entries: afterCut(entries, cut), checks, mappings, currency }), ensemble: balanceCheck(balance, states, validated, { from, to }), tauxCorrection: correctionRate(log.map((r) => ({ status: r.resolvedAt ? 'closed' : 'open' }))) },
   };
 }
 

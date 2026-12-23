@@ -171,6 +171,27 @@ async function snapshot(prisma, ctx, { from, to, items }) {
 
 const passportView = (p) => ({ ...p, partages: p.shares?.map(shareView) ?? [] });
 
+/**
+ * BOT-022, BOT-099 (R60-56): « Préparer mon passeport » / « Quels documents pour financer ? » — the checks of a passport
+ * of the last twelve months, computed now and saved nowhere: what is met, what is still missing, and the latest passport.
+ * The same checks as a prepared passport (E063); it is never a rating.
+ */
+export async function passportReadiness(prisma, ctx, { now = new Date() } = {}) {
+  const to = now;
+  const from = new Date(Date.UTC(now.getUTCFullYear() - 1, now.getUTCMonth(), now.getUTCDate()));
+  const { quality } = await snapshot(prisma, ctx, { from, to, items: [] });
+  const last = await prisma.finBusinessPassport.findFirst({ where: { businessId: ctx.business.id }, orderBy: { number: 'desc' }, select: { number: true, publishedAt: true, provisional: true, periodTo: true } });
+  return {
+    from,
+    to,
+    checks: quality.checks,
+    missing: quality.checks.filter((c) => !c.ok).map((c) => c.key),
+    index: quality.index,
+    provisional: quality.provisional,
+    last: last ? { number: last.number, published: Boolean(last.publishedAt), provisional: last.provisional, periodTo: last.periodTo } : null,
+  };
+}
+
 export async function listPassports(prisma, ctx) {
   const passports = await prisma.finBusinessPassport.findMany({
     where: { businessId: ctx.business.id },

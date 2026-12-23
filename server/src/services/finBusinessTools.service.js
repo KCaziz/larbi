@@ -14,6 +14,7 @@ import { confirmedValue } from './regulatoryParams.service.js';
 import { businessCashPlan, businessDashboard } from './finBusiness.service.js';
 import { documentSettlement, isIssuedInvoice } from './finBusinessView.service.js';
 import { answerMore, MORE_INTENTS, plain } from './finCopilotMore.service.js';
+import { stockLots } from './finBusinessPilot.service.js';
 
 /**
  * Lot F (P13-05, 2026-11-24): the simulators and comparators of the client's
@@ -76,8 +77,8 @@ export const SEARCH_MODULES = {
   finance: ['document', 'payment'],
   tiers: ['contact'],
   trade: ['operation'],
-  stock: ['item', 'purchaseOrder', 'salesOrder'],
-  production: ['workOrder', 'bom'],
+  stock: ['item', 'purchaseOrder', 'salesOrder', 'stockLot', 'reception', 'delivery'],
+  production: ['workOrder', 'bom', 'productionSite', 'qualityCheck'],
   projects: ['risk', 'project', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview', 'projectObligation', 'projectExpense', 'projectFunding'],
   actions: ['action'],
   ledger: ['journalEntry', 'ledgerPeriod'],
@@ -86,7 +87,7 @@ export const SEARCH_MODULES = {
   hr: ['position', 'training', 'vacancy'],
   reports: ['report'],
   vault: ['vaultDoc'],
-  validation: ['hypothesis'],
+  validation: ['hypothesis', 'startupMilestone'],
   team: ['member'],
   formulas: ['formula'],
   simulators: ['simulator'],
@@ -96,7 +97,10 @@ export const SEARCH_MODULES = {
 };
 
 /** Results of the search: a page of them, with the total the person may see (the rights are applied before the count). */
-export async function searchBusiness(prisma, ctx, q, type = null, { module = null, periode = null, statut = null, page = 1, taille = 30 } = {}) {
+// R60-58 (REC « filtres statut, période ou montant », « tri »): the orders a person may choose. « pertinence » is the default.
+export const SEARCH_SORTS = ['pertinence', 'recent', 'montant'];
+
+export async function searchBusiness(prisma, ctx, q, type = null, { module = null, periode = null, statut = null, montantMin = null, montantMax = null, tri = 'pertinence', page = 1, taille = 30 } = {}) {
   const all = await searchAll(prisma, ctx, q, type);
   const kinds = module ? SEARCH_MODULES[module] ?? [] : null;
   // « periode »: a month (AAAA-MM) or a year (AAAA) of the last update; a result with no date is not part of a period.
@@ -104,11 +108,41 @@ export async function searchBusiness(prisma, ctx, q, type = null, { module = nul
   // « statut »: the status an object carries (the part after « | » of its subtitle); an object with none is not kept.
   const wanted = statut ? fold(statut) : null;
   const hasStatus = (r) => !wanted || String(r.subtitle ?? '').split('|').some((part) => fold(part) === wanted);
-  const kept = all.filter((r) => (!kinds || kinds.includes(r.type)) && inPeriod(r) && hasStatus(r));
-  // Exact > prefix > contained, then the most recently updated, then the identifier (a stable order).
-  kept.sort((a, b) => b.score - a.score || (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0) || String(a.id).localeCompare(String(b.id)));
+  // R60-58 « montant »: in minor units of the organisation's currency. Only an object that carries an amount in that currency is
+  // kept — an amount in another currency is never converted at a guessed rate, and an object with no amount is not « 0 ».
+  const byAmount = montantMin !== null || montantMax !== null;
+  const inAmount = (r) => !byAmount || (r.montant !== undefined && r.montant !== null && r.devise === ctx.business.currency && (montantMin === null || r.montant >= montantMin) && (montantMax === null || r.montant <= montantMax));
+  const kept = all.filter((r) => (!kinds || kinds.includes(r.type)) && inPeriod(r) && hasStatus(r) && inAmount(r));
+  const recent = (a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0);
+  const stable = (a, b) => String(a.id).localeCompare(String(b.id));
+  // Exact > prefix > contained, then the most recently updated, then the identifier (a stable order). « recent »: the last
+  // update first; « montant »: the largest amount first, objects without an amount last — each ends on the identifier.
+  const order = {
+    pertinence: (a, b) => b.score - a.score || recent(a, b) || stable(a, b),
+    recent: (a, b) => recent(a, b) || b.score - a.score || stable(a, b),
+    montant: (a, b) => (b.montant ?? -Infinity) - (a.montant ?? -Infinity) || b.score - a.score || stable(a, b),
+  }[SEARCH_SORTS.includes(tri) ? tri : 'pertinence'];
+  kept.sort(order);
   const start = (page - 1) * taille;
-  return { resultats: kept.slice(start, start + taille).map(({ at, ...row }) => ({ ...row, misAJourLe: at ?? null })), total: kept.length, page, taille };
+  return {
+    resultats: kept.slice(start, start + taille).map(({ at, ...row }) => ({ ...row, statut: statusOf(row), misAJourLe: at ?? null })),
+    total: kept.length,
+    page,
+    taille,
+    pages: Math.max(1, Math.ceil(kept.length / taille)),
+    tri: SEARCH_SORTS.includes(tri) ? tri : 'pertinence',
+  };
+}
+
+// The types whose subtitle is a context (a kind, a unit, a project, a partner, a version), never a status.
+const CONTEXT_SUBTITLES = new Set(['contact', 'item', 'formula', 'simulator', 'risk', 'project', 'projectLot', 'projectPiece', 'vaultDoc', 'holding', 'financing', 'report', 'reception', 'delivery', 'operation']);
+
+// The status an object carries: the last part of its subtitle after « | » (the same reading as the « statut » filter); a subtitle
+// of one part is the status itself, unless the type's subtitle is a context. Otherwise null.
+function statusOf(row) {
+  const parts = String(row.subtitle ?? '').split('|');
+  if (parts.length > 1) return parts.at(-1) || null;
+  return CONTEXT_SUBTITLES.has(row.type) || !parts[0] ? null : parts[0];
 }
 
 async function searchAll(prisma, ctx, q, type = null) {
@@ -119,7 +153,14 @@ async function searchAll(prisma, ctx, q, type = null) {
   const results = [];
   const push = (type, row, title, subtitle, ...fields) => {
     const s = score(query, title, ...fields);
-    if (s > 0) results.push({ type, id: row.id, title, subtitle, score: s, at: row.updatedAt ?? row.createdAt ?? null });
+    if (s <= 0) return null;
+    const result = { type, id: row.id, title, subtitle, score: s, at: row.updatedAt ?? row.createdAt ?? null };
+    results.push(result);
+    return result;
+  };
+  // R60-58: the amount an object carries, in its own currency (minor units), for the « montant » filter and sort.
+  const withAmount = (result, amount, currency) => {
+    if (result && Number.isFinite(amount)) Object.assign(result, { montant: Math.round(amount), devise: currency });
   };
 
   if (can('finance.read')) {
@@ -128,7 +169,7 @@ async function searchAll(prisma, ctx, q, type = null) {
       prisma.finBusinessContact.findMany({ where: { businessId, archivedAt: null, deletedAt: null } }),
       prisma.finBusinessOperation.findMany({ where: { businessId }, include: { counterparty: { select: { name: true } } } }),
     ]);
-    for (const d of documents) push('document', d, d.number ?? d.label, `${d.docType}|${d.kind}|${d.state}`, d.label, d.contact?.name);
+    for (const d of documents) withAmount(push('document', d, d.number ?? d.label, `${d.docType}|${d.kind}|${d.state}`, d.label, d.contact?.name), d.amountExcl + (d.taxAmount ?? 0), d.currency);
     for (const c of contacts) push('contact', c, c.name, c.kind, c.taxId, c.email, c.phone);
     // 22/12 (REC-192, 194, 195): also by counterparty, currency, customs tariff code, origin and trade agreement.
     for (const o of operations) push('operation', o, o.reference, o.label, o.label, o.country, o.counterparty?.name, o.currency, o.tariffCode, o.originCountry, o.agreement, o.incoterm);
@@ -139,10 +180,29 @@ async function searchAll(prisma, ctx, q, type = null) {
       prisma.finBusinessPurchaseOrder.findMany({ where: { businessId }, take: 1000 }),
       prisma.finBusinessSalesOrder.findMany({ where: { businessId }, take: 1000 }),
     ]);
-    for (const i of items) push('item', i, i.name, i.unit, i.reference);
+    // R60-58 (REC-010 « ruptures », REC-138 « réceptions et stocks »): the lots received and what is left of each item, from the
+    // same lots as the stock screen. An item whose lots are all used up is « rupture »; an item never received has no status.
+    const [moves, receptions, deliveries] = await Promise.all([
+      prisma.finBusinessStockMove.findMany({ where: { businessId }, take: 20_000 }),
+      prisma.finBusinessReception.findMany({ where: { businessId }, include: { order: { select: { number: true } }, lines: { select: { lotRef: true, defect: true } } }, take: 1000 }),
+      prisma.finBusinessSalesDelivery.findMany({ where: { businessId }, include: { order: { select: { number: true } } }, take: 1000 }),
+    ]);
+    const lots = stockLots(moves);
+    const left = new Map();
+    for (const lot of lots) left.set(lot.itemId, (left.get(lot.itemId) ?? 0) + Math.max(0, lot.remaining));
+    const itemName = new Map(items.map((i) => [i.id, i.name]));
+    for (const i of items) push('item', i, i.name, left.has(i.id) ? `${i.unit}|${left.get(i.id) > 0 ? 'disponible' : 'rupture'}` : i.unit, i.reference);
     // REC-010 : approvisionnement — les commandes d'achat et de vente, par numéro.
     for (const o of purchaseOrders) push('purchaseOrder', o, o.number, o.status);
     for (const o of salesOrders) push('salesOrder', o, o.number, o.status);
+    // A lot by its reference or its item; « épuisé » when nothing is left of it.
+    for (const lot of lots) {
+      if (!itemName.has(lot.itemId)) continue;
+      push('stockLot', { id: lot.id, createdAt: lot.movedAt }, lot.lotRef ?? itemName.get(lot.itemId), `${itemName.get(lot.itemId)}|${lot.remaining > 0 ? 'disponible' : 'epuise'}`, itemName.get(lot.itemId));
+    }
+    // REC-138: a reception by its number, its order or a lot reference; REC-140: a delivery by its number, its order or its carrier.
+    for (const r of receptions) push('reception', { id: r.id, createdAt: r.receivedAt }, r.number, r.order?.number ?? '', r.order?.number, r.note, ...r.lines.map((l) => l.lotRef), ...r.lines.map((l) => l.defect));
+    for (const d of deliveries) push('delivery', { id: d.id, createdAt: d.deliveredAt }, d.number, d.order?.number ?? '', d.order?.number, d.carrier);
   }
   // REC-038 : les risques du projet, que la personne atteint avec ses droits de projet.
   if (can('project.manage')) {
@@ -159,7 +219,7 @@ async function searchAll(prisma, ctx, q, type = null) {
   if (can('finance.read')) {
     // REC-108 / REC-128 : règlements — par méthode, note ou référence de la source (jamais par montant).
     const payments = await prisma.finBusinessPayment.findMany({ where: { businessId, archivedAt: null, deletedAt: null }, include: { document: { select: { number: true } } }, take: 2000 });
-    for (const p of payments) push('payment', p, p.document?.number ?? p.sourceRef ?? p.method ?? p.id.slice(0, 8), p.status, p.method, p.note, p.sourceRef);
+    for (const p of payments) withAmount(push('payment', p, p.document?.number ?? p.sourceRef ?? p.method ?? p.id.slice(0, 8), p.status, p.method, p.note, p.sourceRef), p.value, p.currency);
   }
   if (can('ledger.read')) {
     // REC-131 : journaux et écritures — par numéro ou libellé.
@@ -210,11 +270,22 @@ async function searchAll(prisma, ctx, q, type = null) {
     ]);
     for (const o of orders) push('workOrder', o, o.number, o.status, o.product);
     for (const b of boms) push('bom', b, b.product, b.status, b.note);
+    // R60-58 (REC-011 « lignes », « incidents »): the sites, workshops and lines by name, manager or cost centre; the quality
+    // checks by their cause or note, with the order they belong to (a check without scrap or rework is not an incident).
+    const [sites, checks] = await Promise.all([
+      prisma.finBusinessProductionSite.findMany({ where: { businessId }, take: 1000 }),
+      prisma.finBusinessQualityCheck.findMany({ where: { businessId }, include: { workOrder: { select: { number: true } } }, take: 2000 }),
+    ]);
+    for (const site of sites) push('productionSite', site, site.name, `${site.kind}|${site.archivedAt ? 'archive' : 'actif'}`, site.manager, site.costCenter);
+    for (const c of checks) push('qualityCheck', { id: c.id, createdAt: c.checkedAt }, c.workOrder?.number ?? c.cause ?? '—', `${c.cause ?? ''}|${c.scrap > 0 || c.rework > 0 ? 'incident' : 'conforme'}`, c.cause, c.note, c.workOrder?.number);
   }
   if (can('validation.read')) {
     // REC-009 : segments et expérimentations — les hypothèses de la start-up, par énoncé, test ou résultat.
     const hypotheses = await prisma.finBusinessHypothesis.findMany({ where: { businessId }, take: 1000 });
     for (const h of hypotheses) push('hypothesis', h, h.statement, `${h.kind}|${h.status}`, h.test, h.result);
+    // R60-58 (REC-009, REC-212 « preuves et jalons »): the milestones of the start-up, by label; reached or still to come.
+    const milestones = await prisma.finBusinessMilestone.findMany({ where: { businessId }, take: 1000 });
+    for (const m of milestones) push('startupMilestone', m, m.label, m.doneAt ? 'atteint' : 'a_venir');
   }
   if (can('members.manage')) {
     // REC-099 : équipe et invitations — par adresse ou rôle.
@@ -271,8 +342,8 @@ async function searchAll(prisma, ctx, q, type = null) {
     for (const r of obligations) push('projectObligation', r, r.label, `${nameOf.get(r.projectId) ?? ''}|${r.state}`, r.ruleKey, r.period);
     // The supplier and the proof reference are searched only for a project manager (a shared reader finds the expense by its label).
     const full = can('project.manage');
-    for (const r of expenses) push('projectExpense', r, r.label, `${nameOf.get(r.projectId) ?? ''}|${r.status}`, ...(full ? [r.supplier, r.proofRef] : []));
-    for (const r of fundings) push('projectFunding', r, r.label, `${nameOf.get(r.projectId) ?? ''}|${r.kind}|${r.status}`, r.note);
+    for (const r of expenses) withAmount(push('projectExpense', r, r.label, `${nameOf.get(r.projectId) ?? ''}|${r.status}`, ...(full ? [r.supplier, r.proofRef] : [])), r.amount, r.currency);
+    for (const r of fundings) withAmount(push('projectFunding', r, r.label, `${nameOf.get(r.projectId) ?? ''}|${r.kind}|${r.status}`, r.note), r.amount, r.currency);
   }
   if (can('patrimony.read')) {
     const holdings = await prisma.finBusinessHolding.findMany({ where: { businessId, archivedAt: null } });

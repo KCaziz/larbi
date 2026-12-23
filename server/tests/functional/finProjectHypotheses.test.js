@@ -16,7 +16,7 @@ after(() => t.close());
 const C = (n) => Math.round(n * 100);
 const BMC = { segments: 'Artisans', valeur: 'Devis en 1 minute', canaux: 'Bouche à oreille', relations: 'Suivi mensuel', revenus: 'Abonnement', ressources: 'Équipe de 2', activites: 'Développer', partenaires: 'Banque', couts: 'Hébergement' };
 const DOSSIER = {
-  model: 'GP01', mode: 'structure', tools: ['smart', 'checklist'], swot: [], strategies: [], smart: [], bmc: BMC,
+  model: 'GP01', mode: 'structure', tools: ['smart', 'checklist'], swot: [], strategies: [], smart: [{ id: 'O1', label: 'Objectif validé', indicator: 'Mesure', base: 0, baseUnit: 'u', baseDate: '2027-01-04', target: 1, operator: '>=', unit: 'u', dueAt: '2027-06-30', owner: 'Porteur', status: 'valide', measure: null }], bmc: BMC,
   chrono: { startAt: '2027-01-04', unit: 'semaine', items: [] }, checklist: [], indicators: [],
 };
 
@@ -107,7 +107,7 @@ describe('the hypotheses of a project through the API', () => {
     await call('PUT', base, { managerName: 'Karim' });
     await call('PUT', `${base}/qualification`, { context: 'creation', objective: 'Ouvrir un atelier', activity: 'Menuiserie' });
     await call('POST', `${base}/budget/approuver`, {});
-    await call('POST', `${base}/jalons`, { label: 'Gros œuvre', weight: 50 });
+    await call('POST', `${base}/jalons`, { label: 'Gros œuvre', weight: 50, dueAt: '2027-03-01' });
     await call('POST', '/risques-projets', { scope: 'Atelier', projectId: project.id, title: 'Retard', category: 'delai', probability: 2, impact: 2, ownerName: 'Karim' });
     for (const to of ['framed', 'validating', 'approved']) assert.equal((await call('POST', `${base}/cycle`, { to })).status, 200, to);
 

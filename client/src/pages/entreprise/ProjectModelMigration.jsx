@@ -18,6 +18,8 @@ export default function ProjectModelMigration({ project, base, run }) {
   const [to, setTo] = useState('');
   const [preview, setPreview] = useState(null);
   const [choices, setChoices] = useState({});
+  const [decision, setDecision] = useState('');
+  const [proofRef, setProofRef] = useState('');
   const [error, setError] = useState(null);
   const data = view.data;
   if (!data?.applicable || project.acces !== 'manage') return null;
@@ -32,14 +34,18 @@ export default function ProjectModelMigration({ project, base, run }) {
     }
   };
   const apply = async () => {
-    const done = await run(() => api.post(`${base}/migration-modele`, { to, apply: true, choices }, { ifMatch: data.version }), 'business.projectMigration.done');
+    const done = await run(() => api.post(`${base}/migration-modele`, { to, apply: true, choices, ...(decision.trim() ? { decision: decision.trim() } : {}), ...(proofRef.trim() ? { proofRef: proofRef.trim() } : {}) }, { ifMatch: data.version }), 'business.projectMigration.done');
     if (done) {
       setPreview(null);
       setTo('');
       view.reload();
     }
   };
-  const ready = preview && preview.choicesNeeded.every((id) => choices[id]);
+  // TR01: the idea becomes a creation with its prerequisites and a written decision; TR02: the creation becomes an
+  // operation with the decision and its external proof (a label is its own procedure).
+  const needsProof = data.modele === 'GP04' && to === 'GP05';
+  const needsDecision = (data.modele === 'GP03' && to === 'GP04') || needsProof;
+  const ready = preview && preview.choicesNeeded.every((id) => choices[id]) && (preview.prerequis ?? []).length === 0 && (!needsDecision || decision.trim().length >= 3) && (!needsProof || proofRef.trim().length > 0);
   return (
     <div className="dia-shares" id="project-migration">
       <h3 className="pilot-subtitle">
@@ -71,6 +77,25 @@ export default function ProjectModelMigration({ project, base, run }) {
             </label>
           ))}
           {preview.choicesNeeded.length === 0 && <p className="inv-muted">{k('nothingToChoose')}</p>}
+          {(preview.prerequis ?? []).length > 0 && (
+            <ul className="business-document-warning" data-migration-prerequisites>
+              {preview.prerequis.map((m) => <li key={m}>{k(`prerequisite.${m}`)}</li>)}
+            </ul>
+          )}
+          {preview.reprise && <p className="inv-muted" data-migration-carry>{k('carry', { pieces: preview.reprise.piecesValidees, piecesWaiting: preview.reprise.piecesEnAttente, costs: preview.reprise.coutsValides, costsWaiting: preview.reprise.coutsEnAttente })}</p>}
+          {needsDecision && (
+            <label className="field">
+              {fieldLabel(k(needsProof ? 'field.decisionOperation' : 'field.decision'))}
+              <input className="input" value={decision} onChange={(e) => setDecision(e.target.value)} maxLength={500} />
+            </label>
+          )}
+          {needsProof && (
+            <label className="field">
+              {fieldLabel(k('field.proofRef'))}
+              <input className="input" value={proofRef} onChange={(e) => setProofRef(e.target.value)} maxLength={200} />
+              <span className="inv-muted">{k('labelApart')}</span>
+            </label>
+          )}
           <Button type="button" onClick={apply} disabled={!ready}>{k('apply')}</Button>
         </div>
       )}

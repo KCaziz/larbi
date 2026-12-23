@@ -36,9 +36,13 @@ export function projectView({ project, expenses = [], milestones = [], documents
   const committedOnly = total(committedLive);
   const invoiced = total(invoicedLive);
 
-  const counted = milestones.filter((m) => m.status !== 'rejected');
+  // SOC-F033 (2026-12-23): once the reference is frozen, the progress counts only the milestones of the reference (a
+  // milestone added later waits for a change of reference); before it, all of them. Only an accepted one counts as done.
+  const scope = (project.baseline?.jalons ?? []).filter((j) => j.id).map((j) => j.id);
+  const inScope = scope.length > 0 ? milestones.filter((m) => scope.includes(m.id)) : milestones;
+  const counted = inScope.filter((m) => m.status !== 'rejected');
   const weights = sum(counted, (m) => m.weight);
-  const accepted = sum(milestones.filter((m) => m.status === 'accepted'), (m) => m.weight);
+  const accepted = sum(inScope.filter((m) => m.status === 'accepted'), (m) => m.weight);
   const progress = weights === 0 ? null : accepted / weights;
 
   const today = new Date(now.toISOString().slice(0, 10));
@@ -100,7 +104,7 @@ export function projectView({ project, expenses = [], milestones = [], documents
     realise: computed('E030', realised, { inputs, currency, now }),
     reste: computed('E031', remaining, { inputs: { ...inputs, budget: project.budget }, currency, now }),
     justifie: computed('E032', justified, { inputs, currency, now }),
-    avancement: computed('E033', progress, { inputs: { jalons: milestones.length, poids_acceptes: accepted, poids_total: weights }, currency, now }),
+    avancement: computed('E033', progress, { inputs: { jalons: inScope.length, hors_reference: milestones.length - inScope.length, poids_acceptes: accepted, poids_total: weights }, currency, now }),
     aFinancer: computed('E034', toFinance, { inputs: { ...inputs, fonds_confirmes: project.fundsConfirmed }, currency, now }),
     valeurAcquise: computed('E108', ev, { inputs: evInputs, currency, now }),
     valeurPlanifiee: computed('E109', pv, { inputs: evInputs, currency, now }),

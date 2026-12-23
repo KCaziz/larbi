@@ -30,6 +30,63 @@ export function addMonths(date, months) {
 }
 
 const monthly = (c) => c.amountExcl / MONTHS_OF[c.periodicity];
+
+// ---- MES-0269 (2026-12-23): the movements of the monthly recurring revenue ----------------------------------------
+// Written when they happen, in the same transaction as the change: « new » (a contract created in force), « expansion »
+// or « contraction » (its monthly amount raised or lowered), « churn » (suspended or ended), « reactivation » (resumed).
+// A contract that reaches its end date is lost that month without an event: the breakdown reads its end date.
+export const MRR_KINDS = ['new', 'expansion', 'contraction', 'churn', 'reactivation'];
+const monthlyOf = (status, c) => (status === 'actif' ? Math.round(monthly(c)) : 0);
+
+async function writeMrrEvent(tx, ctx, contractId, before, after) {
+  const delta = after.mrr - before.mrr;
+  let kind = null;
+  if (before.status !== 'actif' && after.status === 'actif') kind = before.created ? 'reactivation' : 'new';
+  else if (before.status === 'actif' && after.status !== 'actif') kind = 'churn';
+  else if (after.status === 'actif' && delta !== 0) kind = delta > 0 ? 'expansion' : 'contraction';
+  if (!kind) return;
+  await tx.finBusinessMrrEvent.create({ data: { contractId, businessId: ctx.business.id, kind, delta, mrrAfter: after.mrr, createdById: ctx.member.userId } });
+}
+
+/**
+ * The breakdown of one month: the MRR at its start, what was won (new, reactivation), raised, lowered and lost, and the
+ * MRR at its end — start + movements = end, always. Read from the movements written; a contract in force with no
+ * movement at all (created before they were written) makes the history « incomplete », said with the number of such
+ * contracts, and its amount is never placed in a column by guess.
+ */
+export function mrrBreakdown(contracts, events, month) {
+  const from = new Date(`${month}-01T00:00:00.000Z`);
+  const to = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1));
+  const row = { mois: month, debut: 0, nouveau: 0, reactivation: 0, expansion: 0, contraction: 0, perdu: 0, fin: 0 };
+  const byContract = new Map();
+  for (const e of [...events].sort((a, b) => new Date(a.occurredAt) - new Date(b.occurredAt))) {
+    const list = byContract.get(e.contractId) ?? [];
+    list.push(e);
+    byContract.set(e.contractId, list);
+  }
+  const column = { new: 'nouveau', reactivation: 'reactivation', expansion: 'expansion', contraction: 'contraction', churn: 'perdu' };
+  for (const c of contracts) {
+    const list = byContract.get(c.id) ?? [];
+    if (list.length === 0) continue;
+    const ended = c.endsOn ? new Date(c.endsOn) : null;
+    const before = list.filter((e) => new Date(e.occurredAt) < from).at(-1);
+    let atStart = before ? before.mrrAfter : 0;
+    if (ended && ended < from) atStart = 0;
+    row.debut += atStart;
+    let running = atStart;
+    for (const e of list.filter((x) => new Date(x.occurredAt) >= from && new Date(x.occurredAt) < to)) {
+      row[column[e.kind]] += e.delta;
+      running = e.mrrAfter;
+    }
+    // The end date reached within the month: the amount still in force is lost then.
+    if (ended && ended >= from && ended < to && running > 0) {
+      row.perdu -= running;
+      running = 0;
+    }
+    row.fin += running;
+  }
+  return row;
+}
 const inForce = (c, on) => c.status === 'actif' && (!c.endsOn || dayOf(c.endsOn) >= on);
 
 function view(c) {
@@ -68,6 +125,16 @@ export async function recurringBoard(prisma, { business }, now = new Date()) {
     orderBy: [{ status: 'asc' }, { nextIssueOn: 'asc' }],
   });
   const active = rows.filter((c) => inForce(c, today));
+  // MES-0269: the last three months, from the movements written.
+  const events = await prisma.finBusinessMrrEvent.findMany({ where: { businessId: business.id }, orderBy: { occurredAt: 'asc' } });
+  const tracked = new Set(events.map((e) => e.contractId));
+  const thisMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+  const months = [-2, -1, 0].map((k) => iso(addMonths(thisMonth, k)).slice(0, 7));
+  const mouvementsMrr = {
+    mois: months.map((m) => mrrBreakdown(rows, events, m)),
+    // Contracts in force with no movement written: the history does not cover them (never a guessed column).
+    sansHistorique: active.filter((c) => !tracked.has(c.id)).length,
+  };
   // « Prévision » : what the contracts in force will invoice, month by month, over the next 12 months.
   const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
   const prevision = Array.from({ length: 12 }, (_, i) => {
@@ -102,6 +169,7 @@ export async function recurringBoard(prisma, { business }, now = new Date()) {
       aGenerer: active.filter((c) => dayOf(c.nextIssueOn) <= today).length,
     },
     prevision,
+    mouvementsMrr,
     devise: business.currency,
   };
 }
@@ -135,6 +203,7 @@ export async function createContract(prisma, ctx, body) {
       },
       include: { contact: { select: { id: true, name: true } } },
     });
+    await writeMrrEvent(tx, ctx, row.id, { status: null, mrr: 0, created: false }, { status: row.status, mrr: monthlyOf(row.status, row) });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'recurring.created', objectType: 'recurringContract', objectId: row.id, details: { periodicity: row.periodicity, amountExcl: row.amountExcl } });
     return view(row);
   });
@@ -160,6 +229,8 @@ export async function updateContract(prisma, ctx, id, body) {
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.finBusinessRecurringContract.updateMany({ where: { id, version: current.version }, data: { ...data, version: { increment: 1 } } });
     if (count === 0) throw new HttpError(409, 'Changed meanwhile', { reason: 'versionConflict' });
+    const updated = await tx.finBusinessRecurringContract.findUnique({ where: { id } });
+    await writeMrrEvent(tx, ctx, id, { status: current.status, mrr: monthlyOf(current.status, current), created: true }, { status: updated.status, mrr: monthlyOf(updated.status, updated) });
     const action = body.statut === 'suspendu' ? 'recurring.suspended' : body.statut === 'actif' && current.status === 'suspendu' ? 'recurring.resumed' : body.statut === 'termine' ? 'recurring.ended' : 'recurring.updated';
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action, objectType: 'recurringContract', objectId: id, details: { fields: Object.keys(data) } });
     return view(await tx.finBusinessRecurringContract.findUnique({ where: { id }, include: { contact: { select: { id: true, name: true } } } }));

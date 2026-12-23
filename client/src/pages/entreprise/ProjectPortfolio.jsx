@@ -117,6 +117,24 @@ export default function ProjectPortfolio({ currency }) {
               </ul>
             </>
           )}
+          {result.risques && (
+            <div data-portfolio-risks={result.risques.ouverts}>
+              <h4>{k('risksTitle')}</h4>
+              <p className="inv-muted">{k('risksSummary', { open: result.risques.ouverts, blockers: result.risques.bloquants, above: result.risques.auDessusDuSeuil, threshold: result.risques.seuil })}</p>
+              {result.risques.principaux.length === 0 ? (
+                <p className="inv-muted">{k('risksNone')}</p>
+              ) : (
+                <ul>
+                  {result.risques.principaux.map((r) => (
+                    <li key={r.id} data-risk-blocker={r.bloquant ? 'yes' : 'no'}>
+                      {r.titreProjet} · {r.titre} · {r.bloquant ? k('riskBlocker') : k('riskScore', { score: r.score })}
+                      {r.responsable && ` · ${r.responsable}`}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

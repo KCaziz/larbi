@@ -23,7 +23,7 @@ async function org() {
   const as = { 'X-Organisation': created.body.entreprise.id };
   const call = (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers: as, json });
   const project = (await call('POST', '/projets', { name: 'Ligne de production', nature: 'construction', budget: 100_000_000, currency: 'DZD' })).body.projet;
-  return { owner, call, project, base: `/projets/${project.id}` };
+  return { owner, as, call, project, base: `/projets/${project.id}` };
 }
 
 describe('the rules', () => {
@@ -84,7 +84,7 @@ describe('the label through the API', () => {
 
 describe('the project mandate through the API', () => {
   test('the firm sees the one project while the mandate is in force, nothing once revoked', async () => {
-    const { call, project, base } = await org();
+    const { as, call, project, base } = await org();
     const admin = await t.admin();
     const space = (await t.request('POST', '/admin/partenaires/espaces', { user: admin, json: { name: 'Cabinet Projet', kind: 'accounting' } })).body.espace;
     const accountant = await t.adult();
@@ -116,7 +116,12 @@ describe('the project mandate through the API', () => {
     assert.deepEqual((await t.request('GET', `/fin/partenaire/espaces/${space.id}/projets`, { user: omar })).body.projets, []);
     assert.equal((await t.request('GET', `/fin/partenaire/espaces/${space.id}/projets/${g.body.id}`, { user: accountant })).status, 200, 'the manager still sees it');
 
+    // R07: the mandate opens the firm's reading only; the organisation's own routes and the export stay closed to it.
+    for (const path of [`/fin/entreprise${base}`, `/fin/entreprise${base}/export`, `/fin/entreprise${base}/budget`]) {
+      assert.ok([403, 404].includes((await t.request('GET', path, { user: accountant, headers: as })).status), path);
+    }
     assert.equal((await call('DELETE', `${base}/mandats-cabinet/${g.body.id}`)).status, 200);
     assert.equal((await t.request('GET', `/fin/partenaire/espaces/${space.id}/projets/${g.body.id}`, { user: accountant })).status, 404);
+    assert.deepEqual((await t.request('GET', `/fin/partenaire/espaces/${space.id}/projets`, { user: accountant })).body.projets, [], 'revoked: gone from the list at once');
   });
 });

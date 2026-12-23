@@ -185,10 +185,15 @@ export function wouldCycle(items, id, candidate) {
   return false;
 }
 
+// GP-F15 (2026-12-23): a chronogram counts in days, weeks or months from T0; the last window by unit, as on the server.
+export const CHRONO_UNITS = ['jour', 'semaine', 'mois'];
+export const CHRONO_WINDOW_MAX = { jour: 730, semaine: 104, mois: 104 };
+
 export function periodDate(startAt, unit, period) {
   if (!startAt) return null;
   const date = new Date(`${startAt}T00:00:00Z`);
   if (unit === 'mois') date.setUTCMonth(date.getUTCMonth() + period - 1);
+  else if (unit === 'jour') date.setUTCDate(date.getUTCDate() + period - 1);
   else date.setUTCDate(date.getUTCDate() + (period - 1) * 7);
   return date.toISOString().slice(0, 10);
 }

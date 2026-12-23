@@ -127,3 +127,18 @@ describe('R30 — each public, its own dashboards', () => {
     assert.equal(after.resultat, 110);
   });
 });
+
+// SOC-F027 (2026-12-23): the organisation counts its high risks by the project's rule (15/25, residual with its evidence,
+// a mandatory control always).
+describe('SOC-F027 — the high risks of the organisation follow the project threshold', () => {
+  test('12/25 is not high any more, 16/25 is, and a mandatory control counts whatever its score', async () => {
+    const { call } = await organisation('PUB-06');
+    const risk = (title, probability, impact, extra = {}) => call('POST', '/risques-projets', { scope: 'Usine', title, category: 'delai', probability, impact, ownerName: 'Karim', ...extra });
+    assert.equal((await risk('Retard fournisseur', 3, 4)).status, 201);
+    await risk('Panne de la ligne', 4, 4);
+    await risk('Agrément sanitaire', 1, 1, { blocker: true });
+    const boards = (await call('GET', '/tableaux')).body.tableaux;
+    const row = boards.flatMap((b) => b.indicateurs).find((i) => i.source === 'risquesEleves');
+    assert.equal(row.reponse.resultat, 2);
+  });
+});

@@ -35,7 +35,7 @@ describe('two models on one file (R02)', () => {
     const labels = both.checklist.map((c) => c.label.trim().toLowerCase());
     assert.equal(new Set(labels).size, labels.length, 'a control common to both models appears once');
     assert.deepEqual(combineModel(both, { ...models.GP12, library: library.GP12 }), both, 'combining again changes nothing');
-    const saved = await call('PUT', `${base}/dossier`, both);
+    const saved = await call('PUT', `${base}/dossier`, { ...both, confirmModels: true });
     assert.equal(saved.status, 200, JSON.stringify(saved.body?.error ?? '').slice(0, 300));
 
     // One obligation for the rule, the period and its trigger, whichever model asks for it.

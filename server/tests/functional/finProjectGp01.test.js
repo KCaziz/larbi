@@ -62,13 +62,13 @@ describe('the GP01 project of an auto-entrepreneur', () => {
     assert.ok(view.dossierTitulaire.manquants.includes('taxId'));
 
     // The idea moves on: J1 to J3 do not ask the holder's file.
-    const dossier = { model: 'GP01', mode: 'essentiel', tools: ['checklist'], swot: [], strategies: [], smart: [], bmc: { segments: '', valeur: '', canaux: '', relations: '', revenus: '', ressources: '', activites: '', partenaires: '', couts: '' }, chrono: { startAt: '2027-01-03', unit: 'semaine', items: [] }, checklist: [], indicators: [] };
+    const dossier = { model: 'GP01', mode: 'essentiel', tools: ['checklist'], swot: [{ id: 'S1', category: 'S', label: 'Savoir-faire du porteur', proof: null, impact: 3, urgency: 2, confirmed: false }], strategies: [], smart: [{ id: 'O1', label: 'Objectif validé', indicator: 'Mesure', base: 0, baseUnit: 'u', baseDate: '2027-01-04', target: 1, operator: '>=', unit: 'u', dueAt: '2027-06-30', owner: 'Porteur', status: 'valide', measure: null }], bmc: { segments: '', valeur: '', canaux: '', relations: '', revenus: '', ressources: '', activites: '', partenaires: '', couts: '' }, chrono: { startAt: '2027-01-03', unit: 'semaine', items: [] }, checklist: [], indicators: [] };
     assert.equal((await call('PUT', `${base}/dossier`, dossier)).status, 200);
     await call('PUT', base, { managerName: 'Karim' });
     await call('PUT', `${base}/qualification`, { context: 'creation', objective: 'Dix prestations', activity: 'Menuiserie' });
     await call('PUT', `${base}/fiche`, { objective: 'Dix prestations', deliverables: ['Offre et devis type'] });
     await call('POST', `${base}/budget/approuver`, {});
-    await call('POST', `${base}/jalons`, { label: 'Premières missions', weight: 100 });
+    await call('POST', `${base}/jalons`, { label: 'Premières missions', weight: 100, dueAt: '2027-03-01' });
     await call('POST', '/risques-projets', { scope: 'Offre', projectId: project.id, title: 'Client unique', category: 'delai', probability: 2, impact: 2, ownerName: 'Karim' });
     for (const to of ['framed', 'validating', 'approved']) {
       const moved = await call('POST', `${base}/cycle`, { to });

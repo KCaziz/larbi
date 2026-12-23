@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Building2, CheckCircle2, FolderKanban, Plus, Printer } from 'lucide-react';
@@ -7,6 +7,7 @@ import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import { fromMinorUnits, toMinorUnits } from '../../lib/money.js';
 import { newIdempotencyKey, useOrganisation } from '../../lib/organisation.js';
+import { useAuth } from '../../auth/useAuth.js';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -130,7 +131,7 @@ export default function ProjectsSpacePage() {
         {!data ? (
           space.status === 'error' ? <Notice variant="info">{t('projectsSpace.noAccess')}</Notice> : <LoadingState />
         ) : view.key === 'portfolio' ? (
-          <Portfolio projects={projects} can={can} />
+          <Portfolio projects={projects} can={can} organisationId={org?.id ?? organisationId} />
         ) : view.key === 'create' ? (
           can('project.manage') ? <NewProject frame={frame} org={org} has={has} run={run} /> : <Notice variant="info">{t('projectsSpace.createForbidden')}</Notice>
         ) : view.key === 'risks' ? (
@@ -158,30 +159,131 @@ export default function ProjectsSpacePage() {
 const access = (project) => ({ manage: project.acces === 'manage', contribute: project.acces === 'manage' || project.acces === 'contribute' });
 const typeLabel = (t, project) => t(`projectsSpace.types.${project.kind ?? project.nature ?? 'autre'}`);
 
-// ECR-0177: the portfolio — budgets, progress, costs, delays, by status.
-function Portfolio({ projects, can }) {
+// ECR-0177, GP-F07, SOC-F008 (2026-12-23): the steering view of the projects — a card per project (progress, milestones,
+// budget, alerts, indicators, each one a link to its screen), or the table. The server lists only what the person may read
+// and computes every figure; this screen filters and sorts. The filters live in the address and in the session, and the
+// position in the page is kept: coming back finds the view as it was left.
+const FILTER_KEYS = ['statut', 'type', 'q', 'alerte', 'retard', 'tri', 'vue'];
+const FILTERS_STORE = 'fincludia.projets.filtres';
+const SCROLL_STORE = 'fincludia.projets.position';
+const SORTS = ['echeance', 'nom', 'avancement', 'alertes'];
+const fold = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function usePortfolioFilters() {
+  const [params, setParams] = useSearchParams();
+  // Arriving without filters in the address (from the menu): the last ones of the session come back.
+  useEffect(() => {
+    if (FILTER_KEYS.some((key) => params.has(key))) return;
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(FILTERS_STORE) ?? 'null');
+      if (kept && Object.keys(kept).length > 0) setParams(kept, { replace: true });
+    } catch {
+      /* nothing kept */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const value = Object.fromEntries(FILTER_KEYS.map((key) => [key, params.get(key) ?? '']));
+  const set = (patch) => {
+    const next = Object.fromEntries(Object.entries({ ...value, ...patch }).filter(([, v]) => v !== '' && v !== null && v !== undefined));
+    sessionStorage.setItem(FILTERS_STORE, JSON.stringify(next));
+    setParams(next, { replace: true });
+  };
+  return [value, set];
+}
+
+function Portfolio({ projects, can, organisationId }) {
   const { t, i18n } = useTranslation();
-  const [status, setStatus] = useState('live');
-  const shown = projects.filter((p) => (status === 'live' ? ['planned', 'active'].includes(p.status) : status === 'all' || p.status === status));
-  const money = (value, currency) => (value === null || value === undefined ? '—' : formatAmount(i18n.language, value, currency));
+  const steering = useApi(`/fin/entreprise/projets/pilotage?o=${organisationId ?? ''}`);
+  const [f, setF] = usePortfolioFilters();
+  const status = f.statut || 'live';
+  const sort = SORTS.includes(f.tri) ? f.tri : 'echeance';
+  const cards = steering.data?.projets ?? [];
+  // The position in the page: kept on leaving, given back once the cards are there.
+  useEffect(() => {
+    const keep = () => sessionStorage.setItem(SCROLL_STORE, String(window.scrollY));
+    window.addEventListener('scroll', keep, { passive: true });
+    return () => window.removeEventListener('scroll', keep);
+  }, []);
+  useEffect(() => {
+    if (!steering.data) return;
+    const y = Number(sessionStorage.getItem(SCROLL_STORE));
+    if (y > 0) window.scrollTo(0, y);
+  }, [steering.data]);
+  const money = (value, currency) => (value === null || value === undefined ? t('projectsSpace.steering.notCalculated') : formatAmount(i18n.language, value, currency));
+  const pct = (value) => (value === null || value === undefined ? t('projectsSpace.steering.notCalculated') : `${Math.round(value * 100)} %`);
+  const types = [...new Set(cards.map((c) => c.type).filter(Boolean))];
+  const query = fold(f.q);
+  const shown = cards
+    .filter((c) => (status === 'live' ? ['planned', 'active'].includes(c.statut) : status === 'all' || c.statut === status))
+    .filter((c) => !f.type || c.type === f.type)
+    .filter((c) => !query || fold(`${c.code ?? ''} ${c.nom} ${c.responsable ?? ''}`).includes(query))
+    .filter((c) => !f.alerte || c.alertes.actives > 0)
+    .filter((c) => !f.retard || c.jalons.enRetard > 0)
+    .sort((a, b) => {
+      if (sort === 'nom') return a.nom.localeCompare(b.nom, i18n.language);
+      if (sort === 'avancement') return (b.avancement ?? -1) - (a.avancement ?? -1);
+      if (sort === 'alertes') return b.alertes.actives - a.alertes.actives || b.alertes.hautes - a.alertes.hautes;
+      return (a.echeance ? new Date(a.echeance).getTime() : Infinity) - (b.echeance ? new Date(b.echeance).getTime() : Infinity);
+    });
+  const legacy = new Map(projects.map((p) => [p.id, p]));
+  const filtered = Boolean(f.type || f.q || f.alerte || f.retard || (f.statut && f.statut !== 'live'));
+  const to = (slug, id) => `/projets/${slug}?projet=${id}`;
   return (
-    <section>
+    <section data-steering>
       <div className="inv-actions">
         <label className="pilot-inline">
           {fieldLabel(t('projectsSpace.filter'))}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select value={status} onChange={(e) => setF({ statut: e.target.value === 'live' ? '' : e.target.value })}>
             {['live', ...STATUSES, 'all'].map((s) => (
               <option key={s} value={s}>{s === 'live' ? t('projectsSpace.live') : s === 'all' ? t('projectsSpace.all') : t(`business.dia.statuses.${s}`)}</option>
             ))}
+          </select>
+        </label>
+        {types.length > 1 && (
+          <label className="pilot-inline">
+            {fieldLabel(t('projectsSpace.fields.kind'))}
+            <select value={f.type} onChange={(e) => setF({ type: e.target.value })}>
+              <option value="">{t('projectsSpace.all')}</option>
+              {types.map((type) => <option key={type} value={type}>{t(`projectsSpace.types.${type}`)}</option>)}
+            </select>
+          </label>
+        )}
+        <label className="pilot-inline">
+          {fieldLabel(t('projectsSpace.steering.search'))}
+          <input type="search" value={f.q} onChange={(e) => setF({ q: e.target.value })} />
+        </label>
+        <label className="pilot-inline">
+          <input type="checkbox" checked={Boolean(f.alerte)} onChange={(e) => setF({ alerte: e.target.checked ? '1' : '' })} /> {t('projectsSpace.steering.withAlerts')}
+        </label>
+        <label className="pilot-inline">
+          <input type="checkbox" checked={Boolean(f.retard)} onChange={(e) => setF({ retard: e.target.checked ? '1' : '' })} /> {t('projectsSpace.steering.withLate')}
+        </label>
+        <label className="pilot-inline">
+          {fieldLabel(t('projectsSpace.steering.sort'))}
+          <select value={sort} onChange={(e) => setF({ tri: e.target.value === 'echeance' ? '' : e.target.value })}>
+            {SORTS.map((key) => <option key={key} value={key}>{t(`projectsSpace.steering.sorts.${key}`)}</option>)}
+          </select>
+        </label>
+        <label className="pilot-inline">
+          {fieldLabel(t('projectsSpace.steering.view'))}
+          <select value={f.vue === 'tableau' ? 'tableau' : 'cartes'} onChange={(e) => setF({ vue: e.target.value === 'cartes' ? '' : e.target.value })}>
+            <option value="cartes">{t('projectsSpace.steering.cards')}</option>
+            <option value="tableau">{t('projectsSpace.steering.table')}</option>
           </select>
         </label>
         {can('project.manage') && (
           <Button to="/projets/nouveau"><Plus size={16} aria-hidden="true" /> {t('projectsSpace.nav.create')}</Button>
         )}
       </div>
-      {shown.length === 0 ? (
-        <p className="business-empty">{projects.length === 0 ? t('projectsSpace.emptyPortfolio') : t('projectsSpace.emptyFilter')}</p>
-      ) : (
+      {!steering.data ? (
+        steering.status === 'error' ? <Notice variant="info">{t('projectsSpace.noAccess')}</Notice> : <LoadingState />
+      ) : shown.length === 0 ? (
+        <div className="business-empty" data-steering-empty={cards.length === 0 ? 'none' : 'filter'}>
+          <p>{cards.length === 0 ? t('projectsSpace.emptyPortfolio') : t('projectsSpace.emptyFilter')}</p>
+          {cards.length === 0 && can('project.manage') && <Link to="/projets/nouveau">{t('projectsSpace.nav.create')}</Link>}
+          {cards.length > 0 && filtered && <Button type="button" variant="ghost" onClick={() => setF({ statut: '', type: '', q: '', alerte: '', retard: '' })}>{t('projectsSpace.steering.reset')}</Button>}
+        </div>
+      ) : f.vue === 'tableau' ? (
         <div className="table-scroll">
           <table className="inv-table">
             <thead>
@@ -193,30 +295,69 @@ function Portfolio({ projects, can }) {
                 <th scope="col">{t('projectsSpace.figures.progress')}</th>
                 <th scope="col">{t('projectsSpace.figures.cpi')}</th>
                 <th scope="col">{t('projectsSpace.late')}</th>
+                <th scope="col">{t('projectsSpace.steering.alerts')}</th>
                 <th scope="col">{t('business.trade.status')}</th>
               </tr>
             </thead>
             <tbody>
-              {shown.map((p) => (
-                <tr key={p.id}>
+              {shown.map((c) => (
+                <tr key={c.id}>
                   <th scope="row">
-                    <Link to={`/projets/tableau-de-bord?projet=${p.id}`}>{p.code ? `${p.code} · ${p.name}` : p.name}</Link>
-                    {p.clientName && <span className="inv-muted"> · {p.clientName}</span>}
+                    <Link to={to('tableau-de-bord', c.id)}>{c.code ? `${c.code} · ${c.nom}` : c.nom}</Link>
+                    {legacy.get(c.id)?.clientName && <span className="inv-muted"> · {legacy.get(c.id).clientName}</span>}
                   </th>
-                  <td>{typeLabel(t, p)}</td>
-                  <td>
-                    {money(p.budget, p.currency)} {p.calcul.budgetApprouve && <CheckCircle2 size={14} aria-label={t('projectsSpace.approved')} />}
-                  </td>
-                  <td>{money(p.calcul.realise.resultat, p.currency)}</td>
-                  <td>{p.calcul.avancement.resultat === null ? '—' : `${Math.round(p.calcul.avancement.resultat * 100)} %`}</td>
-                  <td>{p.calcul.cpi.resultat ?? '—'}</td>
-                  <td>{p.calcul.jalonsEnRetard > 0 ? <span className="business-document-warning">{p.calcul.jalonsEnRetard}</span> : 0}</td>
-                  <td>{t(`business.dia.statuses.${p.status}`)}</td>
+                  <td>{c.type ? t(`projectsSpace.types.${c.type}`) : '—'}</td>
+                  <td>{money(c.budget.reference, c.devise)} {c.budget.approuve && <CheckCircle2 size={14} aria-label={t('projectsSpace.approved')} />}</td>
+                  <td><Link to={to('couts', c.id)}>{money(c.budget.realise, c.devise)}</Link></td>
+                  <td>{pct(c.avancement)}</td>
+                  <td>{c.indicateurs.cpi ?? t('projectsSpace.steering.notCalculated')}</td>
+                  <td><Link to={to('jalons', c.id)}>{c.jalons.enRetard}</Link></td>
+                  <td>{c.alertes.actives}</td>
+                  <td>{t(`business.dia.statuses.${c.statut}`)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      ) : (
+        <ul className="project-cards">
+          {shown.map((c) => (
+            <li key={c.id} className="project-card" data-project-card={c.id}>
+              <h3>
+                <Link to={to('tableau-de-bord', c.id)}>{c.code ? `${c.code} · ${c.nom}` : c.nom}</Link>
+              </h3>
+              <p className="inv-muted">
+                {c.type ? t(`projectsSpace.types.${c.type}`) : '—'} · {c.jalon ? `${c.jalon} — ` : ''}{t(`business.dia.statuses.${c.statut}`)}
+                {c.echeance && ` · ${t('projectsSpace.steering.due', { date: formatDate(i18n.language, c.echeance) })}`}
+              </p>
+              <Link to={to('tableau-de-bord', c.id)} className="project-card-figure">
+                <span>{t('projectsSpace.figures.progress')}</span>
+                <strong>{pct(c.avancement)}</strong>
+                {c.avancement !== null && <progress max="100" value={Math.round(c.avancement * 100)} aria-label={t('projectsSpace.figures.progress')} />}
+              </Link>
+              <Link to={to('jalons', c.id)} className="project-card-figure">
+                <span>{t('projectsSpace.steering.milestones')}</span>
+                <strong>{t('projectsSpace.steering.milestonesCount', { done: c.jalons.acceptes, total: c.jalons.total })}</strong>
+                {c.jalons.enRetard > 0 && <span className="business-document-warning">{t('projectsSpace.steering.lateCount', { count: c.jalons.enRetard })}</span>}
+                {c.jalons.prochain && <span className="inv-muted">{t('projectsSpace.steering.next', { label: c.jalons.prochain.libelle, date: formatDate(i18n.language, c.jalons.prochain.echeance) })}</span>}
+              </Link>
+              <Link to={to('couts', c.id)} className="project-card-figure">
+                <span>{t('projectsSpace.fields.budget')}</span>
+                <strong>{money(c.budget.realise, c.devise)} / {money(c.budget.reference, c.devise)}</strong>
+                <span className="inv-muted">{c.budget.approuve ? t('projectsSpace.approved') : t('projectsSpace.notApproved')} · {pct(c.budget.part)}</span>
+              </Link>
+              <Link to={to('tableau-de-bord', c.id)} className="project-card-figure" data-alerts={c.alertes.actives}>
+                <span>{t('projectsSpace.steering.alerts')}</span>
+                <strong>{c.alertes.actives}</strong>
+                {c.alertes.hautes > 0 && <span className="business-document-warning">{t('projectsSpace.steering.highCount', { count: c.alertes.hautes })}</span>}
+              </Link>
+              <Link to={to('tableau-de-bord', c.id)} className="project-card-figure">
+                <span>{t('projectsSpace.steering.indicators')}</span>
+                <strong>{t('projectsSpace.steering.cpiSpi', { cpi: c.indicateurs.cpi ?? '—', spi: c.indicateurs.spi ?? '—' })}</strong>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
@@ -224,10 +365,15 @@ function Portfolio({ projects, can }) {
 
 // ECR-0178: a project and its reference budget, from the model of its type.
 export function NewProject({ frame, org, has, run }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const first = frame.types[0]?.key ?? 'autre';
-  const empty = { name: '', kind: first, code: '', budget: '', currency: org?.currency ?? 'DZD', startAt: '', targetAt: '', clientName: '', expectedRevenue: '', annualGain: '', fundsConfirmed: '', location: '', managerName: '', note: '', model: true };
+  // GP-F01, SOC-F001 (2026-12-23): the profile is taken over — the organisation's currency and types, the connected
+  // member as the manager, today as T0 — and the project is previewed before it is created.
+  const { user } = useAuth();
+  const today = new Date().toISOString().slice(0, 10);
+  const empty = { name: '', kind: first, code: '', budget: '', currency: org?.currency ?? 'DZD', startAt: today, targetAt: '', clientName: '', expectedRevenue: '', annualGain: '', fundsConfirmed: '', location: '', managerName: (user?.name ?? '').slice(0, 160), note: '', model: true };
   const [form, setForm] = useState(empty);
+  const [previewing, setPreviewing] = useState(false);
   const [key, setKey] = useState(newIdempotencyKey);
   const set = (field) => (e) => setForm((p) => ({ ...p, [field]: e.target.value }));
   const type = frame.types.find((k) => k.key === form.kind) ?? { jalons: [], client: false, investissement: false };
@@ -253,6 +399,10 @@ export function NewProject({ frame, org, has, run }) {
       className="business-form"
       onSubmit={async (event) => {
         event.preventDefault();
+        if (!previewing) {
+          setPreviewing(true);
+          return;
+        }
         const amount = (value) => toMinorUnits(value, currency, { allowZero: true });
         const body = {
           name: form.name.trim(),
@@ -274,6 +424,7 @@ export function NewProject({ frame, org, has, run }) {
         if (await run(() => api.post('/fin/entreprise/projets', body, { idempotencyKey: key }), 'business.dia.projectCreated')) {
           setKey(newIdempotencyKey());
           setForm(empty);
+          setPreviewing(false);
         }
       }}
     >
@@ -355,9 +506,30 @@ export function NewProject({ frame, org, has, run }) {
           </ol>
         </fieldset>
       )}
-      <Button type="submit">
-        <Plus size={16} aria-hidden="true" /> {t('projectsSpace.createButton')}
-      </Button>
+      {previewing && (
+        <div className="project-model" id="project-create-preview" aria-live="polite">
+          <h4 className="pilot-subtitle">{t('projectsSpace.createPreview.title')}</h4>
+          <ul className="trade-pieces">
+            <li>{t('projectsSpace.fields.name')} : {form.name || '—'}</li>
+            <li>{t('projectsSpace.fields.kind')} : {t(`projectsSpace.types.${form.kind}`)}</li>
+            <li>{t('projectsSpace.createPreview.t0')} : {form.startAt ? formatDate(i18n.language, form.startAt) : t('projectsSpace.createPreview.noT0')}{form.targetAt ? ` → ${formatDate(i18n.language, form.targetAt)}` : ''}</li>
+            <li>{t('projectsSpace.fields.budget')} : {form.budget || '0'} {currency}</li>
+            <li>{t('projectsSpace.createPreview.milestones', { count: form.model ? type.jalons.length : 0 })}</li>
+            <li>{t('projectsSpace.createPreview.model', { model: frame.modeleParDefaut })}</li>
+          </ul>
+          <p className="inv-muted">{t('projectsSpace.createPreview.next')}</p>
+        </div>
+      )}
+      <div className="business-form-row">
+        <Button type="submit">
+          <Plus size={16} aria-hidden="true" /> {previewing ? t('projectsSpace.createButton') : t('projectsSpace.createPreview.show')}
+        </Button>
+        {previewing && (
+          <Button type="button" variant="secondary" onClick={() => setPreviewing(false)}>
+            {t('projectsSpace.createPreview.edit')}
+          </Button>
+        )}
+      </div>
     </form>
   );
 }

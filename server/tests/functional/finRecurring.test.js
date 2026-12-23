@@ -2,7 +2,7 @@ import '../helpers/setup-env.js';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boot } from '../helpers/server.js';
-import { addMonths } from '../../src/services/finRecurring.service.js';
+import { addMonths, mrrBreakdown } from '../../src/services/finRecurring.service.js';
 
 // ECR-0253 (2026-12-07): facturation récurrente et abonnements.
 
@@ -88,6 +88,45 @@ describe('ECR-0253 — recurring invoicing', () => {
     const after = (await ok('GET', '/facturation-recurrente')).contrats.find((x) => x.id === ending.id);
     assert.equal(after.statut, 'termine');
     assert.equal((await call('PUT', `/facturation-recurrente/${ending.id}`, { montantHt: 1, version: after.version })).body.error.details.reason, 'contractEnded');
+  });
+
+  // MES-0269 (R60-59): the movements of the MRR — start + new + resumed + raised − lowered − lost = end, from what was written.
+  test('the MRR of the month: new, raised, lowered, lost and resumed, start plus movements equals end', async () => {
+    const { ok, client } = await setUp();
+    const month = new Date().toISOString().slice(0, 7);
+    // 30 000 DA a month, then 12 000 DA a quarter (4 000 a month).
+    const a = (await ok('POST', '/facturation-recurrente', { clientId: client.id, contrat: 'Suivi A', periodicite: 'mensuel', montantHt: 3_000_000, prochaineEmission: monthsAgo(-1) })).contrat;
+    const b = (await ok('POST', '/facturation-recurrente', { clientId: client.id, contrat: 'Suivi B', periodicite: 'trimestriel', montantHt: 1_200_000, prochaineEmission: monthsAgo(-1) })).contrat;
+    // A raised to 35 000; B suspended then resumed; a third created then lowered.
+    const a2 = (await ok('PUT', `/facturation-recurrente/${a.id}`, { version: a.version, montantHt: 3_500_000 }));
+    const b2 = (await ok('PUT', `/facturation-recurrente/${b.id}`, { version: b.version, statut: 'suspendu' }));
+    await ok('PUT', `/facturation-recurrente/${b.id}`, { version: (b2.contrat ?? b2).version, statut: 'actif' });
+    const c = (await ok('POST', '/facturation-recurrente', { clientId: client.id, contrat: 'Suivi C', periodicite: 'mensuel', montantHt: 1_000_000, prochaineEmission: monthsAgo(-1) })).contrat;
+    await ok('PUT', `/facturation-recurrente/${c.id}`, { version: c.version, montantHt: 600_000 });
+    // A ended: lost.
+    await ok('PUT', `/facturation-recurrente/${a.id}`, { version: (a2.contrat ?? a2).version, statut: 'termine' });
+    const board = await ok('GET', '/facturation-recurrente');
+    const row = board.mouvementsMrr.mois.find((m) => m.mois === month);
+    assert.deepEqual(
+      { debut: row.debut, nouveau: row.nouveau, reactivation: row.reactivation, expansion: row.expansion, contraction: row.contraction, perdu: row.perdu, fin: row.fin },
+      // new: 30 000 + 4 000 + 10 000; resumed 4 000 after losing 4 000; raised 5 000; lowered 4 000; lost 35 000 + 4 000.
+      { debut: 0, nouveau: 4_400_000, reactivation: 400_000, expansion: 500_000, contraction: -400_000, perdu: -3_900_000, fin: 1_000_000 },
+    );
+    assert.equal(row.debut + row.nouveau + row.reactivation + row.expansion + row.contraction + row.perdu, row.fin);
+    assert.equal(row.fin, board.indicateurs.mrr, 'the end of this month is the MRR in force');
+    assert.equal(board.mouvementsMrr.sansHistorique, 0);
+    assert.equal(board.mouvementsMrr.mois.length, 3);
+  });
+
+  test('the breakdown reads a contract’s end date as a loss of that month; an untracked contract is left out', () => {
+    const contracts = [{ id: 'k1', endsOn: '2026-11-20' }, { id: 'k2', endsOn: null }, { id: 'k3', endsOn: null }];
+    const events = [
+      { contractId: 'k1', kind: 'new', delta: 1000, mrrAfter: 1000, occurredAt: '2026-09-05T10:00:00Z' },
+      { contractId: 'k2', kind: 'new', delta: 500, mrrAfter: 500, occurredAt: '2026-10-01T10:00:00Z' },
+      { contractId: 'k2', kind: 'expansion', delta: 200, mrrAfter: 700, occurredAt: '2026-11-03T10:00:00Z' },
+    ];
+    assert.deepEqual(mrrBreakdown(contracts, events, '2026-11'), { mois: '2026-11', debut: 1500, nouveau: 0, reactivation: 0, expansion: 200, contraction: 0, perdu: -1000, fin: 700 });
+    assert.equal(mrrBreakdown(contracts, events, '2026-12').debut, 700, 'k1 ended before December: not counted');
   });
 
   test('a supplier, another organisation’s client, an end before the start are refused', async () => {

@@ -3273,6 +3273,8 @@ model FinBusinessProject {
   modelArchive          Json?
   budgetPlan            Json?
   alertConfig           Json?
+  // SOC-F036, MOD14 (2026-12-23): who approves a change by the mode (delegation by amount and delay, committee size).
+  delegation            Json?
   operations            FinBusinessOperation[]
   // R42 (2026-12-09): the project space of every public (ECR-0177 to ECR-0182) — the type of its public
   // (constants/finProjects.js), a code, its client and the revenue expected from it, the yearly gain of an
@@ -4065,6 +4067,8 @@ model FinPayrollRun {
   controlledAt   DateTime?
   controlNote    String?          @db.VarChar(300)
   closedAt       DateTime?
+  // MES-0554: the totals frozen when the run is validated, checked again against the bulletins on read.
+  frozenTotals   Json?
   version        Int              @default(1)
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
@@ -5434,10 +5438,29 @@ model FinBusinessRecurringContract {
   createdAt   DateTime                  @default(now())
   updatedAt   DateTime                  @updatedAt
   runs        FinBusinessRecurringRun[]
+  mrrEvents   FinBusinessMrrEvent[]
 
   @@index([businessId, status])
   @@index([contactId])
   @@map("fin_business_recurring_contracts")
+}
+
+// MES-0269 (2026-12-23): a movement of the monthly recurring revenue, written when it happens (new, expansion,
+// contraction, churn, reactivation). `delta` and `mrrAfter` are monthly amounts in the smallest unit.
+model FinBusinessMrrEvent {
+  id          String                       @id @default(uuid())
+  contractId  String
+  contract    FinBusinessRecurringContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  businessId  String
+  kind        String                       @db.VarChar(12)
+  delta       Int
+  mrrAfter    Int
+  occurredAt  DateTime                     @default(now())
+  createdById String?
+
+  @@index([businessId, occurredAt])
+  @@index([contractId])
+  @@map("fin_business_mrr_events")
 }
 
 // One period of a contract turned into a draft: the unique key makes « générer » safe to replay.
@@ -7444,6 +7467,8 @@ model FinProjectWorkPackage {
   title       String                  @db.VarChar(160)
   deliverable String?                 @db.VarChar(300)
   ownerName   String?                 @db.VarChar(160)
+  // DATA-14 (2026-12-23): the owner as a member of the organisation; the name stays for an outside person.
+  ownerId     String?                 @db.VarChar(191)
   acceptance  String?                 @db.VarChar(300)
   targetCost  Float?
   position    Int                     @default(0)
@@ -7465,6 +7490,10 @@ model FinProjectTask {
   title         String                 @db.VarChar(200)
   ownerName     String?                @db.VarChar(160)
   validatorName String?                @db.VarChar(160)
+  // DATA-17, DATA-15 (2026-12-23): the owner and the validator as members; the one activity of the chronogram it serves.
+  ownerId       String?                @db.VarChar(191)
+  validatorId   String?                @db.VarChar(191)
+  activityId    String?                @db.VarChar(40)
   priority      String                 @default("normal") @db.VarChar(10)
   weight        Float                  @default(1)
   durationDays  Float?
@@ -7531,6 +7560,10 @@ model FinProjectObligation {
   state               String             @default("to_check") @db.VarChar(12)
   notApplicableReason String?            @db.VarChar(300)
   pieceKey            String?            @db.VarChar(120)
+  // DATA-47 (2026-12-23): the official status (non_filed, filed, accepted, rejected) with its proof and date, apart from `state`.
+  officialStatus      String?            @db.VarChar(12)
+  officialRef         String?            @db.VarChar(200)
+  officialAt          DateTime?
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
 
@@ -7675,6 +7708,8 @@ model FinProjectChange {
   decidedById   String?
   decidedAt     DateTime?
   decisionNote  String?            @db.VarChar(300)
+  // SOC-F036: the approvals given (committee: several people before the request is approved).
+  approvals     Json?
   oldVersion    Int
   newVersion    Int?
   createdAt     DateTime           @default(now())
@@ -7810,4 +7845,21 @@ model FinBusinessIndicatorAlertEvent {
   @@index([alertId, triggeredAt])
   @@index([businessId, readAt])
   @@map("fin_business_indicator_alert_events")
+}
+
+// MES-0473 (2026-12-23): an accounting anomaly found by the checks, written once, closed when it is no longer found,
+// reopened if it comes back. The correction rate of the organisation (CAL-0262) is read from it.
+model FinLedgerAnomalyLog {
+  id          String    @id @default(uuid())
+  businessId  String
+  key         String
+  kind        String    @db.VarChar(20)
+  entryId     String?
+  number      String?   @db.VarChar(40)
+  firstSeenAt DateTime  @default(now())
+  resolvedAt  DateTime?
+
+  @@unique([businessId, key])
+  @@index([businessId, resolvedAt])
+  @@map("fin_ledger_anomaly_log")
 }

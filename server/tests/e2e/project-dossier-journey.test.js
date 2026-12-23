@@ -135,6 +135,9 @@ describe('the project file, end to end', { skip: findChrome() ? false : 'no Chro
     assert.ok(await b.ev("location.pathname === '/pro/projets'"), 'still in the organisation');
     await typeIn('#project-name', 'Application inventaire');
     await typeIn('#project-budget', '500000');
+    // GP-F01 (2026-12-23): the project is previewed, then created.
+    assert.ok(await b.clickWhere(`e => e.tagName === 'BUTTON' && e.textContent.trim() === ${JSON.stringify(fr.projectsSpace.createPreview.show)}`));
+    assert.ok(await b.waitText(fr.projectsSpace.createPreview.title, 10_000));
     assert.ok(await b.clickWhere(`e => e.tagName === 'BUTTON' && e.textContent.trim() === ${JSON.stringify(fr.projectsSpace.createButton)}`));
     assert.ok(await b.waitText(D.startTitle, 15_000), 'the file of the new project, to start');
     assert.equal(await b.ev("document.getElementById('dossier-model').value"), 'GP04', 'the startup’s model');

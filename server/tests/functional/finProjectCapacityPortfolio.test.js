@@ -125,9 +125,16 @@ describe('through the API', () => {
     const a = await make('Atelier', 1_000_000, 'DZD');
     const b = await make('Export', 10_000, 'EUR');
     const c = await make('Dollar', 5_000, 'USD');
+    // MOD09: the open risks of the projects consolidated, the mandatory control first whatever its score.
+    await call('POST', '/risques-projets', { scope: 'Atelier', projectId: a.id, title: 'Retard du chantier', category: 'delai', probability: 4, impact: 4, ownerName: 'Karim' });
+    await call('POST', '/risques-projets', { scope: 'Export', projectId: b.id, title: 'Licence', category: 'reglementaire', probability: 1, impact: 1, blocker: true, ownerName: 'Lina' });
+    await call('POST', '/risques-projets', { scope: 'Export', projectId: b.id, title: 'Change', category: 'financement', probability: 2, impact: 2, ownerName: 'Lina' });
     const body = { currency: 'DZD', rates: [{ currency: 'EUR', rate: 150, source: 'Banque d’Algérie', date: '2026-12-22' }], commonCosts: [{ key: 'loyer', label: 'Loyer', amount: C(200_000), projectIds: [a.id, b.id] }] };
     const r = await call('POST', '/portefeuille', body);
     assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.deepEqual([r.body.risques.ouverts, r.body.risques.bloquants, r.body.risques.auDessusDuSeuil], [3, 1, 1]);
+    assert.deepEqual(r.body.risques.principaux.map((x) => x.titre), ['Licence', 'Retard du chantier']);
+    assert.deepEqual(r.body.risques.parProjet.find((p) => p.id === a.id), { id: a.id, titre: 'Atelier', ouverts: 1, bloquants: 0, scoreMax: 16 });
     assert.deepEqual([r.body.gross, r.body.deducted, r.body.total], [C(2_500_000), C(200_000), C(2_300_000)]);
     assert.deepEqual(r.body.excluded.map((e) => [e.id, e.reason]), [[c.id, 'noRate']]);
     const unknown = await call('POST', '/portefeuille', { ...body, commonCosts: [{ key: 'x', label: 'X', amount: 1, projectIds: ['11111111-1111-4111-8111-111111111111'] }] });
@@ -145,12 +152,20 @@ describe('through the API', () => {
     const preview = await call('POST', `${base}/migration-modele`, { to: 'GP04' });
     assert.equal(preview.status, 200, JSON.stringify(preview.body));
     assert.deepEqual(preview.body.choicesNeeded, ['GP03-F001']);
-    const v1 = String((await call('GET', `${base}/modele`)).body.version);
-    const refused = await call('POST', `${base}/migration-modele`, { to: 'GP04', apply: true }, { 'If-Match': v1 });
+    // TR01: the idea becomes a creation only with a worked Canvas, a dated qualification and a written decision.
+    assert.deepEqual(preview.body.prerequis, ['noTestedCanvas', 'qualificationNotDated']);
+    assert.deepEqual(preview.body.reprise, { piecesValidees: 0, piecesEnAttente: 0, coutsValides: 0, coutsEnAttente: 0 });
+    let v1 = String((await call('GET', `${base}/modele`)).body.version);
+    const early = await call('POST', `${base}/migration-modele`, { to: 'GP04', apply: true, choices: { 'GP03-F001': 'archiver' } }, { 'If-Match': v1 });
+    assert.deepEqual([early.body.error.details.reason, early.body.error.details.missing], ['transitionPrerequisites', ['noTestedCanvas', 'qualificationNotDated', 'decisionRequired']]);
+    assert.equal((await call('PUT', `${base}/dossier`, { ...dossier, bmc: { ...dossier.bmc, segments: 'Commerçants du centre' } }, { 'If-Match': v1 })).status, 200);
+    assert.equal((await call('PUT', `${base}/qualification`, { context: 'creation', effectiveAt: '2027-01-03' })).status, 200);
+    v1 = String((await call('GET', `${base}/modele`)).body.version);
+    const refused = await call('POST', `${base}/migration-modele`, { to: 'GP04', apply: true, decision: 'Comité du 03/01 : on crée' }, { 'If-Match': v1 });
     assert.equal(refused.body.error.details.reason, 'choiceRequired');
-    const bad = await call('POST', `${base}/migration-modele`, { to: 'GP04', apply: true, choices: { 'GP03-F001': 'vers:nope' } }, { 'If-Match': v1 });
+    const bad = await call('POST', `${base}/migration-modele`, { to: 'GP04', apply: true, decision: 'Comité du 03/01 : on crée', choices: { 'GP03-F001': 'vers:nope' } }, { 'If-Match': v1 });
     assert.equal(bad.body.error.details.reason, 'invalidChoice');
-    const done = await call('POST', `${base}/migration-modele`, { to: 'GP04', apply: true, choices: { 'GP03-F001': 'archiver' } }, { 'If-Match': v1 });
+    const done = await call('POST', `${base}/migration-modele`, { to: 'GP04', apply: true, decision: 'Comité du 03/01 : on crée', choices: { 'GP03-F001': 'archiver' } }, { 'If-Match': v1 });
     assert.equal(done.status, 200, JSON.stringify(done.body));
     assert.equal(done.body.archives, 1);
     const after = (await call('GET', `${base}/modele`)).body;
@@ -171,5 +186,17 @@ describe('through the API', () => {
     assert.deepEqual([full.triggered, full.qualifiedHires, full.reusesStaffFile, full.rules.length], [true, 1, true, 5]);
     assert.equal(full.state, full.rules.every((r) => r.confirmed) ? 'active' : 'rulesToConfirm', 'the extension is active only when every social rule is confirmed');
     assert.equal(full.rulesValidated, full.rules.every((r) => r.confirmed));
+    // TR04: the hire's affiliation is to declare until its date and proof are in the individual file.
+    assert.deepEqual([full.affiliations.map((a) => [a.name, a.state]), full.affiliationsToDo], [[['Yacine M.', 'toDeclare']], 1]);
+  });
+});
+
+// TR02 (2026-12-23): from the creation to the operation, a decision and its external proof; the label stays apart.
+describe('the move from the creation to the operation (TR02)', () => {
+  test('GP04 → GP05 needs the decision and its proof; nothing else is required by the rule', async () => {
+    const { transitionMissing } = await import('../../src/services/finProjectModelMigration.service.js');
+    assert.deepEqual(transitionMissing('GP04', 'GP05', {}, '', null), ['decisionRequired', 'proofRequired']);
+    assert.deepEqual(transitionMissing('GP04', 'GP05', {}, 'AG du 10/02', 'Kbis + PV de réception'), []);
+    assert.deepEqual(transitionMissing('GP05', 'GP06', {}, null, null), [], 'another move has no such prerequisite');
   });
 });

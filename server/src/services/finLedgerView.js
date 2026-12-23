@@ -66,6 +66,27 @@ export function trialBalance(entries, { from, to } = {}, chart = chartOf()) {
   return { comptes: list, totaux: { ...totals, ecart: totals.debit - totals.credit } };
 }
 
+/**
+ * MES-0465 (R60-59): the overall check of the balance, in one place — the balance gap (debits − credits of the period),
+ * the balance-sheet gap (assets − liabilities, the result included), the end-of-period entries: depreciation when fixed
+ * assets are held (class 21 to 23 with no movement on 681 or 28 in the period: « to check », never « wrong »), and the
+ * provisions moved (68 except 681, 15, 29, 39, 49), shown as found. Nothing is booked by this check.
+ */
+export function balanceCheck(balance, states, entries = [], { from, to } = {}) {
+  const inPeriod = (e) => (!from || new Date(e.date) >= new Date(from)) && (!to || new Date(e.date) <= new Date(to));
+  const lines = entries.filter(inPeriod).flatMap((e) => e.lines);
+  const moved = (prefixes, exclude = []) => lines.some((l) => prefixes.some((p) => l.account.startsWith(p)) && !exclude.some((p) => l.account.startsWith(p)));
+  const fixedAssets = balance.comptes.filter((r) => ['21', '22', '23'].some((p) => r.code.startsWith(p))).reduce((s, r) => s + r.closing, 0);
+  const controles = [
+    { cle: 'balance', valeur: balance.totaux.ecart, etat: balance.comptes.length === 0 ? 'sansObjet' : balance.totaux.ecart === 0 ? 'ok' : 'ecart' },
+    { cle: 'bilan', valeur: states.bilan.ecart, etat: balance.comptes.length === 0 ? 'sansObjet' : Math.abs(states.bilan.ecart) < 1 ? 'ok' : 'ecart' },
+    { cle: 'amortissements', valeur: fixedAssets, etat: fixedAssets <= 0 ? 'sansObjet' : moved(['681', '28']) ? 'ok' : 'aVerifier' },
+    { cle: 'provisions', valeur: null, etat: moved(['68', '15', '29', '39', '49'], ['681']) ? 'ok' : 'sansMouvement' },
+  ];
+  const etat = controles.some((c) => c.etat === 'ecart') ? 'ecart' : controles.some((c) => c.etat === 'aVerifier') ? 'aVerifier' : balance.comptes.length === 0 ? 'sansObjet' : 'ok';
+  return { etat, controles };
+}
+
 /** The general ledger of one account (ECR-0245), with its running balance. */
 export function generalLedger(entries, account, { from, to } = {}) {
   let opening = 0;

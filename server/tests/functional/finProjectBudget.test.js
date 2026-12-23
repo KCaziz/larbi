@@ -1,7 +1,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boot } from '../helpers/server.js';
-import { basesOf, changedLines, flowReconciliation, frozenLines, inCurrency, linkProblem, measureRegistry, planProblem, planView, reconcile } from '../../src/utils/projectBudgetRules.js';
+import { basesOf, cashHorizon, changedLines, freshnessOf, flowReconciliation, frozenLines, inCurrency, linkProblem, measureRegistry, planProblem, planView, reconcile } from '../../src/utils/projectBudgetRules.js';
 
 // test.txt V2-M and V2-N (2026-12-23) — the budget plan (lot, period, nature, scenarios, owner flows) and the register of
 // measures: one figure per base, an unknown stays unknown, the approval freezes the lines, never an official entry.
@@ -61,6 +61,11 @@ describe('the rules of the budget plan', () => {
     assert.deepEqual([v.flux.apports, v.flux.retraits, v.flux.net, v.flux.virements, v.flux.horsChiffreAffaires], [250_000, 50_000, 200_000, 1, true]);
     assert.equal(planProblem({ flows: [{ id: 'F', kind: 'transfer', amount: 1, currency: 'DZD', date: '2027-01-01', from: 'A' }] }).reason, 'transferNeedsTwoLegs');
     assert.equal(planProblem({ flows: [{ id: 'F', kind: 'transfer', amount: 1, currency: 'DZD', date: '2027-01-01', from: 'A', to: 'A' }] }).reason, 'transferSameAccount');
+    // DATA-37: a source event or an import key enters once.
+    const flow = (id, extra) => ({ id, kind: 'contribution', amount: 1, currency: 'DZD', date: '2027-01-01', ...extra });
+    assert.equal(planProblem({ flows: [flow('A', { idempotencyKey: 'k1' }), flow('B', { idempotencyKey: 'k1' })] }).reason, 'flowKeyReused');
+    assert.equal(planProblem({ flows: [flow('A', { sourceEventId: 'banque-42' }), flow('B', { sourceEventId: 'banque-42' })] }).reason, 'flowEventReused');
+    assert.equal(planProblem({ flows: [flow('A', { sourceEventId: 'banque-42', idempotencyKey: 'k1' }), flow('B', { sourceEventId: 'banque-43', idempotencyKey: 'k2' })] }), null);
     assert.equal(planProblem({ flows: [{ id: 'F', kind: 'contribution', amount: 1, currency: 'DZD', date: '2027-01-01', from: 'A' }] }).reason, 'legsOnlyForTransfer');
     assert.equal(planProblem({ lines: [LINES[0], LINES[0]] }).reason, 'duplicateId');
   });
@@ -111,6 +116,28 @@ describe('SOC-F028, SOC-F029, GP-F18 — cost types, VAT and the 36-month cash f
     assert.deepEqual(v.tva, { recuperable: C(38_000), nonRecuperable: C(114_000), coutAvecTvaNonRecuperable: C(914_000) });
     assert.equal(planView({ plan: { lines: [{ id: 'L', label: 'x', nature: 'opex', currency: 'DZD', amount: 1 }], scenarios: [], flows: [] }, currency: 'DZD' }).tresorerie.motif, 'noPeriod');
     assert.equal(planView({ plan: { lines: [{ id: 'L', label: 'x', period: '2027-01', nature: 'opex', currency: 'EUR', amount: 1 }], scenarios: [], flows: [] }, currency: 'DZD' }).tresorerie.motif, 'rateMissing');
+  });
+});
+
+describe('DATA-30 — the freshness of a measure is the age of its last fact', () => {
+  test('fresh within 30 days, old beyond, no fact at all said so', () => {
+    const now = new Date('2027-03-31T12:00:00Z');
+    assert.deepEqual(freshnessOf('depenses', { depenses: new Date('2027-03-20') }, now), { dernierFait: '2027-03-20', ageJours: 11, etat: 'frais' });
+    assert.equal(freshnessOf('jalons', { jalons: new Date('2027-01-02') }, now).etat, 'ancien');
+    assert.deepEqual(freshnessOf('jalons', {}, now), { dernierFait: null, ageJours: null, etat: 'sansDonnee' });
+    assert.equal(freshnessOf('financement', { financements: new Date('2027-01-01'), depenses: new Date('2027-03-30') }, now).etat, 'frais', 'the latest fact of the section counts');
+  });
+});
+
+describe('MOD10 — the cash horizon: 36 months for a creation, the real duration of a short project', () => {
+  test('creation, short project, unknown duration', () => {
+    assert.deepEqual(cashHorizon({ context: 'creation', startAt: '2027-01-04', targetAt: '2027-03-31' }), { mois: 36, motif: 'creation' });
+    assert.deepEqual(cashHorizon({ context: 'extension', startAt: '2027-01-04', targetAt: '2027-03-31' }), { mois: 3, motif: 'dureeReelle' });
+    assert.deepEqual(cashHorizon({ startAt: '2027-01-04', targetAt: '2031-01-01' }), { mois: 36, motif: 'dureeReelle' }, 'never beyond 36 months');
+    assert.deepEqual(cashHorizon({ startAt: '2027-01-04' }), { mois: 36, motif: 'defaut' });
+    const lines = [{ id: 'L', label: 'x', period: '2027-01', nature: 'opex', currency: 'DZD', amount: 1 }];
+    const v = planView({ plan: { lines, scenarios: [], flows: [] }, currency: 'DZD', horizon: { mois: 3, motif: 'dureeReelle' } });
+    assert.deepEqual([v.tresorerie.base.mois.length, v.tresorerie.fin, v.tresorerie.horizon.motif], [3, '2027-03', 'dureeReelle']);
   });
 });
 
@@ -202,12 +229,12 @@ describe('the budget of a project through the API', () => {
     assert.equal(read.ecartPlanReference, 1_000_000 - C(1_000_000), 'the plan is compared with the reference, not corrected');
 
     // Walk to the approval: the lines freeze, the scenarios and flows still move.
-    assert.equal((await call('PUT', `${base}/dossier`, { model: 'GP01', mode: 'structure', tools: ['smart', 'checklist'], swot: [], strategies: [], smart: [], bmc: { segments: 'Artisans', valeur: 'Devis rapide', canaux: 'Bouche à oreille', relations: 'Suivi', revenus: 'Abonnement', ressources: 'Équipe', activites: 'Développer', partenaires: 'Fournisseurs', couts: 'Salaires' }, chrono: { startAt: '2027-01-04', unit: 'semaine', items: [] }, checklist: [], indicators: [] }, { 'If-Match': await version() })).status, 200);
+    assert.equal((await call('PUT', `${base}/dossier`, { model: 'GP01', mode: 'structure', tools: ['smart', 'checklist'], swot: [], strategies: [], smart: [{ id: 'O1', label: 'Objectif validé', indicator: 'Mesure', base: 0, baseUnit: 'u', baseDate: '2027-01-04', target: 1, operator: '>=', unit: 'u', dueAt: '2027-06-30', owner: 'Porteur', status: 'valide', measure: null }], bmc: { segments: 'Artisans', valeur: 'Devis rapide', canaux: 'Bouche à oreille', relations: 'Suivi', revenus: 'Abonnement', ressources: 'Équipe', activites: 'Développer', partenaires: 'Fournisseurs', couts: 'Salaires' }, chrono: { startAt: '2027-01-04', unit: 'semaine', items: [] }, checklist: [], indicators: [] }, { 'If-Match': await version() })).status, 200);
     assert.equal((await call('PUT', `${base}/fiche`, { objective: 'Ouvrir un atelier', deliverables: ['Local'] })).status, 200);
     await call('PUT', base, { managerName: 'Karim' });
     await call('PUT', `${base}/qualification`, { context: 'creation', objective: 'Ouvrir un atelier', activity: 'Menuiserie' });
     await call('POST', `${base}/budget/approuver`, {});
-    await call('POST', `${base}/jalons`, { label: 'Gros œuvre', weight: 50 });
+    await call('POST', `${base}/jalons`, { label: 'Gros œuvre', weight: 50, dueAt: '2027-03-01' });
     await call('POST', '/risques-projets', { scope: 'Atelier', projectId: project.id, title: 'Retard', category: 'delai', probability: 2, impact: 2, ownerName: 'Karim' });
     for (const to of ['framed', 'validating', 'approved']) assert.equal((await call('POST', `${base}/cycle`, { to })).status, 200, to);
 

@@ -273,3 +273,39 @@
 .swot-version ul {
   margin: 4px 0 8px;
 }
+
+/* GP-F07, SOC-F008: the steering cards of the projects; each figure is a link to its screen. */
+.project-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 12px 0 0;
+  list-style: none;
+}
+.project-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.project-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.project-card-figure {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.project-card-figure:hover,
+.project-card-figure:focus-visible {
+  background: color-mix(in srgb, var(--border) 40%, transparent);
+}
+.project-card-figure progress {
+  inline-size: 100%;
+}

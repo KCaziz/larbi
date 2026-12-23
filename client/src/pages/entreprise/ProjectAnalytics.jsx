@@ -7,6 +7,7 @@ import { formatAmount } from '../../lib/format.js';
 import { newIdempotencyKey } from '../../lib/organisation.js';
 import Button from '../../components/ui/Button.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { useKeptFilters } from '../../lib/useKeptFilters.js';
 
 // test.txt V2-T (2026-12-23) — the analytic allocation of existing invoices and payments. The allocations of a source never
 // exceed its amount; the same key replays the same result; a correction is a reversal that keeps the row. No accounting
@@ -21,6 +22,7 @@ export default function ProjectAnalytics({ project, base, run }) {
   const [form, setForm] = useState(empty);
   const [key, setKey] = useState(newIdempotencyKey());
   const [reasons, setReasons] = useState({});
+  const kept = useKeptFilters(`fincludia.projet.analytique.${project.id}`, { status: 'all', kind: 'all' });
   const data = view.data;
   const canWrite = project.acces === 'manage' || project.acces === 'contribute';
   const canManage = project.acces === 'manage';
@@ -41,6 +43,7 @@ export default function ProjectAnalytics({ project, base, run }) {
     if (await run(() => api.post(`${base}/analytique/${id}/corriger`, { reason }, { idempotencyKey: newIdempotencyKey() }), 'business.projectAnalytics.reversed')) view.reload();
   };
   const totals = data.totaux;
+  const shown = data.allocations.filter((a) => (kept.filters.status === 'all' || a.statut === kept.filters.status) && (kept.filters.kind === 'all' || a.source.type === kept.filters.kind));
   return (
     <div className="dia-shares" id="project-analytics">
       <h3 className="pilot-subtitle">
@@ -51,7 +54,27 @@ export default function ProjectAnalytics({ project, base, run }) {
         {k('totals', { total: money(totals.total), lines: totals.lignes, reversed: totals.corrigees })}
         {Object.entries(totals.autresDevises).map(([cur, amount]) => ` · ${money(amount, cur)}`).join('')}
       </p>
-      {data.allocations.map((a) => (
+      {data.allocations.length > 0 && (
+        <div className="business-form-row" data-allocation-filters={`${kept.filters.status}/${kept.filters.kind}`}>
+          <label>
+            {fieldLabel(k('filter.status'))}
+            <select value={kept.filters.status} onChange={(e) => kept.set('status', e.target.value)}>
+              <option value="all">{k('filter.all')}</option>
+              {['active', 'reversed'].map((s) => <option key={s} value={s}>{k(`status.${s}`)}</option>)}
+            </select>
+          </label>
+          <label>
+            {fieldLabel(k('filter.kind'))}
+            <select value={kept.filters.kind} onChange={(e) => kept.set('kind', e.target.value)}>
+              <option value="all">{k('filter.all')}</option>
+              {['document', 'payment'].map((s) => <option key={s} value={s}>{k(`kind.${s}`)}</option>)}
+            </select>
+          </label>
+          {kept.changed && <Button type="button" variant="ghost" onClick={kept.reset}>{k('filter.reset')}</Button>}
+        </div>
+      )}
+      {data.allocations.length > 0 && shown.length === 0 && <p className="inv-muted">{k('filter.empty')}</p>}
+      {shown.map((a) => (
         <div key={a.id} data-allocation={a.id} className="business-card">
           <p>
             <strong>{a.source.libelle ?? a.source.id}</strong> · {k(`kind.${a.source.type}`)} · {money(a.montant, a.devise)} · {k(`status.${a.statut}`)}

@@ -4,6 +4,7 @@ import { FUNDING_FAMILY, fundingPlan, patrimonyView, projectView } from './finDi
 import { convert } from './finTradeView.service.js';
 import { PROJECT_NATURES } from '../constants/finDiaspora.js';
 import { projectSpaceOf } from '../constants/finProjects.js';
+import { extensionCompatibility } from '../constants/finProjectDossier.js';
 import { frozenViolations, keepHistory } from '../utils/smartRules.js';
 import { planningViolations } from '../utils/planningRules.js';
 import { bmcViolations, duplicateHypotheses } from '../utils/hypothesisRules.js';
@@ -242,11 +243,37 @@ export async function saveDossier(prisma, ctx, id, body, ifMatch) {
   // V2-L: the nine blocks of the Canvas are frozen with the baseline; the tests of the hypotheses go on.
   const bmcBlocks = bmcViolations(project.baseline?.bmc, body.bmc);
   if (bmcBlocks.length > 0) throw new HttpError(422, 'The Canvas is frozen since the approval', { reason: 'bmcFrozen', blocks: bmcBlocks });
+  // TR05, GP-F05, MOD19 (2026-12-23): a secondary model (GP11, GP12 or another) joins the project only on explicit
+  // confirmation; the confirmation itself is not stored.
+  const addedModels = (body.models ?? []).filter((m) => !(project.dossier?.models ?? []).includes(m));
+  if (addedModels.length > 0 && body.confirmModels !== true) throw new HttpError(422, 'A secondary model is added on confirmation', { reason: 'secondaryModelConfirm', models: addedModels });
+  // SOC-F004: an extension the organisation's profile cannot carry is refused when it is added (one already there stays).
+  const addedExtensions = (body.extensions ?? []).filter((e) => !(project.dossier?.extensions ?? []).includes(e));
+  const refusedExt = extensionCompatibility(ctx.business.publicKey ?? null, projectSpaceOf(ctx.business.publicKey ?? null).functions, addedExtensions).filter((e) => !e.compatible);
+  if (refusedExt.length > 0) throw new HttpError(422, 'This extension does not fit the organisation’s profile', { reason: 'extensionNotForProfile', extensions: refusedExt });
+  if (body.model && (body.models ?? []).includes(body.model)) throw new HttpError(422, 'The main model is not combined with itself', { reason: 'modelTwice' });
+  const { confirmModels: _confirm, ...rest } = body;
+  body = rest;
   // SOC-F017: the measures of the past are kept by the server, whatever the screen sends back.
   body = { ...body, smart: keepHistory(project.dossier?.smart, body.smart) };
   // GP-F04, SOC-F006 (2026-12-23): the model version the dossier was built from is kept for good; a later version of the
   // library never overwrites it, and a save cannot change it.
   if (project.dossier?.templateVersion) body = { ...body, templateVersion: project.dossier.templateVersion };
+  // DATA-31 (2026-12-23): the Canvas has its own version, kept by the server: +1 each time a block changes.
+  const sameBmc = JSON.stringify(project.dossier?.bmc ?? null) === JSON.stringify(body.bmc ?? null);
+  const bmcVersion = project.dossier?.bmc ? (project.dossier.bmcVersion ?? 1) + (sameBmc ? 0 : 1) : 1;
+  body = { ...body, bmcVersion };
+  // GP-F14: where the Canvas was taken from is the server's record, never the screen's.
+  if (project.dossier?.bmcSource) body = { ...body, bmcSource: project.dossier.bmcSource };
+  else delete body.bmcSource;
+  // DATA-29 (2026-12-23): an objective's owner chosen among the members is an active member; its name comes with it.
+  const ownerIds = [...new Set((body.smart ?? []).map((o) => o.ownerId).filter(Boolean))];
+  if (ownerIds.length > 0) {
+    const members = await prisma.finOrganizationMember.findMany({ where: { businessId: ctx.business.id, status: 'active', userId: { in: ownerIds } }, select: { userId: true, email: true, user: { select: { name: true } } } });
+    const names = new Map(members.map((m) => [m.userId, m.user?.name ?? m.email]));
+    if (ownerIds.some((u) => !names.has(u))) throw new HttpError(422, 'This person is not an active member of the organisation', { reason: 'memberUnknown' });
+    body = { ...body, smart: body.smart.map((o) => (o.ownerId && !o.owner ? { ...o, owner: names.get(o.ownerId) } : o)) };
+  }
   const duplicates = duplicateHypotheses(body.hypotheses);
   if (duplicates.length > 0) throw new HttpError(422, 'Each hypothesis once', { reason: 'duplicateHypothesis', ids: duplicates });
   return prisma.$transaction(async (tx) => {
@@ -264,7 +291,7 @@ export async function saveDossier(prisma, ctx, id, body, ifMatch) {
       action: 'project.dossier',
       objectType: 'project',
       objectId: id,
-      details: { model: body.model, ...(before?.model && before.model !== body.model ? { previousModel: before.model } : {}), mode: body.mode, tools: body.tools, ...(swotChanged ? { swotAvant: before.swot ?? [], strategiesAvant: before.strategies ?? [] } : {}), ...(smartChanged ? { smartAvant: before.smart ?? [] } : {}), ...(hypothesesChanged ? { hypothesesAvant: before.hypotheses ?? [] } : {}) },
+      details: { model: body.model, ...(before?.model && before.model !== body.model ? { previousModel: before.model } : {}), mode: body.mode, ...(before?.mode && before.mode !== body.mode ? { previousMode: before.mode } : {}), tools: body.tools, ...(swotChanged ? { swotAvant: before.swot ?? [], strategiesAvant: before.strategies ?? [] } : {}), ...(smartChanged ? { smartAvant: before.smart ?? [] } : {}), ...(hypothesesChanged ? { hypothesesAvant: before.hypotheses ?? [] } : {}) },
     });
     return tx.finBusinessProject.findUnique({ where: { id } });
   });

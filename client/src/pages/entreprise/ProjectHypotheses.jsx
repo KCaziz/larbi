@@ -59,6 +59,8 @@ export default function ProjectHypotheses({ project, base, run }) {
         <FlaskConical size={16} aria-hidden="true" /> {k('title')}
       </h3>
       <p className="inv-muted">{data.figee ? k('frozen') : k('intro')}</p>
+      {data.repriseDe && <p className="inv-muted" data-canvas-source={data.repriseDe.projectId}>{k('reuse.from', { name: data.repriseDe.nom, version: data.repriseDe.versionReference, count: data.repriseDe.hypothesesReprises })}</p>}
+      {!data.figee && canWrite && <CanvasReuse project={project} base={base} run={run} />}
       {s.allege && <p className="inv-muted">{k('light', { blocks: s.blocsRequis.map((b) => t(`projectsSpace.dossier.bmc.${b}`)).join(', ') })}</p>}
       <p className="inv-muted" data-hypotheses-total={s.total}>
         {k('summary', { total: s.total, toTest: s.parDecision.a_tester, testing: s.parDecision.en_test, confirmed: s.parDecision.confirmee, invalidated: s.parDecision.invalidee, inconclusive: s.parDecision.inconclusive })}
@@ -71,6 +73,7 @@ export default function ProjectHypotheses({ project, base, run }) {
         {rows.map((h) => (
           <fieldset key={h.id} data-hypothesis={h.id}>
             <legend>{h.id}</legend>
+            {h.origine && <p className="inv-muted">{k('reuse.origin', { id: h.origine.id, decision: k(`decision.${h.origine.decision}`) })}</p>}
             <div className="business-form-row">
               <label>
                 {fieldLabel(k('field.block'))}
@@ -120,5 +123,45 @@ export default function ProjectHypotheses({ project, base, run }) {
         )}
       </form>
     </div>
+  );
+}
+
+// GP-F14 (2026-12-23): start from the approved Canvas of another project. Only a Canvas frozen by an approval is offered; the
+// hypotheses taken with it are to be tested again here. Nothing is frozen until this project's own approval.
+function CanvasReuse({ project, base, run }) {
+  const { t } = useTranslation();
+  const k = (key, options) => t(`business.hypotheses.reuse.${key}`, options);
+  const sources = useApi(`${base}/canvas-sources`);
+  const [chosen, setChosen] = useState('');
+  const [withHypotheses, setWithHypotheses] = useState(true);
+  const list = sources.data?.sources ?? [];
+  if (list.length === 0) return <p className="inv-muted" data-canvas-sources="0">{k('none')}</p>;
+  const take = (e) => {
+    e.preventDefault();
+    if (!chosen) return;
+    run(() => api.post(`${base}/canvas-reprise`, { sourceId: chosen, withHypotheses }, { ifMatch: project.version }), 'business.hypotheses.reuse.done');
+  };
+  return (
+    <form onSubmit={take} className="business-form" data-canvas-sources={list.length}>
+      <h4>{k('title')}</h4>
+      <p className="inv-muted">{k('intro')}</p>
+      <div className="business-form-row">
+        <label>
+          {fieldLabel(k('source'))}
+          <select value={chosen} onChange={(e) => setChosen(e.target.value)} required>
+            <option value="">—</option>
+            {list.map((src) => (
+              <option key={src.id} value={src.id}>
+                {k('option', { name: src.code ? `${src.code} · ${src.nom}` : src.nom, version: src.versionReference, blocks: src.blocsRemplis, count: src.hypotheses })}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="pilot-inline">
+          <input type="checkbox" checked={withHypotheses} onChange={(e) => setWithHypotheses(e.target.checked)} /> {k('withHypotheses')}
+        </label>
+      </div>
+      <Button type="submit" variant="secondary" disabled={!chosen}>{k('take')}</Button>
+    </form>
   );
 }

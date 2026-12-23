@@ -33,7 +33,7 @@ async function setUp(mode = 'structure') {
   const as = { 'X-Organisation': created.body.entreprise.id };
   const call = (method, path, json, extra = {}) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers: { ...as, ...extra }, json });
   const project = (await call('POST', '/projets', { name: 'Nouvel atelier', nature: 'construction', budget: C(2_000_000), currency: 'DZD' })).body.projet;
-  const move = (to, note) => call('POST', `/projets/${project.id}/cycle`, { to, ...(note ? { note } : {}) });
+  const move = (to, note, extra = {}) => call('POST', `/projets/${project.id}/cycle`, { to, ...(note ? { note } : {}), ...extra });
   const read = async () => (await call('GET', `/projets/${project.id}/cycle`)).body.cycle;
   const dossier = () => call('PUT', `/projets/${project.id}/dossier`, { ...DOSSIER, mode });
   return { owner, call, project, move, read, dossier };
@@ -45,11 +45,11 @@ describe('the life cycle of a project (V2-B)', () => {
     const start = await read();
     assert.equal(start.phase, 'draft');
     assert.equal(start.jalon, 'J0');
-    assert.deepEqual(start.prochaine.manque, ['noModel']);
+    assert.deepEqual(start.prochaine.manque, ['noModel', 'noObjective']);
     const refused = await move('framed');
     assert.equal(refused.status, 422);
     assert.equal(refused.body.error.details.reason, 'gateRequirements');
-    assert.deepEqual(refused.body.error.details.missing, ['noModel']);
+    assert.deepEqual(refused.body.error.details.missing, ['noModel', 'noObjective']);
     assert.equal((await read()).phase, 'draft', 'nothing moved');
   });
 
@@ -79,9 +79,9 @@ describe('the life cycle of a project (V2-B)', () => {
     await call('POST', `/projets/${project.id}/jalons/${milestone.id}/declarer`, { proofRef: 'PV-1' });
     await call('POST', `/projets/${project.id}/jalons/${milestone.id}/accepter`, {});
     assert.equal((await move('acceptance')).status, 200);
-    // J6 asks the closing balance.
-    assert.deepEqual((await move('closed')).body.error.details.missing, ['noClosingNote']);
-    const closed = await move('closed', 'Bilan : livré dans le budget');
+    // J6 asks the closing balance and the lessons.
+    assert.deepEqual((await move('closed')).body.error.details.missing, ['noClosingNote', 'noLessons']);
+    const closed = await move('closed', 'Bilan : livré dans le budget', { lessons: 'Commander les fournitures plus tôt' });
     assert.equal(closed.status, 200);
     assert.equal(closed.body.cycle.terminal, true);
     assert.equal((await move('running')).body.error.details.reason, 'projectOver');
@@ -113,8 +113,14 @@ describe('the life cycle of a project (V2-B)', () => {
     await dossier();
     await move('framed');
     assert.equal((await move('suspended')).body.error.details.reason, 'reasonRequired');
-    assert.equal((await move('suspended', 'Attente du terrain')).status, 200);
-    assert.equal((await read()).avantPause, 'framed');
+    // LAT1: the action and the next review, never in the past.
+    assert.equal((await move('suspended', 'Attente du terrain')).body.error.details.reason, 'actionRequired');
+    assert.equal((await move('suspended', 'Attente du terrain', { action: 'Relancer la mairie' })).body.error.details.reason, 'nextReviewRequired');
+    assert.equal((await move('suspended', 'Attente du terrain', { action: 'Relancer la mairie', nextReviewAt: '2020-01-01' })).body.error.details.reason, 'nextReviewPast');
+    assert.equal((await move('suspended', 'Attente du terrain', { action: 'Relancer la mairie', nextReviewAt: '2099-01-15' })).status, 200);
+    const paused = await read();
+    assert.equal(paused.avantPause, 'framed');
+    assert.deepEqual(paused.pause, { action: 'Relancer la mairie', prochaineRevue: '2099-01-15' });
     assert.equal((await move('validating')).body.error.details.reason, 'resumeWhereItWas');
     assert.equal((await move('framed')).status, 200);
     assert.equal((await move('abandoned')).body.error.details.reason, 'reasonRequired');
@@ -134,5 +140,40 @@ describe('the life cycle of a project (V2-B)', () => {
     const stale = await t.request('POST', `/fin/entreprise/projets/${project.id}/cycle`, { user: stranger, json: { to: 'framed' } });
     assert.ok([403, 404].includes(stale.status));
     assert.equal((await move('framed')).status, 200);
+  });
+});
+
+// J0 to J6, LAT2 (2026-12-23): what each gate asks beyond the first version — the provisional objective, the initial
+// diagnostic, the planning reference and the funds secured, the proof of the abandon of an approved project.
+describe('what each gate of the client table asks (J0 to J6, LAT2)', () => {
+  test('objective at J1, diagnostic at J2, planning and funds at J3; an approved project is abandoned with its proof', async () => {
+    const { call, project, move, read } = await setUp();
+    const bare = { ...DOSSIER, swot: [], smart: [], bmc: Object.fromEntries(Object.keys(DOSSIER.bmc).map((b) => [b, ''])), chrono: { startAt: null, unit: 'semaine', items: [] } };
+    assert.equal((await call('PUT', `/projets/${project.id}/dossier`, bare)).status, 200);
+    assert.deepEqual((await move('framed')).body.error.details.missing, ['noObjective']);
+    await call('PUT', `/projets/${project.id}/fiche`, { objective: 'Ouvrir un atelier', deliverables: ['Atelier équipé'] });
+    assert.equal((await move('framed')).status, 200);
+    await call('PUT', `/projets/${project.id}`, { managerName: 'Karim' });
+    await call('PUT', `/projets/${project.id}/qualification`, { context: 'creation', objective: 'Ouvrir un atelier', activity: 'Menuiserie' });
+    assert.deepEqual((await move('validating')).body.error.details.missing, ['noDiagnostic']);
+    const current = (await call('GET', '/projets')).body.projets.find((p) => p.id === project.id);
+    assert.equal((await call('PUT', `/projets/${project.id}/dossier`, { ...bare, swot: DOSSIER.swot }, { 'If-Match': String(current.version) })).status, 200);
+    assert.equal((await move('validating')).status, 200);
+    await call('POST', `/projets/${project.id}/budget/approuver`, {});
+    await call('POST', `/projets/${project.id}/jalons`, { label: 'Gros œuvre', weight: 50 });
+    await call('POST', '/risques-projets', { scope: 'Atelier', projectId: project.id, title: 'Retard', category: 'delai', probability: 2, impact: 2, ownerName: 'Karim' });
+    const funding = (await call('POST', `/projets/${project.id}/financements`, { kind: 'apport_dinars', label: 'Apport', amount: C(2_000_000), currency: 'DZD', status: 'planned' })).body;
+    assert.deepEqual((await move('approved')).body.error.details.missing, ['noPlanning', 'fundsNotSecured'], 'no T0, no dated milestone; the funds only planned');
+    assert.equal((await call('POST', `/projets/${project.id}/jalons`, { label: 'Réception', weight: 50, dueAt: '2027-03-01' })).status, 201, 'a dated milestone is a planning reference');
+    const fundingId = funding.source.id;
+    assert.equal((await call('PUT', `/projets/${project.id}/financements/${fundingId}`, { status: 'confirmed' })).status, 200);
+    const approved = await move('approved');
+    assert.equal(approved.status, 200, JSON.stringify(approved.body));
+    // LAT2: once approved, the abandon carries its proof; the costs engaged and what stays open are recorded.
+    assert.equal((await move('abandoned', 'Terrain perdu')).body.error.details.reason, 'proofRequired');
+    const gone = await move('abandoned', 'Terrain perdu', { proofRef: 'PV du 15/03' });
+    assert.equal(gone.status, 200, JSON.stringify(gone.body));
+    const last = (await read()).historique[0];
+    assert.deepEqual([last.vers, last.preuve, last.obligationsOuvertes, typeof last.coutsEngages], ['abandoned', 'PV du 15/03', 0, 'object']);
   });
 });

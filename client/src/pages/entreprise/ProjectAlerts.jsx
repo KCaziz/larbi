@@ -6,12 +6,14 @@ import { useApi } from '../../lib/useApi.js';
 import { formatAmount } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { useKeptFilters } from '../../lib/useKeptFilters.js';
 
 // test.txt V2-O and V2-P (2026-12-23) — the centre of alerts of a project and its risk threshold. Every threshold is an
 // internal setting, never a legal notice; each alert shows its owner, its reason, an action and its status. The server
 // computes the alerts; this screen draws them and saves the thresholds and the state the team gives to each alert.
 
 const STATUSES = ['open', 'acknowledged', 'resolved'];
+const SEVERITIES = ['high', 'medium', 'low'];
 const toMinor = (v) => (v === '' || v === null || v === undefined ? null : Math.round(Number(String(v).replace(',', '.')) * 100));
 
 export default function ProjectAlerts({ project, base, run }) {
@@ -21,6 +23,7 @@ export default function ProjectAlerts({ project, base, run }) {
   const data = view.data;
   const [form, setForm] = useState({ budgetPct: 80, riskThreshold: 15, milestoneDays: '7, 1', cashMin: '' });
   const [states, setStates] = useState({});
+  const kept = useKeptFilters(`fincludia.projet.alertes.${project.id}`, { status: 'all', severity: 'all' });
   const canWrite = project.acces === 'manage' || project.acces === 'contribute';
   const canManage = project.acces === 'manage';
   useEffect(() => {
@@ -43,6 +46,7 @@ export default function ProjectAlerts({ project, base, run }) {
     run(() => api.put(`${base}/alertes`, body, { ifMatch: project.version }), 'business.projectAlerts.saved');
   };
   const r = data.risques;
+  const shown = data.alertes.filter((a) => (kept.filters.status === 'all' || (states[a.key]?.status ?? a.status) === kept.filters.status) && (kept.filters.severity === 'all' || a.severity === kept.filters.severity));
   return (
     <div className="dia-shares" id="project-alerts">
       <h3 className="pilot-subtitle">
@@ -54,8 +58,28 @@ export default function ProjectAlerts({ project, base, run }) {
       </p>
       <p className="inv-muted">{k('risks', { threshold: r.seuil, open: r.ouverts, high: r.eleves.length, blockers: r.bloquants.length, noResponse: r.sansReponse.length })}</p>
       {data.alertes.length === 0 && <p className="inv-muted">{k('none')}</p>}
+      {data.alertes.length > 0 && (
+        <div className="business-form-row" data-alert-filters={`${kept.filters.status}/${kept.filters.severity}`}>
+          <label>
+            {fieldLabel(k('filter.status'))}
+            <select value={kept.filters.status} onChange={(e) => kept.set('status', e.target.value)}>
+              <option value="all">{k('filter.all')}</option>
+              {STATUSES.map((s) => <option key={s} value={s}>{k(`statusName.${s}`)}</option>)}
+            </select>
+          </label>
+          <label>
+            {fieldLabel(k('filter.severity'))}
+            <select value={kept.filters.severity} onChange={(e) => kept.set('severity', e.target.value)}>
+              <option value="all">{k('filter.all')}</option>
+              {SEVERITIES.map((s) => <option key={s} value={s}>{k(`severity.${s}`)}</option>)}
+            </select>
+          </label>
+          {kept.changed && <Button type="button" variant="ghost" onClick={kept.reset}>{k('filter.reset')}</Button>}
+        </div>
+      )}
+      {data.alertes.length > 0 && shown.length === 0 && <p className="inv-muted">{k('filter.empty')}</p>}
       <form onSubmit={saveStates} className="business-form">
-        {data.alertes.map((a) => (
+        {shown.map((a) => (
           <fieldset key={a.key} data-alert={a.key} disabled={!canWrite}>
             <legend>
               {k(`code.${a.code}.title`, paramsOf(a))} <span className={a.severity === 'high' ? 'form-error' : 'inv-muted'}>({k(`severity.${a.severity}`)})</span>

@@ -286,3 +286,32 @@ describe('D8 — conventional credit against Murabaha and Ijara: the same asset,
   });
 });
 
+
+// MES-0593 (R60-59): the need routed by duration, guarantee and own funds — a family is never removed, it is ranked after.
+describe('MES-0593 — routage du besoin selon durée, garantie et apport', () => {
+  test('a long cash gap puts the short-term families after; no guarantee puts the investment loan after', async () => {
+    const { orientNeed } = await import('../../src/services/finFinancingGuide.service.js');
+    const gap = orientNeed({ need: 'cashGap', amount: 1_000_000_00, months: 24 });
+    assert.deepEqual(gap.familles.map((f) => f.cle), ['ownFundsOrPartner', 'treasuryCredit', 'receivableFinancing'], 'the two short-term families after');
+    assert.ok(gap.familles.find((f) => f.cle === 'treasuryCredit').avertissements.includes('durationBeyondShortTerm'));
+    assert.deepEqual(gap.routage.criteres, ['need', 'duration']);
+    const capex = orientNeed({ need: 'capex', amount: 5_000_000_00, months: 60, guaranteeAvailable: false, ownFunds: 1_000_000_00 });
+    assert.equal(capex.familles.at(-1).cle, 'investmentLoan');
+    assert.ok(capex.familles.at(-1).avertissements.includes('guaranteeUnavailable'));
+    assert.equal(capex.familles.length, 5, 'nothing removed');
+    assert.equal(capex.routage.resteAFinancer, 4_000_000_00);
+    assert.equal(capex.routage.couvertParApport, false);
+    const short = orientNeed({ need: 'capex', amount: 1_000_00, months: 6 });
+    assert.deepEqual(short.familles.slice(-2).map((f) => f.cle).sort(), ['investmentLoan', 'leasing']);
+  });
+
+  test('own funds covering the need come first; nothing said, nothing routed', async () => {
+    const { orientNeed } = await import('../../src/services/finFinancingGuide.service.js');
+    const covered = orientNeed({ need: 'stock', amount: 500_000_00, ownFunds: 600_000_00 });
+    assert.equal(covered.familles[0].cle, 'ownFundsOrPartner');
+    assert.deepEqual([covered.routage.couvertParApport, covered.routage.resteAFinancer], [true, 0]);
+    const plain = orientNeed({ need: 'stock', amount: 500_000_00 });
+    assert.deepEqual(plain.familles.map((f) => f.cle), ['stockFinancing', 'treasuryCredit', 'ownFundsOrPartner'], 'no criterion given: the order of the need');
+    assert.equal(plain.routage.resteAFinancer, null);
+  });
+});

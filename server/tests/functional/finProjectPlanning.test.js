@@ -62,7 +62,7 @@ describe('the dates of the planning', () => {
 
 describe('the planning of a project', () => {
   const dossier = (c) => ({
-    model: 'GP01', mode: 'structure', tools: ['chronogramme', 'checklist'], swot: [], strategies: [], smart: [],
+    model: 'GP01', mode: 'structure', tools: ['chronogramme', 'checklist'], swot: [{ id: 'S1', category: 'S', label: 'Savoir-faire du porteur', proof: null, impact: 3, urgency: 2, confirmed: false }], strategies: [], smart: [{ id: 'O1', label: 'Objectif validé', indicator: 'Mesure', base: 0, baseUnit: 'u', baseDate: '2027-01-04', target: 1, operator: '>=', unit: 'u', dueAt: '2027-06-30', owner: 'Porteur', status: 'valide', measure: null }],
     bmc: { segments: '', valeur: '', canaux: '', relations: '', revenus: '', ressources: '', activites: '', partenaires: '', couts: '' },
     chrono: c, checklist: [], indicators: [],
   });
@@ -94,7 +94,7 @@ describe('the planning of a project', () => {
     await call('PUT', `${base}/qualification`, { context: 'creation', objective: 'Ouvrir un atelier', activity: 'Menuiserie' });
     await call('PUT', `${base}/fiche`, { objective: 'Ouvrir un atelier', deliverables: ['Atelier équipé'] });
     await call('POST', `${base}/budget/approuver`, {});
-    await call('POST', `${base}/jalons`, { label: 'Gros œuvre', weight: 50 });
+    await call('POST', `${base}/jalons`, { label: 'Gros œuvre', weight: 50, dueAt: '2027-03-01' });
     await call('POST', '/risques-projets', { scope: 'Atelier', projectId: project.id, title: 'Retard', category: 'delai', probability: 2, impact: 2, ownerName: 'Karim' });
     for (const to of ['framed', 'validating', 'approved']) assert.equal((await call('POST', `${base}/cycle`, { to })).status, 200, to);
 

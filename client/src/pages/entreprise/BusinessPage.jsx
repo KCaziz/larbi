@@ -364,6 +364,12 @@ function BusinessSpace({ space }) {
                     taxHref={tabs.includes('accounting') && can('tax.read') ? `${spaceByKey(space).home}/${TAB_SLUGS.accounting}` : null}
                   />
                   {/* R30: the public's own dashboards (référentiel, 10_TABLEAUX), not a standard one. */}
+                  {/* GP-F01 (2026-12-23): « Nouveau projet » from the public's dashboard. */}
+                  {can('project.manage') && (
+                    <p className="business-dashboard-action">
+                      <Link to="/projets/nouveau" id="dashboard-new-project">{t('projectsSpace.nav.create')}</Link>
+                    </p>
+                  )}
                   {entreprise.publicKey ? <PublicDashboards canEnter={can('indicators.write')} /> : <SpecialisedHome publicKey={null} dashboard={dashboard.data} />}
                   {entreprise.publicKey && <ManagementIndicators />}
 

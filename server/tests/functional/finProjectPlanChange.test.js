@@ -50,7 +50,7 @@ describe('the rules of the Gantt', () => {
     assert.equal(criticalPath([{ id: 'A', from: 1, to: 2 }, { id: 'B', from: 3, to: 2, after: ['A'] }]).motif, 'noDuration');
   });
 
-  test('an overlap is allowed and shown; a late predecessor asks its successor to be revised; the reference stays intact', () => {
+  test('a late predecessor pushes its successor (R13) and asks its revision; the reference stays intact', () => {
     const chrono = { startAt: '2027-01-04', unit: 'semaine', items: [
       { id: 'A', label: 'Études', from: 1, to: 2, status: 'en_cours', revisedFrom: 1, revisedTo: 3 },
       { id: 'B', label: 'Gros œuvre', from: 3, to: 5, after: ['A'], status: 'a_faire' },
@@ -58,7 +58,9 @@ describe('the rules of the Gantt', () => {
     const frozen = { startAt: '2027-01-04', unit: 'semaine', items: [{ id: 'A', from: 1, to: 2 }, { id: 'B', from: 3, to: 5 }] };
     const g = ganttOf(chrono, frozen);
     const b = g.activites.find((a) => a.id === 'B');
-    assert.deepEqual(b.chevauchements, [{ avec: 'A', fenetres: 1 }], 'B starts in window 3 where A now ends');
+    // R13 (2026-12-23): A ends one week late, B is pushed one week: no overlap is created by the delay.
+    assert.deepEqual([b.fenetre, b.decaleeDe, b.decaleePar, b.chevauchements], [[4, 6], 1, ['A'], []]);
+    assert.equal(b.retardFenetres, 1, 'B now ends one window after its reference');
     assert.deepEqual(g.aReviser, ['B']);
     assert.equal(g.activites.find((a) => a.id === 'A').retardFenetres, 1);
     assert.equal(g.referenceIntacte, true);
@@ -144,7 +146,7 @@ describe('the Gantt, the changes and the allocations of a project through the AP
 
     assert.equal((await call('GET', `${base}/gantt`)).body.applicable, false, 'no chronogram yet');
     assert.equal((await call('POST', `${base}/changements`, { title: 'Hausse', reason: 'Prix', impacts: { cost: '+10 %' } }, { 'Idempotency-Key': 'c-0' })).body.error.details.reason, 'noBaseline', 'before the approval there is nothing to change');
-    assert.equal((await call('PUT', `${base}/dossier`, { model: 'GP01', mode: 'structure', tools: ['smart'], swot: [], strategies: [], smart: [], bmc: BMC, chrono, checklist: [], indicators: [] }, { 'If-Match': await version() })).status, 200);
+    assert.equal((await call('PUT', `${base}/dossier`, { model: 'GP01', mode: 'structure', tools: ['smart'], swot: [], strategies: [], smart: [{ id: 'O1', label: 'Objectif validé', indicator: 'Mesure', base: 0, baseUnit: 'u', baseDate: '2027-01-04', target: 1, operator: '>=', unit: 'u', dueAt: '2027-06-30', owner: 'Porteur', status: 'valide', measure: null }], bmc: BMC, chrono, checklist: [], indicators: [] }, { 'If-Match': await version() })).status, 200);
 
     let gantt = (await call('GET', `${base}/gantt`)).body;
     assert.equal(gantt.cheminCritique.suffisant, true);

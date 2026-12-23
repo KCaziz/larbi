@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { Prisma } from '../generated/prisma/index.js';
 import { HttpError } from '../utils/httpError.js';
 import { computed } from './finance/contract.js';
 import { checkVersion, journal } from './finOrganization.service.js';
@@ -103,6 +104,16 @@ export function slipSeal(run, slip) {
   return createHash('sha256').update(payload).digest('hex');
 }
 
+/**
+ * MES-0554: the totals frozen when the run was validated, checked again against its bulletins. A gap means a bulletin
+ * changed after the approval. A run validated before the freeze existed has no frozen totals: not checked, never « ok ».
+ */
+export function reconcileRun(frozen, totals) {
+  if (!frozen) return { etat: 'nonFige', ecarts: [] };
+  const ecarts = Object.keys(totals).filter((k) => (frozen[k] ?? 0) !== totals[k]).map((k) => ({ champ: k, fige: frozen[k] ?? 0, bulletins: totals[k], ecart: totals[k] - (frozen[k] ?? 0) }));
+  return { etat: ecarts.length ? 'ecart' : 'reconcilie', ecarts };
+}
+
 function runView(run, ctx, previous = null) {
   const totals = sumSlips(run.slips);
   const currency = ctx.business.currency;
@@ -113,6 +124,7 @@ function runView(run, ctx, previous = null) {
     ...run,
     slips: run.slips.map((s) => ({ ...s, nom: s.employee?.fullName, matricule: s.employee?.employeeNumber ?? null, poste: s.employee?.position, employee: undefined, sceau: slipSeal(run, s) })),
     totaux: totals,
+    reconciliation: SEALED.includes(run.status) ? reconcileRun(run.frozenTotals, totals) : null,
     masse: computed('E043', run.slips.length ? totals.employerCost : null, { inputs, currency, warnings }),
     declarations: declarations(run.period, run.slips, headcount, run.rules),
     // complement 3: the control by another person than the preparer, then the approval (never by the preparer).
@@ -231,8 +243,8 @@ export async function moveRun(prisma, ctx, id, step, ifMatch, body = {}) {
       }
       data = { rules: rulesSnapshot(rules), provisional: rules.paieProvisoire };
     } else if (step === 'controler') data = { status: 'controlled', controlledById: ctx.member.userId, controlledAt: now, controlNote: body.note?.trim() || null };
-    else if (step === 'valider') data = { status: 'validated', validatedById: ctx.member.userId, validatedAt: now };
-    else if (step === 'rouvrir') data = { status: 'draft', validatedById: null, validatedAt: null, controlledById: null, controlledAt: null, controlNote: null };
+    else if (step === 'valider') data = { status: 'validated', validatedById: ctx.member.userId, validatedAt: now, frozenTotals: sumSlips(run.slips) };
+    else if (step === 'rouvrir') data = { status: 'draft', validatedById: null, validatedAt: null, controlledById: null, controlledAt: null, controlNote: null, frozenTotals: Prisma.DbNull };
     else data = { status: 'closed', closedAt: now };
     const { count } = await tx.finPayrollRun.updateMany({ where: { id, status: run.status, version: run.version }, data: { ...data, version: { increment: 1 } } });
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'stateChanged' });

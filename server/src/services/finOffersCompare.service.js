@@ -34,6 +34,24 @@ const CHECKS = {
   logistics: ['transitTime', 'insurance', 'customs'],
 };
 
+/**
+ * MES-0605 (R60-59): the constraints the person sets for herself — the most she can pay a month, at set-up, and the longest
+ * commitment she accepts. Each offer is checked against each one: met, not met, or « not checkable » when the offer does not
+ * say the value (never assumed to fit). Compatible = every constraint set is met; no constraint set: nothing is said.
+ */
+export const CONSTRAINT_KEYS = ['maxPerMonth', 'maxSetup', 'maxCommitmentMonths'];
+export function offerCompatibility(offer, constraints = {}) {
+  const set = CONSTRAINT_KEYS.filter((key) => num(constraints[key]) !== null);
+  if (set.length === 0) return null;
+  const value = { maxPerMonth: offer.cout.parMois, maxSetup: offer.cout.setup, maxCommitmentMonths: offer.engagementMois };
+  const checks = set.map((key) => {
+    const v = value[key];
+    return { cle: key, limite: constraints[key], valeur: v, etat: v === null || v === undefined ? 'nonVerifiable' : v <= constraints[key] ? 'respectee' : 'depassee' };
+  });
+  const etat = checks.some((c) => c.etat === 'depassee') ? 'incompatible' : checks.some((c) => c.etat === 'nonVerifiable') ? 'nonVerifiable' : 'compatible';
+  return { etat, controles: checks };
+}
+
 export function compareOffers(input, now = new Date()) {
   const horizon = input.horizonMonths;
   const offers = input.offers.map((o, index) => {
@@ -74,6 +92,7 @@ export function compareOffers(input, now = new Date()) {
       avertissements: warnings,
     };
   });
+  for (const o of offers) o.compatibilite = offerCompatibility(o, input.constraints ?? {});
   const rankable = offers.filter((o) => o.classable);
   const lowest = (pick) => {
     const values = rankable.map(pick).filter((v) => v !== null);
@@ -93,6 +112,8 @@ export function compareOffers(input, now = new Date()) {
       engagement: lowest((o) => o.engagementMois),
     },
     aVerifier: CHECKS[input.kind],
+    // MES-0605: the offers that meet every constraint set (none set: null).
+    compatibles: offers.some((o) => o.compatibilite) ? offers.filter((o) => o.compatibilite?.etat === 'compatible').map((o) => o.index) : null,
     avertissement: 'notAnOffer',
   };
 }

@@ -1,6 +1,7 @@
 import { dashboardsOf } from '../constants/finDashboards.js';
 import { modulesOf } from '../constants/finPublicModules.js';
 import { computed } from './finance/contract.js';
+import { RISK_THRESHOLD_DEFAULT, riskScores } from '../utils/projectAlertRules.js';
 import { businessCashPlan, businessDashboard } from './finBusiness.service.js';
 import { listOperations } from './finTrade.service.js';
 import { listPatrimony, listProjects } from './finDiaspora.service.js';
@@ -14,7 +15,7 @@ import { recurringBoard } from './finRecurring.service.js';
 import { CASNOS, IFU_AE } from '../constants/finFiscalSocialRules.js';
 import { OPEN_WORK_ORDER } from '../constants/finProduction.js';
 import { moreIndicators } from './finMoreIndicators.service.js';
-import { enteredAnswer, latestEntries } from './finIndicatorEntries.service.js';
+import { enteredAnswer, latestEntries } from './finIndicatorEntries.service.js';
 import { registerFigures } from './finRegister.service.js';
 
 /**
@@ -131,7 +132,9 @@ async function moreFigures(prisma, ctx, needed, { modules, plan, now }) {
     const openActions = risks.reduce((sum, r) => sum + r.actions.filter((a) => !a.doneAt).length, 0);
     out.plansSuivis = computed('E091', risks.length ? openActions : null, { inputs: { risques_ouverts: risks.length }, currency, now });
     const registerKept = risks.length > 0 || (await prisma.finBusinessProjectRisk.count({ where: { businessId: business.id } })) > 0;
-    out.risquesEleves = computed('E092', registerKept ? risks.filter((r) => r.probability * r.impact >= 10).length : null, { inputs: { risques_ouverts: risks.length }, currency, now });
+    // SOC-F027 (2026-12-23): the same rule as the project — the effective score (the residual only with its evidence) at or
+    // above the internal threshold of 15/25, or a mandatory control whatever its score.
+    out.risquesEleves = computed('E092', registerKept ? risks.filter((r) => r.blocker === true || riskScores(r).effective >= RISK_THRESHOLD_DEFAULT).length : null, { inputs: { risques_ouverts: risks.length, seuil: RISK_THRESHOLD_DEFAULT }, currency, now });
   }
   if (want(...LEDGER_SOURCES) && modules.includes('ledger')) {
     const ledger = await ledgerOverview(prisma, ctx);

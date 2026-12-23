@@ -3,6 +3,7 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boot } from '../helpers/server.js';
 import { detectIntent } from '../../src/services/finBusinessTools.service.js';
+import { unitCostTrend } from '../../src/services/finCopilotMore.service.js';
 
 // test.txt E1 (2026-12-22) — the copilot of the professional spaces: the questions of the client's 17_COPILOTE that the
 // application can answer. Recognised by words (no generation), answered by the figures of the dashboards, an
@@ -46,6 +47,7 @@ const CLIENT_WORDING = [
   ['Clôturer le mois', 'goClosing'],
   ['Importer mon fichier', 'goImport'],
   ['Je suis perdu', 'lost'],
+  ['Quelle est ma prochaine action ?', 'nextAction'],
   ['Mon client export a-t-il payé ?', 'goTrade'],
   ['Combien dois-je provisionner ?', 'provision'],
   ['Quelle est ma marge ?', 'margin'],
@@ -76,6 +78,20 @@ describe('the questions are recognised by their words, in the client’s own wor
   });
 });
 
+// BOT-019, BOT-098 (R60-56): the unit cost of the last two finished orders of each product and its change.
+describe('the unit cost of a product', () => {
+  const order = (numero, productId, cost, closLe, statut = 'done') => ({ numero, productId, produit: `P-${productId}`, statut, coutMatiereUnitaire: cost, closLe, quantiteRebut: 0 });
+  test('the change between the last two finished orders, the largest rise first; an order without a valued cost is skipped', () => {
+    const rows = unitCostTrend({
+      ordres: [order('OF-1', 'a', 1000, '2026-11-01'), order('OF-3', 'a', 1300, '2026-12-01'), order('OF-2', 'a', null, '2026-11-15'), order('OF-4', 'b', 500, '2026-12-02'), order('OF-5', 'b', 900, null, 'in_progress')],
+      nomenclatures: [{ productId: 'a', coutStandard: { total: 1100 }, comparaison: { ecartCout: 150 } }],
+    });
+    assert.deepEqual(rows.map((r) => [r.order, r.unitCost, r.previousOrder, r.change]), [['OF-3', 1300, 'OF-1', 300], ['OF-4', 500, null, null]]);
+    assert.deepEqual([rows[0].standard, rows[0].bomChange, rows[1].standard], [1100, 150, null], 'no bill of materials: no standard cost, never 0');
+    assert.deepEqual(unitCostTrend({ ordres: [], nomenclatures: [] }), []);
+  });
+});
+
 describe('the answers', () => {
   let t;
   before(async () => {
@@ -90,7 +106,7 @@ describe('the answers', () => {
     let n = 0;
     const call = (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers: { 'X-Organisation': created.body.entreprise.id, 'Idempotency-Key': `cp-${n++}` }, json });
     const ask = async (question) => (await call('POST', '/copilote', { question })).body;
-    return { call, ask };
+    return { call, ask, owner, id: created.body.entreprise.id };
   }
   const DA = (n) => n * 100;
   const day = (offset) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
@@ -286,5 +302,133 @@ describe('the answers', () => {
     const a = await ask('Quelle est ma créance export ?');
     assert.equal(a.intent, 'goTrade');
     assert.deepEqual(a.trade.exportReceivables, []);
+  });
+
+  // BOT-103, 104, 105 (R60-56): the cash of a micro-import trip, the costs the Incoterm leaves to me, a 5 % change of the rates.
+  test('a trip, an Incoterm and a 5 % change of the rates: computed from what was entered, said missing otherwise', async () => {
+    const { call, ask } = await organisation('PUB-09');
+    const rated = { rate: 150, rateDate: day(-2), rateSource: 'Banque d’Algérie' };
+    assert.deepEqual((await ask('Quel impact si le change évolue de 5 % ?')).fx, [], 'no operation: no effect to show');
+    const trip = (await call('POST', '/operations', { kind: 'micro_import', label: 'Tissu Istanbul', country: 'TR', currency: 'EUR', quantityOrdered: 100 })).body.operation;
+    const fob = (await call('POST', '/operations', { kind: 'import', label: 'Pièces Valence', country: 'ES', currency: 'EUR', incoterm: 'FOB', namedPlace: 'Port de Valence', quantityOrdered: 400 })).body.operation;
+    let a = await ask('Quel besoin de trésorerie pour mon voyage ?');
+    let row = a.trade.operations.find((o) => o.id === trip.id);
+    assert.deepEqual([row.cashNeed.lines, row.cashNeed.total], [0, null], 'no cost entered: no need is made up');
+    assert.equal(row.incoterm, null, 'no Incoterm entered: none is assumed');
+    await call('POST', `/operations/${trip.id}/couts`, { kind: 'goods', amount: 100_000, currency: 'EUR', ...rated });
+    await call('POST', `/operations/${trip.id}/couts`, { kind: 'transport', amount: DA(30_000), currency: 'DZD' });
+    a = await ask('Quel besoin de trésorerie pour mon voyage ?');
+    row = a.trade.operations.find((o) => o.id === trip.id);
+    // 1 000 € × 150 = 150 000 DA of goods, plus 30 000 DA of transport.
+    assert.deepEqual([row.cashNeed.goods, row.cashNeed.others, row.cashNeed.total], [DA(150_000), DA(30_000), DA(180_000)]);
+    // BOT-087: no unit cost before the goods are received (the net units are not known), never the quantity ordered.
+    assert.equal(row.unitCost.resultat, null);
+    // FOB, bought: the main carriage, the insurance and the import clearance are mine; the export clearance is the seller's.
+    const share = a.trade.operations.find((o) => o.id === fob.id).incoterm;
+    assert.deepEqual([share.code, share.side, share.mine], ['FOB', 'buyer', ['mainCarriage', 'importClearance']]);
+    assert.equal(share.place, 'Port de Valence');
+    assert.equal('cashNeed' in a.trade.operations.find((o) => o.id === fob.id), false, 'a trip is a micro-import');
+    // +5 % on the euro: 150 000 → 157 500 DA of goods; the dinar transport does not move.
+    const fx = (await ask('Quel impact si le change évolue de 5 % ?')).fx;
+    const t1 = fx.find((r) => r.id === trip.id);
+    assert.deepEqual([t1.before, t1.after, t1.effect.resultat], [DA(180_000), DA(187_500), DA(7_500)]);
+    assert.equal(fx.find((r) => r.id === fob.id).effect.resultat, null, 'no cost: not computed, never 0');
+    // BOT-087: received, 98 good units out of 100 — the landed cost per net unit, the same figure as the operation's card.
+    const item = (await call('POST', '/stock/articles', { name: 'Tissu', unit: 'mètre' })).body.article;
+    const bought = (await call('POST', '/operations', { kind: 'import', label: 'Tissu Bursa', country: 'TR', currency: 'EUR', itemId: item.id, quantityOrdered: 100 })).body.operation;
+    await call('POST', `/operations/${bought.id}/couts`, { kind: 'goods', amount: 100_000, currency: 'EUR', ...rated });
+    await call('POST', `/operations/${bought.id}/couts`, { kind: 'transport', amount: DA(46_000), currency: 'DZD' });
+    const received = await call('POST', `/operations/${bought.id}/reception`, { receivedAt: day(-1), quantityReceived: 100, quantityDamaged: 2 });
+    assert.ok(received.status < 400, JSON.stringify(received.body).slice(0, 200));
+    const unit = (await ask('Quel est mon coût rendu par unité ?')).trade.operations.find((o) => o.id === bought.id);
+    // (150 000 + 46 000) DA ÷ 98 = 2 000 DA.
+    assert.deepEqual([unit.landed.resultat, unit.unitCost.resultat], [DA(196_000), DA(2_000)]);
+  });
+
+  // BOT-012 (R60-57): the creation path — done, left, the next step and the part of the space that does it.
+  test('« Comment créer mon entreprise ? »: the steps done and the next one, from the creation path', async () => {
+    const { call, ask } = await organisation('PUB-03');
+    let a = await ask('Comment créer mon entreprise ?');
+    assert.equal(a.intent, 'goCreate');
+    assert.equal(a.creation.done, 0);
+    assert.equal(a.creation.next.key, 'idee');
+    assert.deepEqual(a.go, { tab: 'company' });
+    assert.equal((await call('PUT', '/creation/etapes/idee', { done: true })).status, 200);
+    a = await ask('Comment créer mon entreprise ?');
+    assert.deepEqual([a.creation.done, a.creation.next.key, a.go.tab], [1, 'marche', 'validation'], 'the next step opens its own part');
+    assert.equal(a.creation.left.includes('idee'), false);
+    assert.equal(a.creation.left.includes('label'), false, 'an optional step is never required');
+  });
+
+  // BOT-023 (R60-57): the next action — the rules raised, then the open actions, the late ones first.
+  test('« Quelle est ma prochaine action ? »: the open actions of the plan, the late one first; nothing made up', async () => {
+    const { call, ask } = await organisation('PUB-06');
+    let a = await ask('Quelle est ma prochaine action ?');
+    assert.equal(a.intent, 'nextAction');
+    assert.deepEqual(a.next.actions, []);
+    assert.equal(a.next.none, a.next.raised.length === 0);
+    await call('POST', '/plan-actions', { title: 'Relancer la banque', dueAt: day(10), priority: 'normal' });
+    await call('POST', '/plan-actions', { title: 'Déposer la déclaration', dueAt: day(-3), priority: 'normal' });
+    a = await ask('Quelle est ma prochaine action ?');
+    assert.deepEqual(a.next.actions.map((x) => [x.title, x.late]), [['Déposer la déclaration', true], ['Relancer la banque', false]]);
+    assert.equal(a.next.none, false);
+    assert.deepEqual(a.go, { tab: 'steer' });
+  });
+
+  // BOT-022, BOT-099 (R60-56): the passport checks of the last twelve months, computed now and saved nowhere.
+  test('« Préparer mon passeport »: the checks still missing, nothing prepared on the way', async () => {
+    const { call, ask } = await organisation('PUB-06');
+    const a = await ask('Préparer mon passeport');
+    assert.equal(a.intent, 'goPassport');
+    assert.deepEqual(a.go, { tab: 'funding' });
+    assert.ok(a.passport.checks.length > 0);
+    assert.ok(a.passport.missing.includes('history') && a.passport.missing.includes('books'), 'an empty organisation meets neither');
+    assert.equal(a.passport.last, null);
+    assert.equal(a.passport.provisional, true);
+    assert.equal((await ask('Quels documents pour financer ?')).passport.missing.length, a.passport.missing.length);
+    assert.deepEqual((await call('GET', '/passeports')).body.passeports, [], 'asking prepares no passport');
+  });
+
+  // BOT-049 (R60-56): who is available today — an approved absence covering today takes the person away, a request does not.
+  test('« Qui est disponible ? »: the staff under contract, minus an approved absence of today', async () => {
+    const { call, ask, id } = await organisation('PUB-06');
+    const hr = await t.adult();
+    const invited = await call('POST', '/membres', { email: hr.email, role: 'hr_manager' });
+    await t.request('POST', `/fin/entreprise/invitations/${invited.body.membre.id}/accepter`, { user: hr });
+    const add = async (fullName, extra = {}) => (await call('POST', '/personnel', { fullName, position: 'Technicien', contract: 'cdi', startedAt: day(-400), leaveRightsPerYear: 30, ...extra })).body.salarie;
+    const nadia = await add('Nadia B.');
+    const karim = await add('Karim A.');
+    await add('Ancien salarié', { endedAt: day(-30) });
+    const away = (await call('POST', `/personnel/${nadia.id}/absences`, { kind: 'conge', startsAt: new Date(Date.now() - 86_400_000).toISOString(), endsAt: new Date(Date.now() + 2 * 86_400_000).toISOString(), days: 4 })).body.absence;
+    await call('POST', `/personnel/${karim.id}/absences`, { kind: 'conge', startsAt: new Date().toISOString(), endsAt: new Date().toISOString(), days: 1 });
+    let staff = (await ask('Qui est disponible ?')).staff;
+    assert.deepEqual(staff.available.map((e) => e.name), ['Karim A.', 'Nadia B.'], 'requests only: everybody is there; the one who left is not');
+    const approved = await t.request('POST', `/fin/entreprise/personnel/${nadia.id}/absences/${away.id}/approuver`, { user: hr, headers: { 'X-Organisation': id } });
+    assert.ok(approved.status < 400, JSON.stringify(approved.body).slice(0, 200));
+    staff = (await ask('Qui est disponible ?')).staff;
+    assert.deepEqual(staff.available.map((e) => e.name), ['Karim A.']);
+    assert.deepEqual(staff.away.map((e) => [e.name, e.kind]), [['Nadia B.', 'conge']]);
+  });
+
+  // BOT-088 and BOT-107 (R60-56): a real export invoice, partly paid — invoiced, paid, still open and age, the same figures as the invoice.
+  test('the export receivable: an export invoice partly paid gives what is still owed and its age', async () => {
+    const { call, ask } = await organisation('PUB-09');
+    const op = (await call('POST', '/operations', { kind: 'export', label: 'Dattes', country: 'FR', currency: 'EUR' })).body.operation;
+    const made = await call('POST', '/documents', { kind: 'sale', number: 'EXP-1', label: 'Dattes Deglet Nour', issuedAt: day(-40), dueAt: day(-10), amountExcl: DA(200_000), taxAmount: 0, currency: 'DZD', operationId: op.id });
+    assert.ok(made.status < 400, JSON.stringify(made.body).slice(0, 200));
+    const invoice = made.body.document;
+    const paid = await call('POST', `/documents/${invoice.id}/reglements`, { value: DA(50_000), currency: 'DZD', receivedAt: day(-5) });
+    assert.ok(paid.status < 400, JSON.stringify(paid.body).slice(0, 200));
+    // A sale outside any export operation is not an export receivable.
+    await call('POST', '/documents', { kind: 'sale', number: 'LOC-1', label: 'Vente locale', issuedAt: day(-40), dueAt: day(-10), amountExcl: DA(90_000), taxAmount: 0, currency: 'DZD' });
+    const a = await ask('Mon client export a-t-il payé ?');
+    assert.equal(a.intent, 'goTrade');
+    assert.equal(a.trade.exportReceivables.length, 1, 'only the invoice of the export operation');
+    const row = a.trade.exportReceivables[0];
+    assert.deepEqual([row.number, row.invoiced, row.paid, row.open], ['EXP-1', DA(200_000), DA(50_000), DA(150_000)]);
+    assert.ok(row.ageDays >= 9 && row.ageDays <= 11, `overdue for about 10 days, got ${row.ageDays}`);
+    // Fully paid: nothing is owed any more.
+    await call('POST', `/documents/${invoice.id}/reglements`, { value: DA(150_000), currency: 'DZD', receivedAt: day(-1) });
+    assert.deepEqual((await ask('Quelle est ma créance export ?')).trade.exportReceivables, []);
   });
 });

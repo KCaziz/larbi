@@ -8,6 +8,9 @@ import { planningOf } from './planningRules.js';
  * shown, never hidden. The critical path is computed only when the data allow it (every activity has its window and at
  * least one link exists), in window units; otherwise it says why it is not computed. The delay is the revised or actual
  * end against the reference; nothing here writes: the reference stays intact, and a later end only suggests a revision.
+ *
+ * GP-F15 (2026-12-23): each activity shows its duration in windows and in working days; the milestones of the project are
+ * placed on the same windows from T0 (the window that holds their due date), with their weight, status and lateness.
  */
 
 const length = (item) => (item.revisedFrom && item.revisedTo ? item.revisedTo - item.revisedFrom + 1 : item.to - item.from + 1);
@@ -55,22 +58,58 @@ export function criticalPath(items) {
   return { suffisant: true, motif: null, duree: duration, ids: items.filter((i) => marge[i.id] === 0).map((i) => i.id), marge };
 }
 
-/** The Gantt: the planning dates, the links, the overlaps, the unlifted prerequisites and the critical path. */
-export function ganttOf(chrono, frozen = null) {
+const DAY = 86_400_000;
+const dayOf = (d) => (d ? new Date(`${String(d instanceof Date ? d.toISOString() : d).slice(0, 10)}T00:00:00Z`) : null);
+
+/** The window (1-based, from T0) that holds a date, in the unit of the chronogram; null before T0 or without dates. */
+export function windowOfDate(startAt, unit, date) {
+  const t0 = dayOf(startAt);
+  const d = dayOf(date);
+  if (!t0 || !d || d < t0) return null;
+  if (unit === 'jour') return Math.round((d - t0) / DAY) + 1;
+  if (unit === 'mois') {
+    let n = (d.getUTCFullYear() - t0.getUTCFullYear()) * 12 + d.getUTCMonth() - t0.getUTCMonth();
+    if (d.getUTCDate() < t0.getUTCDate()) n -= 1;
+    return n + 1;
+  }
+  return Math.floor((d - t0) / (7 * DAY)) + 1;
+}
+
+/** The milestones on the Gantt: their window from T0, and late when the due date is past and they are not accepted. */
+export function ganttMilestones(milestones, startAt, unit, now = new Date()) {
+  const today = dayOf(now);
+  return (milestones ?? []).map((m) => {
+    const due = m.dueAt ? dayOf(m.dueAt) : null;
+    return {
+      id: m.id,
+      libelle: m.label,
+      poids: m.weight,
+      echeance: due ? due.toISOString().slice(0, 10) : null,
+      statut: m.status,
+      fenetre: windowOfDate(startAt, unit, due),
+      avantT0: Boolean(due && dayOf(startAt) && due < dayOf(startAt)),
+      enRetard: Boolean(due && due < today && m.status !== 'accepted'),
+    };
+  }).sort((a, b) => (a.echeance ?? '9999').localeCompare(b.echeance ?? '9999'));
+}
+
+/** The Gantt: the planning dates, the links, the overlaps, the unlifted prerequisites, the critical path and the milestones. */
+export function ganttOf(chrono, frozen = null, milestones = [], now = new Date()) {
   const items = chrono?.items ?? [];
-  const plan = planningOf(chrono, frozen);
+  const plan = planningOf(chrono, frozen, now);
   const path = criticalPath(items);
   const byId = new Map(items.map((i) => [i.id, i]));
   const ref = new Map((frozen?.items ?? []).map((i) => [i.id, i]));
   const activities = plan.activites.map((a) => {
     const item = byId.get(a.id);
-    const [from, to] = windowOf(item);
+    // R13: the window after the links (a late predecessor pushes it).
+    const [from, to] = a.fenetreRevisee ?? windowOf(item);
     const after = item.after ?? [];
     // Overlap: this activity starts in or before the window where a predecessor ends. Allowed, but shown.
     const overlaps = after
       .filter((p) => kindOf(item, p) === 'fd')
       .map((p) => {
-        const pw = windowOf(byId.get(p));
+        const pw = plan.activites.find((x) => x.id === p)?.fenetreRevisee ?? windowOf(byId.get(p));
         return from <= pw[1] ? { avec: p, fenetres: Math.min(to, pw[1]) - from + 1 } : null;
       })
       .filter(Boolean);
@@ -83,6 +122,7 @@ export function ganttOf(chrono, frozen = null) {
       apres: after,
       typesLiens: Object.fromEntries(after.map((p) => [p, kindOf(item, p)])),
       fenetre: [from, to],
+      dureeFenetres: to - from + 1,
       retardFenetres: r ? to - r.to : null,
       chevauchements: overlaps,
       prerequisNonLeves: notLifted,
@@ -91,7 +131,8 @@ export function ganttOf(chrono, frozen = null) {
     };
   });
   // Successors worth revising: they overlap a predecessor that is itself late against its reference.
-  const aReviser = activities.filter((a) => a.chevauchements.some((o) => (activities.find((x) => x.id === o.avec)?.retardFenetres ?? 0) > 0)).map((a) => a.id);
+  // R13: or pushed by a late predecessor (its revised window was recalculated, the reference stays).
+  const aReviser = activities.filter((a) => (a.decaleeDe ?? 0) > 0 || a.chevauchements.some((o) => (activities.find((x) => x.id === o.avec)?.retardFenetres ?? 0) > 0)).map((a) => a.id);
   return {
     t0: plan.t0,
     unite: plan.unite,
@@ -102,5 +143,7 @@ export function ganttOf(chrono, frozen = null) {
     aReviser,
     retardMaxJours: plan.retardMaxJours,
     depassementsOfficiels: plan.depassementsOfficiels,
+    calendrier: plan.calendrier,
+    jalons: ganttMilestones(milestones, plan.t0, plan.unite, now),
   };
 }

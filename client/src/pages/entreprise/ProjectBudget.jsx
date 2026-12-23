@@ -6,6 +6,7 @@ import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { newIdempotencyKey } from '../../lib/organisation.js';
 
 // test.txt V2-M and V2-N (2026-12-23) — the budget plan of a project (lines by lot, period and nature, scenarios, the
 // owner's own flows) and its register of measures. The server computes every figure; this screen draws what it answers.
@@ -16,6 +17,9 @@ const FLOW_KINDS = ['contribution', 'withdrawal', 'transfer'];
 const toMinor = (v) => (v === '' || v === null || v === undefined ? 0 : Math.round(Number(String(v).replace(',', '.')) * 100) || 0);
 const toMajor = (v) => (v === null || v === undefined ? '' : v / 100);
 const nextId = (list, prefix) => `${prefix}${list.reduce((max, r) => Math.max(max, Number(String(r.id).replace(/\D/g, '')) || 0), 0) + 1}`;
+
+// SOC-F034 (2026-12-23): where the detail of a measure sits on the project page.
+const SECTION_ANCHOR = { depenses: (id) => `expense-label-${id}`, budget: () => 'project-budget', jalons: () => 'project-gantt', financement: (id) => `funding-plan-${id}` };
 
 export default function ProjectBudget({ project, base, run }) {
   const { t, i18n } = useTranslation();
@@ -86,6 +90,7 @@ export default function ProjectBudget({ project, base, run }) {
         ) : (
           <>
             <p className="inv-muted">{k('cashNote', { from: data.plan.tresorerie.debut, to: data.plan.tresorerie.fin })}</p>
+            {data.plan.tresorerie.horizon && <p className="inv-muted" data-cash-horizon={data.plan.tresorerie.horizon.mois}>{k(`cashHorizon.${data.plan.tresorerie.horizon.motif}`, { count: data.plan.tresorerie.horizon.mois })}</p>}
             <table className="business-table">
               <thead><tr><th>{k('cashCol.scenario')}</th><th>{k('cashCol.final')}</th><th>{k('cashCol.need')}</th><th>{k('cashCol.firstNegative')}</th></tr></thead>
               <tbody>
@@ -196,6 +201,7 @@ export default function ProjectBudget({ project, base, run }) {
                   {(data.paiements ?? []).filter((p) => p.devise === (f.currency ?? currency)).map((p) => <option key={p.id} value={p.id}>{k('paymentOption', { amount: formatAmount(i18n.language, p.montant, p.devise), date: formatDate(i18n.language, p.le), piece: p.piece ?? '—' })}</option>)}
                 </select>
               </label>
+              <label>{fieldLabel(`${k('field.sourceEvent')} (${k('optional')})`)}<input maxLength={80} value={f.sourceEventId ?? ''} onChange={(e) => patch('flows', f.id, { sourceEventId: e.target.value.trim() || null })} /></label>
               {f.kind === 'transfer' && (
                 <>
                   <label>{fieldLabel(k('field.from'))}<input required maxLength={80} value={f.from ?? ''} onChange={(e) => patch('flows', f.id, { from: e.target.value })} /></label>
@@ -220,16 +226,30 @@ export default function ProjectBudget({ project, base, run }) {
                 <th>{k('col.measure')}</th>
                 <th>{k('col.value')}</th>
                 <th>{k('col.formula')}</th>
+                <th>{k('col.version')}</th>
                 <th>{k('col.state')}</th>
               </tr>
             </thead>
             <tbody>
               {measures.data.mesures.map((m) => (
                 <tr key={m.code} data-measure={m.code}>
-                  <td>{m.label}</td>
+                  {/* SOC-F034: each measure opens the detail it comes from. */}
+                  <td><a href={`#${SECTION_ANCHOR[m.detail?.section]?.(project.id) ?? 'project-budget'}`} data-measure-link={m.detail?.section}>{m.label}</a></td>
                   <td>{show(m)}</td>
                   <td>{m.formula}</td>
-                  <td>{m.computable ? k('computable') : k('missing', { items: m.missing.join(', ') || '—' })}</td>
+                  <td data-version={m.version}>
+                    {k('versionSince', { version: m.version, date: m.versionDepuis ? formatDate(i18n.language, m.versionDepuis) : '—' })}
+                    {m.versions.length > 1 && (
+                      <details>
+                        <summary>{k('versionHistory', { count: m.versions.length })}</summary>
+                        <ul>{m.versions.map((v) => <li key={v.version}>{v.version} · {v.depuis} · {v.changement}</li>)}</ul>
+                      </details>
+                    )}
+                  </td>
+                  <td>
+                    {m.computable ? k('computable') : k('missing', { items: m.missing.join(', ') || '—' })}
+                    {m.freshness && <span className="inv-muted" data-freshness={m.freshness.etat}> · {k(`freshness.${m.freshness.etat}`, { date: m.freshness.dernierFait ? formatDate(i18n.language, m.freshness.dernierFait) : '—', days: m.freshness.ageJours })}</span>}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -237,6 +257,25 @@ export default function ProjectBudget({ project, base, run }) {
           <p className="inv-muted" data-reconciled={measures.data.rapprochement.reconcilie ? 'yes' : 'no'}>
             {measures.data.rapprochement.reconcilie ? k('reconciled', { count: measures.data.rapprochement.lignes.length, total: money(measures.data.rapprochement.totalDetail) }) : k('notReconciled')}
           </p>
+          <h4>{k('snapshotsTitle')}</h4>
+          <p className="inv-muted">{k('snapshotsIntro')}</p>
+          {canWrite && (
+            <Button type="button" variant="secondary" onClick={async () => { if (await run(() => api.post(`${base}/mesures/releve`, {}, { idempotencyKey: newIdempotencyKey() }), 'business.projectBudget.snapshotDone')) measures.reload(); }}>
+              {k('snapshot')}
+            </Button>
+          )}
+          {measures.data.releves.length === 0 ? (
+            <p className="inv-muted" data-snapshots="0">{k('noSnapshot')}</p>
+          ) : (
+            <ul data-snapshots={measures.data.releves.length}>
+              {measures.data.releves.slice(0, 10).map((r) => (
+                <li key={`${r.le}-${r.empreinte}`}>
+                  {k('snapshotLine', { date: formatDate(i18n.language, r.le), by: r.par ?? '—', origin: k(`snapshotOrigin.${r.origine}`), count: r.mesures.length, versions: [...new Set(r.mesures.map((m) => m.version))].join(', ') })}
+                  {r.mesures.some((m) => m.formuleChangee) && <strong> · {k('formulaChanged')}</strong>}
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </div>

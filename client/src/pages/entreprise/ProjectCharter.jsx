@@ -14,6 +14,9 @@ import { loadProjectModels } from '../projets/projectModels.js';
 
 const CONTEXTS = ['creation', 'exploitation', 'croissance', 'changement_statut', 'international', 'financement', 'difficulte', 'cessation'];
 const RESIDENCES = ['algerie', 'etranger', 'mixte'];
+// DATA-09, DATA-10 (2026-12-23): controlled lists.
+const LEGAL_FORMS = ['auto_entrepreneur', 'personne_physique_ifu', 'personne_physique_reel', 'eurl', 'sarl', 'snc', 'spas', 'spa', 'association', 'cooperative', 'autre'];
+const CHOICES = { legalForm: LEGAL_FORMS, fiscalResidence: ['algerie', 'etranger'], exchangeResidence: ['resident', 'non_resident'] };
 const TEXT = ['activity', 'status', 'objective', 'resources'];
 const NUMBERS = ['partners', 'employees'];
 
@@ -51,6 +54,8 @@ export default function ProjectCharter({ base }) {
 
   const set = (field) => (e) => setForm((p) => ({ ...p, [field]: e.target.value }));
   const frozen = Boolean(c?.figee);
+  // SOC-F040: a change of status of the organisation reopens the qualification, even of a frozen project.
+  const qualificationFrozen = frozen && !q?.requalification;
   const send = async (path, body, reload) => {
     setError(null);
     setSaved(null);
@@ -65,7 +70,7 @@ export default function ProjectCharter({ base }) {
   const saveQualification = (e) => {
     e.preventDefault();
     const body = {};
-    for (const field of [...TEXT, 'context', 'residence', 'statusKind', 'currency', 'deadline']) body[field] = form[field] ?? '';
+    for (const field of [...TEXT, 'context', 'residence', ...Object.keys(CHOICES), 'statusKind', 'currency', 'deadline']) body[field] = form[field] ?? '';
     for (const field of NUMBERS) body[field] = form[field] === '' || form[field] === undefined || form[field] === null ? '' : Math.round(Number(form[field]));
     if (form.newEffectiveAt) body.effectiveAt = form.newEffectiveAt;
     send('qualification', body, () => {
@@ -85,6 +90,12 @@ export default function ProjectCharter({ base }) {
         <ClipboardList size={16} aria-hidden="true" /> {k('title')}
       </h3>
       <p className="inv-muted">{k('intro')}</p>
+      {q.requalification && (
+        <p role="status" className="business-document-warning" data-requalify={q.requalification.changement.vers}>
+          {k('requalify', { from: q.requalification.changement.de ? t(`business.trn.statuses.${q.requalification.changement.de}`) : '—', to: t(`business.trn.statuses.${q.requalification.changement.vers}`), date: q.requalification.changement.effetLe })}
+          {' '}{k(`requalifyWay.${q.requalification.voie}`)}
+        </p>
+      )}
       {q.inconnus.length > 0 && <p className="inv-muted">{k('toCheck')} : {q.inconnus.map((f) => k(`field.${f}`)).join(', ')}</p>}
       {error && <p role="alert" className="business-error">{error}</p>}
       {saved && <p role="status" className="inv-muted">{k('saved')}</p>}
@@ -94,12 +105,12 @@ export default function ProjectCharter({ base }) {
         {TEXT.map((f) => (
           <label className="field" key={f}>
             {fieldLabel(k(`field.${f}`))}
-            <input className="input" value={form[f] ?? ''} onChange={set(f)} disabled={frozen} maxLength={300} />
+            <input className="input" value={form[f] ?? ''} onChange={set(f)} disabled={qualificationFrozen} maxLength={300} />
           </label>
         ))}
         <label className="field">
           {fieldLabel(k('field.statusKind'))}
-          <select className="input" value={form.statusKind ?? ''} onChange={set('statusKind')} disabled={frozen}>
+          <select className="input" value={form.statusKind ?? ''} onChange={set('statusKind')} disabled={qualificationFrozen}>
             <option value="">{k('unknown')}</option>
             <option value="acquis">{k('kind.acquis')}</option>
             <option value="vise">{k('kind.vise')}</option>
@@ -107,31 +118,40 @@ export default function ProjectCharter({ base }) {
         </label>
         <label className="field">
           {fieldLabel(k('field.context'))}
-          <select className="input" value={form.context ?? ''} onChange={set('context')} disabled={frozen}>
+          <select className="input" value={form.context ?? ''} onChange={set('context')} disabled={qualificationFrozen}>
             <option value="">{k('unknown')}</option>
             {CONTEXTS.map((x) => <option key={x} value={x}>{k(`context.${x}`)}</option>)}
           </select>
         </label>
         <label className="field">
           {fieldLabel(k('field.residence'))}
-          <select className="input" value={form.residence ?? ''} onChange={set('residence')} disabled={frozen}>
+          <select className="input" value={form.residence ?? ''} onChange={set('residence')} disabled={qualificationFrozen}>
             <option value="">{k('unknown')}</option>
             {RESIDENCES.map((x) => <option key={x} value={x}>{k(`residence.${x}`)}</option>)}
           </select>
         </label>
+        {Object.entries(CHOICES).map(([f, list]) => (
+          <label className="field" key={f}>
+            {fieldLabel(k(`field.${f}`))}
+            <select className="input" value={form[f] ?? ''} onChange={set(f)} disabled={qualificationFrozen}>
+              <option value="">{k('unknown')}</option>
+              {list.map((x) => <option key={x} value={x}>{k(`choice.${f}.${x}`)}</option>)}
+            </select>
+          </label>
+        ))}
         {NUMBERS.map((f) => (
           <label className="field" key={f}>
             {fieldLabel(k(`field.${f}`))}
-            <input className="input" type="number" min="0" value={form[f] ?? ''} onChange={set(f)} disabled={frozen} />
+            <input className="input" type="number" min="0" value={form[f] ?? ''} onChange={set(f)} disabled={qualificationFrozen} />
           </label>
         ))}
         <label className="field">
           {fieldLabel(k('field.deadline'))}
-          <input className="input" type="date" value={String(form.deadline ?? '').slice(0, 10)} onChange={set('deadline')} disabled={frozen} />
+          <input className="input" type="date" value={String(form.deadline ?? '').slice(0, 10)} onChange={set('deadline')} disabled={qualificationFrozen} />
         </label>
         <label className="field">
           {fieldLabel(`${k('field.effectiveAt')} (${k('optional')})`)}
-          <input className="input" type="date" value={form.newEffectiveAt ?? ''} min={q.effetLe ?? undefined} onChange={set('newEffectiveAt')} disabled={frozen} />
+          <input className="input" type="date" value={form.newEffectiveAt ?? ''} min={q.effetLe ?? undefined} onChange={set('newEffectiveAt')} disabled={qualificationFrozen} />
         </label>
         {q.revision && <p className="inv-muted" data-qualification-revision={q.revision}>{k('revision', { revision: q.revision, date: q.effetLe ?? '—' })}</p>}
         {q.revisions?.length > 0 && (
@@ -144,7 +164,7 @@ export default function ProjectCharter({ base }) {
             </ul>
           </details>
         )}
-        {!frozen && <Button type="submit">{k('saveQualification')}</Button>}
+        {!qualificationFrozen && <Button type="submit">{k('saveQualification')}</Button>}
       </form>
 
       <form onSubmit={saveFiche} className="business-form">

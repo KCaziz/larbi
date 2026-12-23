@@ -41,6 +41,8 @@ export default function LedgerChecks({ measures }) {
           </li>
         )}
         <Measure id="couverture" label={t('ledgerMeasures.labels.couverture')} answer={couverture} />
+        {/* MES-0473: anomalies closed ÷ anomalies found, from the organisation's own journal of anomalies. */}
+        {measures.tauxCorrection && <Measure id="tauxCorrection" label={t('ledgerMeasures.labels.tauxCorrection')} answer={measures.tauxCorrection} />}
         <li data-measure="rapprochement">
           <span>{t('ledgerMeasures.labels.rapprochement')}</span>
           <strong className={rapprochement.resultat === null ? 'fin-figure-unknown' : undefined}>
@@ -53,6 +55,22 @@ export default function LedgerChecks({ measures }) {
           </small>
         </li>
       </ul>
+      {/* MES-0465: the overall check of the balance — balance gap, balance-sheet gap, depreciation and provisions. */}
+      {measures.ensemble && (
+        <div id="ledger-overall-check" data-state={measures.ensemble.etat}>
+          <p>
+            <strong>{t(`ledgerMeasures.overall.states.${measures.ensemble.etat}`)}</strong>
+          </p>
+          <ul className="customers-figures">
+            {measures.ensemble.controles.map((c) => (
+              <li key={c.cle} data-check={c.cle} data-state={c.etat}>
+                <span>{t(`ledgerMeasures.overall.checks.${c.cle}`)}</span>
+                <strong>{c.etat === 'ecart' ? formatAmount(i18n.language, c.valeur, devise) : t(`ledgerMeasures.overall.results.${c.etat}`)}</strong>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

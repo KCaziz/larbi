@@ -342,6 +342,19 @@ function RunDetail({ id, business, manage, can, run, onGone }) {
         {t('business.pay.runTotals', { gross: money(lot.totaux.gross), net: money(lot.totaux.net), irg: money(lot.totaux.irg), social: money(lot.totaux.employeeContrib + lot.totaux.employerContrib + lot.totaux.socialWorks) })}
       </p>
       {lot.anomalies > 0 && <p className="business-document-warning">{t('business.pay.runAnomalies', { n: lot.anomalies })}</p>}
+      {/* MES-0554: the totals frozen at the approval, checked again against the bulletins. */}
+      {lot.reconciliation?.etat === 'reconcilie' && <p className="inv-muted inv-note">{t('business.pay.reconcile.ok')}</p>}
+      {lot.reconciliation?.etat === 'nonFige' && <p className="inv-muted inv-note">{t('business.pay.reconcile.notFrozen')}</p>}
+      {lot.reconciliation?.etat === 'ecart' && (
+        <div className="business-document-warning" role="alert">
+          <p>{t('business.pay.reconcile.gap')}</p>
+          <ul>
+            {lot.reconciliation.ecarts.map((e) => (
+              <li key={e.champ}>{t('business.pay.reconcile.line', { field: t(`business.pay.reconcile.fields.${e.champ}`), frozen: money(e.fige), now: money(e.bulletins) })}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {/* test.txt A5: the payroll entry (E089), proposed on the validated run. */}
       <PostEntryButton proposal={proposalOfPayrollRun(lot)} can={can} />
 

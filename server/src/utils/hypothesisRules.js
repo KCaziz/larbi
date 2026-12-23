@@ -66,3 +66,32 @@ export function hypothesisSummary({ bmc, hypotheses = [], mode = null, now = new
     coutsInconnus: hypotheses.filter((h) => !Number.isInteger(h.cost)).map((h) => h.id),
   };
 }
+
+/**
+ * GP-F14 (2026-12-23): the hypotheses of an approved Canvas, taken into another project. Each gets the next free id of the
+ * project and goes back to « à tester »: its owner, due date, cost, proof and result belong to the source's test and are
+ * not copied — only quoted (`origine`). One already in the project (same block, same text) is not taken twice.
+ */
+export function reusedHypotheses(own = [], source = [], sourceId) {
+  const key = (h) => `${h.block}|${String(h.text ?? '').trim().toLowerCase()}`;
+  const have = new Set(own.map(key));
+  let n = own.reduce((max, h) => Math.max(max, Number(String(h.id).replace(/\D/g, '')) || 0), 0);
+  const out = [];
+  for (const h of source) {
+    if (!known(h.text) || have.has(key(h))) continue;
+    have.add(key(h));
+    n += 1;
+    out.push({
+      id: `H${n}`,
+      block: h.block,
+      text: h.text,
+      ...(h.criticality ? { criticality: h.criticality } : {}),
+      ...(h.confidence ? { confidence: h.confidence } : {}),
+      ...(known(h.threshold) ? { threshold: h.threshold } : {}),
+      ...(known(h.method) ? { method: h.method } : {}),
+      decision: 'a_tester',
+      origine: { projectId: sourceId, id: h.id, decision: h.decision ?? 'a_tester', ...(known(h.result) ? { resultat: h.result } : {}) },
+    });
+  }
+  return out;
+}

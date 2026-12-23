@@ -38,3 +38,24 @@ describe('R61-2 — accounting measures on the accounting screen', () => {
     assert.equal(rows.find((row) => row.id === e.body.ecriture.id).ecart.resultat, 0);
   });
 });
+
+// MES-0473 (R60-59): the organisation's own journal of anomalies — found, closed when corrected, reopened if it comes back.
+describe('MES-0473 — taux de correction des anomalies de l’organisation', () => {
+  test('an unbalanced draft is an anomaly found; corrected, it is closed: 0 on 1, then 1 on 1', async () => {
+    const owner = await t.adult();
+    const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Atelier', currency: 'DZD', publicKey: 'PUB-06' } });
+    const headers = { 'X-Organisation': created.body.entreprise.id };
+    const call = (method, path, json, extra = {}) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers: { ...headers, ...extra }, json });
+    const none = (await call('GET', '/compta')).body.mesures.tauxCorrection;
+    assert.deepEqual([none.resultat, none.raison], [null, 'noAnomaly'], 'nothing found: not computed, never 0 %');
+    const draft = (await call('POST', '/compta/ecritures', { journal: 'OD', date: '2026-10-11', label: 'Achat', lines: [{ account: '606', debit: 10500 }, { account: '401', credit: 10000 }] })).body.ecriture;
+    let rate = (await call('GET', '/compta')).body.mesures.tauxCorrection;
+    assert.deepEqual([rate.resultat, rate.entrees.constatees, rate.entrees.corrigees], [0, 1, 0]);
+    const fixed = await call('PUT', `/compta/ecritures/${draft.id}`, { lines: [{ account: '606', debit: 10000 }, { account: '401', credit: 10000 }] }, { 'If-Match': String(draft.version) });
+    assert.ok(fixed.status < 400, JSON.stringify(fixed.body).slice(0, 200));
+    rate = (await call('GET', '/compta')).body.mesures.tauxCorrection;
+    assert.deepEqual([rate.resultat, rate.entrees.constatees, rate.entrees.corrigees], [1, 1, 1]);
+    // Read again: nothing is counted twice.
+    assert.equal((await call('GET', '/compta')).body.mesures.tauxCorrection.entrees.constatees, 1);
+  });
+});

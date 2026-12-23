@@ -6146,7 +6146,36 @@
         "paymentCurrency": "Le paiement n’est pas dans la devise du flux.",
         "effectiveBeforePrevious": "La date d’effet ne peut pas précéder celle de la version précédente.",
         "notAFirmMember": "Chaque collaborateur doit être membre du cabinet.",
-        "managerOnly": "Seul un responsable du cabinet peut faire cette affectation."
+        "managerOnly": "Seul un responsable du cabinet peut faire cette affectation.",
+        "outsideDelegation": "Cette décision dépasse votre délégation.",
+        "ownChangeRequest": "Vous ne pouvez pas approuver votre propre demande.",
+        "alreadyApprovedByYou": "Vous avez déjà approuvé cette demande.",
+        "delegateNotManager": "Un délégué doit être une personne qui gère le projet.",
+        "delegateTwice": "Chaque délégué une seule fois.",
+        "canvasNotApproved": "Seul un Canvas approuvé peut être repris.",
+        "canvasSameProject": "Un projet ne reprend pas son propre Canvas.",
+        "dossierRequired": "Enregistrez d'abord le dossier du projet.",
+        "bmcFrozen": "Le Canvas est figé depuis l'approbation.",
+        "holderOnly": "Seul le titulaire décide.",
+        "windowBeyondUnit": "Une fenêtre dépasse la dernière permise par l’unité du planning (730 jours, 104 semaines ou 104 mois).",
+        "memberUnknown": "Cette personne n’est pas un membre actif de l’organisation.",
+        "activityUnknown": "Cette activité n’existe pas dans le chronogramme du projet.",
+        "factorUnknown": "Ce facteur SWOT n’existe pas dans le dossier du projet.",
+        "ownerRequired": "Une tâche démarre avec son responsable.",
+        "notTheValidator": "Seul le valideur désigné accepte ou refuse cette tâche.",
+        "ownTaskAccept": "Le responsable d’une tâche ne l’accepte pas lui-même.",
+        "amountRangeInverted": "Le montant minimum dépasse le montant maximum.",
+        "effectiveBeforeStatusChange": "La requalification prend effet à partir de la date du changement de statut, jamais avant.",
+        "transitionPrerequisites": "Le passage de l’idée à la création demande un Canvas travaillé, une qualification datée et une décision écrite.",
+        "secondaryModelConfirm": "Un modèle secondaire s’ajoute au projet seulement après votre confirmation : utilisez le bouton « Combiner ».",
+        "flowKeyReused": "Cette clé d’import est déjà utilisée par un autre flux.",
+        "flowEventReused": "Cet événement source est déjà enregistré dans un autre flux : il n’entre qu’une fois.",
+        "officialStepNotAllowed": "Ce statut officiel ne suit pas le précédent (acceptée ou rejetée seulement après dépôt).",
+        "officialProofRequired": "Un statut officiel demande sa preuve (accusé, référence) dans le champ motif.",
+        "obligationNotApplicable": "Une obligation sans objet n’a pas de statut officiel.",
+        "imperativeObligation": "Une obligation impérative ne peut pas passer « sans objet » : suivez-la jusqu’à sa pièce.",
+        "extensionNotForProfile": "Cette extension n’est pas compatible avec le profil de l’organisation.",
+        "modelTwice": "Le modèle principal ne se combine pas avec lui-même."
       },
       "print": {
         "action": "Imprimer ou enregistrer en PDF",
@@ -6934,7 +6963,8 @@
           "factoringCheck": "Puis-je financer mes factures ?",
           "sharedFiles": "Quels dossiers financeurs ai-je partagés ?",
           "cacQuestion": "Quel est mon coût d’acquisition ?",
-          "roundEffect": "Quel effet aurait cette levée ?"
+          "roundEffect": "Quel effet aurait cette levée ?",
+          "nextAction": "Quelle est ma prochaine action ?"
         },
         "needs": {
           "client": "De quel client parlez-vous ?",
@@ -6996,7 +7026,8 @@
           "factoringCheck": "Les factures qui remplissent les critères préalables déclarés ; le partenaire décidera seul de leur recevabilité.",
           "sharedFiles": "Les dossiers partagés avec des financeurs, leur date et leur fin ; la révocation se fait dans la partie Financement.",
           "cacQuestion": "Le coût d’acquisition : dépenses marketing ÷ nouveaux clients payants, par période saisie.",
-          "roundEffect": "Les scénarios de levée saisis et la part que prendrait le capital nouveau, dans ce modèle simplifié."
+          "roundEffect": "Les scénarios de levée saisis et la part que prendrait le capital nouveau, dans ce modèle simplifié.",
+          "nextAction": "Votre prochaine action :"
         },
         "open": "Ouvrir « {{part}} »",
         "notFollowed": "Ce chiffre n'est pas suivi dans votre espace pour le moment.",
@@ -7061,7 +7092,32 @@
         "missionRevenue": "facturé {{amount}}",
         "missionNoCost": "coût direct non saisi",
         "missionMargin": "marge {{margin}} ({{rate}})",
-        "missionPerHour": "{{amount}} par heure"
+        "missionPerHour": "{{amount}} par heure",
+        "tradeIncoterm": "Incoterm {{code}} ({{place}}) : à votre charge :",
+        "tradeIncotermNone": "aucun des quatre postes.",
+        "tradeIncotermMissing": "Incoterm non renseigné : la part des frais ne peut pas être dite.",
+        "tripNone": "Aucun coût saisi pour ce voyage.",
+        "tripNoRate": "{{count}} coût(s) sans cours de change",
+        "tripNeed": "Besoin de trésorerie du voyage : {{total}} (marchandise {{goods}}, autres frais {{others}})",
+        "fxNone": "Aucune opération en cours : pas d’effet de change à montrer.",
+        "fxLine": "+5 % sur les cours : {{effect}} de plus, coût rendu {{after}}",
+        "passportReady": "Les contrôles du passeport sur les douze derniers mois sont tous remplis.",
+        "passportMissing": "{{count}} contrôle(s) sur {{total}} restent à remplir avant de préparer le passeport :",
+        "passportProvisional": "Il serait provisoire.",
+        "passportLast": "Dernier passeport : n° {{number}}.",
+        "unitCostNone": "Aucun ordre de fabrication terminé avec un coût matière valorisé : le coût unitaire n’est pas calculé.",
+        "unitCostStandard": "coût standard {{amount}}",
+        "unitCostChange": "{{change}} par rapport à {{order}}",
+        "staffToday": "Aujourd’hui : {{available}} personne(s) disponible(s), {{away}} absente(s).",
+        "staffUntil": "jusqu’au {{date}}",
+        "creationCreated": "Votre entreprise est déclarée créée depuis le {{date}}.",
+        "creationReady": "Les {{total}} étapes obligatoires de la création sont faites : vous pouvez déclarer l’entreprise créée.",
+        "creationNext": "{{done}} étape(s) sur {{total}} faites. Prochaine étape : {{step}}.",
+        "nextNone": "Rien n’est à faire selon les règles, et aucune action n’est ouverte dans votre plan.",
+        "nextRule": "signalé par les règles",
+        "nextLate": "en retard depuis le {{date}}",
+        "nextDue": "à faire pour le {{date}}",
+        "nextNoDate": "sans échéance"
       },
       "search": {
         "title": "Rechercher",
@@ -7105,7 +7161,13 @@
           "projectFunding": "Financement de projet",
           "position": "Poste",
           "training": "Formation du personnel",
-          "vacancy": "Poste à pourvoir"
+          "vacancy": "Poste à pourvoir",
+          "stockLot": "Lot en stock",
+          "reception": "Réception",
+          "delivery": "Livraison",
+          "productionSite": "Site, atelier ou ligne",
+          "qualityCheck": "Contrôle qualité",
+          "startupMilestone": "Jalon de la start-up"
         },
         "kind": "Type d’élément",
         "allKinds": "Tous les types",
@@ -7116,7 +7178,55 @@
         "statusPlaceholder": "Statut",
         "sourceAge": "source vérifiée il y a {{count}} jour(s)",
         "sourceNeverChecked": "source jamais vérifiée",
-        "sourceStale": "à revérifier"
+        "sourceStale": "à revérifier",
+        "module": "Module",
+        "allModules": "Tous les modules",
+        "amountMin": "Montant minimum ({{currency}})",
+        "amountMax": "Montant maximum ({{currency}})",
+        "amountNote": "Filtre par montant : seuls les éléments qui portent un montant en {{currency}} sont gardés ; un montant en autre devise n’est pas converti.",
+        "amountInverted": "Le minimum dépasse le maximum : le filtre par montant n’est pas appliqué.",
+        "amountInvalid": "Ce montant n’est pas lisible : il n’est pas appliqué.",
+        "sort": "Trier par",
+        "sorts": {
+          "pertinence": "Pertinence",
+          "recent": "Dernière mise à jour",
+          "montant": "Montant, le plus grand d’abord"
+        },
+        "count": "{{count}} résultat(s) · page {{page}} sur {{pages}}",
+        "previous": "Page précédente",
+        "next": "Page suivante",
+        "modules": {
+          "finance": "Ventes, achats et règlements",
+          "tiers": "Tiers",
+          "trade": "Commerce extérieur",
+          "stock": "Stock et commandes",
+          "production": "Production",
+          "projects": "Projets",
+          "actions": "Plan des actions",
+          "ledger": "Comptabilité",
+          "payroll": "Paie",
+          "hr": "Ressources humaines",
+          "reports": "Rapports",
+          "vault": "Coffre de documents",
+          "validation": "Atelier de validation",
+          "team": "Équipe",
+          "formulas": "Calculs",
+          "simulators": "Simulateurs",
+          "financing": "Financements",
+          "regulatory": "Réglementation",
+          "patrimony": "Patrimoine"
+        },
+        "statuses": {
+          "disponible": "disponible",
+          "rupture": "en rupture",
+          "epuise": "épuisé",
+          "atteint": "atteint",
+          "a_venir": "à venir",
+          "incident": "incident",
+          "conforme": "conforme",
+          "actif": "actif",
+          "archive": "archivé"
+        }
       },
       "sim": {
         "title": "Simulateurs et comparateurs",
@@ -7803,7 +7913,10 @@
           "amountMissing": "Indiquez le montant pour estimer un coût.",
           "durationMissing": "Indiquez la durée pour estimer un coût.",
           "rateNotGiven": "Pas de taux saisi : le coût n'est pas estimé.",
-          "noRateToApply": "Ce type de solution n'a pas de taux à appliquer ici : demandez une offre chiffrée."
+          "noRateToApply": "Ce type de solution n'a pas de taux à appliquer ici : demandez une offre chiffrée.",
+          "durationBeyondShortTerm": "Durée de plus de 12 mois : ce financement est fait pour le court terme, il passe après les autres.",
+          "durationShortForInvestment": "Durée de 12 mois ou moins : ce financement est fait pour l’investissement à moyen ou long terme, il passe après les autres.",
+          "guaranteeUnavailable": "Vous avez dit ne pas pouvoir donner de garantie : ce financement en demande une, il passe après les autres."
         },
         "note": "Cette orientation est un point de départ, pas une offre ni un conseil personnalisé. Les conditions réelles se vérifient auprès de chaque organisme ou établissement.",
         "export": "Exporter la liste des pièces (CSV)",
@@ -7877,6 +7990,22 @@
           "guaranteeDeeds": "Actes de garantie",
           "originOfFunds": "Origine des fonds",
           "eligibilityFile": "Dossier d'éligibilité"
+        },
+        "guarantee": "Pouvez-vous donner une garantie ?",
+        "guaranteeUnknown": "Je ne sais pas",
+        "guaranteeYes": "Oui",
+        "guaranteeNo": "Non",
+        "ownFunds": "Apport disponible",
+        "routing": {
+          "criteria": "Classement selon : {{list}}.",
+          "covered": "Votre apport couvre tout le besoin : les fonds propres passent en tête.",
+          "left": "Reste à financer après votre apport : {{amount}}.",
+          "keys": {
+            "need": "la nature du besoin",
+            "duration": "la durée",
+            "guarantee": "la garantie",
+            "amount": "le montant et l’apport"
+          }
         }
       },
       "schemes": {
@@ -8084,7 +8213,8 @@
           "perMonth": "Coût moyen par mois",
           "commitment": "Engagement",
           "source": "Source",
-          "warnings": "Points d'attention"
+          "warnings": "Points d'attention",
+          "compatibility": "Vos limites"
         },
         "months": "{{count}} mois",
         "noSource": "Aucune source datée",
@@ -8128,7 +8258,27 @@
           "insurance": "L'assurance des marchandises",
           "customs": "Qui s'occupe du dédouanement"
         },
-        "notAnOffer": "Ce comparateur ne constitue ni une offre ni un conseil. Les montants viennent de votre saisie ; rien n'est enregistré."
+        "notAnOffer": "Ce comparateur ne constitue ni une offre ni un conseil. Les montants viennent de votre saisie ; rien n'est enregistré.",
+        "constraints": {
+          "maxPerMonth": "Coût mensuel maximum ({{currency}})",
+          "maxSetup": "Mise en place maximum ({{currency}})",
+          "maxCommitmentMonths": "Engagement maximum (mois)",
+          "hint": "Vos propres limites, facultatives : chaque offre est contrôlée contre elles.",
+          "states": {
+            "compatible": "Compatible avec vos limites",
+            "incompatible": "Dépasse une de vos limites",
+            "nonVerifiable": "Non vérifiable : l’offre ne dit pas tout"
+          },
+          "check": {
+            "depassee": "{{item}} dépassé",
+            "nonVerifiable": "{{item}} non renseigné"
+          },
+          "short": {
+            "maxPerMonth": "coût mensuel",
+            "maxSetup": "mise en place",
+            "maxCommitmentMonths": "engagement"
+          }
+        }
       },
       "stockm": {
         "intro": "La même série de mouvements valorisée en FIFO (premier entré, premier sorti) et en coût moyen unitaire pondéré (CMUP). Rien n'est enregistré.",
@@ -8606,7 +8756,24 @@
       "verifyField": "Sceau du bulletin",
       "verify": "Vérifier",
       "sealOk": "Sceau valide : bulletin de {{name}}, période {{period}}, net {{net}}.",
-      "sealKo": "Ce sceau ne correspond à aucun bulletin validé de cette organisation : le document a pu être modifié."
+      "sealKo": "Ce sceau ne correspond à aucun bulletin validé de cette organisation : le document a pu être modifié.",
+      "reconcile": {
+        "ok": "Totaux vérifiés : les bulletins correspondent aux totaux figés à la validation.",
+        "notFrozen": "Lot validé avant le figement des totaux : la vérification n'est pas disponible pour ce lot.",
+        "gap": "Les bulletins ne correspondent plus aux totaux figés à la validation. Rouvrez le lot pour le contrôler à nouveau.",
+        "line": "{{field}} : {{frozen}} à la validation, {{now}} aujourd'hui",
+        "fields": {
+          "gross": "Brut",
+          "employeeContrib": "Cotisations salariales",
+          "irg": "IRG",
+          "irgIrregular": "IRG sur primes",
+          "net": "Net à payer",
+          "netDeductions": "Retenues sur net",
+          "employerContrib": "Cotisations patronales",
+          "socialWorks": "Œuvres sociales",
+          "employerCost": "Coût employeur"
+        }
+      }
     },
     "ledger": {
       "title": "Comptabilité",
@@ -10065,7 +10232,7 @@
       },
       "quality": {
         "title": "Qualité et rebuts",
-        "intro": "Taux de rebut = rebuts ÷ produits traités. Les retouches sont comptées à part.",
+        "intro": "Le taux de rebut rapporte les rebuts aux produits traités. Les retouches sont comptées à part.",
         "empty": "Aucun contrôle : enregistrez un contrôle qualité depuis un ordre lancé.",
         "formTitle": "Contrôle qualité de {{number}}",
         "processed": "Produits traités",
@@ -12539,7 +12706,13 @@
         "criticalHypothesisNoDecision": "une hypothèse critique est invalidée : enregistrer une décision motivée (revue du projet)",
         "exitDecisionMissing": "la décision de cession ou de transfert n’est pas prise (fiche du modèle, sortie)",
         "criticalReservesOpen": "des réserves critiques restent ouvertes : la production n’est pas transférée",
-        "hseMajorOpen": "une non-conformité majeure du registre HSE est encore ouverte"
+        "hseMajorOpen": "une non-conformité majeure du registre HSE est encore ouverte",
+        "noObjective": "un objectif, même provisoire (fiche, qualification ou objectif du dossier)",
+        "noDiagnostic": "un premier diagnostic (un facteur SWOT, un bloc du Canvas ou une hypothèse)",
+        "noPlanning": "un planning de référence (chronogramme avec T0 et activités, ou jalons datés)",
+        "fundsNotSecured": "des fonds reçus ou confirmés qui couvrent le besoin du plan de financement",
+        "noLessons": "les leçons tirées du projet",
+        "remainingNotAssigned": "la personne qui suit les obligations encore ouvertes"
       },
       "errors": {
         "reasonRequired": "Un motif est obligatoire.",
@@ -12548,11 +12721,27 @@
         "backOneGate": "Un refus revient à l'étape précédente seulement.",
         "resumeWhereItWas": "Un projet en pause reprend là où il était.",
         "notActive": "Seul un projet en cours d'étape peut être suspendu.",
-        "staleVersion": "Le projet a changé entre-temps, rechargez."
+        "staleVersion": "Le projet a changé entre-temps, rechargez.",
+        "actionRequired": "Une pause indique l’action décidée.",
+        "nextReviewRequired": "Une pause indique la date de la prochaine revue.",
+        "nextReviewPast": "La prochaine revue ne peut pas être dans le passé.",
+        "proofRequired": "Un projet approuvé s’abandonne avec sa preuve (décision, courrier, procès-verbal)."
       },
       "followTitle": "Reste à suivre après la fin du projet",
       "followLine": "{{label}} · {{state}}{{due}}",
-      "followDue": " · échéance {{date}}"
+      "followDue": " · échéance {{date}}",
+      "field": {
+        "action": "Action décidée (pause)",
+        "nextReviewAt": "Prochaine revue (pause)",
+        "proofRef": "Preuve (abandon d’un projet approuvé)",
+        "lessons": "Leçons tirées",
+        "remainingOwner": "Qui suit ce qui reste ouvert"
+      },
+      "pauseLine": "Action : {{action}} · prochaine revue le {{date}}",
+      "historyAction": "action : {{action}}, revue le {{date}}",
+      "historyProof": "preuve : {{proof}}",
+      "historyLessons": "leçons : {{lessons}}",
+      "historyOwner": "suivi par {{owner}}"
     },
     "charter": {
       "title": "Fiche du projet",
@@ -12575,7 +12764,10 @@
         "financingAsked": "Financement demandé",
         "financingConfirmed": "Financement confirmé",
         "deadline": "Échéance",
-        "effectiveAt": "Date d’effet de cette mise à jour"
+        "effectiveAt": "Date d’effet de cette mise à jour",
+        "legalForm": "Forme juridique",
+        "fiscalResidence": "Résidence fiscale",
+        "exchangeResidence": "Résidence au sens du change"
       },
       "kind": {
         "acquis": "Acquis",
@@ -12618,7 +12810,35 @@
       "optional": "facultatif",
       "revision": "Profil du projet, version {{revision}}, en vigueur depuis le {{date}}.",
       "revisions": "{{count}} version(s) précédente(s)",
-      "revisionLine": "Version {{revision}}, en vigueur le {{date}} : {{values}}"
+      "revisionLine": "Version {{revision}}, en vigueur le {{date}} : {{values}}",
+      "requalify": "Le statut de l’organisation est passé de « {{from}} » à « {{to}} » le {{date}} : ce projet est à requalifier (rien n’a été modifié tout seul).",
+      "requalifyWay": {
+        "dossier": "Mettez à jour la qualification, les objectifs et le planning du dossier.",
+        "demandeDeChangement": "La qualification est rouverte ; les objectifs et le planning figés se révisent par une demande de changement."
+      },
+      "choice": {
+        "legalForm": {
+          "auto_entrepreneur": "Auto-entrepreneur",
+          "personne_physique_ifu": "Personne physique à l’IFU",
+          "personne_physique_reel": "Personne physique au réel",
+          "eurl": "EURL",
+          "sarl": "SARL",
+          "snc": "SNC",
+          "spas": "SPAS",
+          "spa": "SPA",
+          "association": "Association",
+          "cooperative": "Coopérative",
+          "autre": "Autre forme"
+        },
+        "fiscalResidence": {
+          "algerie": "En Algérie",
+          "etranger": "À l’étranger"
+        },
+        "exchangeResidence": {
+          "resident": "Résident",
+          "non_resident": "Non-résident"
+        }
+      }
     },
     "work": {
       "title": "Travail du projet",
@@ -12716,7 +12936,30 @@
       "waitsFor": "attend : {{tasks}}",
       "moveUp": "Monter la tâche",
       "moveDown": "Descendre la tâche",
-      "dependsOn": "Attend les tâches"
+      "dependsOn": "Attend les tâches",
+      "ownerIs": "responsable : {{name}}",
+      "validatorIs": "valideur : {{name}}",
+      "activityIs": "activité {{id}}",
+      "taskOwner": "Responsable (membre)",
+      "taskValidator": "Valideur (membre)",
+      "taskActivity": "Activité du planning",
+      "lotOwner": "Responsable du lot (membre)",
+      "official": {
+        "inconnu": "statut officiel inconnu",
+        "non_filed": "non déposée",
+        "filed": "déposée",
+        "accepted": "acceptée par l’administration",
+        "rejected": "rejetée par l’administration"
+      },
+      "officialTo": {
+        "non_filed": "Pas encore déposée",
+        "filed": "Déposée (preuve dans le motif)",
+        "accepted": "Acceptée (preuve dans le motif)",
+        "rejected": "Rejetée (preuve dans le motif)"
+      },
+      "proposalsNoRegime": "Le régime fiscal de l’organisation n’est pas renseigné : aucune obligation fiscale n’est proposée.",
+      "imperative": "impérative",
+      "adopt": "Ajouter au projet"
     },
     "planning": {
       "title": "Planning du projet",
@@ -12734,7 +12977,24 @@
       "none": "—",
       "added": "ajoutée après la référence",
       "days": "{{count}} j",
-      "passed": "dépassée"
+      "passed": "dépassée",
+      "gap": "début {{start}} j, fin {{end}} j",
+      "horizon": "Horizon ferme : {{count}} {{unit}} à partir d'aujourd'hui, jusqu'au {{end}}. Au-delà, une fenêtre est indicative : elle n'engage pas et ne prouve rien.",
+      "horizonDefault": "(valeur par défaut, modifiable)",
+      "unit": {
+        "semaine": "semaine(s)",
+        "mois": "mois",
+        "jour": "jour(s)"
+      },
+      "gapsSummary": "Écarts contre la référence : {{late}} activité(s) révisée(s) en retard, {{early}} en avance ; {{proven}} date(s) réelle(s) prouvée(s), dont {{actualLate}} en retard.",
+      "actualNoProof": "Date réelle sans preuve, non comptée comme réelle : {{ids}}.",
+      "gapRevised": "Écart révisé",
+      "gapActual": "Écart réel",
+      "indicative": "indicative",
+      "proof": "preuve {{ref}}",
+      "noProof": "sans preuve",
+      "pushed": "décalée de {{count}} fenêtre(s) par {{by}}",
+      "t0Revised": "T0 révisé : {{date}} (la référence garde {{reference}})"
     },
     "gp01": {
       "title": "Projet d’auto-entrepreneur",
@@ -13109,6 +13369,18 @@
         "confirmee": "Confirmée",
         "invalidee": "Invalidée",
         "inconclusive": "Sans conclusion"
+      },
+      "reuse": {
+        "from": "Canvas repris du projet « {{name}} » (référence n° {{version}}) ; {{count}} hypothèse(s) reprise(s), à tester de nouveau ici.",
+        "origin": "Reprise de l'hypothèse {{id}} d'un autre projet (décision là-bas : {{decision}}) : à tester ici.",
+        "none": "Aucun Canvas approuvé d'un autre projet n'est disponible.",
+        "title": "Reprendre un Canvas approuvé",
+        "intro": "Les neuf blocs d'un Canvas figé par l'approbation d'un autre projet remplacent ceux de ce projet. Les hypothèses reprises repartent « à tester » : un test fait pour un autre projet ne prouve rien pour celui-ci.",
+        "source": "Projet d'origine",
+        "option": "{{name}} — référence n° {{version}}, {{blocks}} bloc(s) rempli(s), {{count}} hypothèse(s)",
+        "withHypotheses": "Reprendre aussi les hypothèses",
+        "take": "Reprendre ce Canvas",
+        "done": "Canvas repris."
       }
     },
     "projectBudget": {
@@ -13143,7 +13415,8 @@
         "payment": "Paiement réel correspondant",
         "costType": "Type de coût",
         "vat": "TVA de la ligne",
-        "vatRecoverable": "TVA récupérable selon le régime"
+        "vatRecoverable": "TVA récupérable selon le régime",
+        "sourceEvent": "Référence de l’événement source (ligne de banque, import)"
       },
       "nature": {
         "capex": "Investissement",
@@ -13170,7 +13443,8 @@
         "measure": "Mesure",
         "value": "Valeur",
         "formula": "Calcul",
-        "state": "État"
+        "state": "État",
+        "version": "Version du calcul"
       },
       "computable": "calculée",
       "missing": "non calculable — manque : {{items}}",
@@ -13211,7 +13485,30 @@
       "cashBase": "Base",
       "cashNever": "jamais",
       "cashMonths": "Détail mois par mois (base)",
-      "cashOutside": "{{amount}} de dépenses sans mois ou hors des 36 mois ne sont pas placées."
+      "cashOutside": "{{amount}} de dépenses sans mois ou hors des 36 mois ne sont pas placées.",
+      "versionSince": "{{version}} depuis le {{date}}",
+      "versionHistory": "{{count}} versions",
+      "snapshotsTitle": "Relevés des mesures",
+      "snapshotsIntro": "Un relevé garde chaque valeur avec la version du calcul qui l'a donnée : un changement de calcul ne réécrit jamais ce qui a été mesuré. Un relevé est fait à chaque revue du projet.",
+      "snapshot": "Enregistrer un relevé",
+      "snapshotDone": "Relevé enregistré.",
+      "noSnapshot": "Aucun relevé enregistré.",
+      "snapshotLine": "{{date}} — {{by}} ({{origin}}) : {{count}} mesure(s), version(s) {{versions}}",
+      "snapshotOrigin": {
+        "manuel": "à la demande",
+        "revue": "revue"
+      },
+      "formulaChanged": "le calcul a changé depuis",
+      "cashHorizon": {
+        "creation": "Création : trésorerie suivie sur {{count}} mois.",
+        "dureeReelle": "Trésorerie sur la durée réelle du projet : {{count}} mois.",
+        "defaut": "Durée du projet inconnue : {{count}} mois par défaut (date cible à saisir pour la durée réelle)."
+      },
+      "freshness": {
+        "frais": "dernier fait le {{date}}",
+        "ancien": "donnée ancienne : dernier fait le {{date}} ({{days}} jours)",
+        "sansDonnee": "aucune donnée saisie"
+      }
     },
     "projectAlerts": {
       "title": "Centre d’alertes du projet",
@@ -13289,6 +13586,11 @@
           "title": "Revue de risque en retard",
           "reason": "Revue du risque « {{title}} » attendue le {{date}}.",
           "action": "Revoir le risque : probabilité, impact et réponse."
+        },
+        "capacityOverload": {
+          "title": "Surcharge de {{name}}",
+          "reason": "{{name}} est chargé(e) de {{hours}} h au-delà de la capacité déclarée.",
+          "action": "Réaffecter une tâche, décaler une échéance ou revoir la capacité."
         }
       },
       "saveStates": "Enregistrer le suivi des alertes",
@@ -13301,7 +13603,14 @@
         "cashMin": "Minimum de trésorerie"
       },
       "saveThresholds": "Enregistrer les seuils",
-      "saved": "Alertes enregistrées."
+      "saved": "Alertes enregistrées.",
+      "filter": {
+        "status": "Filtrer par état",
+        "severity": "Filtrer par gravité",
+        "all": "Toutes",
+        "reset": "Effacer les filtres",
+        "empty": "Aucune alerte ne correspond à ces filtres."
+      }
     },
     "projectReviews": {
       "title": "Revues et décisions",
@@ -13372,7 +13681,8 @@
       "critical": "Chemin critique : {{ids}} — durée {{duration}} {{unit}}.",
       "unit": {
         "semaine": "semaine(s)",
-        "mois": "mois"
+        "mois": "mois",
+        "jour": "jour(s)"
       },
       "notComputed": {
         "noActivity": "Chemin critique non calculé : aucune activité.",
@@ -13387,13 +13697,25 @@
         "window": "Fenêtre",
         "dates": "Dates révisées",
         "delay": "Retard",
-        "notes": "Remarques"
+        "notes": "Remarques",
+        "duration": "Durée",
+        "milestone": "Jalon",
+        "due": "Échéance",
+        "weight": "Poids",
+        "status": "État"
       },
       "criticalMark": "critique",
       "days": "{{count}} jour(s)",
       "overlap": "Chevauche {{with}} sur {{count}} fenêtre(s).",
       "notLifted": "Prérequis non levé : {{ids}}.",
-      "slack": "Marge : {{count}} fenêtre(s)."
+      "slack": "Marge : {{count}} fenêtre(s).",
+      "duration": "{{count}} {{unit}}",
+      "workingDays": "{{count}} jour(s) ouvré(s)",
+      "milestonesTitle": "Jalons sur le calendrier",
+      "noMilestone": "Aucun jalon déclaré pour ce projet.",
+      "milestoneLate": "en retard",
+      "beforeT0": "avant T0",
+      "overloaded": "Surcharge (au-delà de la capacité déclarée) : {{names}}."
     },
     "projectChanges": {
       "title": "Demandes de changement",
@@ -13421,7 +13743,10 @@
         "budget": "Nouveau budget",
         "activity": "Activité à décaler",
         "endWindow": "Nouvelle fenêtre de fin",
-        "note": "Note de décision"
+        "note": "Note de décision",
+        "committeeSize": "Approbations nécessaires",
+        "maxAmount": "Hausse du budget au plus",
+        "maxDelayDays": "Décalage de la fin au plus (jours)"
       },
       "optional": "facultatif",
       "submit": "Soumettre la demande",
@@ -13429,7 +13754,32 @@
       "approve": "Approuver",
       "reject": "Refuser",
       "approved": "Demande approuvée : nouvelle référence enregistrée.",
-      "rejected": "Demande refusée."
+      "rejected": "Demande refusée.",
+      "rule": {
+        "porteur": "Approbation par le porteur : une personne qui gère le projet décide seule.",
+        "delegation": "Approbation selon la délégation : chaque délégué approuve jusqu'à son plafond ; au-delà, seul le propriétaire de l'organisation approuve.",
+        "comite": "Approbation en comité : la demande est approuvée après {{size}} approbations de personnes différentes qui gèrent le projet ; l'auteur de la demande ne compte pas.",
+        "titulaire": "Approbation par le titulaire seul.",
+        "undefined": "Aucune délégation n'est encore définie pour ce projet structuré."
+      },
+      "delegate": "{{name}} : jusqu'à {{amount}} de hausse du budget et {{days}} jour(s) de décalage de la fin.",
+      "noLimit": "sans plafond",
+      "impactMeasured": "Effet sur la référence : hausse du budget {{amount}}, fin décalée de {{days}} jour(s).",
+      "committeeProgress": "Comité : {{done}} approbation(s) sur {{size}}.",
+      "cannot": {
+        "outsideDelegation": "Cette demande dépasse votre délégation : elle revient à un autre délégué ou au propriétaire.",
+        "ownChangeRequest": "Vous avez fait cette demande : une autre personne l'approuve.",
+        "alreadyApprovedByYou": "Vous avez déjà approuvé cette demande ; le comité attend d'autres approbations.",
+        "holderOnly": "Seul le titulaire décide.",
+        "projectAccessForbidden": "Votre accès à ce projet ne permet pas de décider."
+      },
+      "approvePart": "Ajouter mon approbation",
+      "delegationTitle": "Délégation des approbations",
+      "delegationIntro": "Choisissez qui approuve les demandes et jusqu'où. Un plafond vide n'a pas de limite. Au-delà de toutes les délégations, seul le propriétaire de l'organisation approuve.",
+      "committeeTitle": "Comité d'approbation",
+      "committeeIntro": "Nombre d'approbations nécessaires (2 par défaut). {{count}} personne(s) gèrent ce projet.",
+      "saveDelegation": "Enregistrer la délégation",
+      "delegationSaved": "Délégation enregistrée."
     },
     "projectAnalytics": {
       "title": "Affectation analytique",
@@ -13455,7 +13805,14 @@
       "optional": "facultatif",
       "allocate": "Affecter",
       "saved": "Affectation enregistrée.",
-      "reversed": "Affectation corrigée : le montant est de nouveau libre."
+      "reversed": "Affectation corrigée : le montant est de nouveau libre.",
+      "filter": {
+        "status": "Filtrer par état",
+        "kind": "Filtrer par source",
+        "all": "Toutes",
+        "reset": "Effacer les filtres",
+        "empty": "Aucune affectation ne correspond à ces filtres."
+      }
     },
     "projectCapacity": {
       "title": "Charge et capacité",
@@ -13502,13 +13859,21 @@
         "noRate": "taux manquant",
         "suspended": "suspendu",
         "abandoned": "abandonné"
-      }
+      },
+      "risksTitle": "Risques consolidés",
+      "risksSummary": "{{open}} risque(s) ouvert(s), {{blockers}} contrôle(s) impératif(s), {{above}} au-dessus du seuil interne de {{threshold}}/25.",
+      "risksNone": "Aucun risque bloquant ni au-dessus du seuil.",
+      "riskBlocker": "contrôle impératif (prime sur le score)",
+      "riskScore": "{{score}}/25"
     },
     "projectMigration": {
       "title": "Changer de modèle",
       "intro": "Ce projet suit le modèle {{model}}. Un changement montre d’abord ce qui bouge ; rien de ce qui a été saisi n’est supprimé.",
       "field": {
-        "to": "Nouveau modèle"
+        "to": "Nouveau modèle",
+        "decision": "Décision de passage à la création (date, instance)",
+        "decisionOperation": "Décision de passage en exploitation (date, instance)",
+        "proofRef": "Preuve externe (actes, compte, autorisations, réception du MVP)"
       },
       "choose": "Choisir",
       "preview": "Voir les changements",
@@ -13518,7 +13883,15 @@
       "carryTo": "La reporter dans {{section}}",
       "nothingToChoose": "Aucune section saisie ne disparaît : aucun choix à faire.",
       "apply": "Changer de modèle",
-      "done": "Modèle changé, les données écartées sont archivées."
+      "done": "Modèle changé, les données écartées sont archivées.",
+      "prerequisite": {
+        "noTestedCanvas": "Le Canvas n’est pas travaillé : remplissez au moins un bloc ou tranchez une hypothèse.",
+        "qualificationNotDated": "La qualification du projet n’est pas datée : enregistrez-la avec sa date d’effet.",
+        "decisionRequired": "La décision de passer à la création est à écrire.",
+        "proofRequired": "La preuve externe du passage en exploitation est à indiquer."
+      },
+      "carry": "Reprise : {{pieces}} pièce(s) validée(s) et {{costs}} coût(s) validé(s) ; {{piecesWaiting}} pièce(s) et {{costsWaiting}} coût(s) attendent leur validation avant de compter.",
+      "labelApart": "Un label ou un avantage n’est jamais accordé par ce passage : il suit sa propre demande."
     },
     "employerExtension": {
       "title": "Extension employeur",
@@ -13535,7 +13908,12 @@
         "baseSalary": "salaire de base"
       },
       "confirmed": "confirmée",
-      "toConfirm": "à confirmer"
+      "toConfirm": "à confirmer",
+      "affiliation": {
+        "toDeclare": "{{name}} : affiliation à déclarer (date et preuve à porter au dossier individuel).",
+        "proofMissing": "{{name}} : affiliation datée, preuve à joindre.",
+        "done": "{{name}} : affiliation faite, preuve au dossier."
+      }
     },
     "projectReport": {
       "title": "Rapport du projet",
@@ -13763,6 +14141,56 @@
       "line": "Commandé {{ordered}} · reçu et accepté {{received}} · facturé {{invoiced}}",
       "receptionGap": "Quantité reçue différente de la commande",
       "invoiceGap": "Facture différente du reçu : {{gap}}"
+    },
+    "projectModules": {
+      "intro": "Mode {{mode}} : ces modules sont masqués, pas supprimés. Leurs données et leurs obligations restent ; ils reviennent avec le mode ou le dossier qui les demande.",
+      "kept": "données conservées",
+      "showAll": "Afficher aussi les modules masqués",
+      "hideAgain": "Masquer de nouveau les modules non utilisés",
+      "mode": {
+        "essentiel": "essentiel",
+        "structure": "structuré",
+        "avance": "avancé"
+      },
+      "name": {
+        "fiche": "Fiche et assistant",
+        "checklist": "Checklist et documents",
+        "smart": "Objectifs SMART",
+        "taches": "Tâches",
+        "capacite": "Capacité des ressources",
+        "risques": "Risques",
+        "budget": "Budget",
+        "analytique": "Coûts analytiques",
+        "alertes": "Indicateurs et alertes",
+        "portefeuille": "Portefeuille",
+        "employeur": "Employeur et RH",
+        "stock": "Stock et voyages",
+        "international": "International et change",
+        "rapport": "Rapport",
+        "mandats": "Cabinet et partenaire",
+        "tachesProjets": "Tâches de tous les projets"
+      },
+      "reason": {
+        "modeEssentiel": "non utilisé en mode essentiel",
+        "oneResource": "s’active avec une équipe (au moins deux personnes)",
+        "oneProject": "s’active quand l’organisation a plusieurs projets",
+        "noEmployee": "extension employeur choisie, mais aucun salarié déclaré dans la qualification",
+        "noEmployerExtension": "s’active avec l’extension employeur",
+        "noGoods": "s’active pour un projet qui achète ou transporte des biens (GP02, GP06, GP09, GP11)",
+        "noInternational": "s’active avec un modèle international ou l’extension international ou devises",
+        "autoEntrepreneur": "jamais pour un auto-entrepreneur",
+        "notAdvanced": "réservé au mode avancé"
+      }
+    },
+    "projectsTaskBoard": {
+      "title": "Tâches de tous les projets",
+      "intro": "Lecture seule : les tâches des projets que vous suivez, sur un seul tableau. Une tâche se déplace depuis son projet.",
+      "project": "Projet",
+      "allProjects": "Tous les projets",
+      "projectOption": "{{name}} ({{count}} tâche(s))",
+      "owner": "Responsable",
+      "allOwners": "Tous les responsables",
+      "none": "Aucune tâche dans ces projets."
     }
   },
   "creditSim": {
@@ -17892,7 +18320,18 @@
     "create": "Nouveau contrat récurrent",
     "needClient": "Ajoutez d’abord un client dans vos tiers.",
     "invalid": "Choisissez un client et indiquez un prix valide.",
-    "save": "Enregistrer le contrat"
+    "save": "Enregistrer le contrat",
+    "movements": {
+      "title": "Revenu récurrent mensuel : mouvements du mois",
+      "debut": "Début du mois",
+      "nouveau": "Nouveaux contrats",
+      "reactivation": "Reprises",
+      "expansion": "Hausses",
+      "contraction": "Baisses",
+      "perdu": "Perdus",
+      "fin": "Fin du mois",
+      "incomplete": "{{count}} contrat(s) en vigueur créé(s) avant le suivi des mouvements : ils ne sont pas comptés dans ce tableau."
+    }
   },
   "cash": {
     "title": "Caisse",
@@ -19687,7 +20126,8 @@
         "measureSource": "Source de la mesure",
         "proofRef": "Preuve de la mesure",
         "resources": "Ressources",
-        "relevance": "Pertinence"
+        "relevance": "Pertinence",
+        "ownerMember": "Responsable (membre)"
       },
       "smartStatuses": {
         "brouillon": "Brouillon",
@@ -19732,11 +20172,13 @@
       "unit": "Unité",
       "units": {
         "semaine": "Semaines",
-        "mois": "Mois"
+        "mois": "Mois",
+        "jour": "Jour"
       },
       "unitShort": {
         "semaine": "S",
-        "mois": "M"
+        "mois": "M",
+        "jour": "J"
       },
       "activity": "Activité",
       "window": "Fenêtre",
@@ -19935,7 +20377,8 @@
           "5": "Vendredi",
           "6": "Samedi"
         },
-        "expectedProof": "Preuve attendue : {{proof}}. L'activité n'est terminée qu'avec cette preuve, et après les activités qu'elle attend."
+        "expectedProof": "Preuve attendue : {{proof}}. L'activité n'est terminée qu'avec cette preuve, et après les activités qu'elle attend.",
+        "revisedStartAt": "T0 révisé (après l’approbation, ne change que les dates révisées)"
       },
       "smartRelative": "Échéance relative à T0 : {{due}}",
       "smartExpectedProof": "Preuve attendue : {{proof}}",
@@ -19949,7 +20392,32 @@
       },
       "towsReason": "Motif de la décision",
       "towsFactors": "Facteurs croisés",
-      "smartHistory": "Mesures précédentes, gardées par le serveur : {{list}}"
+      "smartHistory": "Mesures précédentes, gardées par le serveur : {{list}}",
+      "swotScope": {
+        "interne": "interne",
+        "externe": "externe"
+      },
+      "confidence": "Confiance",
+      "confidenceUnknown": "Non précisée",
+      "confidenceLevel": {
+        "low": "faible",
+        "medium": "moyenne",
+        "high": "élevée"
+      },
+      "factorProof": "Preuve (source, document)",
+      "startCompose": {
+        "noCombined": "Aucun modèle combiné",
+        "refused": {
+          "aloneByStatus": "non compatible : l’auto-entrepreneur exerce seul",
+          "noForeignCurrency": "non compatible : les projets de ce profil restent dans la monnaie de l’organisation"
+        },
+        "preview": "Aperçu avant création du dossier",
+        "models": "Modèles : {{models}}",
+        "twice": "Le modèle principal ne se combine pas avec lui-même.",
+        "obligations_one": "{{count}} obligation proposée par les règles, chacune une seule fois :",
+        "obligations_other": "{{count}} obligations proposées par les règles, chacune une seule fois :",
+        "confirm": "Je confirme cette composition (modèle combiné et extensions)."
+      }
     },
     "guide": {
       "intro": "Les douze modèles métiers de gestion de projet, avec leurs étapes, contrôles, indicateurs, risques, SWOT, objectifs SMART et chronogrammes, puis la méthode complète. Chaque dossier de projet part de l'un de ces modèles.",
@@ -19989,6 +20457,43 @@
       "products": "Produits (classe 7) : {{amount}}",
       "none": "Aucune commande ni écriture ne nomme ce projet.",
       "project": "Projet"
+    },
+    "steering": {
+      "notCalculated": "non calculé",
+      "search": "Rechercher",
+      "withAlerts": "Avec alertes",
+      "withLate": "Jalons en retard",
+      "sort": "Trier par",
+      "sorts": {
+        "echeance": "Échéance",
+        "nom": "Nom",
+        "avancement": "Avancement",
+        "alertes": "Alertes"
+      },
+      "view": "Affichage",
+      "cards": "Cartes",
+      "table": "Tableau",
+      "reset": "Effacer les filtres",
+      "alerts": "Alertes actives",
+      "due": "échéance {{date}}",
+      "milestones": "Jalons",
+      "milestonesCount": "{{done}} acceptés sur {{total}}",
+      "lateCount": "{{count}} en retard",
+      "next": "Prochain : {{label}}, {{date}}",
+      "highCount": "{{count}} haute(s)",
+      "indicators": "Indicateurs",
+      "cpiSpi": "Coût {{cpi}} · Délai {{spi}}"
+    },
+    "createPreview": {
+      "title": "Aperçu avant création",
+      "t0": "T0 (démarrage)",
+      "noT0": "non daté",
+      "milestones_one": "{{count}} jalon du modèle, daté entre le début et la fin",
+      "milestones_other": "{{count}} jalons du modèle, datés entre le début et la fin",
+      "model": "Modèle proposé pour le dossier : {{model}}",
+      "next": "Le dossier (modèle, mode, extensions) se compose juste après, avec son propre aperçu.",
+      "show": "Voir l’aperçu",
+      "edit": "Modifier"
     }
   },
   "aeFormalities": {
@@ -22040,7 +22545,28 @@
       "unbalanced": "Écritures non équilibrées",
       "automatiques": "Écritures automatiques (débits − crédits)",
       "couverture": "Comptes importés rattachés au plan",
-      "rapprochement": "Écart de rapprochement (banque − comptabilité)"
+      "rapprochement": "Écart de rapprochement (banque − comptabilité)",
+      "tauxCorrection": "Taux de correction des anomalies"
+    },
+    "overall": {
+      "states": {
+        "ok": "Contrôle d’ensemble : balance et bilan équilibrés.",
+        "ecart": "Contrôle d’ensemble : un écart est à corriger.",
+        "aVerifier": "Contrôle d’ensemble : équilibré, une écriture de fin de période est à vérifier.",
+        "sansObjet": "Contrôle d’ensemble : aucune écriture validée sur la période."
+      },
+      "checks": {
+        "balance": "Balance (débits − crédits)",
+        "bilan": "Bilan (actif − passif)",
+        "amortissements": "Dotations aux amortissements",
+        "provisions": "Provisions"
+      },
+      "results": {
+        "ok": "en ordre",
+        "aVerifier": "immobilisations sans dotation sur la période : à vérifier",
+        "sansObjet": "sans objet",
+        "sansMouvement": "aucun mouvement sur la période"
+      }
     }
   },
   "adminRegVersions": {
