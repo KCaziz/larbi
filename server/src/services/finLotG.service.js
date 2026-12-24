@@ -19,7 +19,31 @@ export const PARTNER_REQUEST_STATUSES = ['sent', 'received', 'in_review', 'answe
 // What a request may carry from the organisation: chosen one by one, with consent.
 export const SHAREABLE_ITEMS = ['profile', 'dashboard', 'receivables', 'cashPlan', 'documents', 'projects', 'loans'];
 
-const liveOffer = (now = new Date()) => ({ active: true, OR: [{ validUntil: null }, { validUntil: { gte: now } }] });
+// SRV-0161/SRV-0191 (24/12): a regulated partner (bank, leasing, insurance, microfinance, crowdfunding)
+// is reachable only with its agrément (licence) recorded AND checked by the administration within
+// AGREMENT_RECHECK_DAYS. Default 365 days — modifiable, the regulator does not fix it.
+export const REGULATED_PARTNER_TYPES = ['bank', 'leasing', 'insurance', 'microfinance', 'crowdfunding'];
+export const AGREMENT_RECHECK_DAYS = 365;
+const recheckLimit = (now) => new Date(now.getTime() - AGREMENT_RECHECK_DAYS * 86_400_000);
+/** The state of an offer's agrément: not_required, missing (no reference or never checked), expired (check too old), valid. */
+export function agrementState(offer, now = new Date()) {
+  if (!REGULATED_PARTNER_TYPES.includes(offer.partnerType)) return 'not_required';
+  if (!offer.authorization || !offer.verifiedAt) return 'missing';
+  return new Date(offer.verifiedAt) < recheckLimit(now) ? 'expired' : 'valid';
+}
+export const offerAuthorized = (offer, now = new Date()) => ['not_required', 'valid'].includes(agrementState(offer, now));
+/** Refuses an execution step (request, answer, reading of a file) on an offer whose agrément is missing or stale. */
+export function assertOfferAuthorized(offer, now = new Date()) {
+  const state = agrementState(offer, now);
+  if (state === 'missing' || state === 'expired') throw new HttpError(409, 'This partner has no checked agrément', { reason: 'partnerNotAuthorized', agrement: state });
+}
+const liveOffer = (now = new Date()) => ({
+  active: true,
+  AND: [
+    { OR: [{ validUntil: null }, { validUntil: { gte: now } }] },
+    { OR: [{ partnerType: { notIn: REGULATED_PARTNER_TYPES } }, { authorization: { not: null }, verifiedAt: { gte: recheckLimit(now) } }] },
+  ],
+});
 
 /** Offers compatible with a type, a wilaya, a public — indicative, never a recommendation. */
 export async function searchOffers(prisma, { type, wilaya, publicKey } = {}) {
@@ -35,8 +59,10 @@ export async function listRequests(prisma, ctx) {
 /** A request is sent only with the person's explicit consent to what it shares. */
 export async function createRequest(prisma, ctx, body) {
   if (body.consent !== true) throw new HttpError(422, 'A request is sent only with consent', { reason: 'consentRequired' });
-  const offer = await prisma.finPartnerOffer.findFirst({ where: { id: body.offerId, ...liveOffer() } });
+  const now0 = new Date();
+  const offer = await prisma.finPartnerOffer.findFirst({ where: { id: body.offerId, active: true, OR: [{ validUntil: null }, { validUntil: { gte: now0 } }] } });
   if (!offer) throw new HttpError(404, 'Offer not found', { reason: 'offerNotFound' });
+  assertOfferAuthorized(offer, now0);
   const now = new Date();
   return prisma.$transaction(async (tx) => {
     const request = await tx.finPartnerRequest.create({
@@ -72,7 +98,17 @@ export async function withdrawRequest(prisma, ctx, id) {
 }
 
 // Administration side: the offers, and the follow-up of requests.
-export const adminListOffers = (prisma) => prisma.finPartnerOffer.findMany({ orderBy: { createdAt: 'desc' }, include: { _count: { select: { requests: true } } } });
+export const adminListOffers = async (prisma) => {
+  const now = new Date();
+  const offers = await prisma.finPartnerOffer.findMany({ orderBy: { createdAt: 'desc' }, include: { _count: { select: { requests: true } } } });
+  return offers.map((o) => ({ ...o, agrement: agrementState(o, now) }));
+};
+// An active regulated offer carries its agrément: the administration records the reference and the date of its check.
+function checkAgrement(offer) {
+  if (offer.active === false) return;
+  const state = agrementState(offer);
+  if (state === 'missing' || state === 'expired') throw new HttpError(422, 'A regulated partner needs a checked agrément to be published', { reason: 'partnerNotAuthorized', agrement: state });
+}
 // REC-007 (24/12): a declared range must be ordered and carry its currency.
 function checkRange(offer) {
   if (offer.amountMin != null && offer.amountMax != null && offer.amountMin > offer.amountMax) throw new HttpError(422, 'The minimum exceeds the maximum', { reason: 'amountRange' });
@@ -80,12 +116,14 @@ function checkRange(offer) {
 }
 export const adminCreateOffer = (prisma, body) => {
   checkRange(body);
+  checkAgrement(body);
   return prisma.finPartnerOffer.create({ data: { ...body, wilayas: body.wilayas ?? [], publics: body.publics ?? [] } });
 };
 export async function adminUpdateOffer(prisma, id, body) {
   const offer = await prisma.finPartnerOffer.findUnique({ where: { id } });
   if (!offer) throw new HttpError(404, 'Offer not found', { reason: 'offerNotFound' });
   checkRange({ ...offer, ...body });
+  checkAgrement({ ...offer, ...body });
   return prisma.finPartnerOffer.update({ where: { id }, data: body });
 }
 export const adminListRequests = (prisma) =>

@@ -874,7 +874,8 @@
         "import": "Micro-importing and customs",
         "payroll": "Payroll",
         "accounting": "Accounting",
-        "exchange": "Exchange regulation"
+        "exchange": "Exchange regulation",
+        "trade": "International trade: payments and guarantees"
       },
       "params": {
         "PARM-002": {
@@ -951,6 +952,87 @@
         },
         "RGL-0117": {
           "name": "Exchange regulation: operations and foreign-currency accounts"
+        },
+        "TRD-REG-01": {
+          "name": "Domiciliation before an import is shipped"
+        },
+        "TRD-REG-02": {
+          "name": "Financial standing for resale as is"
+        },
+        "TRD-REG-03": {
+          "name": "Credit and risk: the bank’s conditions"
+        },
+        "TRD-REG-04": {
+          "name": "Domiciliation tax: rate on imports for resale"
+        },
+        "TRD-REG-04M": {
+          "name": "Domiciliation tax: minimum on imports for resale"
+        },
+        "TRD-REG-05": {
+          "name": "Domiciliation tax: rate on CKD/SKD kits"
+        },
+        "TRD-REG-05M": {
+          "name": "Domiciliation tax: minimum on CKD/SKD kits"
+        },
+        "TRD-REG-06": {
+          "name": "Domiciliation tax: rate on services"
+        },
+        "TRD-REG-07": {
+          "name": "Domiciliation tax: rate on royalties"
+        },
+        "TRD-REG-08": {
+          "name": "Exemptions from the domiciliation tax"
+        },
+        "TRD-REG-09": {
+          "name": "Exports and the domiciliation tax"
+        },
+        "TRD-REG-10": {
+          "name": "Services of a non-resident: withholding, VAT, certificate"
+        },
+        "TRD-REG-11": {
+          "name": "Ceiling of an import down payment"
+        },
+        "TRD-REG-12": {
+          "name": "Repatriation period of an export"
+        },
+        "TRD-REG-13": {
+          "name": "Domiciliation waiver for digital services"
+        },
+        "TRD-REG-14": {
+          "name": "Documentary credit: examination and presentation"
+        },
+        "TRD-REG-15": {
+          "name": "Documentary collection: rules and modes"
+        },
+        "TRD-REG-16": {
+          "name": "International guarantees and counter-guarantees"
+        },
+        "TRD-REG-17": {
+          "name": "Calling a guarantee: time limits"
+        },
+        "TRD-REG-18": {
+          "name": "Guarantee and standby: incorporated rules"
+        },
+        "TRD-REG-19": {
+          "name": "Clearance of a cash import"
+        },
+        "TRD-REG-20": {
+          "name": "Clearance of a deferred-payment import"
+        },
+        "TRD-REG-21": {
+          "name": "Clearance of an export"
+        },
+        "TRD-REG-22": {
+          "name": "Bank messages received"
+        },
+        "TRD-REG-23": {
+          "name": "Lists of countries, products and licences"
+        },
+        "TRD-REG-24": {
+          "name": "Each bank’s fees and conditions"
+        },
+        "TRD-REG-25": {
+          "name": "Internal alert tiers"
         }
       },
       "proposedBelow": "Value proposed in your reference document: filled in below, to check."
@@ -5243,7 +5325,9 @@
       "project_alert": "Project alert",
       "project_review_late": "Project review overdue",
       "export_ready": "Export ready",
-      "runway_low": "Cash runway below target"
+      "runway_low": "Cash runway below target",
+      "reg_source_changed": "Official source changed: read it again",
+      "trade_clock": "Limit of an international-trade file"
     },
     "messages": {
       "budgetAlert": {
@@ -5333,7 +5417,9 @@
       "projectAlert": "{{organisation}}: the project “{{project}}” has an alert to handle.",
       "projectReviewLate": "{{organisation}}: the review of the project “{{project}}” is overdue (due on {{date}}).",
       "exportReady": "{{organisation}}: your export \"{{module}}\" ({{format}}) is ready.",
-      "runwayLow": "{{organisation}}: the cash runway is {{months}} months, below the target of {{target}} months."
+      "runwayLow": "{{organisation}}: the cash runway is {{months}} months, below the target of {{target}} months.",
+      "tradeClock": "{{organisation}}: file {{reference}}, « {{kind}} » on {{date}} ({{days}} day(s)).",
+      "tradeClockLate": "{{organisation}}: file {{reference}}, « {{kind}} » passed since {{date}}."
     },
     "families": {
       "budgets": "Budgets and accounts",
@@ -6236,7 +6322,15 @@
         "extensionNotForProfile": "This extension does not fit the organisation’s profile.",
         "modelTwice": "The main model is not combined with itself.",
         "runNotValidated": "A draft payslip is edited directly: a correction only applies to a validated run.",
-        "nothingCorrected": "The correction changes no amount."
+        "nothingCorrected": "The correction changes no amount.",
+        "projectCodeTaken": "This reference already names another project of the organisation.",
+        "employerNotFound": "No organisation is represented by this address (holder or HR manager).",
+        "employerAmbiguous": "This address represents several organisations: say which one.",
+        "partnerNotAuthorized": "This regulated partner has no checked licence: the request cannot be sent to it for now.",
+        "payslipNotFound": "This payslip does not exist in this payroll run.",
+        "rectifyOpen": "A request is already waiting for this payslip.",
+        "correctionMissing": "Issue the corrective payslip first, then treat the request.",
+        "refusalReasonRequired": "A refusal must say why: write the answer to the employee."
       },
       "print": {
         "action": "Print or save as PDF",
@@ -7366,7 +7460,8 @@
           "campaignPoint": "Due-diligence point",
           "campaignCommitment": "Campaign commitment",
           "indicator": "Indicator",
-          "financingRequest": "Request to a partner"
+          "financingRequest": "Request to a partner",
+          "instrument": "Instrument"
         },
         "kind": "Kind of item",
         "allKinds": "All kinds",
@@ -7413,7 +7508,8 @@
           "simulators": "Simulators",
           "financing": "Financing",
           "regulatory": "Regulation",
-          "patrimony": "Assets"
+          "patrimony": "Assets",
+          "instruments": "Investment instruments"
         },
         "statuses": {
           "disponible": "available",
@@ -7450,7 +7546,8 @@
         "share": "{{pct}} % of sales or purchases",
         "duration": "Duration (months)",
         "durationPlaceholder": "Duration in months",
-        "durationUpTo": "up to {{count}} months"
+        "durationUpTo": "up to {{count}} months",
+        "instrumentSource": "fictional example, hypotheses of {{date}} (version {{version}}), risk {{risk}} out of 7"
       },
       "sim": {
         "title": "Simulators and comparators",
@@ -9017,7 +9114,17 @@
       "regulTitle": "Adjustments",
       "regulLine": "{{name}} — version {{version}} of {{date}}: {{reason}}",
       "regulDelta": "Difference on net pay: {{net}}; on employer cost: {{cost}}",
-      "regulTotals": "After adjustments: net {{net}}, employer cost {{cost}}"
+      "regulTotals": "After adjustments: net {{net}}, employer cost {{cost}}",
+      "printWatermark": "CONFIDENTIAL PAYROLL · printed by {{by}} on {{date}} · trace {{trace}}",
+      "rectify": {
+        "title": "Employees' rectification requests ({{n}} waiting)",
+        "answerLabel": "Answer to the employee",
+        "treat": "Treat",
+        "refuse": "Refuse",
+        "traiterDone": "The request is treated.",
+        "refuserDone": "The request is refused.",
+        "help": "To treat a request, issue the corrective payslip first. A refusal must say why."
+      }
     },
     "ledger": {
       "title": "Accounting",
@@ -10350,9 +10457,9 @@
         "scrap": "Scrap rate"
       },
       "calendars": {
-        "1x8": "1 shift (1×8)",
-        "2x8": "2 shifts (2×8)",
-        "3x8": "3 shifts (3×8)",
+        "1x8": "1 shift of 8 hours",
+        "2x8": "2 shifts of 8 hours",
+        "3x8": "3 shifts of 8 hours",
         "continu": "Continuous"
       },
       "causes": {
@@ -14628,6 +14735,10 @@
         "tooManyWebhooks": "Five addresses at most: remove one before adding another.",
         "alreadyDelivered": "This delivery was already received."
       }
+    },
+    "employerCohorts": {
+      "title": "Training cohorts followed",
+      "hint": "Opened by the training institution: aggregated figures only, a small cohort stays masked."
     }
   },
   "creditSim": {
@@ -16366,7 +16477,8 @@
       "notInvoiced": "This invoice is already settled or cancelled.",
       "noteRequired": "Give the reason for cancelling.",
       "offerNotFound": "This offer cannot be found.",
-      "purchaseNotFound": "This invoice cannot be found."
+      "purchaseNotFound": "This invoice cannot be found.",
+      "partnerNotAuthorized": "A regulated partner (bank, leasing, insurance, microfinance, crowdfunding) can be published only with its licence reference and a check less than a year old. Save it inactive in the meantime."
     },
     "seats": {
       "offersTitle": "Institutional offers",
@@ -16407,7 +16519,12 @@
     },
     "amountMin": "Minimum amount (DA)",
     "amountMax": "Maximum amount (DA)",
-    "durationMax": "Longest duration (months)"
+    "durationMax": "Longest duration (months)",
+    "agrement": {
+      "missing": "Licence missing",
+      "expired": "Licence to check again",
+      "valid": "Licence checked"
+    }
   },
   "adminForum": {
     "title": "Forum moderation",
@@ -16438,7 +16555,27 @@
     "none": "No payslip yet. Your employer gives you access from their space.",
     "net": "Net: {{amount}}",
     "provisional": "Provisional scales",
-    "print": "Print"
+    "print": "Print",
+    "rectify": {
+      "ask": "Ask for a rectification",
+      "pending": "Rectification asked",
+      "motive": "What is wrong on this payslip",
+      "help": "Your request goes to the employer's payroll. They issue a corrective payslip or tell you why they refuse.",
+      "send": "Send the request",
+      "sent": "Your rectification request is sent.",
+      "title": "My rectification requests",
+      "answer": "Answer: {{text}}",
+      "version": "Corrective payslip no. {{n}}",
+      "statuses": {
+        "open": "Waiting",
+        "treated": "Treated",
+        "refused": "Refused"
+      },
+      "errors": {
+        "rectifyOpen": "A request is already waiting for this payslip.",
+        "payslipNotFound": "This payslip is not available."
+      }
+    }
   },
   "partnerPortal": {
     "title": "Partner space",
@@ -16586,7 +16723,10 @@
       "alreadyDelivered": "This delivery was already received.",
       "tokenNotFound": "Token not found.",
       "webhookNotFound": "Webhook not found.",
-      "deliveryNotFound": "Delivery not found."
+      "deliveryNotFound": "Delivery not found.",
+      "employerNotFound": "No organisation is represented by this address (holder or HR manager).",
+      "employerAmbiguous": "This address represents several organisations: say which one.",
+      "partnerNotAuthorized": "Your institution's licence is not checked or the check is over a year old: contact the platform administration to have it checked again."
     },
     "noneWhat": "The partner space is for the bodies working with FINCLUDIA:",
     "noneHow": "To access it, the FINCLUDIA administration creates your body’s space, then adds you with the e-mail address of your account. The space then appears here.",
@@ -16733,6 +16873,26 @@
         "beyondPlan": "not computable: beyond the plan",
         "noInstalment": "no instalment"
       }
+    },
+    "cohortsSynthesis": {
+      "title": "Cohorts at a glance",
+      "figures": "{{participants}} participants · {{sessions}} sessions · attendance {{presence}} · completion {{completion}} · score {{score}}",
+      "masked": "masked: fewer than {{n}} participants",
+      "all": "All cohorts shown",
+      "none": "no cohort above the threshold",
+      "leftOut_one": "{{count}} cohort below the threshold is left out of the total, so it cannot be found by subtraction.",
+      "leftOut_other": "{{count}} cohorts below the threshold are left out of the total, so they cannot be found by subtraction."
+    },
+    "cohortEmployers": {
+      "title": "Authorised employers",
+      "hint": "The employer only sees the cohort’s aggregated figures, never a person; a cohort below the threshold stays masked.",
+      "email": "Address of the employer’s representative (holder or HR manager)",
+      "open": "Open to this employer",
+      "revoke": "Remove the access of {{name}}"
+    },
+    "agrement": {
+      "missing": "Licence missing: file closed to reading",
+      "expired": "Licence to check again: file closed to reading"
     }
   },
   "myCohorts": {
@@ -18325,7 +18485,15 @@
     "search": "Search",
     "searchHint": "Title, reference, theme",
     "noMatch": "No rule matches the search.",
-    "pickedCount": "{{count}} rule(s) selected out of {{total}}"
+    "pickedCount": "{{count}} rule(s) selected out of {{total}}",
+    "collect": {
+      "changed": "Text changed on {{date}}: read it again",
+      "failed": "Automatic reading failed ({{error}})",
+      "read": "Read by the server on {{date}}, unchanged",
+      "never": "Not read by the server yet",
+      "now": "Read now",
+      "done": "Source read"
+    }
   },
   "dataRequest": {
     "title": "My personal data",
@@ -19391,7 +19559,14 @@
       "saved": "Period saved.",
       "purge": "Delete for good",
       "purgeConfirm": "Delete \"{{title}}\" for good? The file is erased; its fingerprint stays in the journal.",
-      "purged": "Document deleted."
+      "purged": "Document deleted.",
+      "legalIntro": "Retention required by law (Commercial Code, art. 12), whatever the durations above: these records are never erased before the end of their duration, even if the owner's account is deleted.",
+      "legal": {
+        "factures": "Issued invoices and credit notes",
+        "bulletins": "Validated payslips"
+      },
+      "legalNone": "No record concerned yet",
+      "legalKept": "{{n}} record(s) kept, at least until {{date}}"
     }
   },
   "imports": {
@@ -21149,7 +21324,8 @@
       "notComputed": "not computed",
       "beyond": "over 2 s",
       "under": "under {{value}} ms",
-      "thresholds": "An alert is recorded among the incidents when, over 15 minutes and at least {{min}} answers, {{errors}}% server errors or {{slow}}% slow answers are reached."
+      "thresholds": "An alert is recorded among the incidents when, over 15 minutes and at least {{min}} answers, {{errors}}% server errors or {{slow}}% slow answers are reached.",
+      "events": "Events of the period: {{made}} made, {{published}} published, {{waiting}} waiting; average publication delay {{delay}}; {{abandoned}} notification(s) given up."
     }
   },
   "fiscalSocial": {
@@ -23252,8 +23428,8 @@
     "collected": "Last saved:"
   },
   "prodMeasures": {
-    "materialYield": "Material yield (good quantity ÷ material consumed)",
-    "executionDelay": "Execution delay index (overdue unfinished orders ÷ orders due in the month)",
+    "materialYield": "Material yield: share of the material consumed that becomes good quantity",
+    "executionDelay": "Execution delay index: share of the month’s due orders that are not finished",
     "reasons": {
       "notDone": "No finished order in the period.",
       "noConsumption": "No material consumption recorded.",
@@ -23431,6 +23607,977 @@
     "stopped": {
       "stopped": "stopped",
       "rightLost": "stopped: module right removed"
+    }
+  },
+  "tradeFile": {
+    "title": "International trade file",
+    "notQualified": "The file is not qualified yet.",
+    "qualifyIntro": "Choose the nature of the operation and its payment circuit. Each circuit is explained; the choice belongs to the company and its bank.",
+    "nature": "Nature",
+    "circuit": "Payment circuit",
+    "bank": "Domiciliation bank",
+    "branch": "Branch",
+    "qualify": "Qualify the file",
+    "natures": {
+      "goods": "Goods",
+      "services": "Services"
+    },
+    "circuits": {
+      "TLI": {
+        "name": "Free transfer, import of goods",
+        "about": "Transfer to the supplier after domiciliation, on the invoice and the proofs of shipment or release for consumption."
+      },
+      "TLS": {
+        "name": "Free transfer, import of services",
+        "about": "Transfer to the provider once the service is done, with the tax of the transfer (withholding, VAT, certificate)."
+      },
+      "RBE": {
+        "name": "Repatriation, export of goods",
+        "about": "Collection in Algeria of the price of the goods exported, within the regulatory period counted from the shipment."
+      },
+      "RSE": {
+        "name": "Repatriation, export of services",
+        "about": "Collection in Algeria of the price of the service; a domiciliation waiver does not waive the repatriation."
+      },
+      "CDI": {
+        "name": "Documentary credit, import",
+        "about": "The bank undertakes to pay the supplier against compliant documents presented in time."
+      },
+      "CDE": {
+        "name": "Documentary credit, export",
+        "about": "The credit opened by the buyer’s bank is advised, possibly confirmed, then paid against documents."
+      },
+      "RDI": {
+        "name": "Documentary collection, import",
+        "about": "The documents are released against payment (D/P) or against the acceptance of a bill (D/A), with no undertaking of the bank."
+      },
+      "RDE": {
+        "name": "Documentary collection, export",
+        "about": "The documents are entrusted to the bank for collection against the buyer’s payment or acceptance."
+      }
+    },
+    "progress": "{{checked}} task(s) checked out of {{applicable}} applicable",
+    "setAside": "{{count}} set aside",
+    "progressHint": "A task done must be checked by another person. Full progress does not close the file: closing waits for the bank’s decision.",
+    "axesTitle": "States of the file",
+    "axes": {
+      "file": "File",
+      "domiciliation": "Domiciliation",
+      "tax": "Domiciliation tax",
+      "instrument": "Payment instrument",
+      "documents": "Documents",
+      "realisation": "Performance",
+      "finance": "Settlement",
+      "clearance": "Clearance",
+      "guarantee": "Guarantee"
+    },
+    "states": {
+      "draft": "Draft",
+      "qualified": "Qualified",
+      "in_progress": "In progress",
+      "to_regularise": "To regularise",
+      "closable": "Ready to close",
+      "closed": "Closed",
+      "cancelled": "Cancelled",
+      "none": "None",
+      "requested": "Requested",
+      "visaed": "Stamped",
+      "dispensed": "Waived",
+      "refused": "Refused",
+      "to_compute": "To compute",
+      "declared": "Declared",
+      "paid": "Paid",
+      "controlled": "Checked",
+      "gap": "Gap to handle",
+      "exempt": "Exempt",
+      "not_applicable": "Not applicable",
+      "issued": "Issued",
+      "amended": "Amended",
+      "used": "Used",
+      "expired": "Expired",
+      "settled": "Settled",
+      "missing": "Missing",
+      "received": "Received",
+      "examined": "Examined",
+      "compliant": "Compliant",
+      "discrepant": "With discrepancies",
+      "reserves_lifted": "Discrepancies lifted",
+      "planned": "Planned",
+      "shipped": "Shipped",
+      "service_done": "Service done",
+      "unpaid": "Unpaid",
+      "partial": "Partly paid",
+      "overpaid": "Overpaid",
+      "returned": "Returned",
+      "not_due": "Not due yet",
+      "due": "Due",
+      "cleared": "Cleared",
+      "reduced": "Reduced",
+      "extended": "Extended",
+      "called": "Called",
+      "released": "Released"
+    },
+    "move": "Move on",
+    "nextState": "New state",
+    "externalRef": "Reference of the decision received",
+    "proof": "Proof in the vault",
+    "proofNone": "Choose a document",
+    "reason": "Reason",
+    "record": "Save",
+    "cancel": "Cancel",
+    "externalHint": "A decision of the bank, the tax office or the customs is recorded with its reference and its proof, never without.",
+    "milestonesTitle": "Milestone log",
+    "milestones": {
+      "contract": "Contract and complete file",
+      "tax": "Tax or waiver validated",
+      "bank": "Bank stamp or issuance",
+      "realisation": "Shipment or service done",
+      "documents": "Documents received",
+      "examination": "Examination and discrepancies",
+      "settlement": "Settlement or repatriation",
+      "closing": "Clearance or release"
+    },
+    "milestoneStatuses": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "done": "Done",
+      "not_applicable": "Not applicable"
+    },
+    "plannedOn": "planned on {{date}}",
+    "doneOn": "done on {{date}}",
+    "checklist": "Tasks of the file",
+    "showDone": "Also show the tasks checked and set aside",
+    "taskStatuses": {
+      "todo": "To do",
+      "done": "Done, to check",
+      "verified": "Checked",
+      "na": "Set aside"
+    },
+    "conditional": "depending on the case",
+    "proofIs": "proof: {{reference}}",
+    "checkedOn": "checked on {{date}}",
+    "markDone": "Mark as done",
+    "markNa": "Set aside",
+    "verify": "Check",
+    "reopen": "Reopen",
+    "proofRef": "Or reference of the piece",
+    "naReason": "Why the task does not apply",
+    "reopenReason": "Why reopen it",
+    "members": "People of the file",
+    "noMembers": "Nobody has a function in this file yet.",
+    "person": "Member",
+    "choose": "Choose",
+    "function": "Function",
+    "addMember": "Add",
+    "remove": "Remove",
+    "membersHint": "The owner and the finance manager check every task; a member checks those of their function. Nobody checks their own task.",
+    "functions": {
+      "preparer": "Preparation",
+      "controller": "Operations control",
+      "tax": "Tax",
+      "compliance": "Compliance",
+      "finance": "Finance and accounting",
+      "auditor": "Audit, read only"
+    },
+    "clocks": "Deadlines",
+    "noClocks": "No deadline recorded.",
+    "clockKind": "Deadline",
+    "dueAt": "Date",
+    "clockSource": "Source of the date",
+    "addClock": "Add the deadline",
+    "closeClock": "Close",
+    "clockClosed": "closed",
+    "late": "{{count}} day(s) late",
+    "daysLeft": "in {{count}} day(s)",
+    "clockKinds": {
+      "presentation": "Presentation of the documents",
+      "expiry": "Expiry of the instrument",
+      "shipment": "Latest shipment date",
+      "repatriation": "Repatriation",
+      "bill_due": "Maturity of a bill",
+      "guarantee_expiry": "Expiry of a guarantee",
+      "claim": "Claim period",
+      "clearance": "Clearance",
+      "tax": "Domiciliation tax",
+      "contract": "Contract deadline"
+    },
+    "history": "History of the file",
+    "footnote": "Nothing is sent to the bank from this screen: the file prepares, traces and reconciles; the decisions are received with their proofs.",
+    "errors": {
+      "generic": "The action did not go through. Try again.",
+      "operationNotFound": "This operation cannot be found.",
+      "fileNotQualified": "Qualify the file first.",
+      "proofNotFound": "This document is not in the company’s vault.",
+      "proofRevoked": "This document was revoked: choose another one.",
+      "microImportOwnModule": "A micro-import is followed in its own module.",
+      "operationClosed": "A closed or cancelled operation no longer changes.",
+      "specialRegimeOutOfCircuit": "This regime is outside the circuits followed here: to handle with the bank.",
+      "circuitNotForOperation": "This circuit does not fit this operation.",
+      "fileAlreadyStarted": "The file has started: its circuit no longer changes.",
+      "domiciliationRequired": "No shipment before the domiciliation stamp or its waiver.",
+      "serviceNotShipped": "A service is done, not shipped.",
+      "goodsAreShipped": "Goods are shipped.",
+      "clearanceRequired": "The file closes on the clearance received from the bank.",
+      "checklistIncomplete": "Some tasks remain to do or to check.",
+      "axisNotFound": "Unknown state.",
+      "staleVersion": "The file changed meanwhile: reload the page.",
+      "axisNotApplicable": "This state does not concern this file.",
+      "transitionNotAllowed": "This move is not provided from the current state.",
+      "externalRefRequired": "Give the reference of the decision received.",
+      "proofRequired": "Attach the proof.",
+      "reasonRequired": "Give the reason.",
+      "notFileManager": "Only the owner and the finance manager assign the functions of the file.",
+      "unknownFunction": "Unknown function.",
+      "notAMember": "Only a member of the organisation joins a file.",
+      "alreadyMember": "This person already has this function in the file.",
+      "memberNotFound": "This person is not in the file.",
+      "taskNotFound": "This task is not in the file.",
+      "taskNotTodo": "This task is no longer to do.",
+      "taskNotDone": "Only a task done is checked.",
+      "fourEyes": "The person who did a task does not check it.",
+      "notAllowedToVerify": "Your function in the file does not check this task.",
+      "taskNotConditional": "This task always applies.",
+      "unknownAction": "Unknown action.",
+      "unknownClock": "Unknown deadline.",
+      "clockNotFound": "Deadline not found.",
+      "clockClosed": "This deadline is already closed.",
+      "roleForbidden": "Your role does not allow this action.",
+      "prerequisitesMissing": "The common base of the file is not complete: see what is missing above.",
+      "signatoryNotFound": "Signatory not found.",
+      "signatoryRevoked": "This signatory is already revoked.",
+      "signatoryExpired": "The powers of this signatory have ended.",
+      "contactNotFound": "Third party not found.",
+      "bankAccountNotFound": "Bank details not found.",
+      "bankAccountNotPending": "Only new bank details are verified.",
+      "linesMismatch": "The lines do not match the amount.",
+      "draftExists": "A draft version is already open.",
+      "contractNotFound": "Contract version not found.",
+      "contractFrozen": "A validated version is frozen: save an amendment.",
+      "screeningNotFound": "Screening not found.",
+      "screeningNotOpen": "This screening awaits no decision.",
+      "taxNotApplicable": "No domiciliation tax on an export.",
+      "contractRequired": "The tax is computed on the validated contract.",
+      "taxPaid": "The tax is paid: a new amount comes from an amendment.",
+      "rateNotOne": "A contract in dinars has a rate of 1.",
+      "taxNotComputed": "Compute the tax first.",
+      "taxNotDeclared": "The tax is declared before it is paid.",
+      "orderNotForExport": "An export receives funds: it prepares no transfer order.",
+      "currencyMismatch": "The currency must be the contract's.",
+      "accountNotVerified": "The order goes to a verified account of the counterparty.",
+      "overTransferable": "The amount exceeds what remains to be transferred.",
+      "orderNotFound": "Order not found.",
+      "orderNotDraft": "Only a draft order is signed.",
+      "orderNotSigned": "Only a signed order is handed to the bank.",
+      "orderClosed": "This order is already closed.",
+      "orderExecuted": "A debit was already confirmed on this order.",
+      "messageNotFound": "Bank message not found.",
+      "flowIncomplete": "State the bank reference, the amount, the currency and the value date.",
+      "directionNotForCircuit": "This direction does not fit the file: an import is debited, an export is credited.",
+      "rateIncomplete": "An equivalent in DA states its rate, its date and its source.",
+      "bankRefConflict": "This bank reference is already recorded with other amounts.",
+      "orderNotSent": "A debit executes an order handed to the bank.",
+      "originalRequired": "A return is tied to the debit it refunds.",
+      "overReturn": "The return exceeds the original debit.",
+      "flowNotFound": "Flow not found.",
+      "idempotencyConflict": "This allocation already exists with other values.",
+      "allocationTarget": "An allocation goes to an invoice or to a charge.",
+      "unknownCharge": "Unknown kind of charge.",
+      "documentNotFound": "This invoice does not belong to the organisation.",
+      "overAllocated": "The total allocated would exceed the flow.",
+      "messageEmpty": "The message is empty.",
+      "formatUnknown": "The format of the message is not recognised: state it.",
+      "instrumentNotFound": "Credit or collection not found.",
+      "instrumentNotForCircuit": "This circuit has no documentary credit or collection.",
+      "modeNotForType": "This mode does not fit this instrument.",
+      "toleranceNotForCollection": "A documentary collection has no tolerance.",
+      "instrumentNotDraft": "Only a draft is requested from the bank.",
+      "instrumentNotRequested": "Only a requested instrument is recorded as issued.",
+      "confirmationNotForCollection": "A documentary collection is not confirmed.",
+      "instrumentNotIssued": "The instrument must be issued.",
+      "amendmentPending": "An amendment already awaits its answer.",
+      "amendmentEmpty": "State what the amendment changes.",
+      "amendmentNotFound": "Amendment not found.",
+      "amendmentDecided": "This amendment already has its answer.",
+      "partialNotAllowed": "Partial drawings are not allowed.",
+      "overDrawn": "The amount exceeds what is available on the credit.",
+      "presentationNotFound": "Presentation not found.",
+      "presentationDecided": "This presentation is already examined.",
+      "reservesRequired": "A discrepant presentation states its reserves.",
+      "reserveNotFound": "Reserve not found.",
+      "reserveDecided": "This reserve is already decided.",
+      "billNotForMode": "This mode has no bill.",
+      "dueBeforeAcceptance": "The due date follows the acceptance date.",
+      "billNotFound": "Bill not found.",
+      "billPaid": "This bill is already paid.",
+      "billOpen": "A bill remains to be paid.",
+      "securityTarget": "A cover backs a single credit or a single guarantee.",
+      "guaranteeNotFound": "Guarantee not found.",
+      "amountRequired": "State the amount.",
+      "securityNotFound": "Cover not found.",
+      "securityReleased": "This cover is already released.",
+      "callPending": "A call awaits its decision.",
+      "commitmentNotExtinct": "The commitment covered has not ended.",
+      "claimBeforeExpiry": "The deadline for calls follows the expiry.",
+      "counterType": "A guarantee backing another one is a counter-guarantee.",
+      "guaranteeNotDraft": "Only a draft is requested from the bank.",
+      "reductionTooLarge": "The reduction exceeds what remains callable.",
+      "extensionNotLater": "An extension moves the expiry later.",
+      "guaranteeNotIssued": "Only a guarantee in force can be called.",
+      "callTooLate": "The call arrives after the deadline.",
+      "callNotFound": "Call not found.",
+      "callDecided": "This call is already decided.",
+      "callExcess": "The payment exceeds what remains callable.",
+      "unknownIncident": "Unknown kind of incident.",
+      "incidentNotFound": "Incident not found.",
+      "incidentNotOpen": "This incident is already regularised.",
+      "incidentNotRegularised": "An incident is closed once regularised.",
+      "notAuditor": "Only the owner, the finance manager or the auditor of the file validates the review.",
+      "closingIncomplete": "The conditions of the closing are not all met.",
+      "repatriationNotForImport": "Only an export is repatriated.",
+      "repatriationExists": "This shipment already has its limit.",
+      "bankDetailsIncident": "The bank details of the counterparty changed: the order waits for their confirmation.",
+      "dispenseNotDomiciliation": "Only a waived file closes on its waiver.",
+      "clearanceNotDomiciled": "A clearance follows a stamped domiciliation.",
+      "withholdingNotService": "A withholding tax concerns an import of services.",
+      "withholdingAboveBase": "The amount withheld never exceeds its base.",
+      "doubleTax": "This tax is already withheld on this invoice: no double taxation.",
+      "withholdingNotFound": "This withholding is not in the file.",
+      "withholdingJustified": "This withholding is already justified: it is kept."
+    },
+    "tasks": {
+      "SOC-F001": "Identify the company and the powers of its signatories (register, tax number, account, mandates in force)",
+      "SOC-F002": "Qualify the operation: direction, goods or services, resale, production or equipment, special regime",
+      "SOC-F003": "Identify the counterparty and verify its bank details through an independent channel",
+      "SOC-F004": "Validate that the product or service is lawful: tariff code, licences, restrictions, certificates",
+      "SOC-F005": "Analyse the contract or the pro forma invoice: prices, quantities, currency, Incoterm and place, deadlines, documents",
+      "SOC-F006": "Assess the financial capacity: balance, credit lines, guarantees, outstanding with all banks if required",
+      "SOC-F007": "Check the compliance of the parties, countries and banks, and the consistency of the prices",
+      "SOC-F008": "Qualify the domiciliation tax or the reasoned exemption, and prepare the signed request",
+      "SOC-F009": "Record the domiciliation number given by the bank, or its waiver decision",
+      "SOC-F010": "Receive the bank’s written go-ahead before any shipment",
+      "TDB-F001": "Have the category and amount of the contract checked; obtain the base in dinars and the applicable tax rate",
+      "TDB-F002": "Fill in the forms C25, C25 bis and C25 ter",
+      "TDB-F003": "Pay the tax at the tax office; obtain the receipt and the certificate",
+      "TDB-F004": "Have the branch check the authenticity, amount and references; keep the C25 bis",
+      "TDB-F005": "Obtain the bank stamp and the return of the C25 ter; keep the proof",
+      "TDB-F006": "After an amendment or a cancellation, ask the tax office for the top-up, the offset or the refund",
+      "TLI-F001": "Complete the common base and qualify the domiciliation tax",
+      "TLI-F002": "Inform the supplier after validation; compliant shipment, after the stamp when required",
+      "TLI-F003": "Receive and check the proofs of shipment or release for consumption",
+      "TLI-F004": "Draw up the transfer order: amount, currency, beneficiary, account, purpose, fees",
+      "TLI-F005": "Have the transferable amount, availability, rate and due date checked",
+      "TLI-F006": "Receive the debit advice and the payment reference",
+      "TLI-F007": "Follow the receipt of the payment and the fees; handle a rejection or a return",
+      "TLI-F008": "Clear customs, receive and reconcile the invoice, the customs and the payments",
+      "TLI-F009": "Request and record the clearance",
+      "TLS-F001": "Qualify the service: service, licence, royalty or mixed contract",
+      "TLS-F002": "Prepare the branch file and pay the applicable domiciliation tax",
+      "TLS-F003": "Check the withholdings, the tax treaty and the VAT",
+      "TLS-F004": "Have the service performed and accepted (report)",
+      "TLS-F005": "Obtain the final invoice and the pieces provided for in the contract",
+      "TLS-F006": "Declare the transfer to the tax office when required; obtain the tax certificate",
+      "TLS-F007": "Prepare the order and have the net transferable checked",
+      "TLS-F008": "Receive the debit advice of the transfer",
+      "TLS-F009": "Reconcile invoice, withholding, payment and service done; obtain the clearance",
+      "RBE-F001": "Negotiate the contract: due date, currency, Incoterm, fees, credit insurance if needed",
+      "RBE-F002": "Open the domiciliation file or document the applicable exception",
+      "RBE-F003": "Prepare the customs formalities and the origin documents required",
+      "RBE-F004": "Ship and record the actual shipment date",
+      "RBE-F005": "Invoice and send verified bank details",
+      "RBE-F006": "Follow the receivable until payment; remind before the due date",
+      "RBE-F007": "Receive the credit advice in Algeria; reconcile reference and amount",
+      "RBE-F008": "Check the full amount, the fees, the credit notes and the gaps allowed",
+      "RBE-F009": "Settle the receivable, then obtain the bank’s clearance",
+      "RSE-F001": "Qualify the category of the service and the status of the provider",
+      "RSE-F002": "Open the suitable foreign-currency account and make the prior declaration in case of waiver",
+      "RSE-F003": "Domicile the contract outside a waiver, otherwise keep the proof of declaration",
+      "RSE-F004": "Perform the service and date its completion",
+      "RSE-F005": "Invoice the foreign buyer, with the currency and the due date",
+      "RSE-F006": "Follow the payment and the repatriation within the applicable period",
+      "RSE-F007": "Receive the credit advice and identify the platform and bank fees",
+      "RSE-F008": "Handle the shortfalls and the undeclared projects; regularise",
+      "RSE-F009": "Reconcile and close; clearance if the file is domiciled",
+      "CDI-F001": "Validate the common base, the tax, the domiciliation and the draft clauses",
+      "CDI-F002": "Obtain the credit approval, the cover and the securities required",
+      "CDI-F003": "Check beneficiary, amount, tolerance, dates and documents called for",
+      "CDI-F004": "Receive the bank’s confirmation that the credit is issued",
+      "CDI-F005": "Follow the advice to the supplier and its possible confirmation",
+      "CDI-F006": "Handle the amendments before performance and obtain the acceptances",
+      "CDI-F007": "Follow the shipment and the presentation of the documents in time",
+      "CDI-F008": "Receive the examination decision: compliant, discrepancies or refusal",
+      "CDI-F009": "Receive the sight payment or the deferred undertaking and its maturity",
+      "CDI-F010": "Collect the pieces, clear customs, reconcile; obtain the clearance",
+      "CDE-F001": "Agree on a credit and on dates compatible with the repatriation",
+      "CDE-F002": "Open the export file when required; give the bank and the details",
+      "CDE-F003": "Receive the advice of the authenticated credit",
+      "CDE-F004": "Analyse the clauses, the documents, the fees, the country and the bank risk",
+      "CDE-F005": "Obtain the confirmation when requested and accepted; state the fees",
+      "CDE-F006": "Ship after the clauses and authorisations are validated",
+      "CDE-F007": "Present the documents before the deadline, after a prior check",
+      "CDE-F008": "Follow the bank’s examination, the discrepancies and the deadlines",
+      "CDE-F009": "Receive the sight or deferred payment; reconcile the funds received",
+      "CDE-F010": "Obtain the clearance, close the credit and release any guarantee",
+      "RDI-F001": "Validate the common base, the tax and the domiciliation before the shipment",
+      "RDI-F002": "Follow the shipment and the delivery of the pieces to the foreign bank",
+      "RDI-F003": "Receive the advice of the collection and its instructions",
+      "RDI-F004": "Check the consistency of the collection and its due date",
+      "RDI-F005": "Documents against payment (D/P): pay before the documents are released",
+      "RDI-F006": "Acceptance (D/A): accept the bill before the documents are delivered",
+      "RDI-F007": "Clear customs, receive and follow the payment of the bill at maturity",
+      "RDI-F008": "Receive the fate advice: payment or non-payment",
+      "RDI-F009": "Reconcile and obtain the clearance; lift the commitments",
+      "RDE-F001": "Set D/P or D/A, the due date, the fees, the protest and the instructions in case of refusal",
+      "RDE-F002": "Domicile when required; check the repatriation period",
+      "RDE-F003": "Ship and put the set of documents together",
+      "RDE-F004": "Lodge the collection schedule, and the bill in case of D/A",
+      "RDE-F005": "Follow the sending of the collection to the foreign bank",
+      "RDE-F006": "Follow the fate advice: D/P payment or D/A acceptance",
+      "RDE-F007": "Remind until payment, especially under D/A",
+      "RDE-F008": "Receive the collection in Algeria; reconcile gross, net and fees",
+      "RDE-F009": "Obtain the clearance and archive; handle a refusal or an unpaid bill",
+      "RIS-F001": "Compare the net assets with the capital",
+      "RIS-F002": "Identify a new company",
+      "RIS-F003": "Compute the outstanding with all banks",
+      "RIS-F004": "Declare the outstanding with the other banks",
+      "RIS-F005": "Tell the financial settlement from the customs clearance",
+      "RIS-F006": "Follow the credit limits and the securities",
+      "DOC-F001": "Examination: parties, banks, reference and authentication",
+      "DOC-F002": "Examination: currency, amount, tolerance, partial use and available balance",
+      "DOC-F003": "Examination: availability, place of presentation and nominated bank",
+      "DOC-F004": "Examination: latest shipment date, expiry and presentation",
+      "DOC-F005": "Examination: invoice consistent with the credit",
+      "DOC-F006": "Examination: transport document, originals, places, loading and dates",
+      "DOC-F007": "Examination: insurance document, risks, cover and date",
+      "DOC-F008": "Examination: certificates of origin, inspection, conformity or health",
+      "DOC-F009": "Examination: packing, weight, quantities, transhipment and partial shipments",
+      "DOC-F010": "Examination: active version of the credit and acceptance of the amendments",
+      "DOC-F011": "Examination: reason and date of the discrepancies, decision, documents held or returned",
+      "DOC-F012": "Examination: use, maturity, payment, fees and release of the balance",
+      "APE-F001": "Validate a single closing of the file",
+      "APE-F002": "Set the clearance deadlines",
+      "APE-F003": "Close a legitimate waiver",
+      "APE-F004": "Gather the commercial pieces",
+      "APE-F005": "Prove the performance",
+      "APE-F006": "Prove the flows",
+      "APE-F007": "Reconcile pieces, performance and flows",
+      "APE-F008": "Receive the bank’s check",
+      "APE-F009": "Handle any irregularity",
+      "APE-F010": "Close the file on the decision received"
+    },
+    "base": {
+      "title": "Common base of the file before the domiciliation",
+      "missing": "Before asking for the domiciliation, the file lacks: {{list}}",
+      "complete": "The common base of the file is complete: the domiciliation can be asked of the bank.",
+      "domiciliationNumber": "Domiciliation no. {{number}}, received from the bank",
+      "prerequisites": {
+        "signatory": "a signatory whose powers are in force",
+        "contract": "a validated contract",
+        "counterparty": "a counterparty",
+        "bankDetails": "verified bank details of the counterparty",
+        "screening": "a compliance screening with no finding",
+        "screeningOpen": "the decision on a screening under review",
+        "tax": "the domiciliation tax paid or exempted",
+        "capacity": "the check of the financial standing"
+      },
+      "signatory": "Signatory",
+      "noSignatory": "No signatory chosen for this file.",
+      "signatoryEnded": "powers ended",
+      "until": "until {{date}}",
+      "chooseSignatory": "Choose the signatory of the file",
+      "signatoryName": "Name of the signatory",
+      "position": "Position",
+      "validTo": "Powers valid until",
+      "addSignatory": "Add a signatory",
+      "contract": "Contract or pro forma invoice",
+      "noContract": "No version of the contract.",
+      "version": "Version {{version}}",
+      "validatedOn": "validated on {{date}}",
+      "validate": "Validate this version",
+      "contractStatuses": {
+        "draft": "draft",
+        "validated": "validated",
+        "superseded": "superseded"
+      },
+      "reference": "Reference",
+      "amount": "Amount ({{currency}})",
+      "paymentTerms": "Payment terms",
+      "addContract": "Save the contract",
+      "amend": "Save an amendment",
+      "contractHint": "A validated version is frozen; an amendment creates the next version, which supersedes it once validated.",
+      "counterparty": "Counterparty",
+      "noCounterparty": "No counterparty is attached to this operation.",
+      "noBankDetails": "No bank details recorded.",
+      "accountStatuses": {
+        "pending": "to verify",
+        "verified": "verified",
+        "replaced": "replaced"
+      },
+      "method": "Verified by",
+      "methods": {
+        "callback": "call back to a known number",
+        "letter": "signed letter of the counterparty",
+        "bank": "confirmation by the bank"
+      },
+      "verifyAccount": "Confirm the verification",
+      "replacedCount": "{{count}} former bank detail(s) kept in the history.",
+      "accountNumber": "Account number or IBAN",
+      "swift": "BIC code",
+      "bankName": "Bank",
+      "addAccount": "Save the bank details",
+      "changeAccount": "Save new bank details",
+      "bankHint": "New or changed bank details are verified by another person, through an independent channel, with a proof. The former ones stay in the history.",
+      "screening": "Compliance screening",
+      "noScreening": "No screening recorded.",
+      "parties": {
+        "counterparty": "Counterparty",
+        "bank": "Bank",
+        "country": "Country",
+        "goods": "Goods"
+      },
+      "results": {
+        "clear": "no finding",
+        "hit": "match",
+        "review": "to examine"
+      },
+      "decisions": {
+        "cleared": "cleared",
+        "blocked": "blocking"
+      },
+      "decide": {
+        "cleared": "Clear",
+        "blocked": "Block"
+      },
+      "screenCountries": "Compare the countries of the operation with the FATF and EU lists",
+      "party": "Subject of the screening",
+      "subject": "Name or code",
+      "listVersion": "List and date",
+      "result": "Result",
+      "addScreening": "Save the screening",
+      "screeningHint": "A country on a list calls for an examination, never a conclusion. A match or an examination is decided by another person, with its reason.",
+      "tax": "Domiciliation tax",
+      "noTax": "The tax is not computed yet.",
+      "taxCategories": {
+        "resale": "Import for resale as is",
+        "ckd": "CKD/SKD kits",
+        "services": "Services",
+        "royalty": "Royalties",
+        "exempt": "Exemption on a decision"
+      },
+      "taxBase": "base {{base}} at the tax rate of {{rate}} of {{date}}",
+      "taxDue": "Tax due: {{amount}}",
+      "taxFloor": "minimum {{amount}}",
+      "simulation": "simulation: the rate is not confirmed by the administrator yet",
+      "declared": "Declared under the reference {{reference}}",
+      "paid": "Paid: {{amount}}, receipt {{reference}}",
+      "taxGap": "gap to handle: {{amount}}",
+      "taxCategory": "Category",
+      "fiscalRate": "Tax rate (dinars for 1 {{currency}})",
+      "fiscalRateDate": "Date of the rate",
+      "fiscalRateSource": "Source of the rate",
+      "exemptionReason": "Reason of the exemption",
+      "computeTax": "Compute the tax",
+      "c25": "Reference of the C25 form",
+      "declare": "Save the declaration",
+      "paidAmount": "Amount paid (DZD)",
+      "receipt": "Receipt number",
+      "recordPayment": "Save the receipt",
+      "taxHint": "The tax is computed on the validated contract. After an amendment only the gap is shown; no refund is computed here: it is asked of the tax office.",
+      "capacity": "Financial standing",
+      "noCapacity": "No check recorded.",
+      "capacityResults": {
+        "within": "within the limits",
+        "review": "to examine by the bank"
+      },
+      "residual": "capacity left {{amount}}",
+      "over": "excess {{amount}}",
+      "usage": "own funds used at {{rate}}",
+      "usageNa": "use not computable",
+      "netAssetsShort": "net assets below the capital",
+      "checkedAt": "Date of the check",
+      "netAssets": "Net assets (DZD)",
+      "capital": "Capital (DZD)",
+      "ownFunds": "Own funds (DZD)",
+      "requestDa": "Amount requested (DZD)",
+      "otherBank": "Other bank",
+      "outstanding": "Outstanding with this bank (DZD)",
+      "newCompany": "New company",
+      "checkCapacity": "Save the check",
+      "capacityHint": "The check compares the net assets with the capital and the outstanding of all banks with the own funds, on the same date. It is never an approval: the bank decides."
+    },
+    "board": {
+      "title": "International trade files",
+      "counts": "{{files}} file(s) · {{domiciled}} domiciled · {{waived}} waived",
+      "late": "{{count}} deadline(s) passed",
+      "direction": {
+        "import": "Imports committed",
+        "export": "Exports committed"
+      },
+      "hint": "Amounts are shown per currency, never adding two currencies."
+    },
+    "money": {
+      "title": "Payments and commitments",
+      "balances": "Payment position",
+      "noContract": "The amount due appears once a contract is validated.",
+      "due": "Due: {{amount}}",
+      "settled": {
+        "debit": "Debited: {{amount}}",
+        "credit": "Credited: {{amount}}"
+      },
+      "remaining": "Remaining: {{amount}}",
+      "returns": "Returns: {{amount}}",
+      "overpaid": "Overpayment to resolve: {{amount}}",
+      "fees": "Bank charges",
+      "balancesHint": "Only flows confirmed by a bank advice count. Charges stay apart, in their own currency.",
+      "orders": "Transfer orders",
+      "noOrder": "No order prepared.",
+      "orderStatuses": {
+        "draft": "Draft",
+        "signed": "Signed",
+        "sent": "Handed to the bank",
+        "cancelled": "Cancelled"
+      },
+      "signedOn": "signed on {{date}}",
+      "sign": "Sign the order",
+      "send": "Handed to the bank",
+      "cancel": "Cancel the order",
+      "noVerifiedAccount": "An order goes to a verified account of the counterparty: have its bank details checked first.",
+      "account": "Beneficiary account",
+      "purpose": "Purpose of the transfer",
+      "feesRule": "Charges",
+      "feeRules": {
+        "OUR": "OUR · all charges on us",
+        "SHA": "SHA · shared charges",
+        "BEN": "BEN · charges on the beneficiary"
+      },
+      "addOrder": "Prepare the order",
+      "ordersHint": "An order is not a debit. It is signed by someone other than its author, on behalf of a signatory in force, and never exceeds what remains to be transferred.",
+      "flows": "Flows confirmed by the bank",
+      "noFlow": "No flow recorded.",
+      "directions": {
+        "debit": "Debit",
+        "credit": "Credit",
+        "fee": "Charges",
+        "return": "Returned funds"
+      },
+      "equivalent": "that is {{amount}} at the rate « {{source}} »",
+      "allocated": "allocated: {{amount}}",
+      "direction": "Kind of flow",
+      "currency": "Currency",
+      "valueDate": "Value date",
+      "bankRef": "Bank reference",
+      "order": "Order executed",
+      "noOrderLinked": "No order linked",
+      "original": "Original debit",
+      "addFlow": "Record the flow",
+      "flow": "Flow",
+      "charge": "Allocation",
+      "charges": {
+        "fee": "Charges",
+        "commission": "Commission",
+        "tax": "Tax",
+        "deposit": "Down payment"
+      },
+      "allocatedAmount": "Amount allocated",
+      "allocate": "Allocate",
+      "flowsHint": "Each flow rests on the bank's advice. The same bank reference is never recorded twice; a return is tied to the debit it refunds.",
+      "messages": "Bank messages received",
+      "noMessage": "No message imported.",
+      "messageLinked": "linked to a flow",
+      "flowFromMessage": "Record the flow of this message",
+      "messageText": "Text of the message (MT or ISO 20022)",
+      "importMessage": "Import the message",
+      "messagesHint": "MT700, MT707, MT760, MT767 and pacs.008 messages are read automatically; the others are kept as they are. A message already imported is not taken twice. Nothing is sent to the bank.",
+      "externalRef": "Reference received",
+      "target": "Allocate to",
+      "invoices": "Invoices of the file",
+      "invoice": "Invoice",
+      "wholeContract": "Whole contract",
+      "withholdings": "Withholding taxes",
+      "noWithholding": "No withholding recorded.",
+      "tax": "Tax",
+      "taxes": {
+        "income": "Withholding on income",
+        "vat": "VAT",
+        "other": "Other justified deduction"
+      },
+      "taxBase": "Base ({{currency}})",
+      "taxRate": "Rate set by the tax adviser (%)",
+      "withheldAmount": "Amount withheld ({{currency}})",
+      "taxNote": "Tax note reference",
+      "addWithholding": "Record the withholding",
+      "withheld": "{{amount}} withheld on {{base}}",
+      "withholdingStatuses": {
+        "computed": "to justify",
+        "justified": "justified"
+      },
+      "receipt": "receipt {{ref}}, {{amount}} paid on {{date}}",
+      "paidDa": "Amount paid (DZD)",
+      "paidAt": "Paid on",
+      "receiptRef": "Receipt reference",
+      "justify": "Justify with the receipt",
+      "withdraw": "Withdraw",
+      "withheldTotal": "justified withholdings: {{amount}}",
+      "toJustify": "withholdings to justify: {{amount}}",
+      "withholdingsHint": "Import of services: the withholding follows the validated tax note, never a rate suggested by the application. It reduces what is left to pay only once the receipt is recorded by someone other than its author. The same tax is withheld only once per invoice."
+    },
+    "commit": {
+      "title": {
+        "lc": "Documentary credit",
+        "collection": "Documentary collection"
+      },
+      "hint": {
+        "lc": "The credit is issued when the bank's reference (MT700) and its proof are recorded. Only the version in force is used for presentations; the bank decides on reserves.",
+        "collection": "The collection follows the signed instruction: D/P against payment, D/A against acceptance of the bill. An accepted bill is not a payment."
+      },
+      "noInstrument": "No credit or collection recorded.",
+      "types": {
+        "lc": "Documentary credit",
+        "collection": "Documentary collection"
+      },
+      "modes": {
+        "sight": "At sight",
+        "deferred": "Deferred payment",
+        "acceptance": "By acceptance",
+        "negotiation": "By negotiation",
+        "dp": "D/P · documents against payment",
+        "da": "D/A · documents against acceptance"
+      },
+      "statuses": {
+        "draft": "Draft",
+        "requested": "Requested from the bank",
+        "issued": "Issued",
+        "used": "Used",
+        "settled": "Settled",
+        "expired": "Expired",
+        "cancelled": "Cancelled"
+      },
+      "figures": "ceiling {{ceiling}} · drawn {{drawn}} · available {{left}}",
+      "expiry": "expires on {{date}}",
+      "confirmed": "confirmed",
+      "versionLine": "Version in force: {{version}} ·",
+      "versionStatuses": {
+        "proposed": "proposed",
+        "accepted": "accepted",
+        "refused": "refused"
+      },
+      "request": "Request from the bank",
+      "issue": "Record the issue",
+      "confirm": "Record the confirmation",
+      "newExpiry": "New expiry",
+      "newAmount": "New amount",
+      "proposeAmendment": "Propose an amendment",
+      "accept": "Accepted",
+      "refuse": "Refused",
+      "presented": "Presented on {{date}} for {{amount}}",
+      "deadline": "deadline {{date}}",
+      "late": "late",
+      "decisions": {
+        "pending": "Under examination",
+        "compliant": "Compliant",
+        "discrepant": "With reserves",
+        "refused": "Refused"
+      },
+      "reserves": "Reserves (separated by ;)",
+      "reserveStatuses": {
+        "open": "Open",
+        "lifted": "Lifted",
+        "accepted": "Accepted",
+        "refused": "Refused"
+      },
+      "shippedAt": "Shipment date",
+      "presentedAt": "Presentation date",
+      "present": "Record the presentation",
+      "bill": "Bill of {{amount}}, due {{date}}",
+      "billStatuses": {
+        "accepted": "Accepted",
+        "paid": "Paid",
+        "unpaid": "Unpaid",
+        "protested": "Protested"
+      },
+      "acceptedAt": "Acceptance date",
+      "dueAt": "Due date",
+      "acceptanceRef": "Acceptance reference",
+      "addBill": "Record the accepted bill",
+      "mode": "Mode",
+      "bank": "Bank",
+      "tolerance": "Tolerance (%)",
+      "expiresAt": "Expiry date",
+      "presentationDays": "Presentation period (days)",
+      "partial": "Partial drawings allowed",
+      "addInstrument": "Prepare",
+      "guarantees": "Guarantees",
+      "noGuarantee": "No guarantee recorded.",
+      "guaranteeTypes": {
+        "bid": "Bid bond",
+        "advance": "Advance payment",
+        "performance": "Performance",
+        "retention": "Retention",
+        "payment": "Payment",
+        "customs_tax": "Customs or tax",
+        "standby": "Standby letter of credit",
+        "counter": "Counter-guarantee"
+      },
+      "guaranteeDirections": {
+        "issued": "issued",
+        "received": "received"
+      },
+      "guaranteeStatuses": {
+        "draft": "Draft",
+        "requested": "Requested",
+        "issued": "In force",
+        "called": "Called",
+        "released": "Released",
+        "expired": "Expired",
+        "cancelled": "Cancelled"
+      },
+      "exposure": "outstanding {{outstanding}} · callable {{callable}}",
+      "callsPending": "calls pending {{amount}}",
+      "act": "Act",
+      "acts": {
+        "reduce": "Reduction",
+        "extend": "Extension",
+        "amend": "Amendment",
+        "release": "Release"
+      },
+      "reduction": "Reduction ({{currency}})",
+      "recordAct": "Record the act",
+      "call": "Call of {{date}} for {{amount}}",
+      "callDecisions": {
+        "pending": "Awaiting decision",
+        "paid": "Paid",
+        "extended": "Extended",
+        "rejected": "Rejected"
+      },
+      "receivedAt": "Date received",
+      "addCall": "Record the call",
+      "concordance": "Counter-guarantee: amount gap {{gap}} · expiry margin {{days}} days",
+      "toReview": "to review",
+      "guaranteeDirection": "Direction",
+      "guaranteeType": "Type",
+      "backs": "Guarantee backed",
+      "beneficiary": "Beneficiary",
+      "share": "Or share of the contract (%)",
+      "rules": "Rules",
+      "ruleSets": {
+        "local": "Local law",
+        "URDG758": "URDG 758",
+        "ISP98": "ISP98"
+      },
+      "addGuarantee": "Prepare the guarantee",
+      "guaranteesHint": "Each act rests on the bank's reference (MT760, MT767) and its proof. The outstanding stays exposed while a call is pending; a counter-guarantee is compared with the local guarantee, never added to it.",
+      "covers": "Covers and deposits",
+      "noCover": "No cover recorded.",
+      "coverKinds": {
+        "cash_margin": "Cash margin",
+        "deposit": "Blocked deposit",
+        "pledge": "Pledge"
+      },
+      "blockedOn": "blocked on {{date}}",
+      "releasedOn": "released on {{date}}",
+      "release": "Record the release",
+      "covered": "Commitment covered",
+      "coverKind": "Kind",
+      "blockedAt": "Blocking date",
+      "addCover": "Record the cover",
+      "coversHint": "A cover is neither a charge nor a payment. It is released only when the commitment ends, with no call pending, on the bank's confirmation."
+    },
+    "close": {
+      "title": "Closing of the file",
+      "states": {
+        "closable": "The file can be closed.",
+        "to_regularise": "The file remains to be regularised before its closing."
+      },
+      "waiver": "closing of a waived file",
+      "conditions": {
+        "balanceJustified": "Balance justified",
+        "piecesComplete": "Pieces and tasks checked",
+        "commitmentsFollowed": "Commitments and incidents settled",
+        "bankDecision": "Bank decision or waiver",
+        "auditDone": "Internal review done"
+      },
+      "blockers": "{{count}} point(s) to resolve",
+      "auditedOn": "Internal review of {{date}}",
+      "auditNote": "Review note",
+      "audit": "Validate the internal review",
+      "hint": "A full payment is not enough: the file closes when the balance is justified, the pieces checked, each commitment followed to its end, the bank's decision received (or the waiver handled apart) and the internal review done.",
+      "incidents": "Incidents",
+      "noIncident": "No incident.",
+      "kinds": {
+        "domiciliation_refused": "Domiciliation refused",
+        "shipped_before_visa": "Shipment before the stamp",
+        "tax_gap": "Domiciliation tax not compliant",
+        "bank_details_changed": "Bank details changed",
+        "lc_reserves": "Reserves on a documentary credit",
+        "collection_unpaid": "Documentary collection unpaid",
+        "transfer_returned": "Transfer rejected or returned",
+        "customs_missing": "Customs piece missing",
+        "late_repatriation": "Late repatriation",
+        "guarantee_called": "Guarantee called",
+        "contract_cancelled": "Contract cancelled",
+        "overpayment": "Overpayment",
+        "other": "Other"
+      },
+      "severities": {
+        "low": "low",
+        "medium": "medium",
+        "high": "high"
+      },
+      "incidentStatuses": {
+        "open": "Open",
+        "regularised": "Regularised",
+        "closed": "Closed"
+      },
+      "openedOn": "opened on {{date}}",
+      "decision": "Decision",
+      "regularise": "Regularise",
+      "closeIncident": "Close the incident",
+      "kind": "Kind",
+      "description": "Description",
+      "addIncident": "Report an incident",
+      "incidentsHint": "An incident opens by itself when an event reveals it. It is regularised with its decision and its proof, then closed by another person; it stays in the file with its pieces. Changed bank details suspend the orders until they are confirmed.",
+      "repatriation": "Repatriation per shipment",
+      "terms": {
+        "within": "Within the reference period",
+        "insured": "Period covered by insurance",
+        "review": "Period to review with the bank"
+      },
+      "repatriationDue": "to repatriate by {{date}} ({{days}} days)",
+      "simulation": "simulation: the rule is not confirmed by the administrator yet",
+      "shipmentRef": "Shipment reference",
+      "realisedAt": "Real date of shipment or service done",
+      "contractDays": "Payment term of the contract (days)",
+      "insured": "Prior credit insurance",
+      "addRepatriation": "Open the limit",
+      "repatriationHint": "Each shipment has its own limit, from its real date. Up to 120 days the term follows the rule; up to 180 days it needs a prior insurance; beyond, the file is reviewed. A limit passed opens an incident."
+    },
+    "kpi": {
+      "title": "Indicators of the files",
+      "names": {
+        "domiciled": "Domiciliated files",
+        "unsettled": "Commitments not settled",
+        "toPay": "Remaining to pay",
+        "landedCost": "Landed cost of imports",
+        "receivables": "Receivables to repatriate",
+        "lateRepatriation": "Late repatriations",
+        "repatriationRate": "Repatriation rate",
+        "openReserves": "Open reserves",
+        "creditsOutstanding": "Documentary credits outstanding",
+        "billsDue": "Bills due within 30 days",
+        "guaranteeExposure": "Residual exposure of guarantees",
+        "guaranteesExpiringCalled": "Guarantees expiring or called",
+        "clearanceRate": "Clearance rate",
+        "bankCosts": "Bank costs",
+        "fxDifference": "Exchange difference",
+        "lateTasks": "Late tasks",
+        "progress": "Progress of the files"
+      },
+      "none": "none",
+      "na": "n.a.",
+      "waivers": "{{count}} waiver(s) counted apart",
+      "overpaid": "overpayment apart: {{amount}}",
+      "missingRates": "{{count}} file(s) without a rate for every cost",
+      "files": "See the {{count}} file(s)",
+      "hint": "Each amount is given in its currency, never added across currencies. « n.a. » means the base of the figure is nil. Waivers are counted apart and a counter-guarantee is never added to the guarantee it backs."
     }
   }
 }

@@ -9,6 +9,7 @@ import { correctionRate, entryGap, ledgerMeasures } from './finLedgerMeasures.se
 import { neutralise } from '../utils/csvSafe.js';
 import { formulaVersions } from '../constants/finBusiness.js';
 import { employerRules } from './finPayrollEngine.js';
+import { tradeProposals } from './tradeLedger.service.js';
 import { balanceCheck, chartOf, entryTotals, generalLedger, isValidAccount, ledgerAnomalies, parseChartFile, parseEntriesFile, statements, suggestAccount, trialBalance } from './finLedgerView.js';
 
 /**
@@ -289,6 +290,8 @@ const journalOfSettlement = (method) => (method === 'especes' ? 'CA' : 'BQ');
 
 /** The entry an event of the application calls for, by default (null when it calls for none). */
 export function proposalFor(event) {
+  // Mise en service: an entry the international-trade file already built (services/tradeLedger.service.js).
+  if (event.type === 'trade') return event.proposal;
   if (event.type === 'document') {
     const d = event.document;
     const total = d.amountExcl + d.taxAmount;
@@ -371,8 +374,12 @@ export async function proposeEntries(prisma, ctx) {
     prisma.finLedgerEntry.findMany({ where: { businessId, sourceKey: { not: null } }, select: { sourceKey: true } }),
     closedPeriods(prisma, businessId),
   ]);
+  const trade = await tradeProposals(prisma, businessId);
   const seen = new Set(known.map((k) => k.sourceKey));
-  const events = [...documents.map((document) => ({ type: 'document', document })), ...payments.map((payment) => ({ type: 'payment', payment })), ...runs.map((run) => ({ type: 'payroll', run }))];
+  const events = [
+    ...documents.map((document) => ({ type: 'document', document })), ...payments.map((payment) => ({ type: 'payment', payment })), ...runs.map((run) => ({ type: 'payroll', run })),
+    ...trade.proposals.map((proposal) => ({ type: 'trade', proposal })),
+  ];
   let created = 0;
   let skipped = 0;
   await prisma.$transaction(async (tx) => {
@@ -388,7 +395,7 @@ export async function proposeEntries(prisma, ctx) {
       created += 1;
     }
   });
-  return { creees: created, ignorees: skipped };
+  return { creees: created, ignorees: skipped, commerceSansCours: trade.aside.sansCours, commerceDejaRegle: trade.aside.dejaRegle };
 }
 
 // ---- import (ECR-0108, 0330) ------------------------------------------------------------------------

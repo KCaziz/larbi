@@ -16,6 +16,7 @@ import { businessCashPlan, businessDashboard } from './finBusiness.service.js';
 import { documentSettlement, documentTotal, isIssuedInvoice } from './finBusinessView.service.js';
 import { answerMore, MORE_INTENTS, needing, plain, rightOf } from './finCopilotMore.service.js';
 import { stockLots } from './finBusinessPilot.service.js';
+import { MARKET_HYPOTHESES_DATE, MARKET_SUPPORTS, MARKET_VERSION } from '../constants/finPaperMarket.js';
 
 /**
  * Lot F (P13-05, 2026-11-24): the simulators and comparators of the client's
@@ -87,6 +88,10 @@ function score(query, ...fields) {
 }
 
 // R60-29 (REC « module », « periode », « page », « taille » of the generic search contract): each kind of result belongs to a module.
+// CAL-0661: the French names of the pedagogical instruments (the screen shows its own translation) and the words of each family.
+const INSTRUMENT_NAMES = {"livret": "Livret d’épargne (exemple)", "depot-terme": "Dépôt à terme 12 mois (exemple)", "obligation-etat": "Obligation d’État 5 ans (exemple)", "sukuk": "Sukuk (exemple)", "fonds-diversifie": "Fonds diversifié (exemple)", "action-grande": "Action d’une grande entreprise (exemple)", "action-petite": "Action d’une petite entreprise (exemple)", "or": "Or (exemple)"};
+const ASSET_CLASS_WORDS = { savings: 'épargne livret dépôt', bonds: 'obligation sukuk titre de créance', funds: 'fonds OPCVM diversifié', shares: 'action bourse', commodities: 'or matière première' };
+
 export const SEARCH_MODULES = {
   finance: ['document', 'payment', 'reminder'],
   tiers: ['contact'],
@@ -107,6 +112,7 @@ export const SEARCH_MODULES = {
   team: ['member'],
   formulas: ['formula'],
   simulators: ['simulator'],
+  instruments: ['instrument'],
   financing: ['financing', 'financingRequest', 'campaign', 'campaignPoint', 'campaignCommitment'],
   regulatory: ['rule'],
   patrimony: ['holding'],
@@ -163,7 +169,7 @@ export async function searchBusiness(prisma, ctx, q, type = null, { module = nul
 }
 
 // The types whose subtitle is a context (a kind, a unit, a project, a partner, a version), never a status.
-const CONTEXT_SUBTITLES = new Set(['indicator', 'segment', 'projectBudgetLine', 'contact', 'item', 'formula', 'simulator', 'risk', 'project', 'projectLot', 'projectPiece', 'vaultDoc', 'holding', 'financing', 'report', 'reception', 'delivery', 'operation']);
+const CONTEXT_SUBTITLES = new Set(['instrument', 'indicator', 'segment', 'projectBudgetLine', 'contact', 'item', 'formula', 'simulator', 'risk', 'project', 'projectLot', 'projectPiece', 'vaultDoc', 'holding', 'financing', 'report', 'reception', 'delivery', 'operation']);
 
 // The status an object carries: the last part of its subtitle after « | » (the same reading as the « statut » filter); a subtitle
 // of one part is the status itself, unless the type's subtitle is a context. Otherwise null.
@@ -382,6 +388,12 @@ async function searchAll(prisma, ctx, q, type = null) {
     const hit = score(query, row.title, row.summary, row.reference, row.article, row.theme);
     // MES-0146 (23/12): each rule found carries the age of its official source, the same measure as the watch (CAL-0244).
     if (hit > 0) results.push({ type: 'rule', id: row.id, title: row.title, subtitle: `${row.theme}|${state}`, score: hit + (state === 'inForce' ? 5 : 0), ageSource: row.source ? sourceAge(row.source.lastCheckedAt, row.source.frequencyDays) : null });
+  }
+  // CAL-0661 (24/12): « recherche instrument, sources datées » — the placement instruments of the pedagogical market, by
+  // name or family, each with the dated, versioned source of its hypotheses (never a real price: « exemple fictif »).
+  for (const s of MARKET_SUPPORTS) {
+    const hit = push('instrument', { id: s.key }, INSTRUMENT_NAMES[s.key] ?? s.key, `${s.assetClass}|${s.risk}`, s.key.replace(/-/g, ' '), ASSET_CLASS_WORDS[s.assetClass]);
+    if (hit) Object.assign(hit, { source: { nature: 'fictif', version: MARKET_VERSION, date: MARKET_HYPOTHESES_DATE }, risque: s.risk });
   }
   // REC-006 / REC-209 : the simulators of the catalogue, by name or public — definitions, no data of the organisation.
   // REC-006 (24/12): each simulator carries its objective (trésorerie, financement, industrie or activité, read from its

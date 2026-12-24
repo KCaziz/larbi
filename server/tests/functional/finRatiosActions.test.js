@@ -249,7 +249,7 @@ describe('REC — simulators and financing offers', () => {
   test('a simulator is found by its name; a valid partner offer by its title, an expired or inactive one is not', async () => {
     const { call } = await setUp();
     const day = 86_400_000;
-    const offer = (title, extra = {}) => ({ partnerName: 'Banque Atlas', partnerType: 'bank', title, description: 'Crédit d investissement', wilayas: [], publics: [], ...extra });
+    const offer = (title, extra = {}) => ({ partnerName: 'Banque Atlas', partnerType: 'bank', authorization: 'AGR-TEST-001', verifiedAt: new Date().toISOString(), title, description: 'Crédit d investissement', wilayas: [], publics: [], ...extra });
     await t.prisma.finPartnerOffer.createMany({
       data: [
         offer('Crédit équipement PME'),
@@ -258,6 +258,11 @@ describe('REC — simulators and financing offers', () => {
         offer('Crédit équipement agriculture', { publics: ['PUB-99'] }),
       ],
     });
+    // CAL-0661: an instrument is found by name or family, with the dated source of its hypotheses.
+    const bonds = (await call('GET', '/recherche?q=obligation&type=instrument')).body.resultats;
+    assert.deepEqual(bonds.map((r) => r.id).sort(), ['obligation-etat', 'sukuk']);
+    assert.ok(bonds.every((r) => r.source.nature === 'fictif' && /^\d{4}-\d{2}-\d{2}$/.test(r.source.date) && r.source.version));
+    assert.ok((await call('GET', '/recherche?q=livret&module=instruments')).body.resultats.some((r) => r.id === 'livret'));
     const sim = (await call('GET', '/recherche?q=Marge par prestation&type=simulator')).body.resultats;
     assert.ok(sim.length > 0 && sim.every((r) => r.type === 'simulator'));
     const offers = (await call('GET', '/recherche?q=équipement&type=financing')).body.resultats;

@@ -53,7 +53,7 @@ describe('search flags', () => {
     const owner = await t.adult();
     const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Atelier', currency: 'DZD', publicKey: 'PUB-06' } });
     const headers = { 'X-Organisation': created.body.entreprise.id };
-    const base = { partnerType: 'bank', description: 'Crédit Orion', wilayas: [], publics: [], verifiedAt: new Date(), active: true };
+    const base = { partnerType: 'bank', authorization: 'AGR-TEST-001', description: 'Crédit Orion', wilayas: [], publics: [], verifiedAt: new Date(), active: true };
     await t.prisma.finPartnerOffer.create({ data: { ...base, partnerName: 'Banque A', title: 'Orion court', amountMin: 100_000, amountMax: 5_000_000, currency: 'DZD', durationMaxMonths: 12 } });
     await t.prisma.finPartnerOffer.create({ data: { ...base, partnerName: 'Banque B', title: 'Orion long', durationMaxMonths: 60 } });
     await t.prisma.finPartnerOffer.create({ data: { ...base, partnerName: 'Banque C', title: 'Orion sans durée' } });
@@ -68,7 +68,7 @@ describe('search flags', () => {
 
   test('an offer whose minimum exceeds its maximum, or an amount with no currency, is refused', async () => {
     const admin = await t.admin();
-    const body = { partnerName: 'Banque', partnerType: 'bank', title: 'Offre', description: 'Texte' };
+    const body = { partnerName: 'Banque', partnerType: 'bank', authorization: 'AGR-TEST-001', verifiedAt: new Date().toISOString(), title: 'Offre', description: 'Texte' };
     const bad = await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { ...body, amountMin: 10, amountMax: 5, currency: 'DZD' } });
     assert.equal(bad.status, 422);
     const noCurrency = await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { ...body, amountMax: 5 } });

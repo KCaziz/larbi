@@ -81,6 +81,8 @@ export const NOTIFICATION_TYPES = [
   // R60-28 (ECR-0071): a decision tied to a milestone that is late and not reached.
   { key: 'milestone_missed', family: 'budgets', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   // GP-F11 / SOC-F035 (2026-12-24): an open alert of a project, and a review of a project that is late.
+  // plan.txt lot L3 (2026-12-24): a limit of an international-trade file reaches J-30, J-15, J-7, J-1, J0 or is late.
+  { key: 'trade_clock', family: 'echeances', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   { key: 'project_alert', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   { key: 'project_review_late', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   // R60-27 (ECR-0348): a month of the books is closed, its snapshot frozen.
@@ -95,6 +97,8 @@ export const NOTIFICATION_TYPES = [
   { key: 'export_ready', family: 'budgets', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   // ECR-0052 (24/12): the runway of a startup is under its target — once a month.
   { key: 'runway_low', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // SRV-0015 (2026-12-24): an official source of the watch changed since the server last read it — to read again.
+  { key: 'reg_source_changed', family: 'reglementaire', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   { key: 'reg_rule', family: 'reglementaire', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
 ];
 

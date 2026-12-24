@@ -52,6 +52,7 @@ import {
   updateIncomeSchema,
   updateTransactionSchema,
 } from '../validation/finMoney.schemas.js';
+import { actionBodySchema } from '../validation/finNotification.schemas.js';
 
 // "Mon argent" (P6-04), screens C05 (synthèse), C07 (saisie) and C08
 // (historique). Every route needs a session and only ever touches the caller's
@@ -94,7 +95,7 @@ router.get('/transactions/:id/historique', asyncRoute(getTransactionHistory));
 
 // Receipts: private storage, served only to the owner, never a public URL.
 router.put('/solde-restant', validateBody(carryChoiceSchema), asyncRoute(putCarryChoice));
-router.post('/transactions/:id/justificatif', receiveFile, asyncRoute(postReceipt));
+router.post('/transactions/:id/justificatif', validateBody(actionBodySchema), receiveFile, asyncRoute(postReceipt));
 router.get('/transactions/:id/justificatif', asyncRoute(getReceipt));
 router.delete('/transactions/:id/justificatif', asyncRoute(removeReceipt));
 
@@ -102,7 +103,7 @@ router.delete('/transactions/:id/justificatif', asyncRoute(removeReceipt));
 router.get('/outils/catalogue', getToolsCatalogue);
 // Its favourites (OUT-01), the person's own.
 router.get('/outils/favoris', asyncRoute(getToolFavorites));
-router.put('/outils/favoris/:code', asyncRoute(putToolFavorite));
+router.put('/outils/favoris/:code', validateBody(actionBodySchema), asyncRoute(putToolFavorite));
 router.delete('/outils/favoris/:code', asyncRoute(removeToolFavorite));
 
 // Décodeur de fiche de paie (P4-14, écran C15). Le calcul seul ne lit ni

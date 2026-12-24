@@ -4,6 +4,7 @@ import { informationAge } from '../services/finFreshnessMeasures.service.js';
 import { createHash } from 'node:crypto';
 import { simulateImportCash } from '../services/finImportCash.service.js';
 import * as work from '../services/finProjectWork.service.js';
+import * as cohortAccess from '../services/finCohortAccess.service.js';
 import * as smart from '../services/finProjectSmart.service.js';
 import * as gp01 from '../services/finProjectGp01.service.js';
 import * as tradeProject from '../services/finProjectTrade.service.js';
@@ -116,7 +117,8 @@ import {
   updateProgram,
   validateReport,
 } from '../services/finPartnerPortal.service.js';
-import { annualStatement, correctSlip, createRun, discardRun, getRun, linkEmployeeAccount, moveRun, myPayslips, payrollOverview, setConditions, simulatePayslip, updateSlip, verifySeal } from '../services/finPayrollRun.service.js';
+import { answerRectification, askRectification, listRectifications, myRectifications } from '../services/finLegalRetention.service.js';
+import { annualStatement, correctSlip, createRun, discardRun, getRun, linkEmployeeAccount, moveRun, myPayslips, payrollOverview, payslipPrint, setConditions, simulatePayslip, updateSlip, verifySeal } from '../services/finPayrollRun.service.js';
 import { addCandidate, createTraining, createVacancy, decideTimesheet, moveCandidate, recordTimesheet, removeCandidate, removeRequirement, removeSkill, setRequirement, setSkill, staffOverview, updateTraining, updateVacancy } from '../services/finStaff.service.js';
 import { searchHr } from '../services/finHrSearch.service.js';
 import { matchPayment, paymentMatchView } from '../services/finPaymentBank.service.js';
@@ -907,6 +909,10 @@ export async function getPayrollRun(req, res) {
   res.json({ lot: await getRun(prisma, await resolve(req, 'payroll.read'), req.params.id) });
 }
 
+export async function postPayslipPrint(req, res) {
+  res.json({ impression: await payslipPrint(prisma, await resolve(req, 'payroll.export'), req.params.id, req.params.sub) });
+}
+
 export async function postPayrollSealCheck(req, res) {
   res.json(await verifySeal(prisma, await resolve(req, 'payroll.read'), req.body.seal));
 }
@@ -1038,7 +1044,7 @@ export async function getLedgerExport(req, res) {
 
 export async function getAnnualStatement(req, res) {
   const year = req.query.year ?? new Date().getUTCFullYear() - 1;
-  const csv = await annualStatement(prisma, await resolve(req, 'payroll.read'), year);
+  const csv = await annualStatement(prisma, await resolve(req, 'payroll.export'), year);
   res.set('Content-Type', 'text/csv; charset=utf-8');
   res.set('Content-Disposition', `attachment; filename="fincludia-salaires-${year}.csv"`);
   res.send(csv);
@@ -1046,6 +1052,20 @@ export async function getAnnualStatement(req, res) {
 
 export async function getMyPayslips(req, res) {
   res.json({ bulletins: await myPayslips(prisma, req.user) });
+}
+
+// SRV-0039: the right to rectify a bulletin — asked by the person, answered by payroll.
+export async function postMyPayslipRectify(req, res) {
+  res.status(201).json({ demande: await askRectification(prisma, req.user, req.params.id, req.body) });
+}
+export async function getMyPayslipRectifications(req, res) {
+  res.json({ demandes: await myRectifications(prisma, req.user) });
+}
+export async function getPayrollRectifications(req, res) {
+  res.json({ demandes: await listRectifications(prisma, await resolve(req, 'payroll.read'), req.query) });
+}
+export async function postPayrollRectificationAnswer(req, res) {
+  res.json({ demande: await answerRectification(prisma, await resolve(req, 'payroll.manage'), req.params.id, req.params.decision, req.body) });
 }
 
 export async function getStaff(req, res) {
@@ -1270,6 +1290,27 @@ export async function postCohortFormation(req, res) {
 
 export async function deleteCohortFormation(req, res) {
   res.json(await unassignFormation(prisma, req.user, req.params.id, req.params.sub, req.params.formation));
+}
+
+// SRV-0100, SRV-0142, SRV-0026 (2026-12-24): the synthesis across cohorts, the cohorts opened to employers, the employer's view.
+export async function getCohortsSynthesis(req, res) {
+  res.json(await cohortAccess.cohortsSynthesis(prisma, req.user, req.params.id));
+}
+
+export async function getCohortEmployers(req, res) {
+  res.json({ acces: await cohortAccess.listEmployerAccess(prisma, req.user, req.params.id, req.params.sub) });
+}
+
+export async function postCohortEmployer(req, res) {
+  res.status(201).json({ acces: await cohortAccess.grantEmployerAccess(prisma, req.user, req.params.id, req.params.sub, req.body) });
+}
+
+export async function deleteCohortEmployer(req, res) {
+  res.json(await cohortAccess.revokeEmployerAccess(prisma, req.user, req.params.id, req.params.sub, req.params.access));
+}
+
+export async function getEmployerCohorts(req, res) {
+  res.json({ cohortes: await cohortAccess.employerCohorts(prisma, await resolve(req, 'hr.read')) });
 }
 
 export async function postCohortInvites(req, res) {

@@ -25,6 +25,7 @@ import {
   reopenLesson,
   validatePart,
 } from '../controllers/learn.controller.js';
+import { actionBodySchema } from '../validation/finNotification.schemas.js';
 
 // Learner API: catalogue, enrolment, lesson content. All routes need a session.
 const router = Router();
@@ -43,19 +44,19 @@ router.param('pretestId', uuidParam);
 router.get('/formations', asyncRoute(listCatalog));
 router.get('/enrollments', asyncRoute(myEnrollments));
 router.get('/formations/:slug', asyncRoute(getFormation));
-router.post('/formations/:slug/enroll', asyncRoute(enroll));
+router.post('/formations/:slug/enroll', validateBody(actionBodySchema), asyncRoute(enroll));
 router.get('/formations/:slug/cover', mediaVolumeLimiter, asyncRoute(getCover));
 router.get('/formations/:slug/courses/:courseId', asyncRoute(getCourse));
-router.put('/formations/:slug/courses/:courseId/completion', asyncRoute(completeLesson));
+router.put('/formations/:slug/courses/:courseId/completion', validateBody(actionBodySchema), asyncRoute(completeLesson));
 // R24: one part of the lesson at a time.
 router.post('/formations/:slug/courses/:courseId/parties/:index([0-9]{1,3})', validateBody(partAnswerSchema), asyncRoute(validatePart));
 router.delete('/formations/:slug/courses/:courseId/completion', asyncRoute(reopenLesson));
 router.get('/certificates', asyncRoute(listMyCertificates));
 router.get('/formations/:slug/certificate', asyncRoute(getFormationCertificate));
-router.post('/formations/:slug/certificate', asyncRoute(claimMyCertificate));
+router.post('/formations/:slug/certificate', validateBody(actionBodySchema), asyncRoute(claimMyCertificate));
 // Quizzes (P3-13): limited per account (starting and submitting are the only expensive calls).
 router.get('/formations/:slug/quizzes/:quizId', asyncRoute(getQuiz));
-router.post('/formations/:slug/quizzes/:quizId/attempts', quizLimiter, asyncRoute(startAttempt));
+router.post('/formations/:slug/quizzes/:quizId/attempts', validateBody(actionBodySchema), quizLimiter, asyncRoute(startAttempt));
 router.post('/formations/:slug/quizzes/:quizId/attempts/:attemptId/submit', quizLimiter, validateBody(submitAttemptSchema), asyncRoute(submitAttempt));
 router.get('/formations/:slug/quizzes/:quizId/result', asyncRoute(getLastResult));
 // P13-02: FINCLUDIA Academy, the module's own validation and the Skills Passport.
@@ -63,11 +64,11 @@ router.get('/passeport-competences', asyncRoute(getSkillsPassport));
 router.get('/formations/:slug/courses/:courseId/competence', asyncRoute(getModuleCompetence));
 router.put('/formations/:slug/courses/:courseId/competence/exercice', validateBody(skillExerciseSchema), asyncRoute(putModuleExercise));
 router.put('/formations/:slug/courses/:courseId/competence/mission', validateBody(skillMissionSchema), asyncRoute(putModuleMission));
-router.post('/formations/:slug/courses/:courseId/competence/exercice-chiffre', quizLimiter, asyncRoute(postVariant));
+router.post('/formations/:slug/courses/:courseId/competence/exercice-chiffre', validateBody(actionBodySchema), quizLimiter, asyncRoute(postVariant));
 router.post('/formations/:slug/courses/:courseId/competence/exercice-chiffre/reponse', quizLimiter, validateBody(skillVariantAnswerSchema), asyncRoute(postVariantAnswer));
 router.put('/formations/:slug/courses/:courseId/competence/cas', validateBody(skillCaseSchema), asyncRoute(putModuleCase));
 router.get('/formations/:slug/parcours', asyncRoute(getPath));
-router.post('/formations/:slug/pretest', quizLimiter, asyncRoute(postPretest));
+router.post('/formations/:slug/pretest', validateBody(actionBodySchema), quizLimiter, asyncRoute(postPretest));
 router.post('/formations/:slug/pretest/:pretestId/submit', quizLimiter, validateBody(submitAttemptSchema), asyncRoute(postPretestSubmit));
 router.get('/media/:id', mediaDeniedLimiter, mediaVolumeLimiter, asyncRoute(getMedia));
 

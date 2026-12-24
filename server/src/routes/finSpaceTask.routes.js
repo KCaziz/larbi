@@ -23,6 +23,7 @@ import {
 import { describeFormula } from '../services/finance/describe.js';
 import { asyncRoute, uuidParam } from '../utils/asyncRoute.js';
 import { reasonSchema } from '../validation/finData.schemas.js';
+import { actionBodySchema } from '../validation/finNotification.schemas.js';
 
 // Tasks of a space (P9-06). Scoped to one space like every route of Gestion
 // commune: a space the caller is not in answers 404.
@@ -113,6 +114,7 @@ router.patch(
 );
 router.post(
   '/espaces/:id/taches/:taskId/terminer',
+  validateBody(actionBodySchema),
   asyncRoute(async (req, res) => {
     res.json(await completeSpaceTask(prisma, req.user.id, req.params.id, req.params.taskId));
   }),

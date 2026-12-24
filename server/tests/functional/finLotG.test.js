@@ -25,7 +25,7 @@ async function setUp() {
 describe('lot G', () => {
   test('partners: an offer from the administration, a request only with consent, followed with its history', async () => {
     const admin = await t.admin();
-    const offer = await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { partnerName: 'Banque Exemple', partnerType: 'bank', title: 'Crédit d’équipement', description: 'Pour les PME.', wilayas: ['Alger'], publics: ['PUB-06'] } });
+    const offer = await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { partnerName: 'Banque Exemple', partnerType: 'bank', authorization: 'AGR-TEST-001', verifiedAt: new Date().toISOString(), title: 'Crédit d’équipement', description: 'Pour les PME.', wilayas: ['Alger'], publics: ['PUB-06'] } });
     assert.equal(offer.status, 201, JSON.stringify(offer.body));
     const { call } = await setUp();
     const offers = (await call('GET', '/partenaires')).body.offres;
@@ -37,6 +37,33 @@ describe('lot G', () => {
     const mine = (await call('GET', '/partenaires/demandes')).body.demandes[0];
     assert.equal(mine.status, 'in_review');
     assert.equal(mine.history.length, 2);
+  });
+
+  test('SRV-0161: a regulated partner is published, requested and reached only with a checked agrément', async () => {
+    const admin = await t.admin();
+    const body = { partnerName: 'Assurance Test', partnerType: 'insurance', title: 'Multirisque', description: 'Pour les ateliers.' };
+    const missing = await t.request('POST', '/admin/partenaires/offres', { user: admin, json: body });
+    assert.equal(missing.status, 422);
+    assert.equal(missing.body.error.details.reason, 'partnerNotAuthorized');
+    const stale = await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { ...body, authorization: 'AGR-9', verifiedAt: new Date(Date.now() - 400 * 86_400_000).toISOString() } });
+    assert.equal(stale.status, 422, 'a check older than a year is not enough');
+    // A draft (inactive) may be prepared without it; a non-regulated partner never needs it.
+    assert.equal((await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { ...body, active: false } })).status, 201);
+    assert.equal((await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { ...body, partnerType: 'training', partnerName: 'Formateur' } })).status, 201);
+    const ok = await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { ...body, authorization: 'AGR-9', verifiedAt: new Date().toISOString() } });
+    assert.equal(ok.status, 201);
+    const { call } = await setUp();
+    assert.deepEqual((await call('GET', '/partenaires')).body.offres.map((o) => o.partnerName).sort(), ['Assurance Test', 'Formateur']);
+    // The check grows old: the offer leaves the list and a request is refused with the reason.
+    await t.prisma.finPartnerOffer.update({ where: { id: ok.body.offre.id }, data: { verifiedAt: new Date(Date.now() - 400 * 86_400_000) } });
+    assert.deepEqual((await call('GET', '/partenaires')).body.offres.map((o) => o.partnerName), ['Formateur']);
+    const refused = await call('POST', '/partenaires/demandes', { offerId: ok.body.offre.id, motive: 'Assurer', consent: true });
+    assert.equal(refused.status, 409);
+    const listed = (await t.request('GET', '/admin/partenaires/offres', { user: admin })).body.offres.find((o) => o.id === ok.body.offre.id);
+    assert.equal(listed.agrement, 'expired');
+    // Re-checked by the administration, it is reachable again.
+    assert.equal((await t.request('PATCH', `/admin/partenaires/offres/${ok.body.offre.id}`, { user: admin, json: { verifiedAt: new Date().toISOString() } })).status, 200);
+    assert.equal((await call('POST', '/partenaires/demandes', { offerId: ok.body.offre.id, motive: 'Assurer', consent: true })).status, 201);
   });
 
   test('forum: a message with a phone number waits for a moderator; a report is decided by a person', async () => {

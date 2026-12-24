@@ -137,6 +137,15 @@ export async function boot({ production = false, extra = {}, subscribers = false
         { value: 'test', effectiveFrom: '2000-01-01', confirmedAt: '2000-01-01T00:00:00.000Z', confirmedBy: null },
       ]),
     );
+    // 2026-12-25: in a browser journey every value of the référentiel is answered (the window would otherwise cover the
+    // admin pages as soon as a value is added, as the international-trade rules TRD-REG were); with its proposed value, so
+    // what is computed from it stays plausible. The functional tests keep the rest unanswered: they check the simulation.
+    if (process.argv.some((arg) => /[\\/]tests[\\/]e2e[\\/]/.test(arg))) {
+      const { REGULATORY_PARAMS } = await import('../../src/constants/regulatoryParams.js');
+      for (const param of REGULATORY_PARAMS) {
+        if (!answered[param.key]) answered[param.key] = { value: param.candidate ?? 'test', effectiveFrom: '2000-01-01', confirmedAt: '2000-01-01T00:00:00.000Z', confirmedBy: null };
+      }
+    }
     await prisma.platformSetting.upsert({ where: { key: 'regulatoryParams' }, update: { value: JSON.stringify(answered) }, create: { key: 'regulatoryParams', value: JSON.stringify(answered) } });
   }
 

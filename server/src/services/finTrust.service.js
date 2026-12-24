@@ -6,9 +6,12 @@ import { randomUUID } from 'node:crypto';
 import { FINANCIAL_TABLES, liveFilter } from '../constants/finData.js';
 import { FIN_CONSENT_TEXTS } from '../constants/finPublics.js';
 import { COMPLETENESS_CHECKS, DELETION_POLICY } from '../constants/finTrust.js';
+import { provenanceOf } from '../constants/finProvenance.js';
 import { SHAREABLE_KINDS } from '../constants/finSpace.js';
 import { eraseConsents } from './consentLog.service.js';
 import { eraseAccountReceipts } from './finMoney.service.js';
+import { retainedRecords } from './finLegalRetention.service.js';
+import { journal } from './finOrganization.service.js';
 import { myPayslips } from './finPayrollRun.service.js';
 import { normaliseSharing, updateMySharing } from './finSpace.service.js';
 import { hasCurrentConsents } from './finProfile.service.js';
@@ -134,7 +137,11 @@ export async function exportAccountData(prisma, userId) {
       label: table.label,
       // Lot B (P13-05): a document carries its lines and its reminders, which
       // have no socle of their own but are the person's data all the same.
-      rows: await prisma[table.model].findMany({ where: liveFilter(table, userId), ...(table.exportInclude ? { include: table.exportInclude } : {}) }),
+      // SRV-0092: each row carries its uniform provenance (déclaré, importé, vérifié, calculé; none for a simulation).
+      rows: (await prisma[table.model].findMany({ where: liveFilter(table, userId), ...(table.exportInclude ? { include: table.exportInclude } : {}) })).map((row) => {
+        const provenance = provenanceOf(row);
+        return provenance === undefined ? row : { ...row, provenance };
+      }),
     })),
   );
   const consents = await listConsents(prisma, userId);
@@ -184,13 +191,18 @@ export async function deleteAccount(prisma, userId) {
     const user = await tx.user.findUnique({ where: { id: userId }, select: { accountType: true, finCurrency: true } });
     if (!user) return;
     const others = { some: { userId: { not: userId } } };
+    // SRV-0039: an organisation of this person that still holds invoices or payslips under their legal retention is
+    // closed and kept (attached to the anonymous account), never erased with the person.
+    const owned = await tx.finBusiness.findMany({ where: { userId, deletedAt: null }, select: { id: true } });
+    const retained = [];
+    for (const b of owned) if ((await retainedRecords(tx, b.id)).total > 0) retained.push(b.id);
     const [sharedPlaces, payments, threads, posts] = await Promise.all([
       tx.finSpaceMember.findMany({ where: { userId, space: { members: others } }, select: { id: true } }),
       tx.paymentOrder.count({ where: { userId } }),
       tx.forumThread.count({ where: { authorId: userId } }),
       tx.forumPost.count({ where: { authorId: userId } }),
     ]);
-    if (sharedPlaces.length || payments || threads || posts) {
+    if (sharedPlaces.length || payments || threads || posts || retained.length) {
       const successor = await tx.user.create({
         data: {
           email: `ancien-membre-${randomUUID()}@${FORMER_MEMBER_DOMAIN}`,
@@ -206,6 +218,10 @@ export async function deleteAccount(prisma, userId) {
       await tx.paymentOrder.updateMany({ where: { userId }, data: { userId: successor.id } });
       await tx.forumThread.updateMany({ where: { authorId: userId }, data: { authorId: successor.id } });
       await tx.forumPost.updateMany({ where: { authorId: userId }, data: { authorId: successor.id } });
+      if (retained.length) {
+        await tx.finBusiness.updateMany({ where: { id: { in: retained } }, data: { userId: successor.id, deletedAt: new Date() } });
+        for (const id of retained) await journal(tx, { businessId: id, actorId: null, action: 'organisation.keptByLaw', objectType: 'organisation', objectId: id, details: { reason: 'legalRetention' } });
+      }
     }
     // A space where this person was alone goes with them: left behind, it
     // would keep their expenses with nobody able to see or delete them.

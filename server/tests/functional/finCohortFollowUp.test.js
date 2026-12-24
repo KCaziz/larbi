@@ -76,3 +76,53 @@ describe('pseudonymised follow-up of a session', () => {
     assert.equal((await t.prisma.finPartnerCohortMember.findUnique({ where: { id: bMember } })).userId, null);
   });
 });
+
+// SRV-0026, SRV-0100, SRV-0142 (2026-12-24): across cohorts, a small cohort is a masked cell left out of the total;
+// an employer reads only the cohorts opened to it, and only their aggregates.
+describe('cohorts across the institution and for an employer', () => {
+  test('synthesis without the masked cohort; an employer sees an opened cohort only, as aggregates', async () => {
+    const { manager, base, ok, cohort, session } = await setUp();
+    const program = (await ok('POST', '/programmes', { name: 'Export', startsAt: '2026-11-01', milestones: [] })).programme;
+    const small = (await ok('POST', `/programmes/${program.id}/cohortes`, { name: 'Promo 2' })).cohorte;
+    const [a, b, c] = [await t.adult(), await t.adult(), await t.adult()];
+    await ok('POST', `/cohortes/${cohort.id}/invitations`, { emails: [a.email, b.email] });
+    await ok('POST', `/cohortes/${small.id}/invitations`, { emails: [c.email] });
+    for (const user of [a, b, c]) {
+      const invitations = (await t.request('GET', '/fin/mes-cohortes', { user })).body.cohortes;
+      for (const inv of invitations) await t.request('POST', `/fin/mes-cohortes/${inv.id}/accepter`, { user });
+    }
+    const sheet = (await ok('GET', '/sessions')).sessions[0].feuille;
+    await ok('PUT', `/sessions/${session.id}/presence`, { memberId: sheet[0].memberId, present: true });
+    await ok('PUT', `/sessions/${session.id}/presence`, { memberId: sheet[1].memberId, present: false });
+
+    const synthesis = await ok('GET', '/cohortes/synthese');
+    const big = synthesis.cohortes.find((x) => x.id === cohort.id);
+    assert.deepEqual([big.participants, big.tauxPresence], [2, 0.5]);
+    const masked = synthesis.cohortes.find((x) => x.id === small.id);
+    assert.deepEqual([masked.masque, masked.participants, masked.raison], [true, null, 'sousSeuil']);
+    assert.equal(synthesis.ensemble.participants, 2, 'the masked cohort is left out of the total');
+    assert.equal(synthesis.cohortesMasquees, 1);
+
+    // An employer: its owner's address names it; nothing before the opening, aggregates after, nothing after the withdrawal.
+    const employer = await t.adult();
+    const org = (await t.request('POST', '/fin/entreprise', { user: employer, json: { name: 'Employeur SA', currency: 'DZD' } })).body.entreprise;
+    const asEmployer = (path) => t.request('GET', `/fin/entreprise${path}`, { user: employer, headers: { 'X-Organisation': org.id } });
+    const first = await asEmployer("/cohortes"); assert.deepEqual(first.body.cohortes, [], JSON.stringify(first.body).slice(0, 300));
+    assert.equal((await t.request('POST', `${base}/cohortes/${cohort.id}/employeurs`, { user: manager, json: { email: 'personne@exemple.dz' } })).body.error.details.reason, 'employerNotFound');
+    const access = await ok('POST', `/cohortes/${cohort.id}/employeurs`, { email: employer.email });
+    await ok('POST', `/cohortes/${small.id}/employeurs`, { email: employer.email });
+    const seen = (await asEmployer('/cohortes')).body.cohortes;
+    assert.equal(seen.length, 2);
+    const open = seen.find((x) => x.id === cohort.id);
+    assert.equal(open.participants, 2);
+    assert.ok(!JSON.stringify(seen).includes(a.email) && !JSON.stringify(seen).includes('memberId'), 'no person, only aggregates');
+    assert.equal(seen.find((x) => x.id === small.id).masque, true, 'a small cohort stays masked for the employer');
+    // Another organisation sees nothing; a third person cannot open a cohort of this institution.
+    const stranger = await t.adult();
+    const other = (await t.request('POST', '/fin/entreprise', { user: stranger, json: { name: 'Autre', currency: 'DZD' } })).body.entreprise;
+    assert.deepEqual((await t.request('GET', '/fin/entreprise/cohortes', { user: stranger, headers: { 'X-Organisation': other.id } })).body.cohortes, []);
+    assert.ok([403, 404].includes((await t.request('POST', `${base}/cohortes/${cohort.id}/employeurs`, { user: stranger, json: { email: stranger.email } })).status));
+    await ok('DELETE', `/cohortes/${cohort.id}/employeurs/${access.acces.id}`);
+    assert.deepEqual((await asEmployer('/cohortes')).body.cohortes.map((x) => x.id), [small.id]);
+  });
+});

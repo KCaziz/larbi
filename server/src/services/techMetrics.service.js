@@ -189,6 +189,28 @@ const view = (t) => ({
   lentes: t.over2000,
 });
 
+/**
+ * SRV-0207 (2026-12-24): « métriques événements » — the durable events of the period: made, published, waiting (and
+ * the oldest wait), the delay between an action and its publication, and the notifications by state.
+ */
+export async function eventFigures(since, now = Date.now()) {
+  const made = await prisma.finOutboxEvent.count({ where: { occurredAt: { gte: since } } });
+  const published = await prisma.finOutboxEvent.findMany({ where: { occurredAt: { gte: since }, publishedAt: { not: null } }, select: { occurredAt: true, publishedAt: true }, take: 5000, orderBy: { seq: 'desc' } });
+  const waiting = await prisma.finOutboxEvent.count({ where: { publishedAt: null } });
+  const oldest = await prisma.finOutboxEvent.findFirst({ where: { publishedAt: null }, orderBy: { seq: 'asc' }, select: { occurredAt: true } });
+  const delays = published.map((e) => e.publishedAt - e.occurredAt).sort((a, b) => a - b);
+  const deliveries = await prisma.finBusinessWebhookDelivery.groupBy({ by: ['status'], where: { createdAt: { gte: since } }, _count: { _all: true } });
+  return {
+    produits: made,
+    publies: await prisma.finOutboxEvent.count({ where: { occurredAt: { gte: since }, publishedAt: { not: null } } }),
+    enAttente: waiting,
+    plusAncienEnAttenteS: oldest ? Math.round((now - oldest.occurredAt.getTime()) / 1000) : null,
+    delaiPublicationMoyenMs: delays.length ? Math.round(delays.reduce((s, d) => s + d, 0) / delays.length) : null,
+    delaiPublicationP95Ms: delays.length ? delays[Math.min(delays.length - 1, Math.floor(delays.length * 0.95))] : null,
+    notifications: Object.fromEntries(deliveries.map((d) => [d.status, d._count._all])),
+  };
+}
+
 export async function metricsBoard({ hours = 24 } = {}) {
   await flushMetrics();
   await prisma.techMetricHour.deleteMany({ where: { hour: { lt: new Date(Date.now() - KEEP_DAYS * 86_400_000) } } });
@@ -205,6 +227,7 @@ export async function metricsBoard({ hours = 24 } = {}) {
   }
   const window = recentWindow();
   return {
+    evenements: await eventFigures(since),
     depuis: since,
     heures: span,
     total: view(sumRows(rows)),

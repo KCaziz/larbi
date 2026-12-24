@@ -6,6 +6,7 @@ import path from 'node:path';
 import { Browser, findChrome, startSite } from '../helpers/browser.js';
 import { boot } from '../helpers/server.js';
 import { SERVER_DIR } from '../helpers/env.js';
+import { REGULATORY_PARAMS } from '../../src/constants/regulatoryParams.js';
 
 // P13-05: the window of the administration that asks the client to confirm
 // the regulatory values of the référentiel (tab 25_PARAMETRES), one by one,
@@ -47,17 +48,18 @@ describe('regulatory values to confirm, end to end', { skip: findChrome() ? fals
   test('the window opens in the administration, with the proposed values and no code on screen', async () => {
     await b.goto(`${site.url}/admin`);
     assert.ok(await b.waitFor("!!document.querySelector('.regulatory-dialog[open]')", 'the window', 15_000));
-    assert.equal(await b.ev("document.querySelectorAll('.regulatory-item').length"), 24);
+    // Every value of the référentiel is to confirm on a new installation (24 at first, the trade rules TRD-REG since 2026-12-24).
+    assert.equal(await b.ev("document.querySelectorAll('.regulatory-item').length"), REGULATORY_PARAMS.length);
     const text = await b.ev("document.querySelector('.regulatory-dialog').textContent");
     assert.ok(text.includes(fr.admin.regulatory.params['PARM-002'].name));
     assert.ok(!/PARM-\d/.test(text), 'no internal code is shown');
-    assert.equal(await b.ev("document.querySelector('.regulatory-item input').value"), '0,5', 'the IFU rate proposed, in percent');
+    assert.equal(await b.ev("document.querySelector('.regulatory-item[data-key=\"PARM-002\"] input').value"), '0,5', 'the IFU rate proposed, in percent');
     await b.shot('regulatory-window');
   });
 
   test('« Je confirme » records the value and its date, and the item leaves the list', async () => {
-    await b.ev("document.querySelector('.regulatory-confirm').click(); true");
-    assert.ok(await b.waitFor("document.querySelectorAll('.regulatory-item').length === 23", 'one less to confirm', 10_000));
+    await b.ev("document.querySelector('.regulatory-item[data-key=\"PARM-002\"] .regulatory-confirm').click(); true");
+    assert.ok(await b.waitFor(`document.querySelectorAll('.regulatory-item').length === ${REGULATORY_PARAMS.length - 1}`, 'one less to confirm', 10_000));
     const stored = JSON.parse((await t.prisma.platformSetting.findUnique({ where: { key: 'regulatoryParams' } })).value);
     assert.equal(stored['PARM-002'].value, '0.005');
     assert.match(stored['PARM-002'].effectiveFrom, /^\d{4}-\d{2}-\d{2}$/);

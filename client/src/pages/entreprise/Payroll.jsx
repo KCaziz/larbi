@@ -99,7 +99,9 @@ export function PayrollSection({ business, can, run }) {
       <Simulator business={business} />
 
       <h3 className="pilot-subtitle">{t('business.pay.runsTitle')}</h3>
-      <AnnualStatement />
+      {/* SRV-0035: taking payroll out is its own policy (payroll.export), narrower than reading it. */}
+      {can('payroll.export') && <AnnualStatement />}
+      <RectifyRequests manage={manage} run={run} />
       {manage && <NewRun run={reload} />}
       {data.lots.length === 0 ? (
         <p className="business-empty">{t('business.pay.noRun')}</p>
@@ -427,7 +429,7 @@ function RunDetail({ id, business, manage, can, run, onGone }) {
 
       <ul className="business-documents">
         {lot.slips.map((s) => (
-          <Slip key={s.id} slip={s} business={business} editable={manage && draft} canSign={manage} correctable={manage && !draft} onCorrect={(body) => act(() => api.post(`${base}/bulletins/${s.id}/rectificatif`, body), 'business.pay.corrected')} onSave={(body) => act(() => api.put(`${base}/bulletins/${s.id}`, body), 'business.pay.slipSaved')} onPrint={() => setPrinting(s)} />
+          <Slip key={s.id} slip={s} business={business} editable={manage && draft} canSign={manage} correctable={manage && !draft} onCorrect={(body) => act(() => api.post(`${base}/bulletins/${s.id}/rectificatif`, body), 'business.pay.corrected')} onSave={(body) => act(() => api.put(`${base}/bulletins/${s.id}`, body), 'business.pay.slipSaved')} onPrint={can('payroll.export') ? () => setPrinting(s) : null} />
         ))}
       </ul>
 
@@ -457,7 +459,7 @@ function RunDetail({ id, business, manage, can, run, onGone }) {
         </li>
       </ul>
       <p className="inv-muted inv-note">{t('business.pay.declarationsNote')}</p>
-      {printing && <PayslipPrint slip={printing} lot={lot} business={business} onDone={() => setPrinting(null)} />}
+      {printing && <PayslipPrint slip={printing} lot={lot} business={business} run={run} onDone={() => setPrinting(null)} />}
     </div>
   );
 }
@@ -480,10 +482,12 @@ function Slip({ slip, business, editable, canSign, correctable = false, onCorrec
         <Button type="button" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? t('business.pay.hide') : t('business.pay.details')}
         </Button>
-        <Button type="button" variant="ghost" onClick={onPrint}>
-          <Printer size={16} aria-hidden="true" />
-          {t('business.pay.print')}
-        </Button>
+        {onPrint && (
+          <Button type="button" variant="ghost" onClick={onPrint}>
+            <Printer size={16} aria-hidden="true" />
+            {t('business.pay.print')}
+          </Button>
+        )}
         {correctable && (
           <Button type="button" variant="ghost" aria-expanded={correcting} onClick={() => setCorrecting(!correcting)}>
             {t('business.pay.correct')}
@@ -539,10 +543,28 @@ function Slip({ slip, business, editable, canSign, correctable = false, onCorrec
 }
 
 /** The printable bulletin (ECR-0269): a draft while a rule is provisional or the run is not validated. */
-function PayslipPrint({ slip, lot, business, onDone }) {
+function PayslipPrint({ slip, lot, business, run, onDone }) {
   const { t, i18n } = useTranslation();
   const [finish] = useState(() => onDone);
+  const [report] = useState(() => run);
+  // SRV-0035: the server checks the export policy and journals the print first; its answer is the sheet's watermark.
+  const [mark, setMark] = useState(null);
   useEffect(() => {
+    let live = true;
+    api
+      .post(`/fin/entreprise/paie/lots/${lot.id}/bulletins/${slip.id}/impression`, {})
+      .then((body) => live && setMark(body.impression))
+      .catch((err) => {
+        if (!live) return;
+        report(() => Promise.reject(err));
+        finish();
+      });
+    return () => {
+      live = false;
+    };
+  }, [lot.id, slip.id, report, finish]);
+  useEffect(() => {
+    if (!mark) return undefined;
     document.body.classList.add('printing-document');
     const done = () => finish();
     window.addEventListener('afterprint', done);
@@ -552,9 +574,10 @@ function PayslipPrint({ slip, lot, business, onDone }) {
       window.removeEventListener('afterprint', done);
       document.body.classList.remove('printing-document');
     };
-  }, [finish]);
+  }, [finish, mark]);
   const money = (v) => formatAmount(i18n.language, v, business.currency);
   const draft = lot.provisional || lot.status === 'draft';
+  if (!mark) return null;
   const rows = [
     ['baseSalary', slip.baseSalary],
     ['overtime', slip.overtime],
@@ -577,6 +600,7 @@ function PayslipPrint({ slip, lot, business, onDone }) {
           </div>
         </header>
         {draft && <p className="print-draft">{t('business.pay.printDraft')}</p>}
+        <p className="print-small print-watermark">{t('business.pay.printWatermark', { by: mark.par ?? '—', date: formatDate(i18n.language, mark.le), trace: mark.trace })}</p>
         <section className="print-to">
           <strong>{slip.nom}</strong>
           {slip.poste && <div>{slip.poste}</div>}
@@ -631,6 +655,56 @@ function PayslipPrint({ slip, lot, business, onDone }) {
       </article>
     </div>,
     document.body,
+  );
+}
+
+/**
+ * SRV-0039: the employees' requests to rectify a bulletin. « Traiter » once the corrective bulletin is made (its version
+ * is kept with the answer); « Refuser » with the reason the person will read.
+ */
+function RectifyRequests({ manage, run }) {
+  const { t, i18n } = useTranslation();
+  const list = useApi('/fin/entreprise/paie/rectifications');
+  const [answers, setAnswers] = useState({});
+  const rows = list.data?.demandes ?? [];
+  if (rows.length === 0) return null;
+  const answer = async (id, decision) => {
+    const reponse = (answers[id] ?? '').trim();
+    if (await run(() => api.post(`/fin/entreprise/paie/rectifications/${id}/${decision}`, reponse ? { reponse } : {}), `business.pay.rectify.${decision}Done`)) list.reload();
+  };
+  return (
+    <section aria-labelledby="pay-rectify-title">
+      <h3 id="pay-rectify-title" className="pilot-subtitle">{t('business.pay.rectify.title', { n: rows.filter((d) => d.statut === 'open').length })}</h3>
+      <ul className="business-documents">
+        {rows.map((d) => (
+          <li key={d.id} className="business-document">
+            <div className="business-document-head">
+              <strong>{d.salarie}</strong>
+              <span>{d.periode}</span>
+              <span className="inv-muted">{formatDate(i18n.language, d.demandeLe)}</span>
+              <span className="business-document-state">{t(`myPayslips.rectify.statuses.${d.statut}`)}</span>
+            </div>
+            <p>{d.motif}</p>
+            {d.reponse && <p className="inv-muted">{t('myPayslips.rectify.answer', { text: d.reponse })}</p>}
+            {manage && d.statut === 'open' && (
+              <div className="inv-actions">
+                <label className="pilot-inline">
+                  {t('business.pay.rectify.answerLabel')}
+                  <input value={answers[d.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [d.id]: e.target.value })} maxLength={500} />
+                </label>
+                <Button type="button" variant="secondary" onClick={() => answer(d.id, 'traiter')}>
+                  {t('business.pay.rectify.treat')}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => answer(d.id, 'refuser')}>
+                  {t('business.pay.rectify.refuse')}
+                </Button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {manage && <p className="inv-muted">{t('business.pay.rectify.help')}</p>}
+    </section>
   );
 }
 

@@ -163,7 +163,10 @@ describe('what each gate of the client table asks (J0 to J6, LAT2)', () => {
     await call('POST', `/projets/${project.id}/jalons`, { label: 'Gros œuvre', weight: 50 });
     await call('POST', '/risques-projets', { scope: 'Atelier', projectId: project.id, title: 'Retard', category: 'delai', probability: 2, impact: 2, ownerName: 'Karim' });
     const funding = (await call('POST', `/projets/${project.id}/financements`, { kind: 'apport_dinars', label: 'Apport', amount: C(2_000_000), currency: 'DZD', status: 'planned' })).body;
-    assert.deepEqual((await move('approved')).body.error.details.missing, ['noPlanning', 'fundsNotSecured'], 'no T0, no dated milestone; the funds only planned');
+    assert.deepEqual((await move('approved')).body.error.details.missing, ['noPlanning', 'fundsNotSecured', 'noSmart'], 'no T0, no dated milestone; the funds only planned; no objective');
+    // SOC-F016 (2026-12-23): at least one complete objective, out of the draft, before J3.
+    const framed = (await call('GET', '/projets')).body.projets.find((p) => p.id === project.id);
+    assert.equal((await call('PUT', `/projets/${project.id}/dossier`, { ...bare, swot: DOSSIER.swot, smart: DOSSIER.smart }, { 'If-Match': String(framed.version) })).status, 200);
     assert.equal((await call('POST', `/projets/${project.id}/jalons`, { label: 'Réception', weight: 50, dueAt: '2027-03-01' })).status, 201, 'a dated milestone is a planning reference');
     const fundingId = funding.source.id;
     assert.equal((await call('PUT', `/projets/${project.id}/financements/${fundingId}`, { status: 'confirmed' })).status, 200);

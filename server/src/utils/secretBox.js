@@ -87,3 +87,37 @@ export function needsReseal(stored) {
     return true;
   }
 }
+
+// SRV-0013 / SRV-0202 (24/12): videos are encrypted too, and still read by ranges (seeking in a lesson). AES-256-CTR is
+// seekable: the block of byte n is deciphered from the counter IV + floor(n / 16), so a range never needs the bytes before
+// it. Layout: « FNV1 » + IV (16) + key tag (8, which key sealed it) + data, the same length as the clear file. The
+// integrity of the whole file is checked once, at the upload (its SHA-256 fingerprint is kept by the caller when needed).
+const STREAM_MAGIC = Buffer.from('FNV1');
+export const STREAM_HEADER = 28;
+export const isStreamSealed = (head) => Buffer.isBuffer(head) && head.length >= 4 && head.subarray(0, 4).equals(STREAM_MAGIC);
+const keyTag = (key, iv) => createHmac('sha256', key).update(iv).digest().subarray(0, 8);
+
+/** A cipher that seals a stream; push `header` first. */
+export function streamSealer() {
+  const iv = randomBytes(16);
+  const key = keys()[0];
+  return { header: Buffer.concat([STREAM_MAGIC, iv, keyTag(key, iv)]), cipher: createCipheriv('aes-256-ctr', key, iv) };
+}
+
+/** A decipher positioned at byte `start` of the clear content, and how many leading bytes of its first block to drop. */
+export function streamOpener(header, start = 0) {
+  const iv = header.subarray(4, 20);
+  const tag = header.subarray(20, 28);
+  const key = keys().find((k) => keyTag(k, iv).equals(tag));
+  if (!key) throw new Error('A stored video cannot be decrypted (SECRETS_KEY or JWT_SECRET changed)');
+  const block = Math.floor(start / 16);
+  const counter = Buffer.from(iv);
+  // Adds `block` to the 128-bit big-endian counter.
+  let carry = BigInt(block);
+  for (let i = 15; i >= 0 && carry > 0n; i -= 1) {
+    const sum = BigInt(counter[i]) + (carry & 0xffn);
+    counter[i] = Number(sum & 0xffn);
+    carry = (carry >> 8n) + (sum >> 8n);
+  }
+  return { decipher: createDecipheriv('aes-256-ctr', key, counter), skip: start % 16, offset: STREAM_HEADER + block * 16 };
+}

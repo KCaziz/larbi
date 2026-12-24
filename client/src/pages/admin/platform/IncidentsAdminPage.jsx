@@ -82,6 +82,18 @@ export default function IncidentsAdminPage() {
               </tbody>
             </table>
           </div>
+          {/* SRV-0207 (2026-12-24): the durable events of the period. */}
+          {board.evenements && (
+            <p className="business-empty" id="metrics-events">
+              {t('adminIncidents.metrics.events', {
+                made: board.evenements.produits,
+                published: board.evenements.publies,
+                waiting: board.evenements.enAttente,
+                delay: board.evenements.delaiPublicationMoyenMs === null ? t('adminIncidents.metrics.notComputed') : ms(board.evenements.delaiPublicationMoyenMs),
+                abandoned: board.evenements.notifications?.abandoned ?? 0,
+              })}
+            </p>
+          )}
           <p className="business-empty">{t('adminIncidents.metrics.thresholds', { min: board.seuils.minReponses, errors: Math.round(board.seuils.tauxErreur * 100), slow: Math.round(board.seuils.tauxLentes * 100) })}</p>
           {board.parRoute.length > 0 && (
             <div className="cms-table-wrap">

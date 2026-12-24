@@ -42,6 +42,36 @@ export const REGULATORY_PARAMS = [
   // accounts. « Source institutionnelle vérifiée – paramètres à valider avant calcul ; expert humain avant activation ». No candidate is
   // supplied: the administrator writes the rule in force and the date it applies from, and until then the screens say it is not published.
   { key: 'RGL-0117', group: 'exchange', kind: 'text', candidate: null, source: 'https://www.bank-of-algeria.dz/' },
+  // plan.txt lot L0 (2026-12-24): the rules of the cahier « Paiements, Garanties et Commerce International », sheet « Règles
+  // versionnées » (REG-01 to REG-25, all « À valider »). Until the administrator confirms one, a computation from it is a
+  // SIMULATION (plan D3). 04M and 05M are the floors of REG-04 and REG-05.
+  { key: 'TRD-REG-01', group: 'trade', kind: 'text', candidate: "Domiciliation bancaire avant l’expédition des biens importés, sauf exception documentée.", source: 'https://www.bank-of-algeria.dz/stoodroa/2026/05/note-01-DGC-2026.pdf' },
+  { key: 'TRD-REG-02', group: 'trade', kind: 'text', candidate: "Revente en l’état : actif net au moins égal au capital ; encours toutes banques après la demande au plus égal aux fonds propres. Feu vert donné par la banque seule.", source: 'https://www.bank-of-algeria.dz/stoodroa/2026/05/Instruction-05-2026-Fr.pdf' },
+  { key: 'TRD-REG-03', group: 'trade', kind: 'text', candidate: "Conditions de crédit et de risque propres à chaque banque et à chaque secteur ; pas de règle générale de 30 jours ni de 120 %.", source: 'https://www.bank-of-algeria.dz/stoodroa/2022/07/instruction022022.pdf' },
+  { key: 'TRD-REG-04', group: 'trade', kind: 'rate', candidate: "0.005", source: 'https://www.cn-onec.dz/images/Loi_de_finance_2025_FR.pdf' },
+  { key: 'TRD-REG-04M', group: 'trade', kind: 'amount', candidate: "20000", source: 'https://www.cn-onec.dz/images/Loi_de_finance_2025_FR.pdf' },
+  { key: 'TRD-REG-05', group: 'trade', kind: 'rate', candidate: "0.01", source: 'https://www.cn-onec.dz/images/Loi_de_finance_2025_FR.pdf' },
+  { key: 'TRD-REG-05M', group: 'trade', kind: 'amount', candidate: "20000", source: 'https://www.cn-onec.dz/images/Loi_de_finance_2025_FR.pdf' },
+  { key: 'TRD-REG-06', group: 'trade', kind: 'rate', candidate: "0.04", source: 'https://www.cn-onec.dz/images/Loi_de_finance_2025_FR.pdf' },
+  { key: 'TRD-REG-07', group: 'trade', kind: 'rate', candidate: "0.05", source: 'https://www.cn-onec.dz/images/Loi_de_finance_2025_FR.pdf' },
+  { key: 'TRD-REG-08', group: 'trade', kind: 'text', candidate: "Exemption seulement sur décision et justificatif : type, destination, engagement et pièces ; jamais automatique.", source: 'https://www.cn-onec.dz/images/Loi_de_finance_2025_FR.pdf' },
+  { key: 'TRD-REG-09', group: 'trade', kind: 'text', candidate: "Export : la taxe de domiciliation des importations ne s’applique pas ; les frais bancaires restent distincts.", source: 'https://www.mfdgi.gov.dz/fr/professionnels/services-pro/regimes-fiscaux-speciaux/fiscalite-des-entreprises-etrangeres' },
+  { key: 'TRD-REG-10', group: 'trade', kind: 'text', candidate: "Prestations d’un non-résident : retenue à la source, TVA, convention fiscale et attestation de transfert, sans double imposition.", source: 'https://www.mfdgi.gov.dz/fr/professionnels/demarches-fiscales' },
+  { key: 'TRD-REG-11', group: 'trade', kind: 'rate', candidate: "0.15", source: 'https://www.bank-of-algeria.dz/wp-content/uploads/2023/01/reglement200701.pdf' },
+  { key: 'TRD-REG-12', group: 'trade', kind: 'text', candidate: "Rapatriement dans les 120 jours suivant l’expédition ou le service fait ; de 120 à 180 jours avec une assurance préalable habilitée.", source: 'https://www.joradp.dz/FTP/JO-FRANCAIS/2026/F2026058.pdf' },
+  { key: 'TRD-REG-13', group: 'trade', kind: 'text', candidate: "Services numériques, startups et professions visées : dispense de domiciliation possible avec déclaration préalable ; le rapatriement reste dû.", source: 'https://www.joradp.dz/FTP/JO-FRANCAIS/2021/F2021030.pdf' },
+  { key: 'TRD-REG-14', group: 'trade', kind: 'text', candidate: "Crédit documentaire soumis aux RUU 600 : 5 jours bancaires d’examen ; présentation au plus tard 21 jours calendaires après l’expédition, et avant l’expiration.", source: 'https://library.iccwbo.org/tfb/tfb-iccrules.htm' },
+  { key: 'TRD-REG-15', group: 'trade', kind: 'text', candidate: "Remise documentaire soumise aux RUE 522 si elles sont incorporées ; D/P ou D/A selon l’instruction.", source: 'https://2go.iccwbo.org/explore-our-products/ebooks/trade-finance/collections/urc-522-uniform-rules-for-collections-config-1.html' },
+  { key: 'TRD-REG-16', group: 'trade', kind: 'text', candidate: "Garanties internationales : contre-garantie préalable pour les actes visés ; pas de provision ni de dépôt effectif à l’étranger.", source: 'https://www.bank-of-algeria.dz/wp-content/uploads/2021/03/reglement9302.pdf' },
+  { key: 'TRD-REG-17', group: 'trade', kind: 'text', candidate: "Mise en jeu d’une garantie : 30 jours pour les explications, 40 jours pour le compte rendu (délais historiques à revalider).", source: 'https://www.bank-of-algeria.dz/stoodroa/2023/01/instruction0594.pdf' },
+  { key: 'TRD-REG-18', group: 'trade', kind: 'text', candidate: "Garantie ou standby : RUGD 758, ISP98 ou RUU selon le texte de l’acte ; pas de délai universel.", source: 'https://library.iccwbo.org/tfb/tfb-iccrules.htm' },
+  { key: 'TRD-REG-19', group: 'trade', kind: 'text', candidate: "Apurement d’une importation au comptant : 3 mois après le règlement final (délai historique à vérifier).", source: 'https://www.bank-of-algeria.dz/wp-content/uploads/2023/01/reglement200701.pdf' },
+  { key: 'TRD-REG-20', group: 'trade', kind: 'text', candidate: "Apurement d’une importation à paiement différé : 30 jours après le dernier règlement (délai historique à vérifier).", source: 'https://www.bank-of-algeria.dz/wp-content/uploads/2023/01/reglement200701.pdf' },
+  { key: 'TRD-REG-21', group: 'trade', kind: 'text', candidate: "Apurement d’une exportation : trimestre suivant l’échéance réglementaire (délai historique à vérifier).", source: 'https://www.bank-of-algeria.dz/wp-content/uploads/2023/01/reglement200701.pdf' },
+  { key: 'TRD-REG-22', group: 'trade', kind: 'text', candidate: "Messages ISO 20022 et SWIFT : avis reçus et importés seulement, aucun ordre émis.", source: 'https://www.swift.com/' },
+  { key: 'TRD-REG-23', group: 'trade', kind: 'text', candidate: "Listes de pays, de produits et de licences datées ; une donnée inconnue passe en revue.", source: 'https://www.bank-of-algeria.dz/devises-reglement/' },
+  { key: 'TRD-REG-24', group: 'trade', kind: 'text', candidate: "Frais, marge, couverture, crédit et jours de service fixés par chaque banque ; aucun taux universel.", source: 'https://www.bank-of-algeria.dz/devises-reglement/' },
+  { key: 'TRD-REG-25', group: 'trade', kind: 'text', candidate: "Alertes internes à 30, 15, 7 et 1 jours puis à l’échéance, et en retard ; aucune sanction calculée.", source: 'https://www.bank-of-algeria.dz/devises-reglement/' },
   // Lot G, second part (2026-11-24): the defaults of payroll and accounting
   // (constants/finEmployerRules.js). Used as « valeur provisoire » until confirmed.
   { key: 'PAIE-001', group: 'payroll', kind: 'amount', candidate: '24000', source: 'https://www.joradp.dz/FTP/jo-francais/2026/F2026001.pdf' },

@@ -227,6 +227,8 @@ function Financer({ spaceId, run }) {
                 <span className="business-document-state">{t(`partnerPortal.statuses.${d.status}`)}</span>
                 {d.demandesOuvertes > 0 && <span className="inv-badge">{t('partnerPortal.openRequests', { n: d.demandesOuvertes })}</span>}
                 {d.echeance && <span className="inv-muted">{t('partnerPortal.dueOn', { date: formatDate(i18n.language, d.echeance) })}</span>}
+                {/* SRV-0161: with its agrément missing or stale, the partner neither reads nor answers the file. */}
+                {(d.agrement === 'missing' || d.agrement === 'expired') && <span className="inv-badge inv-danger">{t(`partnerPortal.agrement.${d.agrement}`)}</span>}
               </div>
               <label className="pilot-inline">
                 {t('partnerPortal.filters.ranking')}
@@ -706,10 +708,89 @@ function Institution({ spaceId, run }) {
         </ul>
       )}
     </section>
+    {/* SRV-0100 (2026-12-24): the figures of every cohort and across cohorts, a small cohort masked and left out. */}
+    <CohortsSynthesis base={`/fin/partenaire/espaces/${spaceId}`} key={`syn-${data.programmes.length}`} />
     {/* Lot I bis (ECR-0294): the institution's own courses and sessions. */}
     <OwnFormations spaceId={spaceId} run={run} onChange={view.reload} query={query} />
     <Sessions key={data.programmes.length} spaceId={spaceId} cohorts={data.programmes.flatMap((p) => p.cohorts)} run={run} query={query} trainers={data.formateurs ?? []} />
     </>
+  );
+}
+
+const pctOf = (lang, value) => (value === null || value === undefined ? '—' : formatRatio(lang, value));
+
+export function CohortFigures({ c }) {
+  const { t, i18n } = useTranslation();
+  if (c.masque) return <span className="inv-muted">{t('partnerPortal.cohortsSynthesis.masked', { n: c.seuil })}</span>;
+  return (
+    <span>
+      {t('partnerPortal.cohortsSynthesis.figures', { participants: c.participants, sessions: c.seances, presence: pctOf(i18n.language, c.tauxPresence), completion: pctOf(i18n.language, c.tauxAchevement), score: pctOf(i18n.language, c.scoreMoyen) })}
+    </span>
+  );
+}
+
+function CohortsSynthesis({ base }) {
+  const { t } = useTranslation();
+  const view = useApi(`${base}/cohortes/synthese`);
+  if (!view.data || view.data.cohortes.length === 0) return null;
+  const d = view.data;
+  return (
+    <section className="trade-details" id="cohorts-synthesis">
+      <h3 className="pilot-subtitle">{t('partnerPortal.cohortsSynthesis.title')}</h3>
+      <ul className="trade-pieces">
+        {d.cohortes.map((c) => (
+          <li key={c.id}>
+            <strong>{c.nom}</strong> · {c.programme} · <CohortFigures c={c} />
+          </li>
+        ))}
+      </ul>
+      <p>
+        <strong>{t('partnerPortal.cohortsSynthesis.all')}</strong> : {d.ensemble ? <CohortFigures c={d.ensemble} /> : t('partnerPortal.cohortsSynthesis.none')}
+      </p>
+      {d.cohortesMasquees > 0 && <p className="inv-muted">{t('partnerPortal.cohortsSynthesis.leftOut', { count: d.cohortesMasquees })}</p>}
+    </section>
+  );
+}
+
+// SRV-0142 (2026-12-24): the employers this cohort is opened to, which read its aggregates only.
+function CohortEmployers({ cohort, base, act }) {
+  const { t, i18n } = useTranslation();
+  const list = useApi(`${base}/cohortes/${cohort.id}/employeurs`);
+  const [email, setEmail] = useState('');
+  const open = (list.data?.acces ?? []).filter((a) => !a.retireLe);
+  return (
+    <div className="cohort-employers">
+      <h4 className="pilot-subtitle">{t('partnerPortal.cohortEmployers.title')}</h4>
+      <p className="inv-muted">{t('partnerPortal.cohortEmployers.hint')}</p>
+      {open.length > 0 && (
+        <ul className="trade-pieces">
+          {open.map((a) => (
+            <li key={a.id}>
+              <span>{a.organisation.nom} · {formatDate(i18n.language, a.ouvertLe)}</span>
+              <Button type="button" variant="ghost" aria-label={t('partnerPortal.cohortEmployers.revoke', { name: a.organisation.nom })} onClick={() => act(() => api.delete(`${base}/cohortes/${cohort.id}/employeurs/${a.id}`), 'partnerPortal.saved').then(() => list.reload())}>
+                <X size={16} aria-hidden="true" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form
+        className="inv-actions"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (email.trim() && (await act(() => api.post(`${base}/cohortes/${cohort.id}/employeurs`, { email: email.trim() }), 'partnerPortal.saved'))) {
+            setEmail('');
+            list.reload();
+          }
+        }}
+      >
+        <label className="pilot-inline">
+          {fieldLabel(t('partnerPortal.cohortEmployers.email'))}
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} />
+        </label>
+        <Button type="submit" variant="secondary">{t('partnerPortal.cohortEmployers.open')}</Button>
+      </form>
+    </div>
   );
 }
 
@@ -774,6 +855,7 @@ function Cohort({ cohort, formations, base, act }) {
           {t('partnerPortal.invite')}
         </Button>
       </form>
+      <CohortEmployers cohort={cohort} base={base} act={act} />
       {cohort.membres.length > 0 && (
         <ul className="trade-pieces">
           {cohort.membres.map((m) => (

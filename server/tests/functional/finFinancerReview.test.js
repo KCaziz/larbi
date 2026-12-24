@@ -18,7 +18,7 @@ async function setUp(sharedItems = ['profile', 'projects']) {
   const banker = await t.adult();
   const space = (await t.request('POST', '/admin/partenaires/espaces', { user: admin, json: { name: 'Banque Exemple', kind: 'financer' } })).body.espace;
   await t.request('POST', `/admin/partenaires/espaces/${space.id}/membres`, { user: admin, json: { email: banker.email } });
-  const offer = (await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { partnerName: 'Banque Exemple', partnerType: 'bank', title: 'Crédit', description: 'PME', spaceId: space.id } })).body.offre;
+  const offer = (await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { partnerName: 'Banque Exemple', partnerType: 'bank', authorization: 'AGR-TEST-001', verifiedAt: new Date().toISOString(), title: 'Crédit', description: 'PME', spaceId: space.id } })).body.offre;
   const owner = await t.adult();
   const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Atelier', currency: 'DZD', publicKey: 'PUB-06', wilaya: 'Alger' } });
   const businessId = created.body.entreprise.id;

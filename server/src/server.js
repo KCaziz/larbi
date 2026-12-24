@@ -4,6 +4,7 @@ import { env } from './config/env.js';
 import { prisma } from './config/prisma.js';
 import { mirrorStaticFiles, mirrorTarget } from './services/staticMirror.js';
 import { startOutboxDispatcher } from './services/finOutbox.service.js';
+import { startSourceCollector } from './services/finRegCollect.service.js';
 
 const app = createApp();
 
@@ -11,6 +12,8 @@ const server = app.listen(env.port, () => {
   console.log(`[server] listening on port ${env.port} (${env.nodeEnv})`);
   // SRV-0005 / SRV-0166 (24/12): the durable events are published and the webhooks sent every 30 seconds.
   startOutboxDispatcher(prisma);
+  // SRV-0015 (24/12): the official sources of the watch are read again once a day (checked every hour).
+  startSourceCollector(prisma);
   // 2026-12-12: the site's files go to the domain's public folder, sent by the web server (see staticMirror.js).
   if (env.clientDir && env.isProduction) {
     setImmediate(() => {

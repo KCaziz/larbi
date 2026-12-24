@@ -1,4 +1,5 @@
 import { emitFirmEvent } from './finFirmApi.service.js';
+import { journal } from './finOrganization.service.js';
 import { env } from '../config/env.js';
 import { REG_EDITABLE, REG_THEMES, REG_UPCOMING_DAYS } from '../constants/finRegWatch.js';
 import { spaceOfPublic } from '../constants/userSpaces.js';
@@ -144,6 +145,11 @@ function toSource(row, today = new Date()) {
     // Never checked, or checked longer ago than its frequency: a review is due.
     stale: ageDays === null || ageDays > row.frequencyDays,
     active: row.active,
+    // SRV-0015: what the server's daily reading found.
+    collecteLe: row.collectedAt ?? null,
+    modifieeLe: row.changedAt ?? null,
+    aRelire: Boolean(row.changedAt && (!row.lastCheckedAt || row.changedAt > row.lastCheckedAt)),
+    erreurCollecte: row.collectError ?? null,
     rules: row._count?.rules ?? 0,
   };
 }
@@ -485,7 +491,7 @@ export async function sendBulletin(prisma, admin, { title, intro, ruleIds }) {
  * Every PUBLISHED rule that concerns the organisation (its public, its
  * wilaya), in force, to come or past, with what this person has read.
  */
-export async function watchOf(prisma, ctx, user) {
+export async function watchOf(prisma, ctx, user, search = null) {
   const today = startOfToday();
   const rows = await prisma.finRegRule.findMany({ where: { status: 'published' }, include: { source: true }, orderBy: [{ effectiveFrom: 'desc' }, { publishedAt: 'desc' }] });
   const receipts = new Map((await prisma.finRegReceipt.findMany({ where: { userId: user.id, ruleId: { in: rows.map((r) => r.id) } } })).map((r) => [r.ruleId, r.readAt]));
@@ -513,13 +519,27 @@ export async function watchOf(prisma, ctx, user) {
       previousVersion: before ? before.version : null,
     });
   }
-  return {
-    profile: { publicKey: ctx.business.publicKey ?? null, wilaya: ctx.business.wilaya ?? null, complete: Boolean(ctx.business.publicKey && ctx.business.wilaya) },
-    themes: REG_THEMES,
-    rules,
-    unread: rules.filter((rule) => !rule.readAt && rule.state !== 'expired').length,
-  };
+  const unread = rules.filter((rule) => !rule.readAt && rule.state !== 'expired').length;
+  const profileView = { publicKey: ctx.business.publicKey ?? null, wilaya: ctx.business.wilaya ?? null, complete: Boolean(ctx.business.publicKey && ctx.business.wilaya) };
+  if (!search || Object.keys(search).length === 0) return { profile: profileView, themes: REG_THEMES, rules, unread };
+  // SRV-0058 (2026-12-24): the search is the server's — text, theme, state, unread, period — with the facets counted on
+  // the rules that concern the organisation (each facet as if its own filter were off), and journalled.
+  const words = normalise(search.q ?? '').split(/\s+/).filter((w) => w.length > 1);
+  const textOf = (r) => normalise([r.title, r.summary, r.reference, r.article, r.source?.name, r.source?.authority].filter(Boolean).join(' '));
+  const keep = (r, skip = null) =>
+    (skip === 'theme' || !search.theme || r.theme === search.theme) &&
+    (skip === 'state' || !search.state || r.state === search.state) &&
+    (!search.nonLues || (!r.readAt && r.state !== 'expired')) &&
+    (!search.du || (r.effectiveFrom && r.effectiveFrom >= search.du)) &&
+    (!search.au || (r.effectiveFrom && r.effectiveFrom <= search.au)) &&
+    words.every((w) => textOf(r).includes(w));
+  const count = (key, skip) => rules.filter((r) => keep(r, skip)).reduce((acc, r) => ({ ...acc, [r[key]]: (acc[r[key]] ?? 0) + 1 }), {});
+  const found = rules.filter((r) => keep(r));
+  await journal(prisma, { businessId: ctx.business.id, actorId: user.id, action: 'regwatch.search', objectType: 'regwatch', objectId: null, details: { mots: words.length, theme: search.theme ?? null, etat: search.state ?? null, nonLues: Boolean(search.nonLues), du: search.du ?? null, au: search.au ?? null, resultats: found.length } });
+  return { profile: profileView, themes: REG_THEMES, rules: found, unread, total: rules.length, facettes: { themes: count('theme', 'theme'), etats: count('state', 'state') } };
 }
+
+const normalise = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /**
  * test.txt MES / CAL-0148, CAL-0317 (2026-12-23): the rules a search may present — published, concerning the organisation

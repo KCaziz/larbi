@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-23 (dernière migration : 20270511120000_granted_spaces).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-25 (dernière migration : 20270527183000_trade_pro_withholding).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -13825,3 +13825,788 @@ CREATE TABLE IF NOT EXISTS `fin_feature_flag_changes` (
 ALTER TABLE `fin_feature_flag_changes` DROP FOREIGN KEY IF EXISTS `fin_feature_flag_changes_flagId_fkey`;
 ALTER TABLE `fin_feature_flag_changes` ADD CONSTRAINT `fin_feature_flag_changes_flagId_fkey` FOREIGN KEY (`flagId`) REFERENCES `fin_feature_flags`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '75ebd7065b8aa34c2c2d73c60172c87a0d6aba96a00a0556d0be0ffdeb69a325', NOW(3), '20270519120000_feature_flags', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270519120000_feature_flags');
+
+-- 20270520120000_mfa_last_step
+-- SRV-0138 (24/12): the step of the last one-time code accepted, so a code is never used twice.
+ALTER TABLE `users` ADD COLUMN IF NOT EXISTS `mfaLastStep` INTEGER NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'b8230a1dbc20dea1f68f76ce9f2e3d1450a303cbe5a05e923e2c84a97350b3ae', NOW(3), '20270520120000_mfa_last_step', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270520120000_mfa_last_step');
+
+-- 20270521120000_cohort_employer_access
+-- SRV-0142 (24/12): a cohort an institution opens to an employer (aggregates only).
+-- CreateTable
+CREATE TABLE IF NOT EXISTS `fin_cohort_employer_access` (
+    `id` VARCHAR(191) NOT NULL,
+    `cohortId` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `grantedById` VARCHAR(191) NOT NULL,
+    `grantedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `revokedAt` DATETIME(3) NULL,
+
+    INDEX `fin_cohort_employer_access_businessId_idx`(`businessId`),
+    UNIQUE INDEX `fin_cohort_employer_access_cohortId_businessId_key`(`cohortId`, `businessId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `fin_cohort_employer_access` ADD CONSTRAINT `fin_cohort_employer_access_cohortId_fkey` FOREIGN KEY (`cohortId`) REFERENCES `fin_partner_cohorts`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `fin_cohort_employer_access` ADD CONSTRAINT `fin_cohort_employer_access_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '77e02a281d671901017eacdfcd8f09d238535df9f6e9b5930afde4f44a64eea8', NOW(3), '20270521120000_cohort_employer_access', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270521120000_cohort_employer_access');
+
+-- 20270522120000_reg_source_collect
+-- SRV-0015 (24/12): the daily reading of the official sources by the server.
+-- AlterTable
+ALTER TABLE `fin_reg_sources` ADD COLUMN IF NOT EXISTS `changedAt` DATETIME(3) NULL,
+    ADD COLUMN IF NOT EXISTS `collectError` VARCHAR(200) NULL,
+    ADD COLUMN IF NOT EXISTS `collectedAt` DATETIME(3) NULL,
+    ADD COLUMN IF NOT EXISTS `contentHash` VARCHAR(64) NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '1c1c6eeebd2cd340bf3758732793bc0752b4e6ce9b146fb26d6986dd5a137a2a', NOW(3), '20270522120000_reg_source_collect', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270522120000_reg_source_collect');
+
+-- 20270521183000_trade_pro_core
+-- plan.txt lot L0 (2026-12-24): the international-trade file of FINCLUDIA PRO (cahier « Paiements, Garanties et Commerce
+-- International »): the qualification of the operation, its nine state axes and their journal, the people of the file and
+-- their function, the checklist taken from the cahier, and the dated clocks.
+ALTER TABLE `fin_business_operations` ADD COLUMN IF NOT EXISTS `nature` VARCHAR(8) NULL,
+  ADD COLUMN IF NOT EXISTS `circuit` VARCHAR(3) NULL,
+  ADD COLUMN IF NOT EXISTS `specialRegime` VARCHAR(12) NULL,
+  ADD COLUMN IF NOT EXISTS `resale` BOOLEAN NULL,
+  ADD COLUMN IF NOT EXISTS `bankName` VARCHAR(120) NULL,
+  ADD COLUMN IF NOT EXISTS `bankBranch` VARCHAR(120) NULL,
+  ADD COLUMN IF NOT EXISTS `qualifiedAt` DATETIME(3) NULL;
+ALTER TABLE `fin_business_operations` DROP CONSTRAINT IF EXISTS `chk_operation_nature`;
+ALTER TABLE `fin_business_operations` ADD CONSTRAINT `chk_operation_nature` CHECK (`nature` IS NULL OR `nature` IN ('goods', 'services'));
+ALTER TABLE `fin_business_operations` DROP CONSTRAINT IF EXISTS `chk_operation_circuit`;
+ALTER TABLE `fin_business_operations` ADD CONSTRAINT `chk_operation_circuit` CHECK (`circuit` IS NULL OR `circuit` IN ('TLI', 'TLS', 'RBE', 'RSE', 'CDI', 'CDE', 'RDI', 'RDE'));
+ALTER TABLE `fin_business_operations` DROP CONSTRAINT IF EXISTS `chk_operation_special_regime`;
+ALTER TABLE `fin_business_operations` ADD CONSTRAINT `chk_operation_special_regime` CHECK (`specialRegime` IS NULL OR `specialRegime` IN ('none', 'hydrocarbons', 'capital'));
+
+CREATE TABLE IF NOT EXISTS `fin_trade_axis_states` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `axis` VARCHAR(14) NOT NULL,
+  `state` VARCHAR(16) NOT NULL,
+  `since` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `version` INTEGER NOT NULL DEFAULT 1,
+  UNIQUE INDEX `fin_trade_axis_states_operationId_axis_key`(`operationId`, `axis`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_axis_states` DROP FOREIGN KEY IF EXISTS `fin_trade_axis_states_operationId_fkey`;
+ALTER TABLE `fin_trade_axis_states` ADD CONSTRAINT `fin_trade_axis_states_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE IF NOT EXISTS `fin_trade_transitions` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `axis` VARCHAR(14) NOT NULL,
+  `fromState` VARCHAR(16) NOT NULL,
+  `toState` VARCHAR(16) NOT NULL,
+  `actorId` VARCHAR(191) NOT NULL,
+  `reason` VARCHAR(500) NULL,
+  `externalRef` VARCHAR(80) NULL,
+  `proofDocId` VARCHAR(191) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_trade_transitions_operationId_createdAt_idx`(`operationId`, `createdAt`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_transitions` DROP FOREIGN KEY IF EXISTS `fin_trade_transitions_operationId_fkey`;
+ALTER TABLE `fin_trade_transitions` ADD CONSTRAINT `fin_trade_transitions_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE IF NOT EXISTS `fin_trade_members` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `userId` VARCHAR(191) NOT NULL,
+  `function` VARCHAR(12) NOT NULL,
+  `addedById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `fin_trade_members_operationId_userId_function_key`(`operationId`, `userId`, `function`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_members` DROP FOREIGN KEY IF EXISTS `fin_trade_members_operationId_fkey`;
+ALTER TABLE `fin_trade_members` ADD CONSTRAINT `fin_trade_members_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_members` DROP CONSTRAINT IF EXISTS `chk_trade_member_function`;
+ALTER TABLE `fin_trade_members` ADD CONSTRAINT `chk_trade_member_function` CHECK (`function` IN ('preparer', 'controller', 'tax', 'compliance', 'finance', 'auditor'));
+
+CREATE TABLE IF NOT EXISTS `fin_trade_checklist_items` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `code` VARCHAR(10) NOT NULL,
+  `part` VARCHAR(3) NOT NULL,
+  `milestone` VARCHAR(12) NOT NULL,
+  `conditional` BOOLEAN NOT NULL DEFAULT false,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'todo',
+  `naReason` VARCHAR(300) NULL,
+  `plannedAt` DATE NULL,
+  `doneAt` DATETIME(3) NULL,
+  `preparedById` VARCHAR(191) NULL,
+  `verifiedById` VARCHAR(191) NULL,
+  `verifiedAt` DATETIME(3) NULL,
+  `proofDocId` VARCHAR(191) NULL,
+  `proofRef` VARCHAR(80) NULL,
+  `note` VARCHAR(300) NULL,
+  `version` INTEGER NOT NULL DEFAULT 1,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  UNIQUE INDEX `fin_trade_checklist_items_operationId_code_key`(`operationId`, `code`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_checklist_items` DROP FOREIGN KEY IF EXISTS `fin_trade_checklist_items_operationId_fkey`;
+ALTER TABLE `fin_trade_checklist_items` ADD CONSTRAINT `fin_trade_checklist_items_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_checklist_items` DROP CONSTRAINT IF EXISTS `chk_trade_checklist_status`;
+ALTER TABLE `fin_trade_checklist_items` ADD CONSTRAINT `chk_trade_checklist_status` CHECK (`status` IN ('todo', 'done', 'verified', 'na'));
+ALTER TABLE `fin_trade_checklist_items` DROP CONSTRAINT IF EXISTS `chk_trade_checklist_na`;
+ALTER TABLE `fin_trade_checklist_items` ADD CONSTRAINT `chk_trade_checklist_na` CHECK (`status` <> 'na' OR (`conditional` = true AND `naReason` IS NOT NULL));
+ALTER TABLE `fin_trade_checklist_items` DROP CONSTRAINT IF EXISTS `chk_trade_checklist_four_eyes`;
+ALTER TABLE `fin_trade_checklist_items` ADD CONSTRAINT `chk_trade_checklist_four_eyes` CHECK (`verifiedById` IS NULL OR `preparedById` IS NULL OR `verifiedById` <> `preparedById`);
+
+CREATE TABLE IF NOT EXISTS `fin_trade_clocks` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `kind` VARCHAR(20) NOT NULL,
+  `dueAt` DATE NOT NULL,
+  `sourceRef` VARCHAR(120) NULL,
+  `ruleKey` VARCHAR(20) NULL,
+  `alertsSent` JSON NULL,
+  `closedAt` DATETIME(3) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  INDEX `fin_trade_clocks_operationId_idx`(`operationId`),
+  INDEX `fin_trade_clocks_dueAt_idx`(`dueAt`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_clocks` DROP FOREIGN KEY IF EXISTS `fin_trade_clocks_operationId_fkey`;
+ALTER TABLE `fin_trade_clocks` ADD CONSTRAINT `fin_trade_clocks_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_clocks` DROP CONSTRAINT IF EXISTS `chk_trade_clock_kind`;
+ALTER TABLE `fin_trade_clocks` ADD CONSTRAINT `chk_trade_clock_kind` CHECK (`kind` IN ('presentation', 'expiry', 'shipment', 'repatriation', 'bill_due', 'guarantee_expiry', 'claim', 'clearance', 'tax', 'contract'));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '9e89d9dd93dc6fdc3e79663e1d3c393d66ac3fa21d4e53c6547cc89a8b5bf210', NOW(3), '20270521183000_trade_pro_core', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270521183000_trade_pro_core');
+
+-- 20270524120000_payroll_rectify
+-- SRV-0039: the employee's request to rectify a bulletin.
+CREATE TABLE IF NOT EXISTS `fin_payroll_rectify_requests` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `slipId` VARCHAR(191) NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `motive` VARCHAR(500) NOT NULL,
+    `status` VARCHAR(12) NOT NULL DEFAULT 'open',
+    `answer` VARCHAR(500) NULL,
+    `correctionVer` INTEGER NULL,
+    `answeredById` VARCHAR(191) NULL,
+    `answeredAt` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `fin_payroll_rectify_requests_businessId_status_idx`(`businessId`, `status`),
+    INDEX `fin_payroll_rectify_requests_slipId_idx`(`slipId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `fin_payroll_rectify_requests` ADD CONSTRAINT `fin_payroll_rectify_requests_slipId_fkey` FOREIGN KEY (`slipId`) REFERENCES `fin_payroll_slips`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '476b47e8073213830fbd39858aed60465a32102dee3e65dccc5165cd087f03c7', NOW(3), '20270524120000_payroll_rectify', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270524120000_payroll_rectify');
+
+-- 20270523183000_trade_pro_l1
+-- plan.txt lot L1 (2026-12-24): the common base of the international-trade file — the bank details of a counterparty and
+-- their independent check (SOC-F003), the signatories and their powers (SOC-F001), the versioned contract (SOC-F005), the
+-- compliance screenings (SOC-F007), the domiciliation number received (SOC-F009), the domiciliation tax (TDB-F001 to F006)
+-- and the dated checks of the financial standing (RIS-F001 to F006).
+ALTER TABLE `fin_business_operations` ADD COLUMN IF NOT EXISTS `signatoryId` VARCHAR(191) NULL,
+  ADD COLUMN IF NOT EXISTS `domiciliationRef` VARCHAR(60) NULL,
+  ADD COLUMN IF NOT EXISTS `domiciliatedAt` DATETIME(3) NULL;
+
+CREATE TABLE IF NOT EXISTS `fin_contact_bank_accounts` (
+  `id` VARCHAR(191) NOT NULL,
+  `businessId` VARCHAR(191) NOT NULL,
+  `contactId` VARCHAR(191) NOT NULL,
+  `accountNumber` VARCHAR(40) NOT NULL,
+  `swift` VARCHAR(11) NULL,
+  `bankName` VARCHAR(120) NOT NULL,
+  `country` CHAR(2) NULL,
+  `currency` CHAR(3) NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'pending',
+  `method` VARCHAR(10) NULL,
+  `proofDocId` VARCHAR(191) NULL,
+  `verifiedById` VARCHAR(191) NULL,
+  `verifiedAt` DATETIME(3) NULL,
+  `replacedAt` DATETIME(3) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_contact_bank_accounts_contactId_status_idx`(`contactId`, `status`),
+  INDEX `fin_contact_bank_accounts_businessId_idx`(`businessId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_contact_bank_accounts` DROP FOREIGN KEY IF EXISTS `fin_contact_bank_accounts_contactId_fkey`;
+ALTER TABLE `fin_contact_bank_accounts` ADD CONSTRAINT `fin_contact_bank_accounts_contactId_fkey` FOREIGN KEY (`contactId`) REFERENCES `fin_business_contacts`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_contact_bank_accounts` DROP CONSTRAINT IF EXISTS `chk_contact_bank_status`;
+ALTER TABLE `fin_contact_bank_accounts` ADD CONSTRAINT `chk_contact_bank_status` CHECK (`status` IN ('pending', 'verified', 'replaced'));
+ALTER TABLE `fin_contact_bank_accounts` DROP CONSTRAINT IF EXISTS `chk_contact_bank_four_eyes`;
+ALTER TABLE `fin_contact_bank_accounts` ADD CONSTRAINT `chk_contact_bank_four_eyes` CHECK (`verifiedById` IS NULL OR `verifiedById` <> `createdById`);
+
+CREATE TABLE IF NOT EXISTS `fin_trade_signatories` (
+  `id` VARCHAR(191) NOT NULL,
+  `businessId` VARCHAR(191) NOT NULL,
+  `name` VARCHAR(120) NOT NULL,
+  `position` VARCHAR(120) NULL,
+  `powerDocId` VARCHAR(191) NULL,
+  `validTo` DATE NULL,
+  `revokedAt` DATETIME(3) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_trade_signatories_businessId_idx`(`businessId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_signatories` DROP FOREIGN KEY IF EXISTS `fin_trade_signatories_businessId_fkey`;
+ALTER TABLE `fin_trade_signatories` ADD CONSTRAINT `fin_trade_signatories_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE IF NOT EXISTS `fin_trade_contracts` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `version` INTEGER NOT NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'draft',
+  `reference` VARCHAR(80) NOT NULL,
+  `amount` DOUBLE NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `incoterm` VARCHAR(3) NULL,
+  `incotermVersion` VARCHAR(4) NULL,
+  `namedPlace` VARCHAR(120) NULL,
+  `paymentTerms` VARCHAR(200) NULL,
+  `tolerancePct` DOUBLE NULL,
+  `lines` JSON NULL,
+  `docId` VARCHAR(191) NULL,
+  `note` VARCHAR(300) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `validatedById` VARCHAR(191) NULL,
+  `validatedAt` DATETIME(3) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  UNIQUE INDEX `fin_trade_contracts_operationId_version_key`(`operationId`, `version`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_contracts` DROP FOREIGN KEY IF EXISTS `fin_trade_contracts_operationId_fkey`;
+ALTER TABLE `fin_trade_contracts` ADD CONSTRAINT `fin_trade_contracts_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_contracts` DROP CONSTRAINT IF EXISTS `chk_trade_contract_status`;
+ALTER TABLE `fin_trade_contracts` ADD CONSTRAINT `chk_trade_contract_status` CHECK (`status` IN ('draft', 'validated', 'superseded'));
+ALTER TABLE `fin_trade_contracts` DROP CONSTRAINT IF EXISTS `chk_trade_contract_amount`;
+ALTER TABLE `fin_trade_contracts` ADD CONSTRAINT `chk_trade_contract_amount` CHECK (`amount` > 0);
+
+CREATE TABLE IF NOT EXISTS `fin_trade_screenings` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `party` VARCHAR(12) NOT NULL,
+  `subject` VARCHAR(160) NOT NULL,
+  `listVersion` VARCHAR(60) NOT NULL,
+  `result` VARCHAR(8) NOT NULL,
+  `basis` VARCHAR(300) NULL,
+  `decision` VARCHAR(8) NULL,
+  `reason` VARCHAR(500) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `deciderId` VARCHAR(191) NULL,
+  `decidedAt` DATETIME(3) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_trade_screenings_operationId_idx`(`operationId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_screenings` DROP FOREIGN KEY IF EXISTS `fin_trade_screenings_operationId_fkey`;
+ALTER TABLE `fin_trade_screenings` ADD CONSTRAINT `fin_trade_screenings_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_screenings` DROP CONSTRAINT IF EXISTS `chk_trade_screening_party`;
+ALTER TABLE `fin_trade_screenings` ADD CONSTRAINT `chk_trade_screening_party` CHECK (`party` IN ('counterparty', 'bank', 'country', 'goods'));
+ALTER TABLE `fin_trade_screenings` DROP CONSTRAINT IF EXISTS `chk_trade_screening_result`;
+ALTER TABLE `fin_trade_screenings` ADD CONSTRAINT `chk_trade_screening_result` CHECK (`result` IN ('clear', 'hit', 'review'));
+ALTER TABLE `fin_trade_screenings` DROP CONSTRAINT IF EXISTS `chk_trade_screening_decision`;
+ALTER TABLE `fin_trade_screenings` ADD CONSTRAINT `chk_trade_screening_decision` CHECK (`decision` IS NULL OR (`decision` IN ('cleared', 'blocked') AND `reason` IS NOT NULL));
+
+CREATE TABLE IF NOT EXISTS `fin_trade_taxes` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `category` VARCHAR(12) NOT NULL,
+  `contractVersion` INTEGER NOT NULL,
+  `baseCurrency` CHAR(3) NOT NULL,
+  `baseAmount` DOUBLE NOT NULL,
+  `fiscalRate` DOUBLE NOT NULL,
+  `fiscalRateDate` DATE NOT NULL,
+  `fiscalRateSource` VARCHAR(200) NOT NULL,
+  `baseDa` DOUBLE NOT NULL,
+  `ruleKey` VARCHAR(20) NULL,
+  `ratePct` DOUBLE NOT NULL,
+  `floorDa` DOUBLE NULL,
+  `simulation` BOOLEAN NOT NULL DEFAULT true,
+  `computedDa` DOUBLE NOT NULL,
+  `exemptionReason` VARCHAR(300) NULL,
+  `exemptionDocId` VARCHAR(191) NULL,
+  `c25Ref` VARCHAR(60) NULL,
+  `declaredAt` DATETIME(3) NULL,
+  `paidDa` DOUBLE NULL,
+  `receiptRef` VARCHAR(60) NULL,
+  `receiptDocId` VARCHAR(191) NULL,
+  `paidAt` DATETIME(3) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  UNIQUE INDEX `fin_trade_taxes_operationId_key`(`operationId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_taxes` DROP FOREIGN KEY IF EXISTS `fin_trade_taxes_operationId_fkey`;
+ALTER TABLE `fin_trade_taxes` ADD CONSTRAINT `fin_trade_taxes_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_taxes` DROP CONSTRAINT IF EXISTS `chk_trade_tax_category`;
+ALTER TABLE `fin_trade_taxes` ADD CONSTRAINT `chk_trade_tax_category` CHECK (`category` IN ('resale', 'ckd', 'services', 'royalty', 'exempt'));
+
+CREATE TABLE IF NOT EXISTS `fin_trade_capacity_checks` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `checkedAt` DATE NOT NULL,
+  `netAssets` DOUBLE NOT NULL,
+  `capital` DOUBLE NOT NULL,
+  `ownFunds` DOUBLE NOT NULL,
+  `outstanding` JSON NOT NULL,
+  `requestDa` DOUBLE NOT NULL,
+  `newCompany` BOOLEAN NOT NULL DEFAULT false,
+  `result` VARCHAR(8) NOT NULL,
+  `findings` JSON NOT NULL,
+  `bankDecisionRef` VARCHAR(80) NULL,
+  `proofDocId` VARCHAR(191) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_trade_capacity_checks_operationId_idx`(`operationId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_capacity_checks` DROP FOREIGN KEY IF EXISTS `fin_trade_capacity_checks_operationId_fkey`;
+ALTER TABLE `fin_trade_capacity_checks` ADD CONSTRAINT `fin_trade_capacity_checks_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_capacity_checks` DROP CONSTRAINT IF EXISTS `chk_trade_capacity_result`;
+ALTER TABLE `fin_trade_capacity_checks` ADD CONSTRAINT `chk_trade_capacity_result` CHECK (`result` IN ('within', 'review'));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '9fd74b5f06f6d08243e9802a411295f71ad33b100556d9ba382f440dad096631', NOW(3), '20270523183000_trade_pro_l1', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270523183000_trade_pro_l1');
+
+-- 20270525183000_trade_pro_l2
+-- plan.txt lot L2 (2026-12-24): the money of the international-trade file — the transfer orders (never a debit), the
+-- bank flows confirmed by an advice (debit, credit, fee, return; one bank reference, never twice), their allocations, the
+-- bank messages imported (MT and ISO 20022, kept with their hash), the documentary credits and collections with their
+-- versions, presentations, reserves and bills, the covers (cash margin, deposit, pledge), and the guarantees with their
+-- acts and their calls.
+CREATE TABLE IF NOT EXISTS `fin_trade_orders` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `accountId` VARCHAR(191) NOT NULL,
+  `amount` DOUBLE NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `purpose` VARCHAR(200) NOT NULL,
+  `fees` VARCHAR(3) NOT NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'draft',
+  `docId` VARCHAR(191) NULL,
+  `signatoryId` VARCHAR(191) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `signedById` VARCHAR(191) NULL,
+  `signedAt` DATETIME(3) NULL,
+  `sentAt` DATETIME(3) NULL,
+  `cancelReason` VARCHAR(300) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_trade_orders_operationId_idx`(`operationId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_orders` DROP FOREIGN KEY IF EXISTS `fin_trade_orders_operationId_fkey`;
+ALTER TABLE `fin_trade_orders` ADD CONSTRAINT `fin_trade_orders_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_orders` DROP CONSTRAINT IF EXISTS `chk_trade_order_status`;
+ALTER TABLE `fin_trade_orders` ADD CONSTRAINT `chk_trade_order_status` CHECK (`status` IN ('draft', 'signed', 'sent', 'cancelled'));
+ALTER TABLE `fin_trade_orders` DROP CONSTRAINT IF EXISTS `chk_trade_order_fees`;
+ALTER TABLE `fin_trade_orders` ADD CONSTRAINT `chk_trade_order_fees` CHECK (`fees` IN ('OUR', 'SHA', 'BEN'));
+ALTER TABLE `fin_trade_orders` DROP CONSTRAINT IF EXISTS `chk_trade_order_amount`;
+ALTER TABLE `fin_trade_orders` ADD CONSTRAINT `chk_trade_order_amount` CHECK (`amount` > 0);
+ALTER TABLE `fin_trade_orders` DROP CONSTRAINT IF EXISTS `chk_trade_order_four_eyes`;
+ALTER TABLE `fin_trade_orders` ADD CONSTRAINT `chk_trade_order_four_eyes` CHECK (`signedById` IS NULL OR `signedById` <> `createdById`);
+
+CREATE TABLE IF NOT EXISTS `fin_trade_bank_messages` (
+  `id` VARCHAR(191) NOT NULL,
+  `businessId` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NULL,
+  `format` VARCHAR(10) NOT NULL,
+  `sha256` CHAR(64) NOT NULL,
+  `content` MEDIUMTEXT NOT NULL,
+  `parsed` JSON NOT NULL,
+  `linkedType` VARCHAR(12) NULL,
+  `linkedId` VARCHAR(191) NULL,
+  `importedById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `fin_trade_bank_messages_businessId_sha256_key`(`businessId`, `sha256`),
+  INDEX `fin_trade_bank_messages_operationId_idx`(`operationId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_bank_messages` DROP FOREIGN KEY IF EXISTS `fin_trade_bank_messages_operationId_fkey`;
+ALTER TABLE `fin_trade_bank_messages` ADD CONSTRAINT `fin_trade_bank_messages_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE IF NOT EXISTS `fin_trade_flows` (
+  `id` VARCHAR(191) NOT NULL,
+  `businessId` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `direction` VARCHAR(6) NOT NULL,
+  `amount` DOUBLE NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `valueDate` DATE NOT NULL,
+  `bankRef` VARCHAR(60) NOT NULL,
+  `uetr` VARCHAR(36) NULL,
+  `orderId` VARCHAR(191) NULL,
+  `originalFlowId` VARCHAR(191) NULL,
+  `messageId` VARCHAR(191) NULL,
+  `rate` DOUBLE NULL,
+  `rateDate` DATE NULL,
+  `rateSource` VARCHAR(200) NULL,
+  `docId` VARCHAR(191) NOT NULL,
+  `note` VARCHAR(300) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `fin_trade_flows_businessId_bankRef_key`(`businessId`, `bankRef`),
+  INDEX `fin_trade_flows_operationId_idx`(`operationId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_flows` DROP FOREIGN KEY IF EXISTS `fin_trade_flows_operationId_fkey`;
+ALTER TABLE `fin_trade_flows` ADD CONSTRAINT `fin_trade_flows_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_flows` DROP FOREIGN KEY IF EXISTS `fin_trade_flows_originalFlowId_fkey`;
+ALTER TABLE `fin_trade_flows` ADD CONSTRAINT `fin_trade_flows_originalFlowId_fkey` FOREIGN KEY (`originalFlowId`) REFERENCES `fin_trade_flows`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_flows` DROP CONSTRAINT IF EXISTS `chk_trade_flow_direction`;
+ALTER TABLE `fin_trade_flows` ADD CONSTRAINT `chk_trade_flow_direction` CHECK (`direction` IN ('debit', 'credit', 'fee', 'return'));
+ALTER TABLE `fin_trade_flows` DROP CONSTRAINT IF EXISTS `chk_trade_flow_amount`;
+ALTER TABLE `fin_trade_flows` ADD CONSTRAINT `chk_trade_flow_amount` CHECK (`amount` > 0);
+
+CREATE TABLE IF NOT EXISTS `fin_trade_allocations` (
+  `id` VARCHAR(191) NOT NULL,
+  `flowId` VARCHAR(191) NOT NULL,
+  `documentId` VARCHAR(191) NULL,
+  `chargeKind` VARCHAR(12) NULL,
+  `amount` DOUBLE NOT NULL,
+  `idempotencyKey` VARCHAR(80) NOT NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `fin_trade_allocations_idempotencyKey_key`(`idempotencyKey`),
+  INDEX `fin_trade_allocations_flowId_idx`(`flowId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_allocations` DROP FOREIGN KEY IF EXISTS `fin_trade_allocations_flowId_fkey`;
+ALTER TABLE `fin_trade_allocations` ADD CONSTRAINT `fin_trade_allocations_flowId_fkey` FOREIGN KEY (`flowId`) REFERENCES `fin_trade_flows`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_allocations` DROP CONSTRAINT IF EXISTS `chk_trade_allocation_target`;
+ALTER TABLE `fin_trade_allocations` ADD CONSTRAINT `chk_trade_allocation_target` CHECK ((`documentId` IS NULL) <> (`chargeKind` IS NULL));
+ALTER TABLE `fin_trade_allocations` DROP CONSTRAINT IF EXISTS `chk_trade_allocation_amount`;
+ALTER TABLE `fin_trade_allocations` ADD CONSTRAINT `chk_trade_allocation_amount` CHECK (`amount` > 0);
+
+CREATE TABLE IF NOT EXISTS `fin_trade_instruments` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `type` VARCHAR(10) NOT NULL,
+  `mode` VARCHAR(12) NOT NULL,
+  `bank` VARCHAR(120) NOT NULL,
+  `externalRef` VARCHAR(60) NULL,
+  `amount` DOUBLE NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `tolerancePct` DOUBLE NOT NULL DEFAULT 0,
+  `partialAllowed` BOOLEAN NOT NULL DEFAULT false,
+  `confirmed` BOOLEAN NOT NULL DEFAULT false,
+  `confirmationRef` VARCHAR(60) NULL,
+  `latestShipment` DATE NULL,
+  `expiresAt` DATE NULL,
+  `presentationDays` INTEGER NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'draft',
+  `version` INTEGER NOT NULL DEFAULT 1,
+  `proofDocId` VARCHAR(191) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  INDEX `fin_trade_instruments_operationId_idx`(`operationId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_instruments` DROP FOREIGN KEY IF EXISTS `fin_trade_instruments_operationId_fkey`;
+ALTER TABLE `fin_trade_instruments` ADD CONSTRAINT `fin_trade_instruments_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_instruments` DROP CONSTRAINT IF EXISTS `chk_trade_instrument_type`;
+ALTER TABLE `fin_trade_instruments` ADD CONSTRAINT `chk_trade_instrument_type` CHECK (`type` IN ('lc', 'collection'));
+ALTER TABLE `fin_trade_instruments` DROP CONSTRAINT IF EXISTS `chk_trade_instrument_status`;
+ALTER TABLE `fin_trade_instruments` ADD CONSTRAINT `chk_trade_instrument_status` CHECK (`status` IN ('draft', 'requested', 'issued', 'used', 'settled', 'expired', 'cancelled'));
+ALTER TABLE `fin_trade_instruments` DROP CONSTRAINT IF EXISTS `chk_trade_instrument_amount`;
+ALTER TABLE `fin_trade_instruments` ADD CONSTRAINT `chk_trade_instrument_amount` CHECK (`amount` > 0 AND `tolerancePct` >= 0);
+
+CREATE TABLE IF NOT EXISTS `fin_trade_instrument_versions` (
+  `id` VARCHAR(191) NOT NULL,
+  `instrumentId` VARCHAR(191) NOT NULL,
+  `version` INTEGER NOT NULL,
+  `changes` JSON NOT NULL,
+  `externalRef` VARCHAR(60) NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'proposed',
+  `decidedAt` DATETIME(3) NULL,
+  `docId` VARCHAR(191) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `fin_trade_instrument_versions_instrumentId_version_key`(`instrumentId`, `version`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_instrument_versions` DROP FOREIGN KEY IF EXISTS `fin_trade_instrument_versions_instrumentId_fkey`;
+ALTER TABLE `fin_trade_instrument_versions` ADD CONSTRAINT `fin_trade_instrument_versions_instrumentId_fkey` FOREIGN KEY (`instrumentId`) REFERENCES `fin_trade_instruments`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_instrument_versions` DROP CONSTRAINT IF EXISTS `chk_trade_instrument_version_status`;
+ALTER TABLE `fin_trade_instrument_versions` ADD CONSTRAINT `chk_trade_instrument_version_status` CHECK (`status` IN ('proposed', 'accepted', 'refused'));
+
+CREATE TABLE IF NOT EXISTS `fin_trade_presentations` (
+  `id` VARCHAR(191) NOT NULL,
+  `instrumentId` VARCHAR(191) NOT NULL,
+  `instrumentVersion` INTEGER NOT NULL,
+  `shippedAt` DATE NULL,
+  `presentedAt` DATE NOT NULL,
+  `deadlineAt` DATE NULL,
+  `late` BOOLEAN NOT NULL DEFAULT false,
+  `amount` DOUBLE NOT NULL,
+  `documents` JSON NOT NULL,
+  `decision` VARCHAR(10) NOT NULL DEFAULT 'pending',
+  `decisionRef` VARCHAR(60) NULL,
+  `decisionAt` DATETIME(3) NULL,
+  `decisionDocId` VARCHAR(191) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_trade_presentations_instrumentId_idx`(`instrumentId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_presentations` DROP FOREIGN KEY IF EXISTS `fin_trade_presentations_instrumentId_fkey`;
+ALTER TABLE `fin_trade_presentations` ADD CONSTRAINT `fin_trade_presentations_instrumentId_fkey` FOREIGN KEY (`instrumentId`) REFERENCES `fin_trade_instruments`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_presentations` DROP CONSTRAINT IF EXISTS `chk_trade_presentation_decision`;
+ALTER TABLE `fin_trade_presentations` ADD CONSTRAINT `chk_trade_presentation_decision` CHECK (`decision` IN ('pending', 'compliant', 'discrepant', 'refused'));
+ALTER TABLE `fin_trade_presentations` DROP CONSTRAINT IF EXISTS `chk_trade_presentation_amount`;
+ALTER TABLE `fin_trade_presentations` ADD CONSTRAINT `chk_trade_presentation_amount` CHECK (`amount` > 0);
+
+CREATE TABLE IF NOT EXISTS `fin_trade_reserves` (
+  `id` VARCHAR(191) NOT NULL,
+  `presentationId` VARCHAR(191) NOT NULL,
+  `label` VARCHAR(300) NOT NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'open',
+  `decisionRef` VARCHAR(60) NULL,
+  `decisionDocId` VARCHAR(191) NULL,
+  `decidedAt` DATETIME(3) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_trade_reserves_presentationId_idx`(`presentationId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_reserves` DROP FOREIGN KEY IF EXISTS `fin_trade_reserves_presentationId_fkey`;
+ALTER TABLE `fin_trade_reserves` ADD CONSTRAINT `fin_trade_reserves_presentationId_fkey` FOREIGN KEY (`presentationId`) REFERENCES `fin_trade_presentations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_reserves` DROP CONSTRAINT IF EXISTS `chk_trade_reserve_status`;
+ALTER TABLE `fin_trade_reserves` ADD CONSTRAINT `chk_trade_reserve_status` CHECK (`status` IN ('open', 'lifted', 'accepted', 'refused'));
+
+CREATE TABLE IF NOT EXISTS `fin_trade_bills` (
+  `id` VARCHAR(191) NOT NULL,
+  `instrumentId` VARCHAR(191) NOT NULL,
+  `amount` DOUBLE NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `acceptedAt` DATE NOT NULL,
+  `dueAt` DATE NOT NULL,
+  `acceptanceRef` VARCHAR(60) NOT NULL,
+  `avalRef` VARCHAR(60) NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'accepted',
+  `statusRef` VARCHAR(60) NULL,
+  `statusDocId` VARCHAR(191) NULL,
+  `docId` VARCHAR(191) NOT NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_trade_bills_instrumentId_idx`(`instrumentId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_bills` DROP FOREIGN KEY IF EXISTS `fin_trade_bills_instrumentId_fkey`;
+ALTER TABLE `fin_trade_bills` ADD CONSTRAINT `fin_trade_bills_instrumentId_fkey` FOREIGN KEY (`instrumentId`) REFERENCES `fin_trade_instruments`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_bills` DROP CONSTRAINT IF EXISTS `chk_trade_bill_status`;
+ALTER TABLE `fin_trade_bills` ADD CONSTRAINT `chk_trade_bill_status` CHECK (`status` IN ('accepted', 'paid', 'unpaid', 'protested'));
+ALTER TABLE `fin_trade_bills` DROP CONSTRAINT IF EXISTS `chk_trade_bill_amount`;
+ALTER TABLE `fin_trade_bills` ADD CONSTRAINT `chk_trade_bill_amount` CHECK (`amount` > 0);
+
+CREATE TABLE IF NOT EXISTS `fin_trade_guarantees` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `direction` VARCHAR(8) NOT NULL,
+  `type` VARCHAR(12) NOT NULL,
+  `beneficiary` VARCHAR(160) NOT NULL,
+  `bank` VARCHAR(120) NOT NULL,
+  `externalRef` VARCHAR(60) NULL,
+  `amount` DOUBLE NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `contractPct` DOUBLE NULL,
+  `issuedAt` DATE NULL,
+  `expiresAt` DATE NULL,
+  `claimDeadline` DATE NULL,
+  `rules` VARCHAR(8) NOT NULL DEFAULT 'local',
+  `counterOfId` VARCHAR(191) NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'draft',
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  INDEX `fin_trade_guarantees_operationId_idx`(`operationId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_guarantees` DROP FOREIGN KEY IF EXISTS `fin_trade_guarantees_operationId_fkey`;
+ALTER TABLE `fin_trade_guarantees` ADD CONSTRAINT `fin_trade_guarantees_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_guarantees` DROP FOREIGN KEY IF EXISTS `fin_trade_guarantees_counterOfId_fkey`;
+ALTER TABLE `fin_trade_guarantees` ADD CONSTRAINT `fin_trade_guarantees_counterOfId_fkey` FOREIGN KEY (`counterOfId`) REFERENCES `fin_trade_guarantees`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_guarantees` DROP CONSTRAINT IF EXISTS `chk_trade_guarantee_direction`;
+ALTER TABLE `fin_trade_guarantees` ADD CONSTRAINT `chk_trade_guarantee_direction` CHECK (`direction` IN ('issued', 'received'));
+ALTER TABLE `fin_trade_guarantees` DROP CONSTRAINT IF EXISTS `chk_trade_guarantee_type`;
+ALTER TABLE `fin_trade_guarantees` ADD CONSTRAINT `chk_trade_guarantee_type` CHECK (`type` IN ('bid', 'advance', 'performance', 'retention', 'payment', 'customs_tax', 'standby', 'counter'));
+ALTER TABLE `fin_trade_guarantees` DROP CONSTRAINT IF EXISTS `chk_trade_guarantee_rules`;
+ALTER TABLE `fin_trade_guarantees` ADD CONSTRAINT `chk_trade_guarantee_rules` CHECK (`rules` IN ('URDG758', 'ISP98', 'local'));
+ALTER TABLE `fin_trade_guarantees` DROP CONSTRAINT IF EXISTS `chk_trade_guarantee_status`;
+ALTER TABLE `fin_trade_guarantees` ADD CONSTRAINT `chk_trade_guarantee_status` CHECK (`status` IN ('draft', 'requested', 'issued', 'called', 'released', 'expired', 'cancelled'));
+ALTER TABLE `fin_trade_guarantees` DROP CONSTRAINT IF EXISTS `chk_trade_guarantee_amount`;
+ALTER TABLE `fin_trade_guarantees` ADD CONSTRAINT `chk_trade_guarantee_amount` CHECK (`amount` > 0);
+
+CREATE TABLE IF NOT EXISTS `fin_trade_guarantee_acts` (
+  `id` VARCHAR(191) NOT NULL,
+  `guaranteeId` VARCHAR(191) NOT NULL,
+  `kind` VARCHAR(8) NOT NULL,
+  `amountDelta` DOUBLE NULL,
+  `newExpiry` DATE NULL,
+  `externalRef` VARCHAR(60) NOT NULL,
+  `docId` VARCHAR(191) NOT NULL,
+  `at` DATE NOT NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_trade_guarantee_acts_guaranteeId_idx`(`guaranteeId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_guarantee_acts` DROP FOREIGN KEY IF EXISTS `fin_trade_guarantee_acts_guaranteeId_fkey`;
+ALTER TABLE `fin_trade_guarantee_acts` ADD CONSTRAINT `fin_trade_guarantee_acts_guaranteeId_fkey` FOREIGN KEY (`guaranteeId`) REFERENCES `fin_trade_guarantees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_guarantee_acts` DROP CONSTRAINT IF EXISTS `chk_trade_guarantee_act_kind`;
+ALTER TABLE `fin_trade_guarantee_acts` ADD CONSTRAINT `chk_trade_guarantee_act_kind` CHECK (`kind` IN ('issue', 'amend', 'reduce', 'extend', 'release'));
+
+CREATE TABLE IF NOT EXISTS `fin_trade_guarantee_calls` (
+  `id` VARCHAR(191) NOT NULL,
+  `guaranteeId` VARCHAR(191) NOT NULL,
+  `receivedAt` DATE NOT NULL,
+  `amount` DOUBLE NOT NULL,
+  `extendOrPay` BOOLEAN NOT NULL DEFAULT false,
+  `docId` VARCHAR(191) NOT NULL,
+  `decision` VARCHAR(10) NOT NULL DEFAULT 'pending',
+  `decisionRef` VARCHAR(60) NULL,
+  `decisionDocId` VARCHAR(191) NULL,
+  `decidedAt` DATETIME(3) NULL,
+  `flowId` VARCHAR(191) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_trade_guarantee_calls_guaranteeId_idx`(`guaranteeId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_guarantee_calls` DROP FOREIGN KEY IF EXISTS `fin_trade_guarantee_calls_guaranteeId_fkey`;
+ALTER TABLE `fin_trade_guarantee_calls` ADD CONSTRAINT `fin_trade_guarantee_calls_guaranteeId_fkey` FOREIGN KEY (`guaranteeId`) REFERENCES `fin_trade_guarantees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_guarantee_calls` DROP CONSTRAINT IF EXISTS `chk_trade_guarantee_call_decision`;
+ALTER TABLE `fin_trade_guarantee_calls` ADD CONSTRAINT `chk_trade_guarantee_call_decision` CHECK (`decision` IN ('pending', 'paid', 'extended', 'rejected'));
+ALTER TABLE `fin_trade_guarantee_calls` DROP CONSTRAINT IF EXISTS `chk_trade_guarantee_call_amount`;
+ALTER TABLE `fin_trade_guarantee_calls` ADD CONSTRAINT `chk_trade_guarantee_call_amount` CHECK (`amount` > 0);
+
+CREATE TABLE IF NOT EXISTS `fin_trade_securities` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `instrumentId` VARCHAR(191) NULL,
+  `guaranteeId` VARCHAR(191) NULL,
+  `kind` VARCHAR(12) NOT NULL,
+  `rate` DOUBLE NULL,
+  `baseDa` DOUBLE NULL,
+  `amountDa` DOUBLE NOT NULL,
+  `externalRef` VARCHAR(60) NOT NULL,
+  `docId` VARCHAR(191) NOT NULL,
+  `blockedAt` DATE NOT NULL,
+  `releasedAt` DATETIME(3) NULL,
+  `releaseRef` VARCHAR(60) NULL,
+  `releaseDocId` VARCHAR(191) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_trade_securities_operationId_idx`(`operationId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_securities` DROP FOREIGN KEY IF EXISTS `fin_trade_securities_operationId_fkey`;
+ALTER TABLE `fin_trade_securities` ADD CONSTRAINT `fin_trade_securities_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_securities` DROP CONSTRAINT IF EXISTS `chk_trade_security_kind`;
+ALTER TABLE `fin_trade_securities` ADD CONSTRAINT `chk_trade_security_kind` CHECK (`kind` IN ('cash_margin', 'deposit', 'pledge'));
+ALTER TABLE `fin_trade_securities` DROP CONSTRAINT IF EXISTS `chk_trade_security_amount`;
+ALTER TABLE `fin_trade_securities` ADD CONSTRAINT `chk_trade_security_amount` CHECK (`amountDa` > 0);
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '3b0f40f674d8a8f54c41d5cb6701713ada20be0905107a08ed3d77c587bd6f8a', NOW(3), '20270525183000_trade_pro_l2', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270525183000_trade_pro_l2');
+
+-- 20270524130000_whole_centimes
+-- SRV-0043 (24/12): the amounts of loans and crowdfunding campaigns are whole centimes. Their columns are DOUBLE, which
+-- holds every integer exactly up to 2^53 (90 000 milliards de dinars in centimes); these constraints make the database
+-- itself refuse a fractional centime, whatever the code that writes it. A NULL passes (an optional amount).
+ALTER TABLE `fin_business_loans`
+  ADD CONSTRAINT `chk_loans_whole_centimes` CHECK (`principal` = ROUND(`principal`) AND `outstanding` = ROUND(`outstanding`) AND `installment` = ROUND(`installment`));
+ALTER TABLE `fin_business_loan_payments`
+  ADD CONSTRAINT `chk_loan_payments_whole_centimes` CHECK (`amount` = ROUND(`amount`) AND (`principalPart` IS NULL OR `principalPart` = ROUND(`principalPart`)));
+ALTER TABLE `fin_business_campaigns`
+  ADD CONSTRAINT `chk_campaigns_whole_centimes` CHECK (`target` = ROUND(`target`) AND (`preMoney` IS NULL OR `preMoney` = ROUND(`preMoney`)));
+ALTER TABLE `fin_business_campaign_commitments`
+  ADD CONSTRAINT `chk_commitments_whole_centimes` CHECK (`amount` = ROUND(`amount`));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '496e5dd06e39fa41b484f4cb4107bfa40652496b6760ac089dc29ca9927c4206', NOW(3), '20270524130000_whole_centimes', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270524130000_whole_centimes');
+
+-- 20270526183000_trade_pro_l3
+-- plan.txt lot L3 (2026-12-24): the clearance and the incidents of the international-trade file — the internal audit of the
+-- closing (APE-F001, the fifth condition), and the incidents INC-F001 to INC-F011 with the overpayment: opened by the
+-- event that reveals them (or by hand), regularised with their decision and its proof, then closed; never erased.
+ALTER TABLE `fin_business_operations` ADD COLUMN IF NOT EXISTS `clearanceAuditById` VARCHAR(191) NULL,
+  ADD COLUMN IF NOT EXISTS `clearanceAuditAt` DATETIME(3) NULL,
+  ADD COLUMN IF NOT EXISTS `clearanceAuditNote` VARCHAR(300) NULL;
+
+CREATE TABLE IF NOT EXISTS `fin_trade_incidents` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `kind` VARCHAR(24) NOT NULL,
+  `code` VARCHAR(8) NULL,
+  `severity` VARCHAR(6) NOT NULL DEFAULT 'medium',
+  `status` VARCHAR(12) NOT NULL DEFAULT 'open',
+  `sourceKey` VARCHAR(120) NOT NULL,
+  `description` VARCHAR(300) NULL,
+  `ownerId` VARCHAR(191) NULL,
+  `dueAt` DATE NULL,
+  `decision` VARCHAR(300) NULL,
+  `decisionRef` VARCHAR(60) NULL,
+  `decisionDocId` VARCHAR(191) NULL,
+  `regularisedById` VARCHAR(191) NULL,
+  `regularisedAt` DATETIME(3) NULL,
+  `closedById` VARCHAR(191) NULL,
+  `closedAt` DATETIME(3) NULL,
+  `createdById` VARCHAR(191) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `fin_trade_incidents_operationId_kind_sourceKey_key`(`operationId`, `kind`, `sourceKey`),
+  INDEX `fin_trade_incidents_operationId_status_idx`(`operationId`, `status`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_incidents` DROP FOREIGN KEY IF EXISTS `fin_trade_incidents_operationId_fkey`;
+ALTER TABLE `fin_trade_incidents` ADD CONSTRAINT `fin_trade_incidents_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_incidents` DROP CONSTRAINT IF EXISTS `chk_trade_incident_status`;
+ALTER TABLE `fin_trade_incidents` ADD CONSTRAINT `chk_trade_incident_status` CHECK (`status` IN ('open', 'regularised', 'closed'));
+ALTER TABLE `fin_trade_incidents` DROP CONSTRAINT IF EXISTS `chk_trade_incident_severity`;
+ALTER TABLE `fin_trade_incidents` ADD CONSTRAINT `chk_trade_incident_severity` CHECK (`severity` IN ('low', 'medium', 'high'));
+ALTER TABLE `fin_trade_incidents` DROP CONSTRAINT IF EXISTS `chk_trade_incident_four_eyes`;
+ALTER TABLE `fin_trade_incidents` ADD CONSTRAINT `chk_trade_incident_four_eyes` CHECK (`closedById` IS NULL OR `regularisedById` IS NULL OR `closedById` <> `regularisedById`);
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '6c6c7785cc1dc4f36ebb2925501165405a4215e031ab6d1cf9dcb2a744c7d4a0', NOW(3), '20270526183000_trade_pro_l3', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270526183000_trade_pro_l3');
+
+-- 20270527183000_trade_pro_withholding
+-- plan.txt, mise en service (2026-12-24): the withholdings of an import of services (TLS-F003, F005, F007, F009; CAL-024,
+-- CAL-025). The tax adviser records a withholding or a justified deduction on a validated tax note; it reduces what is
+-- left to pay only once justified by the receipt of its payment, checked by another person. One tax per invoice: no
+-- double tax (T-028). A withholding not yet justified keeps the file from closing (T-034).
+CREATE TABLE IF NOT EXISTS `fin_trade_withholdings` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `documentId` VARCHAR(191) NULL,
+  `scope` VARCHAR(191) NOT NULL,
+  `tax` VARCHAR(8) NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `baseAmount` DOUBLE NOT NULL,
+  `amount` DOUBLE NOT NULL,
+  `ratePct` DOUBLE NULL,
+  `noteRef` VARCHAR(60) NOT NULL,
+  `noteDocId` VARCHAR(191) NOT NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'computed',
+  `paidDa` DOUBLE NULL,
+  `paidAt` DATE NULL,
+  `receiptRef` VARCHAR(60) NULL,
+  `receiptDocId` VARCHAR(191) NULL,
+  `justifiedById` VARCHAR(191) NULL,
+  `justifiedAt` DATETIME(3) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `fin_trade_withholdings_operationId_scope_tax_key`(`operationId`, `scope`, `tax`),
+  INDEX `fin_trade_withholdings_operationId_idx`(`operationId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_trade_withholdings` DROP FOREIGN KEY IF EXISTS `fin_trade_withholdings_operationId_fkey`;
+ALTER TABLE `fin_trade_withholdings` ADD CONSTRAINT `fin_trade_withholdings_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_withholdings` DROP CONSTRAINT IF EXISTS `chk_trade_withholding_status`;
+ALTER TABLE `fin_trade_withholdings` ADD CONSTRAINT `chk_trade_withholding_status` CHECK (`status` IN ('computed', 'justified'));
+ALTER TABLE `fin_trade_withholdings` DROP CONSTRAINT IF EXISTS `chk_trade_withholding_tax`;
+ALTER TABLE `fin_trade_withholdings` ADD CONSTRAINT `chk_trade_withholding_tax` CHECK (`tax` IN ('income', 'vat', 'other'));
+ALTER TABLE `fin_trade_withholdings` DROP CONSTRAINT IF EXISTS `chk_trade_withholding_amount`;
+ALTER TABLE `fin_trade_withholdings` ADD CONSTRAINT `chk_trade_withholding_amount` CHECK (`amount` > 0 AND `amount` <= `baseAmount` AND `amount` = ROUND(`amount`));
+ALTER TABLE `fin_trade_withholdings` DROP CONSTRAINT IF EXISTS `chk_trade_withholding_four_eyes`;
+ALTER TABLE `fin_trade_withholdings` ADD CONSTRAINT `chk_trade_withholding_four_eyes` CHECK (`justifiedById` IS NULL OR `justifiedById` <> `createdById`);
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '77449406344b8b06e330b4e87b7d73b8dac309021e394417b097a7baaa0abc42', NOW(3), '20270527183000_trade_pro_withholding', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270527183000_trade_pro_withholding');

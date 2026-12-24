@@ -12,6 +12,27 @@ import { readStored, removeStored, storeBytes } from './storage.service.js';
 import { csvToLines, textPdf } from '../utils/simplePdf.js';
 import { permissionsOf } from '../constants/finOrganization.js';
 import { actionOpenToRole } from '../constants/finPublicModules.js';
+import { formulaVersions } from '../constants/finBusiness.js';
+import { readFileSync } from 'node:fs';
+
+/**
+ * SRV-0209 (2026-12-24): « source et version » — every exported file says what it was made from: the version of the
+ * application, the version of the formulas (a short print of the registry, which changes whenever one formula does),
+ * and the last event of the organisation it includes, so two files can be told apart and dated.
+ */
+const APP_VERSION = (() => {
+  try {
+    return JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
+  } catch {
+    return '0.0.0';
+  }
+})();
+export async function sourceOf(prisma, ctx, now = new Date()) {
+  const formulas = createHash('sha256').update(JSON.stringify(formulaVersions())).digest('hex').slice(0, 10);
+  const last = await prisma.finOutboxEvent.findFirst({ where: { businessId: ctx.business.id }, orderBy: { seq: 'desc' }, select: { seq: true } });
+  return { application: APP_VERSION, formules: formulas, sequence: last?.seq ?? 0, le: now.toISOString() };
+}
+export const sourceLine = (s) => `# Source : FINCLUDIA ${s.application} · formules ${s.formules} · événement ${s.sequence} · ${s.le}`;
 
 /**
  * SRV-0020 / SRV-0155 / SRV-0132 / ECR-0016 (2026-12-24) — exports taken in the background.
@@ -71,7 +92,9 @@ async function build(prisma, ctx, jobId) {
   const kind = EXPORT_KINDS[job.kind];
   try {
     const made = await kind.build(prisma, ctx, job.params);
-    const csvText = String(made.body ?? '');
+    const source = await sourceOf(prisma, ctx);
+    const rowsText = String(made.body ?? '');
+    const csvText = `${rowsText.replace(/\s+$/, '')}\r\n${sourceLine(source)}\r\n`;
     // ECR-0016 (24/12): a PDF produced by the server from the same rows as the CSV.
     const pdf = job.format === 'pdf';
     const body = pdf ? textPdf(`${ctx.business.name} — ${job.kind}`, csvToLines(csvText), { footer: `${new Date().toISOString().slice(0, 10)} - ref. ${job.id.slice(0, 8)}`, watermark: `${(ctx.member.email ?? '').slice(0, 40)} ${new Date().toISOString().slice(0, 10)} ${job.id.slice(0, 8)}` }) : Buffer.from(csvText, 'utf8');
@@ -80,7 +103,7 @@ async function build(prisma, ctx, jobId) {
       return;
     }
     const storageKey = await storeBytes(body, pdf ? 'pdf' : 'csv');
-    const rowCount = Math.max(0, csvText.split('\n').filter((l) => l.trim() !== '').length - 1);
+    const rowCount = Math.max(0, rowsText.split('\n').filter((l) => l.trim() !== '').length - 1);
     await prisma.finExportJob.update({
       where: { id: jobId },
       data: { status: 'ready', storageKey, fileName: (pdf ? (made.name ?? kind.name).replace(/\.csv$/, '.pdf') : made.name ?? kind.name).slice(0, 120), bytes: body.length, rowCount, fingerprint: createHash('sha256').update(body).digest('hex'), readyAt: new Date() },

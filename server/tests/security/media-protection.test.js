@@ -211,6 +211,24 @@ describe('cross-origin and caching', () => {
     const garbage = await get(url(F.mp4), { user: A, headers: { Range: 'bytes=abc' } });
     assert.ok([200, 416].includes(garbage.status));
   });
+
+  test('SRV-0013 / SRV-0202: the video is encrypted on the disk, yet every range — even inside a 16-byte block — is exact', async () => {
+    const media = await t.prisma.media.findUnique({ where: { id: F.mp4.id } });
+    const { readFileSync } = await import('node:fs');
+    const { pathForKey } = await import('../../src/services/storage.service.js');
+    const onDisk = readFileSync(pathForKey(media.storageKey));
+    assert.equal(onDisk.subarray(0, 4).toString(), 'FNV1', 'sealed, not the clear MP4');
+    assert.equal(onDisk.indexOf(MP4.subarray(0, 12)), -1, 'the clear bytes are nowhere on the disk');
+    const whole = await get(url(F.mp4), { user: A });
+    assert.deepEqual(Buffer.from(whole.buffer), MP4);
+    for (const [s, e] of [[3, 20], [17, 17], [5, MP4.length - 1]]) {
+      const part = await get(url(F.mp4), { user: A, headers: { Range: `bytes=${s}-${e}` } });
+      assert.equal(part.status, 206);
+      assert.deepEqual(Buffer.from(part.buffer), MP4.subarray(s, e + 1), `bytes ${s}-${e}`);
+    }
+    const tail = await get(url(F.mp4), { user: A, headers: { Range: 'bytes=-5' } });
+    assert.deepEqual(Buffer.from(tail.buffer), MP4.subarray(MP4.length - 5));
+  });
 });
 
 describe('hostile uploads', () => {

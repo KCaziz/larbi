@@ -182,6 +182,17 @@ function checkFrame(ctx, body, project = null) {
   if (start && target && new Date(target) < new Date(start)) throw new HttpError(422, 'The end comes after the start', { reason: 'endBeforeStart' });
 }
 
+/**
+ * SRV-0050 (2026-12-24): the reference of a project (its code) names one project of the organisation: a second project
+ * with the same code, whatever its case and spaces, is refused. A project without code is allowed.
+ */
+async function checkCode(prisma, ctx, body, id = null) {
+  const code = typeof body.code === 'string' ? body.code.trim() : null;
+  if (!code) return;
+  const others = await prisma.finBusinessProject.findMany({ where: { businessId: ctx.business.id, code: { not: null }, ...(id ? { id: { not: id } } : {}) }, select: { code: true } });
+  if (others.some((p) => p.code.trim().toLowerCase() === code.toLowerCase())) throw new HttpError(409, 'This reference already names a project', { reason: 'projectCodeTaken', code });
+}
+
 /** test.txt B5: the analytic key is a cost centre of this organisation, still in use. */
 async function checkCostCenter(prisma, ctx, body) {
   if (!body.costCenterId) return;
@@ -192,6 +203,7 @@ async function checkCostCenter(prisma, ctx, body) {
 export async function createProject(prisma, ctx, body) {
   checkFrame(ctx, body);
   await checkCostCenter(prisma, ctx, body);
+  await checkCode(prisma, ctx, body);
   const { milestones = [], ...fields } = body;
   if (milestones.length > 0 && milestones.reduce((total, m) => total + m.weight, 0) > 100) {
     throw new HttpError(422, 'The weights of the milestones add up to 100 at most', { reason: 'weightsAbove100' });
@@ -214,6 +226,7 @@ export async function updateProject(prisma, ctx, id, body, ifMatch) {
   checkVersion(project, ifMatch);
   checkFrame(ctx, body, project);
   await checkCostCenter(prisma, ctx, body);
+  await checkCode(prisma, ctx, body, id);
   // test.txt D2: with a financing plan, the confirmed funds come from its sources, never typed beside them.
   if (body.fundsConfirmed !== undefined && project.fundings?.length > 0) throw new HttpError(409, 'The confirmed funds come from the financing plan', { reason: 'fundsFromPlan' });
   // ECR-0178: « révisions versionnées » — a new budget is no longer the approved reference.

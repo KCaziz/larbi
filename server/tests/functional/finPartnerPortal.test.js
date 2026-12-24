@@ -28,7 +28,7 @@ describe('lot I: partners and institutions', () => {
     const outsider = await t.adult();
     const space = (await t.request('POST', '/admin/partenaires/espaces', { user: admin, json: { name: 'Banque Exemple', kind: 'financer' } })).body.espace;
     await t.request('POST', `/admin/partenaires/espaces/${space.id}/membres`, { user: admin, json: { email: banker.email } });
-    const offer = (await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { partnerName: 'Banque Exemple', partnerType: 'bank', title: 'Crédit', description: 'PME', spaceId: space.id } })).body.offre;
+    const offer = (await t.request('POST', '/admin/partenaires/offres', { user: admin, json: { partnerName: 'Banque Exemple', partnerType: 'bank', authorization: 'AGR-TEST-001', verifiedAt: new Date().toISOString(), title: 'Crédit', description: 'PME', spaceId: space.id } })).body.offre;
     const { call } = await organisation();
     const request = (await call('POST', '/partenaires/demandes', { offerId: offer.id, motive: 'Machine', sharedItems: ['profile'], consent: true })).body.demande;
 

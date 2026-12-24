@@ -530,7 +530,7 @@ describe('audit of the administration: each change, and its consequences', { ski
   });
 
   test('partner offers: an active offer reaches the businesses it targets; deactivated, it is gone', async () => {
-    const offer = await t.request('POST', '/admin/partenaires/offres', { user: adminUser, json: { partnerName: 'Banque Audit', partnerType: 'bank', title: 'Crédit audit d’équipement', description: 'Pour les ateliers.', publics: ['PUB-06'] } });
+    const offer = await t.request('POST', '/admin/partenaires/offres', { user: adminUser, json: { partnerName: 'Banque Audit', partnerType: 'bank', authorization: 'AGR-TEST-001', verifiedAt: new Date().toISOString(), title: 'Crédit audit d’équipement', description: 'Pour les ateliers.', publics: ['PUB-06'] } });
     assert.equal(offer.status, 201, J(offer.body));
     const owner = await t.adult({ name: 'Rania Atelier', email: 'rania.audit@example.com' });
     const b = await Browser.launch({ width: 1280, height: 1000 });

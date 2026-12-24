@@ -874,7 +874,8 @@
         "import": "Micro-importation et douane",
         "payroll": "Paie",
         "accounting": "Comptabilité",
-        "exchange": "Règlement de change"
+        "exchange": "Règlement de change",
+        "trade": "Commerce international : paiements et garanties"
       },
       "params": {
         "PARM-002": {
@@ -951,6 +952,87 @@
         },
         "RGL-0117": {
           "name": "Règlement de change : opérations et comptes en devises"
+        },
+        "TRD-REG-01": {
+          "name": "Domiciliation avant l’expédition d’une importation"
+        },
+        "TRD-REG-02": {
+          "name": "Surface financière pour la revente en l’état"
+        },
+        "TRD-REG-03": {
+          "name": "Crédit et risques : conditions de la banque"
+        },
+        "TRD-REG-04": {
+          "name": "Taxe de domiciliation : taux de l’importation pour revente"
+        },
+        "TRD-REG-04M": {
+          "name": "Taxe de domiciliation : minimum de l’importation pour revente"
+        },
+        "TRD-REG-05": {
+          "name": "Taxe de domiciliation : taux des collections CKD/SKD"
+        },
+        "TRD-REG-05M": {
+          "name": "Taxe de domiciliation : minimum des collections CKD/SKD"
+        },
+        "TRD-REG-06": {
+          "name": "Taxe de domiciliation : taux des services"
+        },
+        "TRD-REG-07": {
+          "name": "Taxe de domiciliation : taux des redevances"
+        },
+        "TRD-REG-08": {
+          "name": "Exemptions de la taxe de domiciliation"
+        },
+        "TRD-REG-09": {
+          "name": "Exportation et taxe de domiciliation"
+        },
+        "TRD-REG-10": {
+          "name": "Prestations d’un non-résident : retenue, TVA, attestation"
+        },
+        "TRD-REG-11": {
+          "name": "Plafond de l’acompte à l’importation"
+        },
+        "TRD-REG-12": {
+          "name": "Délai de rapatriement d’une exportation"
+        },
+        "TRD-REG-13": {
+          "name": "Dispense de domiciliation des services numériques"
+        },
+        "TRD-REG-14": {
+          "name": "Crédit documentaire : examen et présentation"
+        },
+        "TRD-REG-15": {
+          "name": "Remise documentaire : règles et modes"
+        },
+        "TRD-REG-16": {
+          "name": "Garanties internationales et contre-garanties"
+        },
+        "TRD-REG-17": {
+          "name": "Mise en jeu d’une garantie : délais"
+        },
+        "TRD-REG-18": {
+          "name": "Garantie et standby : règles incorporées"
+        },
+        "TRD-REG-19": {
+          "name": "Apurement d’une importation au comptant"
+        },
+        "TRD-REG-20": {
+          "name": "Apurement d’une importation à paiement différé"
+        },
+        "TRD-REG-21": {
+          "name": "Apurement d’une exportation"
+        },
+        "TRD-REG-22": {
+          "name": "Messages bancaires reçus"
+        },
+        "TRD-REG-23": {
+          "name": "Listes de pays, de produits et de licences"
+        },
+        "TRD-REG-24": {
+          "name": "Frais et conditions de chaque banque"
+        },
+        "TRD-REG-25": {
+          "name": "Paliers des alertes internes"
         }
       },
       "proposedBelow": "Valeur proposée dans votre référentiel : préremplie ci-dessous, à vérifier."
@@ -5244,7 +5326,9 @@
       "project_alert": "Alerte d’un projet",
       "project_review_late": "Revue de projet en retard",
       "export_ready": "Export prêt",
-      "runway_low": "Autonomie de trésorerie sous l'objectif"
+      "runway_low": "Autonomie de trésorerie sous l'objectif",
+      "reg_source_changed": "Source officielle modifiée : à relire",
+      "trade_clock": "Échéance d’un dossier de commerce extérieur"
     },
     "messages": {
       "budgetAlert": {
@@ -5334,7 +5418,9 @@
       "projectAlert": "{{organisation}} : le projet « {{project}} » a une alerte à traiter.",
       "projectReviewLate": "{{organisation}} : la revue du projet « {{project}} » est en retard (prévue le {{date}}).",
       "exportReady": "{{organisation}} : votre export « {{module}} » ({{format}}) est prêt.",
-      "runwayLow": "{{organisation}} : l'autonomie de trésorerie est de {{months}} mois, sous l'objectif de {{target}} mois."
+      "runwayLow": "{{organisation}} : l'autonomie de trésorerie est de {{months}} mois, sous l'objectif de {{target}} mois.",
+      "tradeClock": "{{organisation}} : dossier {{reference}}, « {{kind}} » le {{date}} ({{days}} jour(s)).",
+      "tradeClockLate": "{{organisation}} : dossier {{reference}}, « {{kind}} » dépassée depuis le {{date}}."
     },
     "families": {
       "budgets": "Budgets et comptes",
@@ -6237,7 +6323,15 @@
         "extensionNotForProfile": "Cette extension n’est pas compatible avec le profil de l’organisation.",
         "modelTwice": "Le modèle principal ne se combine pas avec lui-même.",
         "runNotValidated": "Un bulletin en brouillon se modifie directement : la rectification ne concerne qu'un lot validé.",
-        "nothingCorrected": "La rectification ne change aucun montant."
+        "nothingCorrected": "La rectification ne change aucun montant.",
+        "projectCodeTaken": "Cette référence désigne déjà un autre projet de l’organisation.",
+        "employerNotFound": "Aucune organisation n’est représentée par cette adresse (titulaire ou responsable RH).",
+        "employerAmbiguous": "Cette adresse représente plusieurs organisations : précisez laquelle.",
+        "partnerNotAuthorized": "Ce partenaire régulé n'a pas d'agrément vérifié : la demande ne peut pas lui être envoyée pour l'instant.",
+        "payslipNotFound": "Ce bulletin n'existe pas dans ce lot de paie.",
+        "rectifyOpen": "Une demande est déjà en attente pour ce bulletin.",
+        "correctionMissing": "Émettez d'abord le bulletin rectificatif, puis traitez la demande.",
+        "refusalReasonRequired": "Un refus doit dire pourquoi : écrivez la réponse au salarié."
       },
       "print": {
         "action": "Imprimer ou enregistrer en PDF",
@@ -7367,7 +7461,8 @@
           "campaignPoint": "Point de diligence",
           "campaignCommitment": "Engagement de la campagne",
           "indicator": "Indicateur",
-          "financingRequest": "Demande à un partenaire"
+          "financingRequest": "Demande à un partenaire",
+          "instrument": "Instrument"
         },
         "kind": "Type d’élément",
         "allKinds": "Tous les types",
@@ -7414,7 +7509,8 @@
           "simulators": "Simulateurs",
           "financing": "Financements",
           "regulatory": "Réglementation",
-          "patrimony": "Patrimoine"
+          "patrimony": "Patrimoine",
+          "instruments": "Instruments de placement"
         },
         "statuses": {
           "disponible": "disponible",
@@ -7451,7 +7547,8 @@
         "share": "{{pct}} % du chiffre d'affaires ou des achats",
         "duration": "Durée (mois)",
         "durationPlaceholder": "Durée en mois",
-        "durationUpTo": "jusqu'à {{count}} mois"
+        "durationUpTo": "jusqu'à {{count}} mois",
+        "instrumentSource": "exemple fictif, hypothèses du {{date}} (version {{version}}), risque {{risk}} sur 7"
       },
       "sim": {
         "title": "Simulateurs et comparateurs",
@@ -9018,7 +9115,17 @@
       "regulTitle": "Régularisations",
       "regulLine": "{{name}} — version {{version}} du {{date}} : {{reason}}",
       "regulDelta": "Écart sur le net : {{net}} ; sur le coût employeur : {{cost}}",
-      "regulTotals": "Après régularisations : net {{net}}, coût employeur {{cost}}"
+      "regulTotals": "Après régularisations : net {{net}}, coût employeur {{cost}}",
+      "printWatermark": "CONFIDENTIEL PAIE · imprimé par {{by}} le {{date}} · trace {{trace}}",
+      "rectify": {
+        "title": "Demandes de rectification des salariés ({{n}} en attente)",
+        "answerLabel": "Réponse au salarié",
+        "treat": "Traiter",
+        "refuse": "Refuser",
+        "traiterDone": "La demande est traitée.",
+        "refuserDone": "La demande est refusée.",
+        "help": "Pour traiter une demande, émettez d'abord le bulletin rectificatif. Un refus doit dire pourquoi."
+      }
     },
     "ledger": {
       "title": "Comptabilité",
@@ -10351,9 +10458,9 @@
         "scrap": "Taux de rebut"
       },
       "calendars": {
-        "1x8": "1 équipe (1×8)",
-        "2x8": "2 équipes (2×8)",
-        "3x8": "3 équipes (3×8)",
+        "1x8": "1 équipe de 8 heures",
+        "2x8": "2 équipes de 8 heures",
+        "3x8": "3 équipes de 8 heures",
         "continu": "Continu"
       },
       "causes": {
@@ -14629,6 +14736,10 @@
         "tooManyWebhooks": "Cinq adresses au plus : retirez-en une avant d'en ajouter.",
         "alreadyDelivered": "Cet envoi est déjà reçu."
       }
+    },
+    "employerCohorts": {
+      "title": "Cohortes de formation suivies",
+      "hint": "Ouvertes par l’institution de formation : chiffres agrégés seulement, une petite cohorte reste masquée."
     }
   },
   "creditSim": {
@@ -16367,7 +16478,8 @@
       "notInvoiced": "Cette facture est déjà réglée ou annulée.",
       "noteRequired": "Indiquez le motif de l'annulation.",
       "offerNotFound": "Cette offre est introuvable.",
-      "purchaseNotFound": "Cette facture est introuvable."
+      "purchaseNotFound": "Cette facture est introuvable.",
+      "partnerNotAuthorized": "Un partenaire régulé (banque, crédit-bail, assurance, microfinance, financement participatif) ne peut être publié qu'avec la référence de son agrément et une date de vérification de moins d'un an. Enregistrez-le inactif en attendant."
     },
     "seats": {
       "offersTitle": "Offres institutionnelles",
@@ -16408,7 +16520,12 @@
     },
     "amountMin": "Montant minimum (DA)",
     "amountMax": "Montant maximum (DA)",
-    "durationMax": "Durée maximale (mois)"
+    "durationMax": "Durée maximale (mois)",
+    "agrement": {
+      "missing": "Agrément manquant",
+      "expired": "Agrément à revérifier",
+      "valid": "Agrément vérifié"
+    }
   },
   "adminForum": {
     "title": "Modération du forum",
@@ -16439,7 +16556,27 @@
     "none": "Aucun bulletin pour le moment. Votre employeur doit vous donner accès depuis son espace.",
     "net": "Net : {{amount}}",
     "provisional": "Barèmes provisoires",
-    "print": "Imprimer"
+    "print": "Imprimer",
+    "rectify": {
+      "ask": "Demander une rectification",
+      "pending": "Rectification demandée",
+      "motive": "Ce qui est inexact sur ce bulletin",
+      "help": "Votre demande est envoyée au service paie de l'employeur. Il émet un bulletin rectificatif ou vous dit pourquoi il refuse.",
+      "send": "Envoyer la demande",
+      "sent": "Votre demande de rectification est envoyée.",
+      "title": "Mes demandes de rectification",
+      "answer": "Réponse : {{text}}",
+      "version": "Bulletin rectificatif n° {{n}}",
+      "statuses": {
+        "open": "En attente",
+        "treated": "Traitée",
+        "refused": "Refusée"
+      },
+      "errors": {
+        "rectifyOpen": "Une demande est déjà en attente pour ce bulletin.",
+        "payslipNotFound": "Ce bulletin n'est pas disponible."
+      }
+    }
   },
   "partnerPortal": {
     "title": "Espace partenaire",
@@ -16587,7 +16724,10 @@
       "alreadyDelivered": "Cet envoi a déjà été reçu.",
       "tokenNotFound": "Jeton introuvable.",
       "webhookNotFound": "Webhook introuvable.",
-      "deliveryNotFound": "Envoi introuvable."
+      "deliveryNotFound": "Envoi introuvable.",
+      "employerNotFound": "Aucune organisation n’est représentée par cette adresse (titulaire ou responsable RH).",
+      "employerAmbiguous": "Cette adresse représente plusieurs organisations : précisez laquelle.",
+      "partnerNotAuthorized": "L'agrément de votre établissement n'est pas vérifié ou date de plus d'un an : contactez l'administration de la plateforme pour le faire revérifier."
     },
     "noneWhat": "L’espace partenaire sert aux organismes qui travaillent avec FINCLUDIA :",
     "noneHow": "Pour y accéder, l’administration de FINCLUDIA crée l’espace de votre organisme, puis vous y ajoute avec l’adresse e-mail de votre compte. L’espace apparaît alors ici.",
@@ -16734,6 +16874,26 @@
         "beyondPlan": "non calculable : au-delà du plan",
         "noInstalment": "sans échéance"
       }
+    },
+    "cohortsSynthesis": {
+      "title": "Synthèse des cohortes",
+      "figures": "{{participants}} participants · {{sessions}} séances · présence {{presence}} · achèvement {{completion}} · score {{score}}",
+      "masked": "masquée : moins de {{n}} participants",
+      "all": "Ensemble des cohortes affichées",
+      "none": "aucune cohorte au-dessus du seuil",
+      "leftOut_one": "{{count}} cohorte sous le seuil est laissée hors de l’ensemble, pour qu’on ne puisse pas la retrouver par différence.",
+      "leftOut_other": "{{count}} cohortes sous le seuil sont laissées hors de l’ensemble, pour qu’on ne puisse pas les retrouver par différence."
+    },
+    "cohortEmployers": {
+      "title": "Employeurs autorisés",
+      "hint": "L’employeur ne voit que les chiffres agrégés de la cohorte, jamais une personne ; une cohorte sous le seuil reste masquée.",
+      "email": "Adresse du représentant de l’employeur (titulaire ou responsable RH)",
+      "open": "Ouvrir à cet employeur",
+      "revoke": "Retirer l’accès de {{name}}"
+    },
+    "agrement": {
+      "missing": "Agrément manquant : dossier en lecture fermée",
+      "expired": "Agrément à revérifier : dossier en lecture fermée"
     }
   },
   "myCohorts": {
@@ -18326,7 +18486,15 @@
     "search": "Rechercher",
     "searchHint": "Titre, référence, thème",
     "noMatch": "Aucune règle ne correspond à la recherche.",
-    "pickedCount": "{{count}} règle(s) retenue(s) sur {{total}}"
+    "pickedCount": "{{count}} règle(s) retenue(s) sur {{total}}",
+    "collect": {
+      "changed": "Texte modifié le {{date}} : à relire",
+      "failed": "Lecture automatique impossible ({{error}})",
+      "read": "Lue par le serveur le {{date}}, sans changement",
+      "never": "Pas encore lue par le serveur",
+      "now": "Lire maintenant",
+      "done": "Source lue"
+    }
   },
   "dataRequest": {
     "title": "Mes données personnelles",
@@ -19392,7 +19560,14 @@
       "saved": "Durée enregistrée.",
       "purge": "Supprimer définitivement",
       "purgeConfirm": "Supprimer définitivement « {{title}} » ? Le fichier est effacé ; son empreinte reste au journal.",
-      "purged": "Document supprimé."
+      "purged": "Document supprimé.",
+      "legalIntro": "Conservation imposée par la loi (Code de commerce, art. 12), quelles que soient les durées ci-dessus : ces pièces ne sont jamais effacées avant la fin de leur durée, même si le compte du titulaire est supprimé.",
+      "legal": {
+        "factures": "Factures et avoirs émis",
+        "bulletins": "Bulletins de paie validés"
+      },
+      "legalNone": "Aucune pièce concernée pour l'instant",
+      "legalKept": "{{n}} pièce(s) gardée(s), au moins jusqu'au {{date}}"
     }
   },
   "imports": {
@@ -21150,7 +21325,8 @@
       "notComputed": "non calculé",
       "beyond": "plus de 2 s",
       "under": "moins de {{value}} ms",
-      "thresholds": "Alerte enregistrée parmi les incidents quand, sur 15 minutes et au moins {{min}} réponses, {{errors}} % d'erreurs du serveur ou {{slow}} % de réponses lentes sont atteints."
+      "thresholds": "Alerte enregistrée parmi les incidents quand, sur 15 minutes et au moins {{min}} réponses, {{errors}} % d'erreurs du serveur ou {{slow}} % de réponses lentes sont atteints.",
+      "events": "Événements de la période : {{made}} produits, {{published}} publiés, {{waiting}} en attente ; délai moyen de publication {{delay}} ; {{abandoned}} notification(s) abandonnée(s)."
     }
   },
   "fiscalSocial": {
@@ -23253,8 +23429,8 @@
     "collected": "Dernier enregistrement :"
   },
   "prodMeasures": {
-    "materialYield": "Rendement matière (quantité bonne ÷ matière consommée)",
-    "executionDelay": "Indice de retard d’exécution (ordres échus non terminés ÷ ordres échus du mois)",
+    "materialYield": "Rendement matière : part de la matière consommée qui devient quantité bonne",
+    "executionDelay": "Indice de retard d’exécution : part des ordres échus du mois qui ne sont pas terminés",
     "reasons": {
       "notDone": "Aucun ordre terminé sur la période.",
       "noConsumption": "Aucune matière consommée enregistrée.",
@@ -23432,6 +23608,977 @@
     "stopped": {
       "stopped": "arrêté",
       "rightLost": "arrêté : droit du module retiré"
+    }
+  },
+  "tradeFile": {
+    "title": "Dossier de commerce international",
+    "notQualified": "Le dossier n’est pas encore qualifié.",
+    "qualifyIntro": "Choisissez la nature de l’opération et son circuit de paiement. Chaque circuit est expliqué ; le choix revient à l’entreprise et à sa banque.",
+    "nature": "Nature",
+    "circuit": "Circuit de paiement",
+    "bank": "Banque domiciliataire",
+    "branch": "Agence",
+    "qualify": "Qualifier le dossier",
+    "natures": {
+      "goods": "Biens",
+      "services": "Services"
+    },
+    "circuits": {
+      "TLI": {
+        "name": "Transfert libre, importation de biens",
+        "about": "Virement au fournisseur après domiciliation, sur facture et justificatifs d’expédition ou de mise à la consommation."
+      },
+      "TLS": {
+        "name": "Transfert libre, importation de services",
+        "about": "Virement au prestataire après service fait, avec la fiscalité du transfert (retenue, TVA, attestation)."
+      },
+      "RBE": {
+        "name": "Rapatriement, exportation de biens",
+        "about": "Encaissement en Algérie du prix des biens exportés, dans le délai réglementaire compté depuis l’expédition."
+      },
+      "RSE": {
+        "name": "Rapatriement, exportation de services",
+        "about": "Encaissement en Algérie du prix du service rendu ; une dispense de domiciliation ne dispense pas du rapatriement."
+      },
+      "CDI": {
+        "name": "Crédit documentaire, importation",
+        "about": "La banque s’engage à payer le fournisseur contre des documents conformes, présentés dans les délais."
+      },
+      "CDE": {
+        "name": "Crédit documentaire, exportation",
+        "about": "Le crédit ouvert par la banque de l’acheteur est notifié, éventuellement confirmé, puis payé contre documents."
+      },
+      "RDI": {
+        "name": "Remise documentaire, importation",
+        "about": "Les documents sont remis contre paiement (D/P) ou contre acceptation d’un effet (D/A), sans engagement autonome de la banque."
+      },
+      "RDE": {
+        "name": "Remise documentaire, exportation",
+        "about": "Les documents sont confiés à la banque pour encaissement contre paiement ou acceptation par l’acheteur."
+      }
+    },
+    "progress": "{{checked}} tâche(s) contrôlée(s) sur {{applicable}} applicable(s)",
+    "setAside": "{{count}} sans objet",
+    "progressHint": "Une tâche faite doit être contrôlée par une autre personne. Un avancement complet ne clôture pas le dossier : la clôture attend la décision de la banque.",
+    "axesTitle": "États du dossier",
+    "axes": {
+      "file": "Dossier",
+      "domiciliation": "Domiciliation",
+      "tax": "Taxe de domiciliation",
+      "instrument": "Instrument de paiement",
+      "documents": "Documents",
+      "realisation": "Réalisation",
+      "finance": "Règlement",
+      "clearance": "Apurement",
+      "guarantee": "Garantie"
+    },
+    "states": {
+      "draft": "Brouillon",
+      "qualified": "Qualifié",
+      "in_progress": "En cours",
+      "to_regularise": "À régulariser",
+      "closable": "Prêt à clôturer",
+      "closed": "Clôturé",
+      "cancelled": "Annulé",
+      "none": "Aucun",
+      "requested": "Demandé",
+      "visaed": "Visé",
+      "dispensed": "Dispensé",
+      "refused": "Refusé",
+      "to_compute": "À calculer",
+      "declared": "Déclarée",
+      "paid": "Payé",
+      "controlled": "Contrôlée",
+      "gap": "Écart à traiter",
+      "exempt": "Exonérée",
+      "not_applicable": "Sans objet",
+      "issued": "Émis",
+      "amended": "Modifié",
+      "used": "Utilisé",
+      "expired": "Expiré",
+      "settled": "Dénoué",
+      "missing": "Manquants",
+      "received": "Reçus",
+      "examined": "Examinés",
+      "compliant": "Conformes",
+      "discrepant": "Avec réserves",
+      "reserves_lifted": "Réserves levées",
+      "planned": "Prévue",
+      "shipped": "Expédiée",
+      "service_done": "Service fait",
+      "unpaid": "Non réglé",
+      "partial": "Réglé en partie",
+      "overpaid": "Trop payé",
+      "returned": "Retourné",
+      "not_due": "Pas encore exigible",
+      "due": "Exigible",
+      "cleared": "Apuré",
+      "reduced": "Réduite",
+      "extended": "Prorogée",
+      "called": "Appelée",
+      "released": "Levée"
+    },
+    "move": "Faire évoluer",
+    "nextState": "Nouvel état",
+    "externalRef": "Référence de la décision reçue",
+    "proof": "Preuve dans le coffre",
+    "proofNone": "Choisir un document",
+    "reason": "Motif",
+    "record": "Enregistrer",
+    "cancel": "Annuler",
+    "externalHint": "Une décision de la banque, des impôts ou de la douane s’enregistre avec sa référence et sa preuve, jamais sans.",
+    "milestonesTitle": "Journal des jalons",
+    "milestones": {
+      "contract": "Contrat et dossier complet",
+      "tax": "Taxe ou dispense validée",
+      "bank": "Visa de la banque ou émission",
+      "realisation": "Expédition ou service fait",
+      "documents": "Documents reçus",
+      "examination": "Examen et réserves",
+      "settlement": "Règlement ou rapatriement",
+      "closing": "Apurement ou mainlevée"
+    },
+    "milestoneStatuses": {
+      "todo": "À faire",
+      "in_progress": "En cours",
+      "done": "Réalisé",
+      "not_applicable": "Sans objet"
+    },
+    "plannedOn": "prévu le {{date}}",
+    "doneOn": "réalisé le {{date}}",
+    "checklist": "Tâches du dossier",
+    "showDone": "Afficher aussi les tâches contrôlées et sans objet",
+    "taskStatuses": {
+      "todo": "À faire",
+      "done": "Faite, à contrôler",
+      "verified": "Contrôlée",
+      "na": "Sans objet"
+    },
+    "conditional": "selon le cas",
+    "proofIs": "preuve : {{reference}}",
+    "checkedOn": "contrôlée le {{date}}",
+    "markDone": "Marquer faite",
+    "markNa": "Sans objet",
+    "verify": "Contrôler",
+    "reopen": "Rouvrir",
+    "proofRef": "Ou référence de la pièce",
+    "naReason": "Pourquoi la tâche est sans objet",
+    "reopenReason": "Pourquoi la rouvrir",
+    "members": "Personnes du dossier",
+    "noMembers": "Personne n’a encore de fonction dans ce dossier.",
+    "person": "Membre",
+    "choose": "Choisir",
+    "function": "Fonction",
+    "addMember": "Ajouter",
+    "remove": "Retirer",
+    "membersHint": "Le titulaire et le responsable financier contrôlent toutes les tâches ; un membre contrôle celles de sa fonction. Personne ne contrôle sa propre tâche.",
+    "functions": {
+      "preparer": "Préparation",
+      "controller": "Contrôle des opérations",
+      "tax": "Fiscalité",
+      "compliance": "Conformité",
+      "finance": "Finance et comptabilité",
+      "auditor": "Audit, en lecture"
+    },
+    "clocks": "Échéances",
+    "noClocks": "Aucune échéance enregistrée.",
+    "clockKind": "Échéance",
+    "dueAt": "Date",
+    "clockSource": "Source de la date",
+    "addClock": "Ajouter l’échéance",
+    "closeClock": "Clore",
+    "clockClosed": "close",
+    "late": "en retard de {{count}} jour(s)",
+    "daysLeft": "dans {{count}} jour(s)",
+    "clockKinds": {
+      "presentation": "Présentation des documents",
+      "expiry": "Expiration de l’instrument",
+      "shipment": "Dernière date d’expédition",
+      "repatriation": "Rapatriement",
+      "bill_due": "Échéance d’un effet",
+      "guarantee_expiry": "Expiration d’une garantie",
+      "claim": "Délai d’appel",
+      "clearance": "Apurement",
+      "tax": "Taxe de domiciliation",
+      "contract": "Échéance du contrat"
+    },
+    "history": "Historique du dossier",
+    "footnote": "Rien n’est envoyé à la banque depuis cet écran : le dossier prépare, trace et rapproche ; les décisions sont reçues avec leurs preuves.",
+    "errors": {
+      "generic": "L’action n’a pas abouti. Réessayez.",
+      "operationNotFound": "Cette opération est introuvable.",
+      "fileNotQualified": "Qualifiez d’abord le dossier.",
+      "proofNotFound": "Ce document n’est pas dans le coffre de l’entreprise.",
+      "proofRevoked": "Ce document a été révoqué : choisissez-en un autre.",
+      "microImportOwnModule": "Une micro-importation se suit dans son propre module.",
+      "operationClosed": "Une opération close ou annulée ne change plus.",
+      "specialRegimeOutOfCircuit": "Ce régime est hors des circuits suivis ici : à traiter avec la banque.",
+      "circuitNotForOperation": "Ce circuit ne convient pas à cette opération.",
+      "fileAlreadyStarted": "Le dossier a commencé : son circuit ne change plus.",
+      "domiciliationRequired": "Pas d’expédition avant le visa de domiciliation ou sa dispense.",
+      "serviceNotShipped": "Un service est fait, il n’est pas expédié.",
+      "goodsAreShipped": "Des biens sont expédiés.",
+      "clearanceRequired": "Le dossier se clôture sur l’apurement reçu de la banque.",
+      "checklistIncomplete": "Des tâches restent à faire ou à contrôler.",
+      "axisNotFound": "État inconnu.",
+      "staleVersion": "Le dossier a changé entre-temps : rechargez la page.",
+      "axisNotApplicable": "Cet état ne concerne pas ce dossier.",
+      "transitionNotAllowed": "Ce passage n’est pas prévu depuis l’état actuel.",
+      "externalRefRequired": "Indiquez la référence de la décision reçue.",
+      "proofRequired": "Joignez la preuve.",
+      "reasonRequired": "Indiquez le motif.",
+      "notFileManager": "Seuls le titulaire et le responsable financier attribuent les fonctions du dossier.",
+      "unknownFunction": "Fonction inconnue.",
+      "notAMember": "Seul un membre de l’organisation rejoint un dossier.",
+      "alreadyMember": "Cette personne a déjà cette fonction dans le dossier.",
+      "memberNotFound": "Cette personne n’est pas dans le dossier.",
+      "taskNotFound": "Cette tâche n’est pas dans le dossier.",
+      "taskNotTodo": "Cette tâche n’est plus à faire.",
+      "taskNotDone": "Seule une tâche faite se contrôle.",
+      "fourEyes": "La personne qui a fait une tâche ne la contrôle pas.",
+      "notAllowedToVerify": "Votre fonction dans le dossier ne contrôle pas cette tâche.",
+      "taskNotConditional": "Cette tâche s’applique toujours.",
+      "unknownAction": "Action inconnue.",
+      "unknownClock": "Échéance inconnue.",
+      "clockNotFound": "Échéance introuvable.",
+      "clockClosed": "Cette échéance est déjà close.",
+      "roleForbidden": "Votre rôle ne permet pas cette action.",
+      "prerequisitesMissing": "Le socle du dossier n’est pas complet : voyez ce qui manque ci-dessus.",
+      "signatoryNotFound": "Signataire introuvable.",
+      "signatoryRevoked": "Ce signataire est déjà révoqué.",
+      "signatoryExpired": "Les pouvoirs de ce signataire ont pris fin.",
+      "contactNotFound": "Tiers introuvable.",
+      "bankAccountNotFound": "Coordonnées introuvables.",
+      "bankAccountNotPending": "Seules des coordonnées nouvelles se vérifient.",
+      "linesMismatch": "Les lignes ne correspondent pas au montant.",
+      "draftExists": "Une version en brouillon est déjà ouverte.",
+      "contractNotFound": "Version du contrat introuvable.",
+      "contractFrozen": "Une version validée est figée : enregistrez un avenant.",
+      "screeningNotFound": "Filtrage introuvable.",
+      "screeningNotOpen": "Ce filtrage n’attend pas de décision.",
+      "taxNotApplicable": "Pas de taxe de domiciliation sur une exportation.",
+      "contractRequired": "La taxe se calcule sur le contrat validé.",
+      "taxPaid": "La taxe est payée : un nouveau montant vient d’un avenant.",
+      "rateNotOne": "Un contrat en dinars a un cours de 1.",
+      "taxNotComputed": "Calculez d’abord la taxe.",
+      "taxNotDeclared": "La taxe est déclarée avant d’être payée.",
+      "orderNotForExport": "Une exportation reçoit des fonds : elle ne prépare pas d’ordre de transfert.",
+      "currencyMismatch": "La devise doit être celle du contrat.",
+      "accountNotVerified": "L’ordre part vers un compte vérifié de la contrepartie.",
+      "overTransferable": "Le montant dépasse ce qui reste à transférer.",
+      "orderNotFound": "Ordre introuvable.",
+      "orderNotDraft": "Seul un ordre en brouillon se signe.",
+      "orderNotSigned": "Seul un ordre signé se remet à la banque.",
+      "orderClosed": "Cet ordre est déjà clos.",
+      "orderExecuted": "Un débit a déjà été confirmé sur cet ordre.",
+      "messageNotFound": "Message bancaire introuvable.",
+      "flowIncomplete": "Indiquez la référence de la banque, le montant, la devise et la date de valeur.",
+      "directionNotForCircuit": "Ce sens de flux ne correspond pas au dossier : une importation est débitée, une exportation est créditée.",
+      "rateIncomplete": "Un équivalent en DA indique son cours, sa date et sa source.",
+      "bankRefConflict": "Cette référence bancaire est déjà enregistrée avec d’autres montants.",
+      "orderNotSent": "Un débit exécute un ordre remis à la banque.",
+      "originalRequired": "Un retour est rattaché au débit qu’il rembourse.",
+      "overReturn": "Le retour dépasse le débit d’origine.",
+      "flowNotFound": "Flux introuvable.",
+      "idempotencyConflict": "Cette affectation existe déjà avec d’autres valeurs.",
+      "allocationTarget": "Une affectation va à une facture ou à une charge.",
+      "unknownCharge": "Nature de charge inconnue.",
+      "documentNotFound": "Cette facture n’appartient pas à l’organisation.",
+      "overAllocated": "Le total affecté dépasserait le montant du flux.",
+      "messageEmpty": "Le message est vide.",
+      "formatUnknown": "Le format du message n’est pas reconnu : précisez-le.",
+      "instrumentNotFound": "Crédit ou remise introuvable.",
+      "instrumentNotForCircuit": "Ce circuit n’a ni crédit ni remise documentaire.",
+      "modeNotForType": "Ce mode ne convient pas à cet instrument.",
+      "toleranceNotForCollection": "Une remise documentaire n’a pas de tolérance.",
+      "instrumentNotDraft": "Seul un projet se demande à la banque.",
+      "instrumentNotRequested": "Seul un instrument demandé s’enregistre comme émis.",
+      "confirmationNotForCollection": "Une remise documentaire ne se confirme pas.",
+      "instrumentNotIssued": "L’instrument doit être émis.",
+      "amendmentPending": "Un avenant attend déjà sa réponse.",
+      "amendmentEmpty": "Indiquez ce que change l’avenant.",
+      "amendmentNotFound": "Avenant introuvable.",
+      "amendmentDecided": "Cet avenant a déjà reçu sa réponse.",
+      "partialNotAllowed": "Les utilisations partielles ne sont pas permises.",
+      "overDrawn": "Le montant dépasse le disponible du crédit.",
+      "presentationNotFound": "Présentation introuvable.",
+      "presentationDecided": "Cette présentation est déjà examinée.",
+      "reservesRequired": "Des réserves sont indiquées pour une présentation non conforme.",
+      "reserveNotFound": "Réserve introuvable.",
+      "reserveDecided": "Cette réserve est déjà tranchée.",
+      "billNotForMode": "Ce mode ne comporte pas d’effet.",
+      "dueBeforeAcceptance": "L’échéance suit la date d’acceptation.",
+      "billNotFound": "Effet introuvable.",
+      "billPaid": "Cet effet est déjà payé.",
+      "billOpen": "Un effet reste à payer.",
+      "securityTarget": "Une couverture garantit un seul crédit ou une seule garantie.",
+      "guaranteeNotFound": "Garantie introuvable.",
+      "amountRequired": "Indiquez le montant.",
+      "securityNotFound": "Couverture introuvable.",
+      "securityReleased": "Cette couverture est déjà libérée.",
+      "callPending": "Un appel est en cours de décision.",
+      "commitmentNotExtinct": "L’engagement couvert n’est pas éteint.",
+      "claimBeforeExpiry": "La date limite des appels suit l’expiration.",
+      "counterType": "Une garantie qui en couvre une autre est une contre-garantie.",
+      "guaranteeNotDraft": "Seul un projet se demande à la banque.",
+      "reductionTooLarge": "La réduction dépasse ce qui reste appelable.",
+      "extensionNotLater": "La prorogation repousse l’échéance.",
+      "guaranteeNotIssued": "Seule une garantie en vigueur peut être appelée.",
+      "callTooLate": "L’appel arrive après la date limite.",
+      "callNotFound": "Appel introuvable.",
+      "callDecided": "Cet appel est déjà tranché.",
+      "callExcess": "Le paiement dépasse ce qui reste appelable.",
+      "unknownIncident": "Nature d’incident inconnue.",
+      "incidentNotFound": "Incident introuvable.",
+      "incidentNotOpen": "Cet incident est déjà régularisé.",
+      "incidentNotRegularised": "Un incident se clôt une fois régularisé.",
+      "notAuditor": "Seuls le titulaire, le responsable financier ou le réviseur du dossier valident la revue.",
+      "closingIncomplete": "Les conditions de clôture ne sont pas toutes réunies.",
+      "repatriationNotForImport": "Seule une exportation se rapatrie.",
+      "repatriationExists": "Cette expédition a déjà son échéance.",
+      "bankDetailsIncident": "Les coordonnées de la contrepartie ont changé : l’ordre attend leur confirmation.",
+      "dispenseNotDomiciliation": "Seul un dossier dispensé se clôture sur sa dispense.",
+      "clearanceNotDomiciled": "L’apurement suit une domiciliation visée.",
+      "withholdingNotService": "Une retenue à la source concerne un import de services.",
+      "withholdingAboveBase": "Le montant retenu ne dépasse jamais sa base.",
+      "doubleTax": "Cet impôt est déjà retenu sur cette facture : pas de double imposition.",
+      "withholdingNotFound": "Cette retenue n’est pas dans le dossier.",
+      "withholdingJustified": "Cette retenue est déjà justifiée : elle est conservée."
+    },
+    "tasks": {
+      "SOC-F001": "Identifier l’entreprise et les pouvoirs de ses signataires (registre, NIF, compte, mandats en cours)",
+      "SOC-F002": "Qualifier l’opération : sens, biens ou services, revente, production ou équipement, régime particulier",
+      "SOC-F003": "Identifier la contrepartie et vérifier ses coordonnées bancaires par un canal indépendant",
+      "SOC-F004": "Valider la licéité du produit ou du service : code tarifaire, licences, restrictions, certificats",
+      "SOC-F005": "Analyser le contrat ou la facture pro forma : prix, quantités, devise, Incoterm et lieu, échéances, documents",
+      "SOC-F006": "Évaluer la capacité financière : solde, crédits, garanties, encours de toutes les banques si requis",
+      "SOC-F007": "Contrôler la conformité des parties, des pays et des banques, et la cohérence des prix",
+      "SOC-F008": "Qualifier la taxe de domiciliation ou l’exemption motivée, et préparer la demande signée",
+      "SOC-F009": "Enregistrer le numéro de domiciliation donné par la banque, ou sa décision de dispense",
+      "SOC-F010": "Recevoir le feu vert écrit de la banque avant toute expédition",
+      "TDB-F001": "Faire vérifier la catégorie et le montant du contrat ; obtenir la base en dinars et le cours fiscal applicable",
+      "TDB-F002": "Établir les imprimés C25, C25 bis et C25 ter",
+      "TDB-F003": "Acquitter la taxe à la recette des impôts ; obtenir la quittance et l’attestation",
+      "TDB-F004": "Faire vérifier par l’agence l’authenticité, le montant et les références ; conserver le C25 bis",
+      "TDB-F005": "Obtenir le visa bancaire et le retour du C25 ter ; conserver la preuve",
+      "TDB-F006": "Après un avenant ou une annulation, demander à la DGI le complément, l’imputation ou le remboursement",
+      "TLI-F001": "Achever le socle commun et qualifier la taxe de domiciliation",
+      "TLI-F002": "Informer le fournisseur après validation ; expédition conforme, après le visa s’il est exigé",
+      "TLI-F003": "Recevoir et contrôler les justificatifs d’expédition ou de mise à la consommation",
+      "TLI-F004": "Établir l’ordre de transfert : montant, devise, bénéficiaire, compte, motif, frais",
+      "TLI-F005": "Faire vérifier le montant transférable, la disponibilité, le cours et l’échéance",
+      "TLI-F006": "Recevoir l’avis de débit et la référence du paiement",
+      "TLI-F007": "Suivre la réception du paiement et les frais ; traiter un rejet ou un retour",
+      "TLI-F008": "Dédouaner, réceptionner et rapprocher la facture, la douane et les règlements",
+      "TLI-F009": "Demander et constater l’apurement",
+      "TLS-F001": "Qualifier le service : prestation, licence, redevance ou contrat mixte",
+      "TLS-F002": "Préparer le dossier de l’agence et payer la taxe de domiciliation applicable",
+      "TLS-F003": "Vérifier les retenues, la convention fiscale et la TVA",
+      "TLS-F004": "Faire exécuter et réceptionner la prestation (procès-verbal)",
+      "TLS-F005": "Obtenir la facture définitive et les pièces prévues au contrat",
+      "TLS-F006": "Déclarer le transfert aux impôts si exigé ; obtenir l’attestation fiscale",
+      "TLS-F007": "Préparer l’ordre et faire contrôler le net transférable",
+      "TLS-F008": "Recevoir l’avis de débit du virement",
+      "TLS-F009": "Rapprocher facture, retenue, paiement et service fait ; obtenir l’apurement",
+      "RBE-F001": "Négocier le contrat : échéance, devise, Incoterm, frais, assurance-crédit si besoin",
+      "RBE-F002": "Ouvrir le dossier de domiciliation ou documenter l’exception applicable",
+      "RBE-F003": "Préparer les formalités douanières et les documents d’origine exigés",
+      "RBE-F004": "Expédier et enregistrer la date effective d’expédition",
+      "RBE-F005": "Facturer et transmettre des coordonnées bancaires vérifiées",
+      "RBE-F006": "Suivre la créance jusqu’au paiement ; relancer avant l’échéance",
+      "RBE-F007": "Recevoir l’avis de crédit en Algérie ; rapprocher référence et montant",
+      "RBE-F008": "Vérifier le montant intégral, les frais, les avoirs et les écarts autorisés",
+      "RBE-F009": "Solder la créance puis obtenir l’apurement de la banque",
+      "RSE-F001": "Qualifier la catégorie de la prestation et le statut du prestataire",
+      "RSE-F002": "Ouvrir le compte en devises adapté et faire la déclaration préalable en cas de dispense",
+      "RSE-F003": "Domicilier le contrat hors dispense, sinon conserver la preuve de déclaration",
+      "RSE-F004": "Réaliser le service et dater son achèvement",
+      "RSE-F005": "Facturer l’acheteur étranger, avec la devise et l’échéance",
+      "RSE-F006": "Suivre le paiement et le rapatriement dans le délai applicable",
+      "RSE-F007": "Recevoir l’avis de crédit et identifier les frais de plateforme et de banque",
+      "RSE-F008": "Traiter les insuffisances et les projets non déclarés ; régulariser",
+      "RSE-F009": "Rapprocher et clôturer ; apurement si le dossier est domicilié",
+      "CDI-F001": "Valider le socle commun, la taxe, la domiciliation et le projet de clauses",
+      "CDI-F002": "Obtenir l’accord de crédit, la couverture et les sûretés requises",
+      "CDI-F003": "Contrôler bénéficiaire, montant, tolérance, dates et documents demandés",
+      "CDI-F004": "Recevoir la confirmation de l’émission du crédit par la banque",
+      "CDI-F005": "Suivre la notification au fournisseur et sa confirmation éventuelle",
+      "CDI-F006": "Traiter les amendements avant exécution et obtenir les acceptations",
+      "CDI-F007": "Suivre l’expédition et la présentation des documents dans les délais",
+      "CDI-F008": "Recevoir la décision d’examen : conformité, réserves ou refus",
+      "CDI-F009": "Recevoir le paiement à vue ou l’engagement à terme et son échéance",
+      "CDI-F010": "Retirer les pièces, dédouaner, rapprocher ; obtenir l’apurement",
+      "CDE-F001": "Convenir d’un crédit et de dates compatibles avec le rapatriement",
+      "CDE-F002": "Ouvrir le dossier export si requis ; communiquer la banque et les coordonnées",
+      "CDE-F003": "Recevoir la notification du crédit authentifié",
+      "CDE-F004": "Analyser les clauses, les documents, les frais, le pays et le risque de la banque",
+      "CDE-F005": "Obtenir la confirmation si elle est demandée et acceptée ; préciser les frais",
+      "CDE-F006": "Expédier après validation des clauses et des autorisations",
+      "CDE-F007": "Présenter les documents avant l’échéance, après un contrôle préalable",
+      "CDE-F008": "Suivre l’examen par la banque, les réserves et les échéances",
+      "CDE-F009": "Recevoir le paiement à vue ou à terme ; rapprocher les fonds reçus",
+      "CDE-F010": "Obtenir l’apurement, clore le crédit et libérer les garanties éventuelles",
+      "RDI-F001": "Valider le socle commun, la taxe et la domiciliation avant l’expédition",
+      "RDI-F002": "Suivre l’expédition et la remise des pièces à la banque étrangère",
+      "RDI-F003": "Recevoir l’avis de la remise et ses instructions",
+      "RDI-F004": "Contrôler la cohérence de la remise et son échéance",
+      "RDI-F005": "Paiement contre documents (D/P) : payer avant la libération des documents",
+      "RDI-F006": "Acceptation (D/A) : accepter l’effet avant la remise des documents",
+      "RDI-F007": "Dédouaner, réceptionner et suivre le paiement de l’effet à son échéance",
+      "RDI-F008": "Recevoir l’avis de sort : paiement ou non-paiement",
+      "RDI-F009": "Rapprocher et obtenir l’apurement ; lever les engagements",
+      "RDE-F001": "Définir D/P ou D/A, l’échéance, les frais, le protêt et les instructions en cas de refus",
+      "RDE-F002": "Domicilier si requis ; vérifier le délai de rapatriement",
+      "RDE-F003": "Expédier et constituer le jeu documentaire",
+      "RDE-F004": "Déposer le bordereau d’encaissement, et l’effet en cas de D/A",
+      "RDE-F005": "Suivre la transmission de la remise à la banque étrangère",
+      "RDE-F006": "Suivre l’avis de sort : paiement D/P ou acceptation D/A",
+      "RDE-F007": "Relancer jusqu’au paiement, notamment en D/A",
+      "RDE-F008": "Recevoir l’encaissement en Algérie ; rapprocher brut, net et frais",
+      "RDE-F009": "Obtenir l’apurement et archiver ; traiter un refus ou un impayé",
+      "RIS-F001": "Comparer l’actif net au capital",
+      "RIS-F002": "Identifier une entreprise nouvelle",
+      "RIS-F003": "Calculer l’encours auprès de toutes les banques",
+      "RIS-F004": "Déclarer l’encours auprès des autres banques",
+      "RIS-F005": "Distinguer le dénouement financier et le dédouanement",
+      "RIS-F006": "Suivre les limites de crédit et les sûretés",
+      "DOC-F001": "Examen : parties, banques, référence et authentification",
+      "DOC-F002": "Examen : devise, montant, tolérance, utilisation partielle et solde disponible",
+      "DOC-F003": "Examen : mode de réalisation, lieu de présentation et banque désignée",
+      "DOC-F004": "Examen : dernière date d’expédition, expiration et présentation",
+      "DOC-F005": "Examen : facture cohérente avec le crédit",
+      "DOC-F006": "Examen : document de transport, originaux, lieux, embarquement et dates",
+      "DOC-F007": "Examen : document d’assurance, risques, couverture et date",
+      "DOC-F008": "Examen : certificats d’origine, d’inspection, de conformité ou sanitaires",
+      "DOC-F009": "Examen : colisage, poids, quantités, transbordement et expéditions partielles",
+      "DOC-F010": "Examen : version active du crédit et acceptation des amendements",
+      "DOC-F011": "Examen : motif et date des réserves, décision, documents détenus ou retournés",
+      "DOC-F012": "Examen : utilisation, échéance, paiement, frais et libération du solde",
+      "APE-F001": "Valider une clôture unique du dossier",
+      "APE-F002": "Fixer les échéances d’apurement",
+      "APE-F003": "Clôturer une dispense légitime",
+      "APE-F004": "Réunir les pièces commerciales",
+      "APE-F005": "Justifier la réalisation",
+      "APE-F006": "Justifier les flux",
+      "APE-F007": "Rapprocher pièces, réalisation et flux",
+      "APE-F008": "Recevoir le contrôle de la banque",
+      "APE-F009": "Traiter toute irrégularité",
+      "APE-F010": "Clôturer le dossier sur la décision reçue"
+    },
+    "base": {
+      "title": "Socle du dossier avant la domiciliation",
+      "missing": "Avant de demander la domiciliation, il manque : {{list}}",
+      "complete": "Le socle du dossier est complet : la domiciliation peut être demandée à la banque.",
+      "domiciliationNumber": "Domiciliation n° {{number}}, reçue de la banque",
+      "prerequisites": {
+        "signatory": "un signataire dont les pouvoirs sont en cours",
+        "contract": "un contrat validé",
+        "counterparty": "une contrepartie",
+        "bankDetails": "des coordonnées bancaires vérifiées de la contrepartie",
+        "screening": "un filtrage de conformité sans réserve",
+        "screeningOpen": "la décision sur un filtrage en revue",
+        "tax": "la taxe de domiciliation acquittée ou exonérée",
+        "capacity": "le contrôle de la surface financière"
+      },
+      "signatory": "Signataire",
+      "noSignatory": "Aucun signataire choisi pour ce dossier.",
+      "signatoryEnded": "pouvoirs échus",
+      "until": "jusqu’au {{date}}",
+      "chooseSignatory": "Choisir le signataire du dossier",
+      "signatoryName": "Nom du signataire",
+      "position": "Fonction",
+      "validTo": "Pouvoirs valables jusqu’au",
+      "addSignatory": "Ajouter un signataire",
+      "contract": "Contrat ou facture pro forma",
+      "noContract": "Aucune version du contrat.",
+      "version": "Version {{version}}",
+      "validatedOn": "validée le {{date}}",
+      "validate": "Valider cette version",
+      "contractStatuses": {
+        "draft": "brouillon",
+        "validated": "validée",
+        "superseded": "remplacée"
+      },
+      "reference": "Référence",
+      "amount": "Montant ({{currency}})",
+      "paymentTerms": "Conditions de paiement",
+      "addContract": "Enregistrer le contrat",
+      "amend": "Enregistrer un avenant",
+      "contractHint": "Une version validée est figée ; un avenant crée la version suivante, qui la remplace une fois validée.",
+      "counterparty": "Contrepartie",
+      "noCounterparty": "Aucune contrepartie n’est rattachée à cette opération.",
+      "noBankDetails": "Aucune coordonnée bancaire enregistrée.",
+      "accountStatuses": {
+        "pending": "à vérifier",
+        "verified": "vérifiées",
+        "replaced": "remplacées"
+      },
+      "method": "Vérifiées par",
+      "methods": {
+        "callback": "rappel téléphonique à un numéro connu",
+        "letter": "courrier signé de la contrepartie",
+        "bank": "confirmation de la banque"
+      },
+      "verifyAccount": "Confirmer la vérification",
+      "replacedCount": "{{count}} coordonnée(s) précédente(s) conservée(s) dans l’historique.",
+      "accountNumber": "Numéro de compte ou IBAN",
+      "swift": "Code BIC",
+      "bankName": "Banque",
+      "addAccount": "Enregistrer les coordonnées",
+      "changeAccount": "Enregistrer de nouvelles coordonnées",
+      "bankHint": "Des coordonnées nouvelles ou modifiées sont vérifiées par une autre personne, par un canal indépendant, avec une preuve. Les anciennes restent dans l’historique.",
+      "screening": "Filtrage de conformité",
+      "noScreening": "Aucun filtrage enregistré.",
+      "parties": {
+        "counterparty": "Contrepartie",
+        "bank": "Banque",
+        "country": "Pays",
+        "goods": "Marchandise"
+      },
+      "results": {
+        "clear": "sans réserve",
+        "hit": "correspondance",
+        "review": "à examiner"
+      },
+      "decisions": {
+        "cleared": "levé",
+        "blocked": "bloquant"
+      },
+      "decide": {
+        "cleared": "Lever",
+        "blocked": "Bloquer"
+      },
+      "screenCountries": "Comparer les pays de l’opération aux listes GAFI et UE",
+      "party": "Objet du filtrage",
+      "subject": "Nom ou code",
+      "listVersion": "Liste et date",
+      "result": "Résultat",
+      "addScreening": "Enregistrer le filtrage",
+      "screeningHint": "Un pays inscrit sur une liste demande un examen, jamais une conclusion. Une correspondance ou un examen se décide par une autre personne, avec son motif.",
+      "tax": "Taxe de domiciliation",
+      "noTax": "La taxe n’est pas encore calculée.",
+      "taxCategories": {
+        "resale": "Importation pour revente en l’état",
+        "ckd": "Collections CKD/SKD",
+        "services": "Services",
+        "royalty": "Redevances",
+        "exempt": "Exonération sur décision"
+      },
+      "taxBase": "base {{base}} au cours fiscal de {{rate}} du {{date}}",
+      "taxDue": "Taxe due : {{amount}}",
+      "taxFloor": "minimum {{amount}}",
+      "simulation": "simulation : le taux n’est pas encore confirmé par l’administrateur",
+      "declared": "Déclarée sous la référence {{reference}}",
+      "paid": "Payée : {{amount}}, quittance {{reference}}",
+      "taxGap": "écart à traiter : {{amount}}",
+      "taxCategory": "Catégorie",
+      "fiscalRate": "Cours fiscal (dinars pour 1 {{currency}})",
+      "fiscalRateDate": "Date du cours",
+      "fiscalRateSource": "Source du cours",
+      "exemptionReason": "Motif de l’exonération",
+      "computeTax": "Calculer la taxe",
+      "c25": "Référence de l’imprimé C25",
+      "declare": "Enregistrer la déclaration",
+      "paidAmount": "Montant payé (DZD)",
+      "receipt": "Numéro de la quittance",
+      "recordPayment": "Enregistrer la quittance",
+      "taxHint": "La taxe est calculée sur le contrat validé. Après un avenant, seul l’écart est affiché ; aucun remboursement n’est calculé ici : il se demande à la DGI.",
+      "capacity": "Surface financière",
+      "noCapacity": "Aucun contrôle enregistré.",
+      "capacityResults": {
+        "within": "dans les limites",
+        "review": "à examiner par la banque"
+      },
+      "residual": "capacité restante {{amount}}",
+      "over": "dépassement {{amount}}",
+      "usage": "fonds propres utilisés à {{rate}}",
+      "usageNa": "utilisation non calculable",
+      "netAssetsShort": "actif net inférieur au capital",
+      "checkedAt": "Date du contrôle",
+      "netAssets": "Actif net (DZD)",
+      "capital": "Capital (DZD)",
+      "ownFunds": "Fonds propres (DZD)",
+      "requestDa": "Montant demandé (DZD)",
+      "otherBank": "Autre banque",
+      "outstanding": "Encours dans cette banque (DZD)",
+      "newCompany": "Entreprise nouvelle",
+      "checkCapacity": "Enregistrer le contrôle",
+      "capacityHint": "Le contrôle compare l’actif net au capital et l’encours de toutes les banques aux fonds propres, à la même date. Il ne vaut jamais accord : la banque décide."
+    },
+    "board": {
+      "title": "Dossiers de commerce international",
+      "counts": "{{files}} dossier(s) · {{domiciled}} domicilié(s) · {{waived}} dispensé(s)",
+      "late": "{{count}} échéance(s) dépassée(s)",
+      "direction": {
+        "import": "Importations engagées",
+        "export": "Exportations engagées"
+      },
+      "hint": "Les montants sont présentés par devise, sans jamais additionner deux devises."
+    },
+    "money": {
+      "title": "Règlements et engagements",
+      "balances": "Situation des règlements",
+      "noContract": "Le montant dû apparaîtra dès qu’un contrat sera validé.",
+      "due": "Dû : {{amount}}",
+      "settled": {
+        "debit": "Débité : {{amount}}",
+        "credit": "Crédité : {{amount}}"
+      },
+      "remaining": "Reste : {{amount}}",
+      "returns": "Retours : {{amount}}",
+      "overpaid": "Surpaiement à traiter : {{amount}}",
+      "fees": "Frais bancaires",
+      "balancesHint": "Seuls les flux confirmés par un avis de la banque comptent. Les frais restent à part, dans leur devise.",
+      "orders": "Ordres de transfert",
+      "noOrder": "Aucun ordre préparé.",
+      "orderStatuses": {
+        "draft": "Brouillon",
+        "signed": "Signé",
+        "sent": "Remis à la banque",
+        "cancelled": "Annulé"
+      },
+      "signedOn": "signé le {{date}}",
+      "sign": "Signer l’ordre",
+      "send": "Remis à la banque",
+      "cancel": "Annuler l’ordre",
+      "noVerifiedAccount": "Un ordre part vers un compte vérifié de la contrepartie : faites d’abord vérifier ses coordonnées bancaires.",
+      "account": "Compte bénéficiaire",
+      "purpose": "Motif du transfert",
+      "feesRule": "Répartition des frais",
+      "feeRules": {
+        "OUR": "OUR · tous les frais à notre charge",
+        "SHA": "SHA · frais partagés",
+        "BEN": "BEN · frais au bénéficiaire"
+      },
+      "addOrder": "Préparer l’ordre",
+      "ordersHint": "Un ordre n’est pas un débit. Il est signé par une autre personne que son auteur, au nom d’un signataire en cours de pouvoirs, et ne dépasse jamais ce qui reste à transférer.",
+      "flows": "Flux confirmés par la banque",
+      "noFlow": "Aucun flux enregistré.",
+      "directions": {
+        "debit": "Débit",
+        "credit": "Crédit",
+        "fee": "Frais",
+        "return": "Retour de fonds"
+      },
+      "equivalent": "soit {{amount}} au cours « {{source}} »",
+      "allocated": "affecté : {{amount}}",
+      "direction": "Nature du flux",
+      "currency": "Devise",
+      "valueDate": "Date de valeur",
+      "bankRef": "Référence de la banque",
+      "order": "Ordre exécuté",
+      "noOrderLinked": "Sans ordre rattaché",
+      "original": "Débit d’origine",
+      "addFlow": "Enregistrer le flux",
+      "flow": "Flux",
+      "charge": "Affectation",
+      "charges": {
+        "fee": "Frais",
+        "commission": "Commission",
+        "tax": "Taxe",
+        "deposit": "Acompte"
+      },
+      "allocatedAmount": "Montant affecté",
+      "allocate": "Affecter",
+      "flowsHint": "Chaque flux s’appuie sur l’avis de la banque. La même référence bancaire n’est jamais enregistrée deux fois ; un retour est rattaché au débit qu’il rembourse.",
+      "messages": "Messages bancaires reçus",
+      "noMessage": "Aucun message importé.",
+      "messageLinked": "rattaché à un flux",
+      "flowFromMessage": "Enregistrer le flux de ce message",
+      "messageText": "Texte du message (MT ou ISO 20022)",
+      "importMessage": "Importer le message",
+      "messagesHint": "Les messages MT700, MT707, MT760, MT767 et pacs.008 sont lus automatiquement ; les autres sont conservés tels quels. Un message déjà importé n’est pas repris. Rien n’est envoyé à la banque.",
+      "externalRef": "Référence reçue",
+      "target": "Affecter à",
+      "invoices": "Factures du dossier",
+      "invoice": "Facture",
+      "wholeContract": "Tout le contrat",
+      "withholdings": "Retenues à la source",
+      "noWithholding": "Aucune retenue enregistrée.",
+      "tax": "Impôt",
+      "taxes": {
+        "income": "Retenue sur revenus",
+        "vat": "TVA",
+        "other": "Autre déduction justifiée"
+      },
+      "taxBase": "Base ({{currency}})",
+      "taxRate": "Taux retenu par le fiscaliste (%)",
+      "withheldAmount": "Montant retenu ({{currency}})",
+      "taxNote": "Référence de la note fiscale",
+      "addWithholding": "Enregistrer la retenue",
+      "withheld": "{{amount}} retenus sur {{base}}",
+      "withholdingStatuses": {
+        "computed": "à justifier",
+        "justified": "justifiée"
+      },
+      "receipt": "quittance {{ref}}, {{amount}} payés le {{date}}",
+      "paidDa": "Montant payé (DA)",
+      "paidAt": "Payé le",
+      "receiptRef": "Référence de la quittance",
+      "justify": "Justifier par la quittance",
+      "withdraw": "Retirer",
+      "withheldTotal": "retenues justifiées : {{amount}}",
+      "toJustify": "retenues à justifier : {{amount}}",
+      "withholdingsHint": "Import de services : la retenue suit la note fiscale validée, jamais un taux proposé par l’application. Elle ne réduit le reste à payer qu’une fois la quittance enregistrée par une autre personne que son auteur. Un même impôt ne se retient qu’une fois par facture."
+    },
+    "commit": {
+      "title": {
+        "lc": "Crédit documentaire",
+        "collection": "Remise documentaire"
+      },
+      "hint": {
+        "lc": "Le crédit est émis quand la référence de la banque (MT700) et sa preuve sont enregistrées. Seule la version en vigueur sert aux présentations ; la banque décide des réserves.",
+        "collection": "La remise suit l’instruction signée : D/P contre paiement, D/A contre acceptation de l’effet. Un effet accepté n’est pas un paiement."
+      },
+      "noInstrument": "Aucun crédit ni remise enregistré.",
+      "types": {
+        "lc": "Crédit documentaire",
+        "collection": "Remise documentaire"
+      },
+      "modes": {
+        "sight": "À vue",
+        "deferred": "Paiement différé",
+        "acceptance": "Par acceptation",
+        "negotiation": "Par négociation",
+        "dp": "D/P · documents contre paiement",
+        "da": "D/A · documents contre acceptation"
+      },
+      "statuses": {
+        "draft": "Projet",
+        "requested": "Demandé à la banque",
+        "issued": "Émis",
+        "used": "Utilisé",
+        "settled": "Dénoué",
+        "expired": "Expiré",
+        "cancelled": "Annulé"
+      },
+      "figures": "plafond {{ceiling}} · utilisé {{drawn}} · disponible {{left}}",
+      "expiry": "expire le {{date}}",
+      "confirmed": "confirmé",
+      "versionLine": "Version en vigueur : {{version}} ·",
+      "versionStatuses": {
+        "proposed": "proposé",
+        "accepted": "accepté",
+        "refused": "refusé"
+      },
+      "request": "Demander à la banque",
+      "issue": "Enregistrer l’émission",
+      "confirm": "Enregistrer la confirmation",
+      "newExpiry": "Nouvelle échéance",
+      "newAmount": "Nouveau montant",
+      "proposeAmendment": "Proposer un avenant",
+      "accept": "Accepté",
+      "refuse": "Refusé",
+      "presented": "Présenté le {{date}} pour {{amount}}",
+      "deadline": "limite {{date}}",
+      "late": "hors délai",
+      "decisions": {
+        "pending": "Examen en cours",
+        "compliant": "Conforme",
+        "discrepant": "Avec réserves",
+        "refused": "Refusé"
+      },
+      "reserves": "Réserves (séparées par ;)",
+      "reserveStatuses": {
+        "open": "Ouverte",
+        "lifted": "Levée",
+        "accepted": "Acceptée",
+        "refused": "Refusée"
+      },
+      "shippedAt": "Date d’expédition",
+      "presentedAt": "Date de présentation",
+      "present": "Enregistrer la présentation",
+      "bill": "Effet de {{amount}}, échéance {{date}}",
+      "billStatuses": {
+        "accepted": "Accepté",
+        "paid": "Payé",
+        "unpaid": "Impayé",
+        "protested": "Protesté"
+      },
+      "acceptedAt": "Date d’acceptation",
+      "dueAt": "Échéance",
+      "acceptanceRef": "Référence d’acceptation",
+      "addBill": "Enregistrer l’effet accepté",
+      "mode": "Mode",
+      "bank": "Banque",
+      "tolerance": "Tolérance (%)",
+      "expiresAt": "Date d’expiration",
+      "presentationDays": "Délai de présentation (jours)",
+      "partial": "Utilisations partielles permises",
+      "addInstrument": "Préparer",
+      "guarantees": "Garanties",
+      "noGuarantee": "Aucune garantie enregistrée.",
+      "guaranteeTypes": {
+        "bid": "Soumission",
+        "advance": "Restitution d’acompte",
+        "performance": "Bonne exécution",
+        "retention": "Retenue de garantie",
+        "payment": "Paiement",
+        "customs_tax": "Douane ou fiscale",
+        "standby": "Lettre de crédit stand-by",
+        "counter": "Contre-garantie"
+      },
+      "guaranteeDirections": {
+        "issued": "émise",
+        "received": "reçue"
+      },
+      "guaranteeStatuses": {
+        "draft": "Projet",
+        "requested": "Demandée",
+        "issued": "En vigueur",
+        "called": "Appelée",
+        "released": "Mainlevée",
+        "expired": "Expirée",
+        "cancelled": "Annulée"
+      },
+      "exposure": "encours {{outstanding}} · appelable {{callable}}",
+      "callsPending": "appels en cours {{amount}}",
+      "act": "Acte",
+      "acts": {
+        "reduce": "Réduction",
+        "extend": "Prorogation",
+        "amend": "Modification",
+        "release": "Mainlevée"
+      },
+      "reduction": "Réduction ({{currency}})",
+      "recordAct": "Enregistrer l’acte",
+      "call": "Appel du {{date}} pour {{amount}}",
+      "callDecisions": {
+        "pending": "En attente de décision",
+        "paid": "Payé",
+        "extended": "Prorogée",
+        "rejected": "Rejeté"
+      },
+      "receivedAt": "Date de réception",
+      "addCall": "Enregistrer l’appel",
+      "concordance": "Contre-garantie : écart de montant {{gap}} · marge d’échéance {{days}} jours",
+      "toReview": "à examiner",
+      "guaranteeDirection": "Sens",
+      "guaranteeType": "Type",
+      "backs": "Garantie couverte",
+      "beneficiary": "Bénéficiaire",
+      "share": "Ou part du contrat (%)",
+      "rules": "Règles",
+      "ruleSets": {
+        "local": "Droit local",
+        "URDG758": "RUGD 758",
+        "ISP98": "ISP98"
+      },
+      "addGuarantee": "Préparer la garantie",
+      "guaranteesHint": "Chaque acte s’appuie sur la référence de la banque (MT760, MT767) et sa preuve. L’encours reste exposé tant qu’un appel est en cours ; une contre-garantie est comparée à la garantie locale, jamais additionnée.",
+      "covers": "Couvertures et dépôts",
+      "noCover": "Aucune couverture enregistrée.",
+      "coverKinds": {
+        "cash_margin": "Provision",
+        "deposit": "Dépôt bloqué",
+        "pledge": "Nantissement"
+      },
+      "blockedOn": "bloqué le {{date}}",
+      "releasedOn": "libéré le {{date}}",
+      "release": "Enregistrer la mainlevée",
+      "covered": "Engagement couvert",
+      "coverKind": "Nature",
+      "blockedAt": "Date de blocage",
+      "addCover": "Enregistrer la couverture",
+      "coversHint": "Une couverture n’est ni un frais ni un paiement. Elle n’est libérée qu’à l’extinction de l’engagement, sans appel en cours, sur confirmation de la banque."
+    },
+    "close": {
+      "title": "Clôture du dossier",
+      "states": {
+        "closable": "Le dossier peut être clôturé.",
+        "to_regularise": "Le dossier reste à régulariser avant sa clôture."
+      },
+      "waiver": "clôture d’un dossier dispensé",
+      "conditions": {
+        "balanceJustified": "Solde justifié",
+        "piecesComplete": "Pièces et tâches vérifiées",
+        "commitmentsFollowed": "Engagements et incidents soldés",
+        "bankDecision": "Décision de la banque ou dispense",
+        "auditDone": "Revue interne faite"
+      },
+      "blockers": "{{count}} point(s) à traiter",
+      "auditedOn": "Revue interne du {{date}}",
+      "auditNote": "Note de revue",
+      "audit": "Valider la revue interne",
+      "hint": "Un paiement complet ne suffit pas : le dossier se clôture quand le solde est justifié, les pièces vérifiées, chaque engagement suivi jusqu’à son terme, la décision de la banque reçue (ou la dispense traitée à part) et la revue interne faite.",
+      "incidents": "Incidents",
+      "noIncident": "Aucun incident.",
+      "kinds": {
+        "domiciliation_refused": "Domiciliation refusée",
+        "shipped_before_visa": "Expédition avant visa",
+        "tax_gap": "Taxe de domiciliation non conforme",
+        "bank_details_changed": "Coordonnées bancaires modifiées",
+        "lc_reserves": "Réserves sur un crédit documentaire",
+        "collection_unpaid": "Remise documentaire impayée",
+        "transfer_returned": "Virement rejeté ou retourné",
+        "customs_missing": "Pièce douanière absente",
+        "late_repatriation": "Rapatriement tardif",
+        "guarantee_called": "Garantie appelée",
+        "contract_cancelled": "Annulation du contrat",
+        "overpayment": "Surpaiement",
+        "other": "Autre"
+      },
+      "severities": {
+        "low": "faible",
+        "medium": "moyen",
+        "high": "élevé"
+      },
+      "incidentStatuses": {
+        "open": "Ouvert",
+        "regularised": "Régularisé",
+        "closed": "Clos"
+      },
+      "openedOn": "ouvert le {{date}}",
+      "decision": "Décision",
+      "regularise": "Régulariser",
+      "closeIncident": "Clore l’incident",
+      "kind": "Nature",
+      "description": "Description",
+      "addIncident": "Signaler un incident",
+      "incidentsHint": "Un incident s’ouvre de lui-même quand un événement le révèle. Il se régularise avec sa décision et sa preuve, puis une autre personne le clôt ; il reste dans le dossier avec ses pièces. Des coordonnées modifiées suspendent les ordres jusqu’à leur confirmation.",
+      "repatriation": "Rapatriement par expédition",
+      "terms": {
+        "within": "Dans le délai de référence",
+        "insured": "Délai couvert par l’assurance",
+        "review": "Délai à examiner avec la banque"
+      },
+      "repatriationDue": "à rapatrier au plus tard le {{date}} ({{days}} jours)",
+      "simulation": "simulation : la règle n’est pas encore confirmée par l’administrateur",
+      "shipmentRef": "Référence de l’expédition",
+      "realisedAt": "Date réelle d’expédition ou de service fait",
+      "contractDays": "Délai de paiement du contrat (jours)",
+      "insured": "Assurance-crédit préalable",
+      "addRepatriation": "Ouvrir l’échéance",
+      "repatriationHint": "Chaque expédition a sa propre échéance, à partir de sa date réelle. Jusqu’à 120 jours, le délai suit la règle ; jusqu’à 180 jours, il faut une assurance préalable ; au-delà, le dossier est examiné. Une échéance dépassée ouvre un incident."
+    },
+    "kpi": {
+      "title": "Indicateurs des dossiers",
+      "names": {
+        "domiciled": "Dossiers domiciliés",
+        "unsettled": "Engagements non réglés",
+        "toPay": "Reste à payer",
+        "landedCost": "Coût rendu des importations",
+        "receivables": "Créances à rapatrier",
+        "lateRepatriation": "Rapatriements en retard",
+        "repatriationRate": "Taux de rapatriement",
+        "openReserves": "Réserves ouvertes",
+        "creditsOutstanding": "Encours des crédits documentaires",
+        "billsDue": "Effets à échéance sous 30 jours",
+        "guaranteeExposure": "Exposition résiduelle des garanties",
+        "guaranteesExpiringCalled": "Garanties expirantes ou appelées",
+        "clearanceRate": "Taux d’apurement",
+        "bankCosts": "Coûts bancaires",
+        "fxDifference": "Écart de change",
+        "lateTasks": "Tâches en retard",
+        "progress": "Progression des dossiers"
+      },
+      "none": "aucun",
+      "na": "n.a.",
+      "waivers": "{{count}} dispense(s) comptée(s) à part",
+      "overpaid": "surpaiement à part : {{amount}}",
+      "missingRates": "{{count}} dossier(s) sans cours pour tous les coûts",
+      "files": "Voir les {{count}} dossier(s)",
+      "hint": "Chaque montant est donné dans sa devise, sans addition entre devises. « n.a. » signifie que la base du calcul est nulle. Les dispenses sont comptées à part et une contre-garantie n’est jamais ajoutée à la garantie qu’elle couvre."
     }
   }
 }

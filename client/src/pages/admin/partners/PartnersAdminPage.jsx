@@ -175,6 +175,8 @@ function Offers({ offers, spaces, run }) {
                   <td>
                     <div className="partners-state">
                       <span className={o.active ? 'partners-badge is-on' : 'partners-badge'}>{o.active ? t('adminPartners.active') : t('adminPartners.inactive')}</span>
+                      {/* SRV-0161: a regulated partner is reachable only with an agrément checked within the year. */}
+                      {o.agrement && o.agrement !== 'not_required' && <span className={o.agrement === 'valid' ? 'partners-badge is-on' : 'partners-badge'}>{t(`adminPartners.agrement.${o.agrement}`)}</span>}
                       <Button type="button" variant="secondary" onClick={() => run(() => api.patch(`/admin/partenaires/offres/${o.id}`, { active: !o.active }), 'adminPartners.saved', offers.reload)}>
                         {o.active ? t('adminPartners.deactivate') : t('adminPartners.activate')}
                       </Button>

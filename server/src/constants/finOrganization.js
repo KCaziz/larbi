@@ -83,6 +83,9 @@ export const PERMISSIONS = {
   // validated by another person than the one who prepared it.
   'payroll.read': ['owner', 'hr_manager', 'finance_manager', 'accountant_internal'],
   'payroll.manage': ['owner', 'hr_manager', 'finance_manager'],
+  // SRV-0011/SRV-0035 (24/12): taking payroll OUT of the platform (the annual statement, a printed bulletin) is its
+  // own sharing policy, narrower than reading it: the owner and the HR manager only (default, modifiable here).
+  'payroll.export': ['owner', 'hr_manager'],
   // Accounting: the accountants, the external one under a « finance » mandate.
   'ledger.read': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
   'ledger.write': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],

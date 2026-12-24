@@ -577,6 +577,19 @@ function Sources() {
               <Button type="button" variant="secondary" onClick={() => run(() => api.post(`/admin/veille/sources/${source.id}/verification`), 'adminRegWatch.done.checked')}>
                 <RefreshCw size={15} aria-hidden="true" /> {t('adminRegWatch.checkedToday')}
               </Button>
+              {/* SRV-0015 (2026-12-24): the server's daily reading of the source. */}
+              <span className="inv-muted" data-to-read={source.aRelire}>
+                {source.aRelire
+                  ? t('adminRegWatch.collect.changed', { date: formatDate(i18n.language, source.modifieeLe) })
+                  : source.erreurCollecte
+                    ? t('adminRegWatch.collect.failed', { error: source.erreurCollecte })
+                    : source.collecteLe
+                      ? t('adminRegWatch.collect.read', { date: formatDate(i18n.language, source.collecteLe) })
+                      : t('adminRegWatch.collect.never')}
+              </span>
+              <Button type="button" variant="ghost" onClick={() => run(() => api.post(`/admin/veille/sources/${source.id}/collecte`), 'adminRegWatch.collect.done')}>
+                {t('adminRegWatch.collect.now')}
+              </Button>
             </li>
           ))}
         </ul>

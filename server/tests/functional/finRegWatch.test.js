@@ -221,3 +221,35 @@ describe('R25 — veille réglementaire : the organisations', () => {
     assert.equal(source.body.source.ageDays, 0);
   });
 });
+
+// SRV-0058 (2026-12-24): the search of the watch is the server's — text, theme, state, unread — with its facets, journalled.
+describe('searching the regulatory watch', () => {
+  test('filters on the server, counts the facets and keeps the search in the journal', async () => {
+    const author = await t.admin();
+    const pme = await company('PUB-06');
+    const publish = async (json) => {
+      const id = (await t.request('POST', '/admin/veille/regles', { user: author, json })).body.rule.id;
+      await t.request('POST', `/admin/veille/regles/${id}/soumettre`, { user: author });
+      await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: author, json: {} });
+      await t.request('POST', `/admin/veille/regles/${id}/publier`, { user: author });
+      return id;
+    };
+    await publish(rule());
+    await publish(rule({ reference: 'Décret 27-01', title: 'Déclaration CNAS mensuelle', summary: 'La cotisation sociale se déclare chaque mois.', theme: 'social' }));
+    const search = (query) => t.request('GET', `/fin/entreprise/veille?${new URLSearchParams(query)}`, { user: pme.owner, headers: pme.as });
+    const all = (await search({ q: '' })).body;
+    assert.equal(all.total, 2);
+    const social = (await search({ theme: 'social' })).body;
+    assert.deepEqual(social.rules.map((r) => r.theme), ['social']);
+    assert.deepEqual(social.facettes.themes, { fiscal: 1, social: 1 }, 'a facet counts as if its own filter were off');
+    assert.deepEqual((await search({ q: 'ifu seuil' })).body.rules.map((r) => r.title), ['Nouveau seuil de l’IFU'], 'every word, accents and case ignored');
+    assert.equal((await search({ q: 'déclaration', theme: 'fiscal' })).body.rules.length, 0);
+    assert.equal((await search({ state: 'nimporte' })).status, 400);
+    const logged = await t.prisma.finOrganizationJournal.findMany({ where: { businessId: pme.as['X-Organisation'], action: 'regwatch.search' } });
+    assert.equal(logged.length, 4);
+    assert.equal(logged.find((l) => l.details.theme === 'social').details.resultats, 1);
+    // Without a search, the watch is unchanged.
+    assert.equal((await t.request('GET', '/fin/entreprise/veille', { user: pme.owner, headers: pme.as })).body.facettes, undefined);
+  });
+});
+

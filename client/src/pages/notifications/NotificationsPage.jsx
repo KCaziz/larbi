@@ -200,6 +200,9 @@ function NotificationText({ t, language, notification: n }) {
     // ECR-0056: the criterion of a test is reached or not.
     case 'experiment_result':
       return t(n.params.reached ? 'notifications.messages.experimentReached' : 'notifications.messages.experimentMissed', { organisation: n.params.organisation, criterion: n.params.criterion });
+    // plan.txt lot L3: a limit of an international-trade file reaches a tier, or is late.
+    case 'trade_clock':
+      return t(n.params.tier === 'late' ? 'notifications.messages.tradeClockLate' : 'notifications.messages.tradeClock', { organisation: n.params.organisation, reference: n.params.reference, kind: t(`tradeFile.clockKinds.${n.params.kind}`), date: formatDate(language, n.params.date), days: n.params.days });
     // GP-F11 / SOC-F035: an open alert of a project, a review that is late.
     case 'project_alert':
       return t('notifications.messages.projectAlert', { organisation: n.params.organisation, project: n.params.project });

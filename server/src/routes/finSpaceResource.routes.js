@@ -8,6 +8,7 @@ import { INFLOW_KINDS, addSpaceInflow, confirmSpaceInflow, deleteSpaceInflow, pr
 import { describeFormula } from '../services/finance/describe.js';
 import { asyncRoute, uuidParam } from '../utils/asyncRoute.js';
 import { reasonSchema } from '../validation/finData.schemas.js';
+import { actionBodySchema } from '../validation/finNotification.schemas.js';
 
 // The common pot, the contribution it asks for, and the recent activity of a
 // space (P9-09). Scoped to one space: a space the caller is not in answers 404.
@@ -45,6 +46,7 @@ router.post(
 );
 router.post(
   '/espaces/:id/ressources/:inflowId/confirmer',
+  validateBody(actionBodySchema),
   asyncRoute(async (req, res) => {
     res.json({ entree: await confirmSpaceInflow(prisma, req.user.id, req.params.id, req.params.inflowId) });
   }),

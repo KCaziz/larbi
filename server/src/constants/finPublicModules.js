@@ -97,6 +97,7 @@ export const ACTION_MODULE = {
   'hr.manage': 'hr',
   'payroll.read': 'payroll',
   'payroll.manage': 'payroll',
+  'payroll.export': 'payroll',
   'ledger.read': 'ledger',
   'ledger.write': 'ledger',
   'tax.read': 'accounting',

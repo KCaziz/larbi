@@ -71,4 +71,21 @@ describe('technical metrics', () => {
     for (let i = 0; i < 100; i += 1) countAnswer({ method: 'GET', route: '/api/x', status: 200, durationMs: 10 });
     assert.equal(checkAlert(), null);
   });
+
+  // SRV-0207 (2026-12-24): the events of the period — made, published, waiting, publication delay.
+  test('the board counts the durable events and their publication delay', async () => {
+    const empty = (await metricsBoard({ hours: 24 })).evenements;
+    assert.equal(empty.delaiPublicationMoyenMs, null, 'nothing published: not computed, not 0');
+    const owner = await t.adult();
+    const org = (await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Mesures', currency: 'DZD' } })).body.entreprise;
+    await t.request('POST', '/fin/entreprise/projets', { user: owner, headers: { 'X-Organisation': org.id }, json: { name: 'P', nature: 'construction', budget: 100000, currency: 'DZD' } });
+    const before = (await metricsBoard({ hours: 24 })).evenements;
+    assert.ok(before.produits >= 2, 'the organisation and the project are events');
+    const one = await t.prisma.finOutboxEvent.findFirst({ where: { businessId: org.id, publishedAt: null }, orderBy: { seq: 'asc' } });
+    if (one) await t.prisma.finOutboxEvent.update({ where: { seq: one.seq }, data: { publishedAt: new Date(one.occurredAt.getTime() + 1500) } });
+    const after = (await metricsBoard({ hours: 24 })).evenements;
+    assert.ok(after.publies >= 1);
+    assert.ok(after.delaiPublicationMoyenMs >= 0);
+    assert.equal(typeof after.enAttente, 'number');
+  });
 });

@@ -126,8 +126,14 @@ describe('two-factor sign-in', () => {
     const without = await t.request('POST', '/auth/login', { json: { email: person.email, password: 'motdepasse12' } });
     assert.equal(without.status, 401);
     assert.equal(without.body.error.details.reason, 'mfaRequired');
-    const withCode = await t.request('POST', '/auth/login', { json: { email: person.email, password: 'motdepasse12', code: code() } });
+    // SRV-0138 (2026-12-24): the code that turned it on is used: it does not open a session.
+    const replay = await t.request('POST', '/auth/login', { json: { email: person.email, password: 'motdepasse12', code: code() } });
+    assert.equal(replay.status, 401);
+    assert.equal(replay.body.error.details.reason, 'mfaInvalid');
+    const nextCode = totpAt(setup.body.secret, Math.floor(Date.now() / 30000) + 1);
+    const withCode = await t.request('POST', '/auth/login', { json: { email: person.email, password: 'motdepasse12', code: nextCode } });
     assert.equal(withCode.status, 200, JSON.stringify(withCode.body).slice(0, 200));
+    assert.equal((await t.request('POST', '/auth/login', { json: { email: person.email, password: 'motdepasse12', code: nextCode } })).status, 401, 'a code opens one session');
 
     const f = await firm(['manager', 'member']);
     assert.equal((await f.as(f.manager, 'PUT', '/securite', { requireMfa: true })).body.error.details.reason, 'mfaOwnFirst');

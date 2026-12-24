@@ -30,6 +30,8 @@ model User {
   mfaSecret            String?               @db.VarChar(255)
   mfaPendingSecret     String?               @db.VarChar(255)
   mfaEnabledAt         DateTime?
+  // SRV-0138 (2026-12-24): the 30-second step of the last one-time code accepted; an older or equal one is refused.
+  mfaLastStep          Int?
   firmApiTokens        FinFirmApiToken[]     @relation("FirmApiTokens")
   securityEvents       SecurityEvent[]
   signatures           FinSignature[]        @relation("Signatures")
@@ -2354,7 +2356,7 @@ model NewsletterSubscriber {
   // Last confirmation e-mail sent: limits how often one address can be mailed.
   lastEmailAt    DateTime?
 
-  deliveries     NewsletterDelivery[]
+  deliveries NewsletterDelivery[]
 
   @@index([status])
   @@map("newsletter_subscribers")
@@ -2856,13 +2858,32 @@ model FinBusiness {
   stockSnapshots       FinBusinessStockSnapshot[]
   ebeAdjustments       FinEbeAdjustment[]
   exportJobs           FinExportJob[]
-  exportSchedules           FinExportSchedule[]
-  webhooks                  FinBusinessWebhook[]
+  exportSchedules      FinExportSchedule[]
+  webhooks             FinBusinessWebhook[]
 
-  labelRequests FinBusinessLabelRequest[]
+  labelRequests    FinBusinessLabelRequest[]
+  cohortAccess     FinCohortEmployerAccess[]
+  // plan.txt lot L1: the signatories of the international-trade files (SOC-F001).
+  tradeSignatories FinTradeSignatory[]
 
   @@index([userId])
   @@map("fin_businesses")
+}
+
+// SRV-0142 (2026-12-24): a cohort an institution opens to an employer, which then reads its aggregates only.
+model FinCohortEmployerAccess {
+  id          String           @id @default(uuid())
+  cohortId    String
+  cohort      FinPartnerCohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  businessId  String
+  business    FinBusiness      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  grantedById String
+  grantedAt   DateTime         @default(now())
+  revokedAt   DateTime?
+
+  @@unique([cohortId, businessId])
+  @@index([businessId])
+  @@map("fin_cohort_employer_access")
 }
 
 // A person in an organisation, with one role (tab 22_AUTORISATIONS). An
@@ -2916,16 +2937,16 @@ model FinOrganizationMandate {
 
 // The journal of an organisation (ECR-0008): append only.
 model FinOrganizationJournal {
-  id         String      @id @default(uuid())
+  id         String          @id @default(uuid())
   businessId String
-  business   FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  business   FinBusiness     @relation(fields: [businessId], references: [id], onDelete: Cascade)
   actorId    String?
-  actor      User?       @relation(fields: [actorId], references: [id], onDelete: SetNull)
-  action     String      @db.VarChar(60)
-  objectType String      @db.VarChar(40)
-  objectId   String?     @db.VarChar(191)
+  actor      User?           @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String          @db.VarChar(60)
+  objectType String          @db.VarChar(40)
+  objectId   String?         @db.VarChar(191)
   details    Json?
-  createdAt  DateTime    @default(now())
+  createdAt  DateTime        @default(now())
   outbox     FinOutboxEvent?
 
   @@index([businessId, createdAt])
@@ -3018,6 +3039,8 @@ model FinBusinessContact {
   creditLimit        Float?
   category           String?                        @db.VarChar(14)
   contactReminders   FinBusinessContactReminder[]
+  // plan.txt lot L1: the bank details, one row per version (SOC-F003).
+  bankAccounts       FinContactBankAccount[]
 
   @@index([businessId, kind])
   @@map("fin_business_contacts")
@@ -3228,45 +3251,79 @@ model FinBusinessStockMove {
 
 // P13-05, lot D: an international operation (micro-import, import, export).
 model FinBusinessOperation {
-  risks           FinBusinessRisk[]
-  id              String                      @id @default(uuid())
-  businessId      String
-  business        FinBusiness                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  kind            String                      @db.VarChar(12)
-  reference       String                      @db.VarChar(40)
-  label           String                      @db.VarChar(200)
-  country         String                      @db.Char(2)
+  risks              FinBusinessRisk[]
+  id                 String                      @id @default(uuid())
+  businessId         String
+  business           FinBusiness                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  kind               String                      @db.VarChar(12)
+  reference          String                      @db.VarChar(40)
+  label              String                      @db.VarChar(200)
+  country            String                      @db.Char(2)
   // R45: the country of origin of the goods when it is not the provenance, the agreement claimed, the tariff code.
-  originCountry   String?                     @db.Char(2)
-  agreement       String?                     @db.VarChar(12)
-  tariffCode      String?                     @db.VarChar(16)
+  originCountry      String?                     @db.Char(2)
+  agreement          String?                     @db.VarChar(12)
+  tariffCode         String?                     @db.VarChar(16)
   // V2-J GP11/GP12: the project that follows this operation (an import or an export), when there is one.
-  projectId       String?
-  project         FinBusinessProject?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  counterpartyId  String?
-  counterparty    FinBusinessContact?         @relation(fields: [counterpartyId], references: [id], onDelete: SetNull)
-  currency        String                      @db.Char(3)
-  incoterm        String?                     @db.VarChar(3)
-  incotermVersion String?                     @db.VarChar(4)
-  namedPlace      String?                     @db.VarChar(120)
-  itemId          String?
-  item            FinBusinessItem?            @relation(fields: [itemId], references: [id], onDelete: SetNull)
-  quantityOrdered Float?
-  plannedAt       DateTime?
-  status          String                      @default("draft") @db.VarChar(12)
-  note            String?                     @db.VarChar(300)
-  version         Int                         @default(1)
-  createdAt       DateTime                    @default(now())
-  updatedAt       DateTime                    @updatedAt
-  costs           FinBusinessOperationCost[]
-  pieces          FinBusinessOperationPiece[]
-  stockMoves      FinBusinessStockMove[]
-  documents       FinBusinessDocument[]
+  projectId          String?
+  project            FinBusinessProject?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  counterpartyId     String?
+  counterparty       FinBusinessContact?         @relation(fields: [counterpartyId], references: [id], onDelete: SetNull)
+  currency           String                      @db.Char(3)
+  incoterm           String?                     @db.VarChar(3)
+  incotermVersion    String?                     @db.VarChar(4)
+  namedPlace         String?                     @db.VarChar(120)
+  itemId             String?
+  item               FinBusinessItem?            @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  quantityOrdered    Float?
+  plannedAt          DateTime?
+  status             String                      @default("draft") @db.VarChar(12)
+  note               String?                     @db.VarChar(300)
+  version            Int                         @default(1)
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+  costs              FinBusinessOperationCost[]
+  pieces             FinBusinessOperationPiece[]
+  stockMoves         FinBusinessStockMove[]
+  documents          FinBusinessDocument[]
   // F3a / F3b: the policies of the operation and the carriers invited on it.
-  insurances      FinOperationInsurance[]
-  disputes        FinOperationDispute[]
-  bankItems       FinOperationBankItem[]
-  guests          FinOperationGuest[]
+  insurances         FinOperationInsurance[]
+  disputes           FinOperationDispute[]
+  bankItems          FinOperationBankItem[]
+  guests             FinOperationGuest[]
+  // plan.txt lot L0 (2026-12-24): the international-trade file — its qualification, nine state axes, people, checklist, clocks.
+  nature             String?                     @db.VarChar(8)
+  circuit            String?                     @db.VarChar(3)
+  specialRegime      String?                     @db.VarChar(12)
+  resale             Boolean?
+  bankName           String?                     @db.VarChar(120)
+  bankBranch         String?                     @db.VarChar(120)
+  qualifiedAt        DateTime?
+  tradeAxisStates    FinTradeAxisState[]
+  tradeTransitions   FinTradeTransition[]
+  tradeMembers       FinTradeMember[]
+  tradeChecklist     FinTradeChecklistItem[]
+  tradeClocks        FinTradeClock[]
+  // plan.txt lot L1 (2026-12-24): the signatory, the domiciliation number received, the contract, screenings, tax, standing.
+  signatoryId        String?
+  domiciliationRef   String?                     @db.VarChar(60)
+  domiciliatedAt     DateTime?
+  tradeContracts     FinTradeContract[]
+  tradeScreenings    FinTradeScreening[]
+  tradeTax           FinTradeTax?
+  tradeCapacity      FinTradeCapacityCheck[]
+  // plan.txt lot L2 (2026-12-24): orders, flows, bank messages, documentary credits and collections, guarantees, covers.
+  tradeOrders        FinTradeOrder[]
+  tradeFlows         FinTradeFlow[]
+  tradeMessages      FinTradeBankMessage[]
+  tradeInstruments   FinTradeInstrument[]
+  tradeGuarantees    FinTradeGuarantee[]
+  tradeSecurities    FinTradeSecurity[]
+  // plan.txt lot L3 (2026-12-24): the internal audit of the clearance, and the incidents.
+  clearanceAuditById String?
+  clearanceAuditAt   DateTime?
+  clearanceAuditNote String?                     @db.VarChar(300)
+  tradeIncidents     FinTradeIncident[]
+  tradeWithholdings  FinTradeWithholding[]
 
   @@unique([businessId, reference])
   @@index([projectId])
@@ -3392,9 +3449,9 @@ model FinBusinessProject {
   changes               FinProjectChange[]
   allocations           FinProjectAllocation[]
 
-  hseItems     FinProjectHseItem[]
-  firmMandates FinProjectFirmMandate[]
-  missionInvoices       FinProjectMissionInvoice[]
+  hseItems        FinProjectHseItem[]
+  firmMandates    FinProjectFirmMandate[]
+  missionInvoices FinProjectMissionInvoice[]
 
   @@index([businessId])
   @@index([costCenterId])
@@ -3466,22 +3523,22 @@ model FinProjectFundingSnapshot {
 
 // P13-05, lot E: a weighted milestone, declared then accepted (ECR-0375).
 model FinBusinessProjectMilestone {
-  id           String                 @id @default(uuid())
-  projectId    String
-  project      FinBusinessProject     @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  label        String                 @db.VarChar(200)
-  weight       Int
-  dueAt        DateTime?
-  status       String                 @default("planned") @db.VarChar(12)
-  proofRef     String?                @db.VarChar(160)
-  declaredById String?
-  decidedById  String?
-  decidedAt    DateTime?
+  id              String                     @id @default(uuid())
+  projectId       String
+  project         FinBusinessProject         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  label           String                     @db.VarChar(200)
+  weight          Int
+  dueAt           DateTime?
+  status          String                     @default("planned") @db.VarChar(12)
+  proofRef        String?                    @db.VarChar(160)
+  declaredById    String?
+  decidedById     String?
+  decidedAt       DateTime?
   // test.txt B6, GP-T08: the hypothesis of the validation workshop the milestone rests on; invalidated, it blocks it.
-  hypothesisId String?
-  hypothesis   FinBusinessHypothesis? @relation(fields: [hypothesisId], references: [id], onDelete: SetNull)
-  createdAt    DateTime               @default(now())
-  updatedAt    DateTime               @updatedAt
+  hypothesisId    String?
+  hypothesis      FinBusinessHypothesis?     @relation(fields: [hypothesisId], references: [id], onDelete: SetNull)
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
   missionInvoices FinProjectMissionInvoice[]
 
   @@index([projectId])
@@ -3574,32 +3631,32 @@ model FinBusinessHoldingValue {
 
 // P13-05, lot G: an offer of a partner, kept by the administration (ECR-0159, 0160).
 model FinPartnerOffer {
-  id            String              @id @default(uuid())
-  partnerName   String              @db.VarChar(160)
-  partnerType   String              @db.VarChar(20)
-  title         String              @db.VarChar(200)
-  description   String              @db.Text
-  authorization String?             @db.VarChar(160)
-  verifiedAt    DateTime?
-  wilayas       Json
-  publics       Json
-  conditions    String?             @db.Text
-  fees          String?             @db.VarChar(300)
-  sourceUrl     String?             @db.VarChar(300)
-  contactEmail  String?             @db.VarChar(254)
-  validUntil    DateTime?
+  id                String              @id @default(uuid())
+  partnerName       String              @db.VarChar(160)
+  partnerType       String              @db.VarChar(20)
+  title             String              @db.VarChar(200)
+  description       String              @db.Text
+  authorization     String?             @db.VarChar(160)
+  verifiedAt        DateTime?
+  wilayas           Json
+  publics           Json
+  conditions        String?             @db.Text
+  fees              String?             @db.VarChar(300)
+  sourceUrl         String?             @db.VarChar(300)
+  contactEmail      String?             @db.VarChar(254)
+  validUntil        DateTime?
   // REC-007 (24/12): the amount range (minor units, in currency) and the longest duration the partner declares; optional.
   amountMin         Float?
   amountMax         Float?
-  currency          String?   @db.VarChar(3)
+  currency          String?             @db.VarChar(3)
   durationMaxMonths Int?
-  active        Boolean             @default(true)
-  createdAt     DateTime            @default(now())
-  updatedAt     DateTime            @updatedAt
-  requests      FinPartnerRequest[]
+  active            Boolean             @default(true)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  requests          FinPartnerRequest[]
   // Lot I: the financer's space that answers the requests.
-  spaceId       String?
-  space         FinPartnerSpace?    @relation(fields: [spaceId], references: [id], onDelete: SetNull)
+  spaceId           String?
+  space             FinPartnerSpace?    @relation(fields: [spaceId], references: [id], onDelete: SetNull)
 
   @@map("fin_partner_offers")
 }
@@ -3929,11 +3986,11 @@ model FinBusinessPayment {
   deletedAt    DateTime?
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
+  bankLine     FinLedgerBankLine?
 
   @@index([businessId, receivedAt])
   @@index([documentId])
   @@map("fin_business_payments")
-  bankLine     FinLedgerBankLine?
 }
 
 // A payslip the person chose to keep (P8-15, the client's answer D5:
@@ -4213,36 +4270,37 @@ model FinPayrollRun {
 
 // One bulletin: the month's variables and what the engine computed (ECR-0266, 0267).
 model FinPayrollSlip {
-  id               String              @id @default(uuid())
+  id               String                     @id @default(uuid())
   runId            String
-  run              FinPayrollRun       @relation(fields: [runId], references: [id], onDelete: Cascade)
+  run              FinPayrollRun              @relation(fields: [runId], references: [id], onDelete: Cascade)
   employeeId       String
-  employee         FinBusinessEmployee @relation(fields: [employeeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  baseSalary       Float               @default(0)
-  overtime         Float               @default(0)
-  bonuses          Float               @default(0)
-  nonContributable Float               @default(0)
-  absenceDeduction Float               @default(0)
-  netDeductions    Float               @default(0)
-  irregularBonuses Float               @default(0)
-  irgIrregular     Float               @default(0)
-  overtimeHours    Float               @default(0)
-  nightHours       Float               @default(0)
-  holidayHours     Float               @default(0)
-  gross            Float               @default(0)
-  contributionBase Float               @default(0)
-  employeeContrib  Float               @default(0)
-  taxable          Float               @default(0)
-  irg              Float               @default(0)
-  net              Float               @default(0)
-  employerContrib  Float               @default(0)
-  socialWorks      Float               @default(0)
-  employerCost     Float               @default(0)
+  employee         FinBusinessEmployee        @relation(fields: [employeeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  baseSalary       Float                      @default(0)
+  overtime         Float                      @default(0)
+  bonuses          Float                      @default(0)
+  nonContributable Float                      @default(0)
+  absenceDeduction Float                      @default(0)
+  netDeductions    Float                      @default(0)
+  irregularBonuses Float                      @default(0)
+  irgIrregular     Float                      @default(0)
+  overtimeHours    Float                      @default(0)
+  nightHours       Float                      @default(0)
+  holidayHours     Float                      @default(0)
+  gross            Float                      @default(0)
+  contributionBase Float                      @default(0)
+  employeeContrib  Float                      @default(0)
+  taxable          Float                      @default(0)
+  irg              Float                      @default(0)
+  net              Float                      @default(0)
+  employerContrib  Float                      @default(0)
+  socialWorks      Float                      @default(0)
+  employerCost     Float                      @default(0)
   anomalies        Json
-  note             String?             @db.VarChar(300)
-  createdAt        DateTime            @default(now())
-  updatedAt        DateTime            @updatedAt
+  note             String?                    @db.VarChar(300)
+  createdAt        DateTime                   @default(now())
+  updatedAt        DateTime                   @updatedAt
   corrections      FinPayrollCorrection[]
+  rectifyRequests  FinPayrollRectifyRequest[]
 
   @@unique([runId, employeeId])
   @@index([employeeId])
@@ -4485,20 +4543,20 @@ model FinLedgerYear {
 
 // A bank statement line, matched to at most one line of the books.
 model FinLedgerBankLine {
-  id            String         @id @default(uuid())
-  businessId    String
-  business      FinBusiness    @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  account       String         @db.VarChar(10)
-  date          DateTime
-  label         String         @db.VarChar(200)
-  amount        Float
-  importKey     String         @db.VarChar(120)
-  matchedLineId String?        @unique
-  matchedLine   FinLedgerLine? @relation(fields: [matchedLineId], references: [id], onDelete: SetNull)
+  id               String              @id @default(uuid())
+  businessId       String
+  business         FinBusiness         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  account          String              @db.VarChar(10)
+  date             DateTime
+  label            String              @db.VarChar(200)
+  amount           Float
+  importKey        String              @db.VarChar(120)
+  matchedLineId    String?             @unique
+  matchedLine      FinLedgerLine?      @relation(fields: [matchedLineId], references: [id], onDelete: SetNull)
   // IND-0623: a receipt of an invoice confirmed against this line of the statement (by a person, never automatically).
-  matchedPaymentId String?        @unique
+  matchedPaymentId String?             @unique
   matchedPayment   FinBusinessPayment? @relation(fields: [matchedPaymentId], references: [id], onDelete: SetNull)
-  createdAt     DateTime       @default(now())
+  createdAt        DateTime            @default(now())
 
   @@unique([businessId, importKey])
   @@index([businessId, account])
@@ -4538,8 +4596,8 @@ model FinPartnerSpace {
   programs            FinPartnerProgram[]
   campaigns           FinBusinessCampaign[]
 
-  projectMandates FinProjectFirmMandate[]
-  portfolioSnapshots   FinFirmPortfolioSnapshot[]
+  projectMandates    FinProjectFirmMandate[]
+  portfolioSnapshots FinFirmPortfolioSnapshot[]
 
   @@map("fin_partner_spaces")
 }
@@ -4611,6 +4669,7 @@ model FinPartnerProgram {
 
 model FinPartnerCohort {
   seatAllocations FinInstitutionAllocation[]
+  employerAccess  FinCohortEmployerAccess[]
   sessions        FinInstitutionSession[]
   id              String                      @id @default(uuid())
   programId       String
@@ -5281,6 +5340,11 @@ model FinRegSource {
   frequencyDays Int          @default(30)
   lastCheckedAt DateTime?
   checkedById   String?
+  // SRV-0015 (2026-12-24): the daily reading by the server — the fingerprint of its text, when, when it last changed, why it failed.
+  contentHash   String?      @db.VarChar(64)
+  collectedAt   DateTime?
+  changedAt     DateTime?
+  collectError  String?      @db.VarChar(200)
   active        Boolean      @default(true)
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
@@ -7053,22 +7117,22 @@ model FinFirmWebhook {
 }
 
 model FinFirmWebhookDelivery {
-  id          String         @id @default(uuid())
-  webhookId   String
-  webhook     FinFirmWebhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
-  eventId     String
-  event       String         @db.VarChar(40)
-  businessId  String?
-  payload     Json
+  id            String         @id @default(uuid())
+  webhookId     String
+  webhook       FinFirmWebhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  eventId       String
+  event         String         @db.VarChar(40)
+  businessId    String?
+  payload       Json
   // pending | ok | failed (CHECK)
-  status      String         @default("pending") @db.VarChar(10)
-  httpStatus  Int?
-  error       String?        @db.VarChar(300)
-  attempts    Int            @default(0)
+  status        String         @default("pending") @db.VarChar(10)
+  httpStatus    Int?
+  error         String?        @db.VarChar(300)
+  attempts      Int            @default(0)
   // SRV-0166 (24/12): a failed delivery is tried again automatically at this date (null: no more automatic try).
   nextAttemptAt DateTime?
-  createdAt   DateTime       @default(now())
-  deliveredAt DateTime?
+  createdAt     DateTime       @default(now())
+  deliveredAt   DateTime?
 
   @@unique([webhookId, eventId])
   @@index([webhookId, createdAt])
@@ -8152,19 +8216,19 @@ model FinFirmPortfolioSnapshot {
 // TST/IND-0389: a restatement of the operating surplus (EBE) of a year, declared with its reason and its evidence,
 // approved by another person than its author; only approved ones go into the « EBITDA reconstitué ».
 model FinEbeAdjustment {
-  id           String      @id @default(uuid())
-  businessId   String
-  business     FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  year         Int
-  label        String      @db.VarChar(160)
-  amount       Float
-  justification String     @db.VarChar(400)
-  proofRef     String?     @db.VarChar(160)
-  status       String      @default("proposed") @db.VarChar(10)
-  createdById  String
-  decidedById  String?
-  decidedAt    DateTime?
-  createdAt    DateTime    @default(now())
+  id            String      @id @default(uuid())
+  businessId    String
+  business      FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  year          Int
+  label         String      @db.VarChar(160)
+  amount        Float
+  justification String      @db.VarChar(400)
+  proofRef      String?     @db.VarChar(160)
+  status        String      @default("proposed") @db.VarChar(10)
+  createdById   String
+  decidedById   String?
+  decidedAt     DateTime?
+  createdAt     DateTime    @default(now())
 
   @@index([businessId, year])
   @@map("fin_ebe_adjustments")
@@ -8221,6 +8285,27 @@ model FinExportSchedule {
 
 // MES-0551 (24/12): a validated payslip is never rewritten — it is corrected by a versioned correction (bulletin
 // rectificatif): the new variables, the figures recomputed with the run's rules, and the differences with the version before.
+// SRV-0039 (24/12): the employee's right to have their bulletin rectified. The person asks from « Mes bulletins »; a
+// payroll manager answers — treated (with the version of the corrective bulletin) or refused (with its reason).
+model FinPayrollRectifyRequest {
+  id            String         @id @default(uuid())
+  businessId    String
+  slipId        String
+  slip          FinPayrollSlip @relation(fields: [slipId], references: [id], onDelete: Cascade)
+  userId        String
+  motive        String         @db.VarChar(500)
+  status        String         @default("open") @db.VarChar(12)
+  answer        String?        @db.VarChar(500)
+  correctionVer Int?
+  answeredById  String?
+  answeredAt    DateTime?
+  createdAt     DateTime       @default(now())
+
+  @@index([businessId, status])
+  @@index([slipId])
+  @@map("fin_payroll_rectify_requests")
+}
+
 model FinPayrollCorrection {
   id          String         @id @default(uuid())
   slipId      String
@@ -8240,14 +8325,14 @@ model FinPayrollCorrection {
 // SRV-0165 (24/12): a module switched off (or on again) for one public or for all (« * »), versioned, each change kept with
 // who, when and why — the platform's feature flags, read by resolveOrganization.
 model FinFeatureFlag {
-  id          String              @id @default(uuid())
-  module      String              @db.VarChar(40)
-  publicKey   String              @default("*") @db.VarChar(10)
-  enabled     Boolean             @default(true)
-  version     Int                 @default(1)
-  note        String?             @db.VarChar(300)
+  id          String                 @id @default(uuid())
+  module      String                 @db.VarChar(40)
+  publicKey   String                 @default("*") @db.VarChar(10)
+  enabled     Boolean                @default(true)
+  version     Int                    @default(1)
+  note        String?                @db.VarChar(300)
   updatedById String?
-  updatedAt   DateTime            @updatedAt
+  updatedAt   DateTime               @updatedAt
   changes     FinFeatureFlagChange[]
 
   @@unique([module, publicKey])
@@ -8266,4 +8351,595 @@ model FinFeatureFlagChange {
 
   @@index([flagId, version])
   @@map("fin_feature_flag_changes")
+}
+
+// plan.txt lot L0 (2026-12-24): one row per axis of a trade file (SOC-F024), its state and since when.
+model FinTradeAxisState {
+  id          String               @id @default(uuid())
+  operationId String
+  operation   FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  axis        String               @db.VarChar(14)
+  state       String               @db.VarChar(16)
+  since       DateTime             @default(now())
+  version     Int                  @default(1)
+
+  @@unique([operationId, axis])
+  @@map("fin_trade_axis_states")
+}
+
+// Every move of an axis, never changed (SOC-F022), with the external reference and the proof of a decision received.
+model FinTradeTransition {
+  id          String               @id @default(uuid())
+  operationId String
+  operation   FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  axis        String               @db.VarChar(14)
+  fromState   String               @db.VarChar(16)
+  toState     String               @db.VarChar(16)
+  actorId     String
+  reason      String?              @db.VarChar(500)
+  externalRef String?              @db.VarChar(80)
+  proofDocId  String?
+  createdAt   DateTime             @default(now())
+
+  @@index([operationId, createdAt])
+  @@map("fin_trade_transitions")
+}
+
+// The people of a file and their function there (sheet Habilitations, plan D8).
+model FinTradeMember {
+  id          String               @id @default(uuid())
+  operationId String
+  operation   FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  userId      String
+  function    String               @db.VarChar(12)
+  addedById   String
+  createdAt   DateTime             @default(now())
+
+  @@unique([operationId, userId, function])
+  @@map("fin_trade_members")
+}
+
+// A task of the file, from the cahier's checklist: done by one person with its proof, checked by another (SOC-F020).
+model FinTradeChecklistItem {
+  id           String               @id @default(uuid())
+  operationId  String
+  operation    FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  code         String               @db.VarChar(10)
+  part         String               @db.VarChar(3)
+  milestone    String               @db.VarChar(12)
+  conditional  Boolean              @default(false)
+  // todo | done | verified | na (CHECK; na only on a conditional task, with its reason)
+  status       String               @default("todo") @db.VarChar(10)
+  naReason     String?              @db.VarChar(300)
+  plannedAt    DateTime?            @db.Date
+  doneAt       DateTime?
+  preparedById String?
+  verifiedById String?
+  verifiedAt   DateTime?
+  proofDocId   String?
+  proofRef     String?              @db.VarChar(80)
+  note         String?              @db.VarChar(300)
+  version      Int                  @default(1)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@unique([operationId, code])
+  @@map("fin_trade_checklist_items")
+}
+
+// A dated limit of the file, independent of the others (SOC-F015), and the alert tiers already sent.
+model FinTradeClock {
+  id          String               @id @default(uuid())
+  operationId String
+  operation   FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  kind        String               @db.VarChar(20)
+  dueAt       DateTime             @db.Date
+  sourceRef   String?              @db.VarChar(120)
+  ruleKey     String?              @db.VarChar(20)
+  alertsSent  Json?
+  closedAt    DateTime?
+  createdById String
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@index([operationId])
+  @@index([dueAt])
+  @@map("fin_trade_clocks")
+}
+
+// plan.txt lot L1 (2026-12-24): the bank details of a counterparty, never updated — a change is a new row and the former one
+// is « replaced »; a new row is checked by ANOTHER person, through an independent channel, with its proof (SOC-F003).
+model FinContactBankAccount {
+  id            String             @id @default(uuid())
+  businessId    String
+  contactId     String
+  contact       FinBusinessContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  accountNumber String             @db.VarChar(40)
+  swift         String?            @db.VarChar(11)
+  bankName      String             @db.VarChar(120)
+  country       String?            @db.Char(2)
+  currency      String?            @db.Char(3)
+  // pending | verified | replaced (CHECK)
+  status        String             @default("pending") @db.VarChar(10)
+  // callback | letter | bank
+  method        String?            @db.VarChar(10)
+  proofDocId    String?
+  verifiedById  String?
+  verifiedAt    DateTime?
+  replacedAt    DateTime?
+  createdById   String
+  createdAt     DateTime           @default(now())
+
+  @@index([contactId, status])
+  @@index([businessId])
+  @@map("fin_contact_bank_accounts")
+}
+
+// A person who signs for the company, the document of their powers and its end (SOC-F001).
+model FinTradeSignatory {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name        String      @db.VarChar(120)
+  position    String?     @db.VarChar(120)
+  powerDocId  String?
+  validTo     DateTime?   @db.Date
+  revokedAt   DateTime?
+  createdById String
+  createdAt   DateTime    @default(now())
+
+  @@index([businessId])
+  @@map("fin_trade_signatories")
+}
+
+// A version of the contract or pro forma: a validated version is frozen, an amendment is the next version (SOC-F005).
+model FinTradeContract {
+  id              String               @id @default(uuid())
+  operationId     String
+  operation       FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  version         Int
+  // draft | validated | superseded (CHECK)
+  status          String               @default("draft") @db.VarChar(10)
+  reference       String               @db.VarChar(80)
+  amount          Float
+  currency        String               @db.Char(3)
+  incoterm        String?              @db.VarChar(3)
+  incotermVersion String?              @db.VarChar(4)
+  namedPlace      String?              @db.VarChar(120)
+  paymentTerms    String?              @db.VarChar(200)
+  tolerancePct    Float?
+  lines           Json?
+  docId           String?
+  note            String?              @db.VarChar(300)
+  createdById     String
+  validatedById   String?
+  validatedAt     DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@unique([operationId, version])
+  @@map("fin_trade_contracts")
+}
+
+// A compliance screening of a party, a bank, a country or the goods, on a dated list; a hit or a review is decided by
+// another person with its reason — never concluded from the country alone (SOC-F007).
+model FinTradeScreening {
+  id          String               @id @default(uuid())
+  operationId String
+  operation   FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  party       String               @db.VarChar(12)
+  subject     String               @db.VarChar(160)
+  listVersion String               @db.VarChar(60)
+  result      String               @db.VarChar(8)
+  basis       String?              @db.VarChar(300)
+  decision    String?              @db.VarChar(8)
+  reason      String?              @db.VarChar(500)
+  createdById String
+  deciderId   String?
+  decidedAt   DateTime?
+  createdAt   DateTime             @default(now())
+
+  @@index([operationId])
+  @@map("fin_trade_screenings")
+}
+
+// The domiciliation tax of an import (TDB-F001 to F006): its base in DA at a dated fiscal rate, the rule applied (a
+// simulation while the rule is not confirmed), the declaration, the receipt and the gap — never a refund made here.
+model FinTradeTax {
+  id               String               @id @default(uuid())
+  operationId      String               @unique
+  operation        FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  category         String               @db.VarChar(12)
+  contractVersion  Int
+  baseCurrency     String               @db.Char(3)
+  baseAmount       Float
+  fiscalRate       Float
+  fiscalRateDate   DateTime             @db.Date
+  fiscalRateSource String               @db.VarChar(200)
+  baseDa           Float
+  ruleKey          String?              @db.VarChar(20)
+  ratePct          Float
+  floorDa          Float?
+  simulation       Boolean              @default(true)
+  computedDa       Float
+  exemptionReason  String?              @db.VarChar(300)
+  exemptionDocId   String?
+  c25Ref           String?              @db.VarChar(60)
+  declaredAt       DateTime?
+  paidDa           Float?
+  receiptRef       String?              @db.VarChar(60)
+  receiptDocId     String?
+  paidAt           DateTime?
+  createdById      String
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  @@map("fin_trade_taxes")
+}
+
+// A dated check of the financial standing (RIS-F001 to F006, R3): its figures, its findings, « review » or « within » —
+// never an approval, the bank decides.
+model FinTradeCapacityCheck {
+  id              String               @id @default(uuid())
+  operationId     String
+  operation       FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  checkedAt       DateTime             @db.Date
+  netAssets       Float
+  capital         Float
+  ownFunds        Float
+  outstanding     Json
+  requestDa       Float
+  newCompany      Boolean              @default(false)
+  result          String               @db.VarChar(8)
+  findings        Json
+  bankDecisionRef String?              @db.VarChar(80)
+  proofDocId      String?
+  createdById     String
+  createdAt       DateTime             @default(now())
+
+  @@index([operationId])
+  @@map("fin_trade_capacity_checks")
+}
+
+// plan.txt lot L2 (2026-12-24): the money of the international-trade file. An order is never a debit; only a flow confirmed
+// by a bank advice counts, and a bank reference is recorded once.
+model FinTradeOrder {
+  id           String               @id @default(uuid())
+  operationId  String
+  operation    FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  accountId    String
+  amount       Float
+  currency     String               @db.Char(3)
+  purpose      String               @db.VarChar(200)
+  fees         String               @db.VarChar(3)
+  status       String               @default("draft") @db.VarChar(10)
+  docId        String?
+  signatoryId  String?
+  createdById  String
+  signedById   String?
+  signedAt     DateTime?
+  sentAt       DateTime?
+  cancelReason String?              @db.VarChar(300)
+  createdAt    DateTime             @default(now())
+
+  @@index([operationId])
+  @@map("fin_trade_orders")
+}
+
+model FinTradeBankMessage {
+  id           String                @id @default(uuid())
+  businessId   String
+  operationId  String?
+  operation    FinBusinessOperation? @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  format       String                @db.VarChar(10)
+  sha256       String                @db.Char(64)
+  content      String                @db.MediumText
+  parsed       Json
+  linkedType   String?               @db.VarChar(12)
+  linkedId     String?
+  importedById String
+  createdAt    DateTime              @default(now())
+
+  @@unique([businessId, sha256])
+  @@index([operationId])
+  @@map("fin_trade_bank_messages")
+}
+
+model FinTradeFlow {
+  id             String               @id @default(uuid())
+  businessId     String
+  operationId    String
+  operation      FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  direction      String               @db.VarChar(6)
+  amount         Float
+  currency       String               @db.Char(3)
+  valueDate      DateTime             @db.Date
+  bankRef        String               @db.VarChar(60)
+  uetr           String?              @db.VarChar(36)
+  orderId        String?
+  originalFlowId String?
+  original       FinTradeFlow?        @relation("FlowReturns", fields: [originalFlowId], references: [id], onDelete: Restrict)
+  returns        FinTradeFlow[]       @relation("FlowReturns")
+  messageId      String?
+  rate           Float?
+  rateDate       DateTime?            @db.Date
+  rateSource     String?              @db.VarChar(200)
+  docId          String
+  note           String?              @db.VarChar(300)
+  createdById    String
+  createdAt      DateTime             @default(now())
+  allocations    FinTradeAllocation[]
+
+  @@unique([businessId, bankRef])
+  @@index([operationId])
+  @@map("fin_trade_flows")
+}
+
+model FinTradeAllocation {
+  id             String       @id @default(uuid())
+  flowId         String
+  flow           FinTradeFlow @relation(fields: [flowId], references: [id], onDelete: Cascade)
+  documentId     String?
+  chargeKind     String?      @db.VarChar(12)
+  amount         Float
+  idempotencyKey String       @unique @db.VarChar(80)
+  createdById    String
+  createdAt      DateTime     @default(now())
+
+  @@index([flowId])
+  @@map("fin_trade_allocations")
+}
+
+model FinTradeInstrument {
+  id               String                      @id @default(uuid())
+  operationId      String
+  operation        FinBusinessOperation        @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  type             String                      @db.VarChar(10)
+  mode             String                      @db.VarChar(12)
+  bank             String                      @db.VarChar(120)
+  externalRef      String?                     @db.VarChar(60)
+  amount           Float
+  currency         String                      @db.Char(3)
+  tolerancePct     Float                       @default(0)
+  partialAllowed   Boolean                     @default(false)
+  confirmed        Boolean                     @default(false)
+  confirmationRef  String?                     @db.VarChar(60)
+  latestShipment   DateTime?                   @db.Date
+  expiresAt        DateTime?                   @db.Date
+  presentationDays Int?
+  status           String                      @default("draft") @db.VarChar(10)
+  version          Int                         @default(1)
+  proofDocId       String?
+  createdById      String
+  createdAt        DateTime                    @default(now())
+  updatedAt        DateTime                    @updatedAt
+  versions         FinTradeInstrumentVersion[]
+  presentations    FinTradePresentation[]
+  bills            FinTradeBill[]
+
+  @@index([operationId])
+  @@map("fin_trade_instruments")
+}
+
+model FinTradeInstrumentVersion {
+  id           String             @id @default(uuid())
+  instrumentId String
+  instrument   FinTradeInstrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+  version      Int
+  changes      Json
+  externalRef  String?            @db.VarChar(60)
+  status       String             @default("proposed") @db.VarChar(10)
+  decidedAt    DateTime?
+  docId        String?
+  createdById  String
+  createdAt    DateTime           @default(now())
+
+  @@unique([instrumentId, version])
+  @@map("fin_trade_instrument_versions")
+}
+
+model FinTradePresentation {
+  id                String             @id @default(uuid())
+  instrumentId      String
+  instrument        FinTradeInstrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+  instrumentVersion Int
+  shippedAt         DateTime?          @db.Date
+  presentedAt       DateTime           @db.Date
+  deadlineAt        DateTime?          @db.Date
+  late              Boolean            @default(false)
+  amount            Float
+  documents         Json
+  decision          String             @default("pending") @db.VarChar(10)
+  decisionRef       String?            @db.VarChar(60)
+  decisionAt        DateTime?
+  decisionDocId     String?
+  createdById       String
+  createdAt         DateTime           @default(now())
+  reserves          FinTradeReserve[]
+
+  @@index([instrumentId])
+  @@map("fin_trade_presentations")
+}
+
+model FinTradeReserve {
+  id             String               @id @default(uuid())
+  presentationId String
+  presentation   FinTradePresentation @relation(fields: [presentationId], references: [id], onDelete: Cascade)
+  label          String               @db.VarChar(300)
+  status         String               @default("open") @db.VarChar(10)
+  decisionRef    String?              @db.VarChar(60)
+  decisionDocId  String?
+  decidedAt      DateTime?
+  createdAt      DateTime             @default(now())
+
+  @@index([presentationId])
+  @@map("fin_trade_reserves")
+}
+
+model FinTradeBill {
+  id            String             @id @default(uuid())
+  instrumentId  String
+  instrument    FinTradeInstrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+  amount        Float
+  currency      String             @db.Char(3)
+  acceptedAt    DateTime           @db.Date
+  dueAt         DateTime           @db.Date
+  acceptanceRef String             @db.VarChar(60)
+  avalRef       String?            @db.VarChar(60)
+  status        String             @default("accepted") @db.VarChar(10)
+  statusRef     String?            @db.VarChar(60)
+  statusDocId   String?
+  docId         String
+  createdById   String
+  createdAt     DateTime           @default(now())
+
+  @@index([instrumentId])
+  @@map("fin_trade_bills")
+}
+
+model FinTradeGuarantee {
+  id            String                  @id @default(uuid())
+  operationId   String
+  operation     FinBusinessOperation    @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  direction     String                  @db.VarChar(8)
+  type          String                  @db.VarChar(12)
+  beneficiary   String                  @db.VarChar(160)
+  bank          String                  @db.VarChar(120)
+  externalRef   String?                 @db.VarChar(60)
+  amount        Float
+  currency      String                  @db.Char(3)
+  contractPct   Float?
+  issuedAt      DateTime?               @db.Date
+  expiresAt     DateTime?               @db.Date
+  claimDeadline DateTime?               @db.Date
+  rules         String                  @default("local") @db.VarChar(8)
+  counterOfId   String?
+  counterOf     FinTradeGuarantee?      @relation("CounterGuarantees", fields: [counterOfId], references: [id], onDelete: SetNull)
+  counters      FinTradeGuarantee[]     @relation("CounterGuarantees")
+  status        String                  @default("draft") @db.VarChar(10)
+  createdById   String
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+  acts          FinTradeGuaranteeAct[]
+  calls         FinTradeGuaranteeCall[]
+
+  @@index([operationId])
+  @@map("fin_trade_guarantees")
+}
+
+model FinTradeGuaranteeAct {
+  id          String            @id @default(uuid())
+  guaranteeId String
+  guarantee   FinTradeGuarantee @relation(fields: [guaranteeId], references: [id], onDelete: Cascade)
+  kind        String            @db.VarChar(8)
+  amountDelta Float?
+  newExpiry   DateTime?         @db.Date
+  externalRef String            @db.VarChar(60)
+  docId       String
+  at          DateTime          @db.Date
+  createdById String
+  createdAt   DateTime          @default(now())
+
+  @@index([guaranteeId])
+  @@map("fin_trade_guarantee_acts")
+}
+
+model FinTradeGuaranteeCall {
+  id            String            @id @default(uuid())
+  guaranteeId   String
+  guarantee     FinTradeGuarantee @relation(fields: [guaranteeId], references: [id], onDelete: Cascade)
+  receivedAt    DateTime          @db.Date
+  amount        Float
+  extendOrPay   Boolean           @default(false)
+  docId         String
+  decision      String            @default("pending") @db.VarChar(10)
+  decisionRef   String?           @db.VarChar(60)
+  decisionDocId String?
+  decidedAt     DateTime?
+  flowId        String?
+  createdById   String
+  createdAt     DateTime          @default(now())
+
+  @@index([guaranteeId])
+  @@map("fin_trade_guarantee_calls")
+}
+
+model FinTradeSecurity {
+  id           String               @id @default(uuid())
+  operationId  String
+  operation    FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  instrumentId String?
+  guaranteeId  String?
+  kind         String               @db.VarChar(12)
+  rate         Float?
+  baseDa       Float?
+  amountDa     Float
+  externalRef  String               @db.VarChar(60)
+  docId        String
+  blockedAt    DateTime             @db.Date
+  releasedAt   DateTime?
+  releaseRef   String?              @db.VarChar(60)
+  releaseDocId String?
+  createdById  String
+  createdAt    DateTime             @default(now())
+
+  @@index([operationId])
+  @@map("fin_trade_securities")
+}
+
+// plan.txt lot L3 (2026-12-24): an incident of the international-trade file (INC-F001 to INC-F011, the overpayment).
+model FinTradeIncident {
+  id              String               @id @default(uuid())
+  operationId     String
+  operation       FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  kind            String               @db.VarChar(24)
+  code            String?              @db.VarChar(8)
+  severity        String               @default("medium") @db.VarChar(6)
+  status          String               @default("open") @db.VarChar(12)
+  sourceKey       String               @db.VarChar(120)
+  description     String?              @db.VarChar(300)
+  ownerId         String?
+  dueAt           DateTime?            @db.Date
+  decision        String?              @db.VarChar(300)
+  decisionRef     String?              @db.VarChar(60)
+  decisionDocId   String?
+  regularisedById String?
+  regularisedAt   DateTime?
+  closedById      String?
+  closedAt        DateTime?
+  createdById     String?
+  createdAt       DateTime             @default(now())
+
+  @@unique([operationId, kind, sourceKey])
+  @@index([operationId, status])
+  @@map("fin_trade_incidents")
+}
+
+// Mise en service: a withholding or justified deduction on an import of services (TLS-F003 to F009, CAL-024/025).
+model FinTradeWithholding {
+  id            String               @id @default(uuid())
+  operationId   String
+  operation     FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  documentId    String?
+  scope         String
+  tax           String               @db.VarChar(8)
+  currency      String               @db.Char(3)
+  baseAmount    Float
+  amount        Float
+  ratePct       Float?
+  noteRef       String               @db.VarChar(60)
+  noteDocId     String
+  status        String               @default("computed") @db.VarChar(10)
+  paidDa        Float?
+  paidAt        DateTime?            @db.Date
+  receiptRef    String?              @db.VarChar(60)
+  receiptDocId  String?
+  justifiedById String?
+  justifiedAt   DateTime?
+  createdById   String
+  createdAt     DateTime             @default(now())
+
+  @@unique([operationId, scope, tax])
+  @@index([operationId])
+  @@map("fin_trade_withholdings")
 }

@@ -57,5 +57,26 @@ export function verifyTotp(secret, code, now = Date.now()) {
   return [-1, 0, 1].some((d) => timingSafeEqual(Buffer.from(totpAt(secret, counter + d)), given));
 }
 
+/** SRV-0138 (2026-12-24): the 30-second step a valid code belongs to, or null — to refuse a code used twice. */
+export function totpStep(secret, code, now = Date.now()) {
+  if (!secret || !/^\d{6}$/.test(String(code ?? ''))) return null;
+  const counter = Math.floor(now / 30_000);
+  const given = Buffer.from(String(code));
+  for (const d of [-1, 0, 1]) if (timingSafeEqual(Buffer.from(totpAt(secret, counter + d)), given)) return counter + d;
+  return null;
+}
+
+/**
+ * A one-time code is used once: the step of the last accepted code is kept on the account, and a code of that step or
+ * an earlier one is refused, even within its 90 seconds. The write is conditional, so two requests with the same code
+ * cannot both pass.
+ */
+export async function consumeTotp(prisma, userId, secret, code, now = Date.now()) {
+  const step = totpStep(secret, code, now);
+  if (step === null) return false;
+  const { count } = await prisma.user.updateMany({ where: { id: userId, OR: [{ mfaLastStep: null }, { mfaLastStep: { lt: step } }] }, data: { mfaLastStep: step } });
+  return count === 1;
+}
+
 /** The otpauth:// link an authenticator app reads (typed or scanned). */
 export const otpauthUri = (secret, account, issuer = 'FINCLUDIA') => `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;

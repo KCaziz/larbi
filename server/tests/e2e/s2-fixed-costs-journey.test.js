@@ -19,7 +19,10 @@ describe('fixed costs shared between services, end to end', { skip: findChrome()
   });
   after(() => s?.close());
 
-  const fixedInput = `[...document.querySelectorAll('label')].find(l => l.textContent.startsWith(${JSON.stringify(P.hourly.fixedCosts.split('(')[0].trim())})).querySelector('input')`;
+  // 2026-12-25: the reports page shows other tables of the same style above (N / N-1, budget); the table of the services is
+// the one with the fixed-costs column.
+const servicesTable = `[...document.querySelectorAll('.pilot-table')].find((t) => [...t.querySelectorAll('th')].some((th) => th.textContent === ${JSON.stringify(P.cols.fixed)}))`;
+const fixedInput = `[...document.querySelectorAll('label')].find(l => l.textContent.startsWith(${JSON.stringify(P.hourly.fixedCosts.split('(')[0].trim())})).querySelector('input')`;
 
   test('without fixed costs, no shared columns', async () => {
     await s.tab('reports');
@@ -36,9 +39,9 @@ describe('fixed costs shared between services, end to end', { skip: findChrome()
     let heads = await s.b.ev("[...document.querySelectorAll('.pilot-table th')].map(e => e.textContent).join('|')");
     assert.ok(heads.includes(P.cols.fixed), heads);
     await s.b.shot('s2-fixed-costs-revenue');
-    const byRevenue = await s.b.ev("document.querySelector('.pilot-table').textContent");
+    const byRevenue = await s.b.ev(`${servicesTable}.textContent`);
     await s.b.ev(`(() => { const el = [...document.querySelectorAll('select')].find(x => [...x.options].some(o => o.value === 'coutDirect')); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, 'coutDirect'); el.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
-    assert.ok(await s.b.waitFor(`document.querySelector('.pilot-table').textContent !== ${JSON.stringify(byRevenue)}`, 'the shares change with the key', 15_000));
+    assert.ok(await s.b.waitFor(`${servicesTable}.textContent !== ${JSON.stringify(byRevenue)}`, 'the shares change with the key', 15_000));
     heads = await s.b.ev("[...document.querySelectorAll('.pilot-table th')].map(e => e.textContent).join('|')");
     assert.ok(heads.includes(P.cols.afterFixed), heads);
     await s.clean('reports, fixed costs by direct cost');

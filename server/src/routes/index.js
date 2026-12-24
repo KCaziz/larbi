@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAuth } from '../middleware/auth.js';
 import healthRoutes from './health.routes.js';
 import incidentsRoutes from './incidents.routes.js';
 import authRoutes from './auth.routes.js';
@@ -60,6 +61,16 @@ import finOperationGuestsPublicRoutes from './finOperationGuestsPublic.routes.js
 const router = Router();
 
 router.use('/health', healthRoutes);
+// SRV-0119 (2026-12-24): the description of the API published to every signed-in account (the developers of an
+// organisation, of a firm, of a partner) — without the administration's own addresses, which stay at /admin/openapi.json.
+router.get('/openapi.json', requireAuth, async (req, res, next) => {
+  try {
+    const { buildOpenApi } = await import('../services/openapi.service.js');
+    res.json(buildOpenApi(router.stack, { exclude: ['/api/admin', '/api/v1/admin'] }));
+  } catch (err) {
+    next(err);
+  }
+});
 // complement 3, part 06: the API of a firm's software (Bearer token, not the session cookie).
 router.use('/v1/cabinet', firmApiRoutes);
 router.use('/incidents', incidentsRoutes);

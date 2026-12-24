@@ -883,3 +883,31 @@
 .learn-lesson.is-locked {
   opacity: 0.65;
 }
+
+/* 2026-12-25 (site sweep, ar at 375px): the page of a lesson was 428px wide on a 375px phone, in every language.
+   The R21 block above declares the two columns again AFTER the « one column under 960px » rule, so a phone kept
+   them: the lesson in 280px and the outline squeezed to 41px, its links sticking out of the page. One column again,
+   here, after R21. */
+@media (max-width: 960px) {
+  .learn-reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* And nothing in a lesson may push the page wider than the phone: a long word or link breaks, a medium, a table or
+   a block of code keeps to the width of the lesson (a table or code scrolls inside it). */
+.learn-reader > * {
+  min-width: 0;
+}
+.learn-lesson-page {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.learn-lesson-page :is(img, video, iframe, embed, object, svg, canvas) {
+  max-width: 100%;
+}
+.learn-lesson-page :is(table, pre) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}

@@ -1041,7 +1041,7 @@ export const guestReportSchema = z.object({ status: z.enum(['conform', 'reserves
 export const guestStatusSchema = z.object({ status: z.enum(['received', 'in_review', 'more_info', 'decided_outside']), note: z.string().trim().max(500).nullish() }).strict();
 
 // REC (2026-12-22): « type_objet » of the generic search contract — the kinds are the ones searchBusiness returns.
-export const SEARCH_TYPES = ['document', 'contact', 'operation', 'item', 'purchaseOrder', 'salesOrder', 'risk', 'action', 'payment', 'journalEntry', 'vaultDoc', 'workOrder', 'bom', 'hypothesis', 'member', 'formula', 'simulator', 'financing', 'rule', 'project', 'holding', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview', 'projectObligation', 'ledgerPeriod', 'payrollRun', 'report', 'campaign', 'projectExpense', 'projectFunding', 'position', 'training', 'vacancy', 'stockLot', 'reception', 'delivery', 'productionSite', 'qualityCheck', 'startupMilestone', 'financingRequest'];
+export const SEARCH_TYPES = ['document', 'contact', 'operation', 'item', 'purchaseOrder', 'salesOrder', 'risk', 'action', 'payment', 'journalEntry', 'vaultDoc', 'workOrder', 'bom', 'hypothesis', 'member', 'formula', 'simulator', 'instrument', 'financing', 'rule', 'project', 'holding', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview', 'projectObligation', 'ledgerPeriod', 'payrollRun', 'report', 'campaign', 'projectExpense', 'projectFunding', 'position', 'training', 'vacancy', 'stockLot', 'reception', 'delivery', 'productionSite', 'qualityCheck', 'startupMilestone', 'financingRequest'];
 export const searchQuerySchema = z
   .object({
     q: z.string().trim().min(2).max(80),
@@ -1274,6 +1274,10 @@ export const payslipUpdateSchema = z
   .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
 // MES-0551 (24/12): the correction of a validated bulletin — a reason and the variables that change.
 export const payslipCorrectionSchema = z.object({ ...payVariables, reason: shortText(300) }).strict();
+// SRV-0039: the employee asks to rectify a bulletin; a payroll manager treats or refuses it.
+export const payslipRectifySchema = z.object({ motif: z.string().trim().min(5).max(500) }).strict();
+export const payslipRectifyAnswerSchema = z.object({ reponse: z.string().trim().min(1).max(500).optional() }).strict();
+export const payslipRectifyQuerySchema = z.object({ status: z.enum(['open', 'treated', 'refused']).optional() }).strict();
 export const payrollConditionsSchema = z
   .object({ employeeNumber: optionalText(30), socialNumber: optionalText(30), baseSalary: amount.nullable().optional(), partTime: z.boolean().optional() })
   .strict()
@@ -1450,6 +1454,19 @@ export const programSchema = z
 export const programUpdateSchema = z.object({ addMilestone: shortText(160).optional(), milestone: z.object({ index: z.number().int().min(0), done: z.boolean() }).strict().optional() }).strict();
 export const cohortSchema = z.object({ name: shortText(160) }).strict();
 export const cohortFormationSchema = z.object({ formationId: z.string().uuid(), dueAt: isoDay.optional().nullable() }).strict();
+// SRV-0058 (2026-12-24): the search in the regulatory watch, done by the server.
+export const regWatchQuerySchema = z
+  .object({
+    q: z.string().trim().max(120).optional(),
+    theme: z.enum(['fiscal', 'social', 'douane', 'change', 'commercial', 'bancaire', 'donnees', 'autre']).optional(),
+    state: z.enum(['inForce', 'upcoming', 'expired']).optional(),
+    nonLues: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
+    du: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    au: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  })
+  .strict();
+// SRV-0142 (2026-12-24): a cohort opened to an employer, named by the address of one of its representatives.
+export const cohortEmployerAccessSchema = z.object({ email: z.string().trim().email().max(254), organisationId: z.string().uuid().optional() }).strict();
 export const cohortInviteSchema = z.object({ emails: z.array(z.string().trim().email().max(254)).min(1).max(500) }).strict();
 
 // ---- lot D bis : registre des risques (ECR-0370), change d'un projet (ECR-0378) ----
@@ -1775,6 +1792,10 @@ export const auditQualitySchema = z.object({ ref: shortText(80).min(2) }).strict
 // The multipart text fields of the auditor's file and of the client's answer.
 export const auditItemFieldsSchema = z.object({ kind: z.enum(['program', 'finding', 'request', 'conclusion', 'report']), title: shortText(200).min(2), body: z.string().max(8000).optional() }).strict();
 export const auditAnswerFieldsSchema = z.object({ response: z.string().min(2).max(4000) }).strict();
+// 2026-12-25: these routes take JSON or a form with its file; before the upload middleware the fields of a form are not
+// read yet, so the route checks what is there (each field optional, nothing unknown) and the handler requires the full set.
+export const auditItemBodySchema = auditItemFieldsSchema.partial().optional();
+export const auditAnswerBodySchema = auditAnswerFieldsSchema.partial().optional();
 
 // ---- test.txt F3 (2026-12-22): the carriers' and the insurers' light functions -------------------------------------------
 const partnerDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -1790,6 +1811,9 @@ export const insuranceFieldsSchema = z
     expiresAt: partnerDay,
   })
   .strict();
+// 2026-12-24: the route takes JSON or a form with its file. Before the upload middleware the fields of a form are not read
+// yet, so the route checks what is there (every field optional, nothing unknown); the handler then requires the full set.
+export const insuranceBodySchema = insuranceFieldsSchema.partial().optional();
 export const insuranceUpdateSchema = z
   .object({
     expiresAt: partnerDay.optional(),

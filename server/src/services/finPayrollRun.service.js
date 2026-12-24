@@ -371,8 +371,28 @@ export async function annualStatement(prisma, ctx, year) {
   const money = (v) => (v / 100).toFixed(2);
   const header = ['annee', 'matricule', 'numero_securite_sociale', 'nom', 'mois_payes', 'brut', 'assiette_cotisations', 'cotisations_salariales', 'imposable', 'irg_retenu', 'net'];
   const lines = [...rows.values()].map((r) => [year, r.matricule, r.secu, r.nom, r.mois, money(r.brut), money(r.assiette), money(r.cotisations), money(r.imposable), money(r.irg), money(r.net)].map(csvCell).join(';'));
-  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.exported', objectType: 'payrollStatement', objectId: String(year), details: { format: 'csv', year } });
-  return `\uFEFF${[header.join(';'), ...lines].join('\r\n')}\r\n`;
+  const entry = await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.exported', objectType: 'payrollStatement', objectId: String(year), details: { format: 'csv', year, rows: lines.length } });
+  // SRV-0035: every payroll file that leaves carries its watermark — confidential, who, when, the journal line that traces it.
+  return `\uFEFF${[header.join(';'), ...lines, await payrollWatermark(prisma, ctx, entry)].join('\r\n')}\r\n`;
+}
+
+/** The watermark of a payroll export: « confidential », the organisation, who took it out, when, and its journal trace. */
+async function payrollWatermark(prisma, ctx, entry) {
+  const who = await prisma.user.findUnique({ where: { id: ctx.member.userId }, select: { firstName: true, lastName: true, email: true } });
+  const name = [who?.firstName, who?.lastName].filter(Boolean).join(' ') || who?.email || ctx.member.userId;
+  return `# CONFIDENTIEL PAIE · ${neutralise(ctx.business.tradeName || ctx.business.name)} · exporté par ${neutralise(name)} le ${entry.createdAt.toISOString()} · trace ${entry.id}`;
+}
+
+/**
+ * SRV-0035: printing a bulletin is an export. The server checks the export policy, journals it and gives the
+ * watermark the sheet carries (who, when, trace) — a print nobody can trace does not exist.
+ */
+export async function payslipPrint(prisma, ctx, runId, slipId) {
+  const slip = await prisma.finPayrollSlip.findFirst({ where: { id: slipId, run: { id: runId, businessId: ctx.business.id } }, include: { run: { select: { period: true } } } });
+  if (!slip) throw new HttpError(404, 'Bulletin not found', { reason: 'payslipNotFound' });
+  const entry = await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.printed', objectType: 'payrollSlip', objectId: slip.id, details: { period: slip.run.period, employeeId: slip.employeeId } });
+  const who = await prisma.user.findUnique({ where: { id: ctx.member.userId }, select: { firstName: true, lastName: true, email: true } });
+  return { par: [who?.firstName, who?.lastName].filter(Boolean).join(' ') || who?.email || null, le: entry.createdAt, trace: entry.id };
 }
 
 /** complement 3: checks a seal printed on a bulletin against the organisation's validated runs. */

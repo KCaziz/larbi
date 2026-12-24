@@ -281,3 +281,33 @@ describe('the composition previewed and checked (GP-F03, SOC-F004)', () => {
     assert.deepEqual(preview.extensions, [{ key: 'employeur', compatible: false, motif: 'aloneByStatus' }]);
   });
 });
+
+// SRV-0050, SRV-0167 (2026-12-24): the reference of a project is unique; a task's dependencies, version, approval and events.
+describe('project references and task events (SRV-0050, SRV-0167)', () => {
+  test('a reference names one project, whatever its case', async () => {
+    const { call, project } = await setUp();
+    assert.equal((await call('PUT', `/projets/${project.id}`, { code: 'PRJ-01' })).status, 200);
+    const twice = await call('POST', '/projets', { name: 'Autre', nature: 'construction', budget: C(1000), currency: 'DZD', code: ' prj-01 ' });
+    assert.equal(twice.status, 409);
+    assert.equal(twice.body.error.details.reason, 'projectCodeTaken');
+    assert.equal((await call('POST', '/projets', { name: 'Autre', nature: 'construction', budget: C(1000), currency: 'DZD', code: 'PRJ-02' })).status, 201);
+  });
+
+  test('a task waits for its prerequisite, moves on its version, is approved by its validator, and each step is an event', async () => {
+    const { call, base, owner } = await setUp();
+    const first = (await call('POST', `${base}/taches`, { title: 'Fondations', ownerName: 'Chef' })).body.tache;
+    const second = (await call('POST', `${base}/taches`, { title: 'Murs', ownerName: 'Chef', dependsOn: [first.id] })).body.tache;
+    const move = (id, to, note) => call('POST', `${base}/taches/${id}/etat`, { to, ...(note ? { note } : {}) });
+    assert.equal((await move(second.id, 'doing')).body.error.details.reason, 'prerequisiteOpen');
+    // A stale version is refused.
+    assert.equal((await call('PUT', `${base}/taches/${first.id}`, { title: 'Fondations bis', version: first.version + 5 })).status, 409);
+    await call('PUT', `${base}/taches/${first.id}`, { proofRef: 'PV-1', validatorId: owner.id });
+    assert.equal((await move(first.id, 'doing')).status, 200);
+    assert.equal((await move(first.id, 'review')).status, 200);
+    assert.equal((await move(first.id, 'accepted')).status, 200);
+    assert.equal((await move(second.id, 'doing')).status, 200, 'the prerequisite accepted, the task starts');
+    const events = (await call('GET', '/evenements')).body.evenements.filter((e) => e.action === 'project.task.moved');
+    assert.equal(events.length, 4, 'one durable event per move');
+    assert.ok(events.every((e, i, all) => i === 0 || e.seq > all[i - 1].seq), 'in order');
+  });
+});

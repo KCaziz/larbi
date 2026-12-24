@@ -5,6 +5,7 @@ import { HttpError } from '../utils/httpError.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
 import { discardTemp, ingestUpload, readStored, removeStored } from '../services/storage.service.js';
+import { legalRetention } from '../services/finLegalRetention.service.js';
 import { purgeVaultDoc, retentionRules, setLegalHold, setRetentionRule } from '../services/finVaultRetention.service.js';
 import { createVaultDoc, ownVaultDoc, recordVaultVersion, revokeVaultDoc, updateVaultDoc, vault, vaultCsv } from '../services/finVault.service.js';
 import { removeStamp, setStamp, stampFile, stampsView } from '../services/finStamp.service.js';
@@ -25,6 +26,8 @@ export const getVaultCsv = async (req, res) => {
 export const postVaultDoc = async (req, res) => res.status(201).json({ document: await createVaultDoc(prisma, await org(req, 'vault.write'), req.body) });
 export const patchVaultDoc = async (req, res) => res.json({ document: await updateVaultDoc(prisma, await org(req, 'vault.write'), req.params.id, req.body) });
 export const getVaultRetention = async (req, res) => res.json(await retentionRules(prisma, await org(req, 'vault.read')));
+// SRV-0039: what the organisation keeps by law (invoices, payslips), next to its own vault durations.
+export const getLegalRetention = async (req, res) => res.json({ conservationLegale: await legalRetention(prisma, await org(req, 'vault.read')) });
 export const putVaultRetention = async (req, res) => res.json(await setRetentionRule(prisma, await org(req, 'vault.write'), req.body));
 export const postVaultHold = async (req, res) => res.json(await setLegalHold(prisma, await org(req, 'vault.write'), req.params.id, req.body));
 export const deleteVaultDoc = async (req, res) => res.json(await purgeVaultDoc(prisma, await org(req, 'vault.write'), req.params.id));

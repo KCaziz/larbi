@@ -105,12 +105,13 @@ async function fingerprint(businessId) {
   return out;
 }
 
-// What each role may change, by table (the journal of the organisation records every action).
+// What each role may change, by table (the journal of the organisation records every action). SRV-0005 (24/12): a journal
+// line writes its durable event in the same statement (finOutboxEvent) — it is part of the journal, never a change of data.
 const MAY_WRITE = {
-  reader: /^finOrganizationJournal$/,
-  accountant_external: /^finOrganizationJournal$/,
-  hr_manager: /^(finOrganizationJournal|.*(Employee|Absence|Leave|Hr|Staff|Contract|Personnel|Payroll|Pay).*)$/i,
-  storekeeper: /^(finOrganizationJournal|.*(Stock|Item|Lot|Contact).*)$/i,
+  reader: /^(finOrganizationJournal|finOutboxEvent)$/,
+  accountant_external: /^(finOrganizationJournal|finOutboxEvent)$/,
+  hr_manager: /^(finOrganizationJournal|finOutboxEvent|.*(Employee|Absence|Leave|Hr|Staff|Contract|Personnel|Payroll|Pay).*)$/i,
+  storekeeper: /^(finOrganizationJournal|finOutboxEvent|.*(Stock|Item|Lot|Contact).*)$/i,
 };
 
 describe('Espaces professionnels — rôles, publics, fenêtres', () => {

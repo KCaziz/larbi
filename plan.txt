@@ -1,0 +1,683 @@
+PLAN — PAIEMENTS, GARANTIES ET COMMERCE INTERNATIONAL (FINCLUDIA PRO)
+Source : commerce inter/FINCLUDIA_PRO_Cahier_des_charges_Paiements_Garanties_Commerce_International.xlsx (34 feuilles)
+Rédigé le 24/12/2026. Rien n'est codé : ce fichier est le plan. Aucun commit, aucun zip.
+
+======================================================================
+0. RÉSUMÉ
+======================================================================
+Le cahier contient 199 exigences, 276 tests de recette (T-001 à T-276), 61 jeux de calcul (CAL-001 à CAL-061),
+25 règles versionnées (REG-01 à REG-25, toutes « à valider ») et 17 KPI.
+Il couvre le dossier d'une opération de commerce extérieur, de la qualification à l'apurement, pour 8 circuits de paiement :
+  TLI transfert libre import de biens       TLS transfert libre import de services
+  RBE rapatriement export de biens          RSE rapatriement export de services
+  CDI crédit documentaire import            CDE crédit documentaire export
+  RDI remise documentaire import            RDE remise documentaire export
+Il couvre aussi 2 circuits de garantie (GSE émise, GRE reçue), 8 types de garantie (GTY), l'appel et la mainlevée (GAP),
+le socle commun (SOC), la taxe de domiciliation bancaire (TDB), la surface financière et les risques (RIS),
+le contrôle documentaire (DOC), l'apurement (APE) et les incidents (INC).
+
+Principe central du cahier, qui fixe toute l'architecture :
+FINCLUDIA PRO est l'outil de l'ENTREPRISE, pas celui de la banque. Toute décision de la banque, de la DGI ou de la douane
+(visa, numéro de domiciliation, débit, quittance, apurement, mainlevée, réserves) est REÇUE et prouvée, jamais fabriquée.
+Aucun ordre bancaire n'est émis : on prépare, on trace, on importe les avis, on rapproche, on alerte.
+
+Ce qui existe déjà couvre environ 20 % du besoin :
+  - l'opération de commerce et ses pièces ;
+  - les engagements bancaires (sans cycle de vie) ;
+  - les litiges, l'assurance transport et le lien transitaire ;
+  - les cours datés, les paramètres réglementaires versionnés, le coffre de documents versionné ;
+  - les imports dédupliqués, le grand livre SCF, le journal d'organisation et les feature flags.
+Le cœur reste à construire :
+  - dossier multi-axes et checklist instanciée ;
+  - contrat versionné, conformité, TDB, surface financière ;
+  - instruments (LC, remises, effets, transferts) ;
+  - flux confirmés et allocations ;
+  - garanties, apurement, incidents, horloges, KPI.
+
+Estimation totale : environ 42 jours de développement, répartis en 5 lots (L0 à L3 et MES, détail §6).
+
+======================================================================
+1. EXISTANT DANS L'APPLICATION (vérifié dans le code le 24/12)
+======================================================================
+1.1 Opération de commerce : FinBusinessOperation (fin_business_operations)
+    - Le type est micro_import, import ou export (constants/finTrade.js OPERATION_KINDS).
+    - Le statut suit un axe unique : draft → ordered → shipped → received → closed, ou cancelled.
+    - Champs : référence, libellé, pays, pays d'origine, accord, code tarifaire, contrepartie (FinBusinessContact),
+      devise, Incoterm avec version et lieu, article, quantité, date prévue, projet, version (verrou optimiste).
+    - Coûts : FinBusinessOperationCost.
+    - Pièces : FinBusinessOperationPiece, 8 types (facture, colisage, transport, déclaration douane, origine,
+      preuve de paiement, autorisation, assurance), avec un statut missing ou autre. Pas de version et pas de lien coffre obligatoire.
+    - Engagements bancaires : FinOperationBankItem.
+      Types : domiciliation, documentary_credit, documentary_collection, bank_guarantee, advance_payment.
+      Statuts : requested → issued → used, released ou cancelled. Montant, devise, émis le, expire le.
+      → C'est une ébauche : pas d'amendement, de présentation, de réserve, d'appel ni d'acte.
+    - Litiges : FinOperationDispute (quality, delay, payment, customs, other).
+    - Assurance transport : FinOperationInsurance, Cover et Quote.
+    - Lien transitaire invité : FinOperationGuest et GuestEvent.
+    - Services : finTrade, finTradeBank, finTradeDispute, finTradePartners, finTradeView.
+    - Écrans : Trade.jsx, OperationBank.jsx, OperationDispute.jsx, OperationPartners.jsx (dans BusinessPage.jsx).
+    - Côté projet : ProjectTrade.jsx, ProjectFx.jsx, finProjectTrade.service.js.
+1.2 Contreparties : FinBusinessContact, client ou fournisseur.
+    → Aucune coordonnée bancaire, aucune vérification indépendante, aucun historique des coordonnées.
+1.3 Pays : TradeCountry et TradeCountryChange (listes GAFI et UE, historisées), écran /outils/pays, admin pays.
+    → Utilisable comme une entrée du filtrage conformité, mais ce n'est pas un screening des parties.
+1.4 Change :
+    - FinExchangeRate : cours daté avec source et licence. Conforme à « montant devise + cours daté + source ».
+    - FinBusinessFxScenario et finExchange : scénarios de change.
+    - ImportCashSim.jsx et finImportCash : simulation de trésorerie import.
+    - Règle RGL-0117 (change 26-02/07-01) dans regulatoryParams.
+1.5 Paramètres réglementaires versionnés : FinRegParamVersion et FinRegParamEvent.
+    - Circuit draft → revue → approbation → publication, plus retour arrière, avec source et date d'effet.
+    → C'est exactement le mécanisme demandé pour REG-01 à REG-25 « à valider » : on le réutilise.
+    - FinRegRule et FinRegWatch : veille, double approbation.
+1.6 Coffre : FinBusinessVaultDoc et FinBusinessVaultVersion (chiffré, sha256, versions, rétention).
+    → On le réutilise pour toutes les preuves (quittance, C25, visa, avis, LC, actes).
+1.7 Imports : FinBusinessImport, avec déduplication et idempotence (middleware Idempotency, If-Match/ETag, X-Reference).
+    → On le réutilise pour l'import des avis bancaires.
+1.8 Paiements de factures : FinBusinessPayment (montant devise, cours, date du cours).
+    → Une facture peut être payée, mais il n'y a pas de notion de flux bancaire confirmé, unique et alloué à plusieurs factures.
+    Les allocations existent seulement pour les projets (fin_project_allocations, avec importKey).
+1.9 Emprunts : FinBusinessLoan et LoanPayment, avec prêteur, encours et garantie en texte.
+    → C'est une base partielle pour l'« encours toutes banques » (RIS-F003/F004).
+1.10 Comptabilité : FinLedgerAccount, Mapping, Entry, Line, Period, BankCheck, BankLine.
+    → Les 10 schémas SCF indicatifs pourront être proposés en écritures « à valider ».
+1.11 Journal : FinOrganizationJournal (action, objet, détails, outbox), en ajout seul côté service.
+    FinAuditLog ne sert qu'aux parcours de l'assistant : ce n'est pas le bon journal.
+1.12 Rôles d'organisation (constants/finOrganization.js) :
+     owner, finance_manager, accountant_internal, accountant_external (sous mandat), collaborator, project_manager,
+     storekeeper, hr_manager, reader. Permissions trade.read et trade.write.
+     → Il manque les rôles contrôleur, fiscaliste et conformité, ainsi que la séparation saisie/contrôle par dossier.
+1.13 Échéances et alertes : finCalendar, finAlerts, FinBusinessTask, FinBusinessIndicatorAlert, outbox de notifications.
+     → On les réutilise pour les horloges J-30, J-15, J-7, J-1 et J0.
+1.14 Feature flags (migration 20270519120000) : le nouveau module sera livré derrière un flag « trade_pro ».
+
+======================================================================
+2. COMPARAISON EXIGENCE PAR EXIGENCE
+======================================================================
+Légende : [E] existe, [P] partiel (à compléter), [M] manque.
+
+SOC — socle commun (SOC-F001 à SOC-F024)
+  F001 opérateur et pouvoirs (RC, NIF, mandataire, expiration)
+       [P] L'identité de l'entreprise existe. Il manque le mandataire signataire avec sa date de fin et le blocage s'il a expiré.
+  F002 qualification (sens, biens ou services, revente, régime spécial)
+       [P] Le type d'opération existe, mais pas la nature biens/services ni le circuit. La micro-importation est déjà séparée.
+  F003 contrepartie avec coordonnées bancaires vérifiées
+       [M] Coordonnées, vérification indépendante, historique et suspension des ordres en cas de modification.
+  F004 licéité du produit (code SH, licence)
+       [P] Le code tarifaire existe et la pièce « authorization » aussi. Il manque l'exigence conditionnelle et le statut « revue ».
+  F005 contrat ou proforma versionné, Incoterm
+       [P] L'Incoterm est sur l'opération. Il manque l'objet contrat avec ses versions, le gel une fois validé et les avenants.
+  F006 capacité financière     [M] Contrôle daté (solde, crédits, garanties, encours).
+  F007 conformité (screening versionné, hit, décision motivée)
+       [M] La liste des pays seule ne suffit pas, et le cahier interdit toute conclusion fondée sur le seul pays.
+  F008 qualification TDB et domiciliation       [M] Voir TDB.
+  F009 domiciliation avec référence bancaire externe
+       [P] Le type domiciliation existe dans BankItem. Il manque la référence obligatoire non générée, la dispense motivée et le visa.
+  F010 feu vert : aucune expédition avant le visa
+       [M] Blocage du passage au statut « shipped » tant que le visa ou la dispense n'est pas enregistré.
+  F011 choix de l'instrument   [M] Orientation vers les 8 circuits.
+  F012 dossier racine et sous-dossiers
+       [M] Opération racine, avec des sous-dossiers par instrument et par garantie.
+  F013 checklist contextuelle, N/A motivé       [M] Modèle de checklist (184 lignes) instancié par dossier.
+  F014 régimes spéciaux sortis du circuit
+       [P] La micro-importation est séparée. Hydrocarbures et capitaux : il manque le blocage avec un message.
+  F015 horloges indépendantes, alertes J-30, J-15, J-7, J-1, J0
+       [P] Le calendrier et les alertes existent. Il manque les horloges propres au dossier.
+  F016 tableau de bord avec détail, sans somme multi-devise
+       [P] Trade.jsx affiche une liste. Il manque les vues par devise et le détail au clic.
+  F017 versions des documents
+       [P] Le coffre a des versions, mais les pièces d'opération ne sont pas reliées au coffre.
+  F018 rapprochement flux ↔ facture, idempotent, allocations ≤ flux réel
+       [M] Le paiement de facture existe, pas le flux bancaire alloué.
+  F019 montant devise et cours daté avec source    [E] FinExchangeRate, à réutiliser.
+  F020 séparation des tâches (le saisisseur ne valide pas sa propre preuve)   [M]
+  F021 import d'événements bancaires autorisé
+       [P] FinBusinessImport existe. Il manque le format des avis et le droit dédié.
+  F022 journal en ajout seul   [P] FinOrganizationJournal, à compléter avec l'avant/après pour chaque transition.
+  F023 validation des règles   [E] FinRegParamVersion, à réutiliser pour REG-01 à REG-25.
+  F024 machine à états multi-axes
+       [M] Il existe un seul axe de statut. Il en faut 9 : Dossier, Domiciliation, Fiscalité, Instrument, Documents,
+       Réalisation, Finance, Apurement, Garantie.
+
+TDB — taxe de domiciliation bancaire (F001 à F006)                    [M] en totalité
+  Assiette en DA avec cours fiscal daté, taux selon catégorie (REG-04 à REG-07), plancher, exonération sur justificatif.
+  C25, C25 bis et C25 ter, quittance, attestation, contrôle de l'agence, visa.
+  Régularisation après avenant : seulement l'écart, sans remboursement automatique (CAL-001 à CAL-009).
+
+RIS — surface financière et risques (F001 à F006)                     [M] (base : FinBusinessLoan)
+  Actif net comparé au capital (CAL-010), société nouvelle.
+  Encours toutes banques comparé aux fonds propres, capacité résiduelle, dépassement, taux d'utilisation,
+  « n.a. » si les fonds propres sont nuls (CAL-011 à CAL-015).
+  Encours déclaré auprès des autres banques, dénouement financier comparé à la douane, plafonds R3 et R4.
+  Aucune approbation automatique.
+
+TLI / TLS — transferts libres import (F001 à F010 et F001 à F009)     [M]
+  - Ordre de transfert distinct du débit confirmé.
+  - Acompte avec la branche 15 % non activée (REG à valider).
+  - Retour de virement rattaché au flux d'origine ; surpaiement traité en incident.
+  - Coût rendu hors TVA récupérable (CAL-016 à CAL-023).
+  - Services : retenue à la source, TVA autoliquidée, attestation fiscale de transfert, service fait (PV) (CAL-024 à CAL-026).
+  [P] Les coûts d'opération existent et peuvent nourrir le coût rendu.
+
+RBE / RSE — rapatriement export (F001 à F010)                         [M]
+  - Délai de 120 jours, porté jusqu'à 180 jours avec une assurance préalable (REG-12).
+  - Horloge par expédition.
+  - Un paiement reçu à l'étranger ne vaut pas rapatriement : seul le crédit en Algérie compte.
+  - Frais admis seulement sur preuve ; commission plateforme pour les services (CAL-027 à CAL-036).
+  - Une dispense de domiciliation n'est pas une dispense de rapatriement.
+
+CDI / CDE — crédit documentaire (F001 à F011)                         [P] BankItem documentary_credit sans cycle
+  - Émission ; pour l'export, notification et confirmation.
+  - Amendements, avec une seule version active.
+  - Plafond avec tolérance (aucune par défaut), solde disponible, blocage en cas de dépassement.
+  - Couverture bloquée en DA, distincte des frais ; fonds disponibles (CAL-037 à CAL-041).
+  - Présentation, délai de présentation, examen en 5 jours bancaires (REG-14), réserves, paiement différé (CAL-042 à CAL-044).
+
+DOC — contrôle documentaire (F001 à F012)                             [M]
+  Checklist d'examen du jeu documentaire, écart, réserve, décision de la banque reçue.
+
+RDI / RDE — remise documentaire (F001 à F009)                         [P] BankItem documentary_collection sans cycle
+  - D/P comparé à D/A ; effet accepté, échéance, avis de sort.
+  - L'acceptation n'est pas un paiement ; D/P partiel bloqué (CAL-045 à CAL-048).
+
+GSE / GRE / GTY / GAP — garanties                                     [P] BankItem bank_guarantee sans actes
+  - Les 8 types : soumission, restitution d'acompte, bonne exécution, retenue de garantie, paiement,
+    douane/fiscale, standby, contre-garantie.
+  - Texte de l'acte versionné ; actes d'émission, d'amendement, de réduction, de prorogation et de mainlevée.
+  - Contre-garantie liée : deux actes ne s'additionnent jamais en exposition.
+  - Commission au prorata ; écart de couverture et d'expiration (CAL-049 à CAL-053).
+  - Appel reçu, examen, « prorogation ou paiement », disponible à appeler, appel supérieur au disponible (CAL-054, CAL-055).
+  - Libération de la couverture : l'expiration seule ne suffit pas (CAL-056).
+
+APE — apurement et clôture (F001 à F010)                              [M]
+  - Cinq conditions : solde justifié, pièces, engagements suivis, décision de la banque, audit (CAL-057, CAL-058).
+  - Délais historiques marqués « V » (REG-19 à REG-21).
+  - Le statut actuel « closed » est manuel : il faudra le conditionner.
+
+INC — incidents (F001 à F011)                                         [P] FinOperationDispute (litige commercial seulement)
+  Incident de dossier (surpaiement, retard, réserve, rejet, retour, écart TDB, coordonnées modifiées) :
+  gravité, responsable, échéance, décision, régularisation.
+
+Feuilles de référence
+  Orientation         [M] 6 instruments vers les circuits : assistant de choix, sans recommandation automatique.
+  États/transitions   [M] 9 axes (SOC-F024).
+  Habilitations       [P] 9 rôles du cahier. Correspondance au §4.5.
+  Données et API      [P] Environ 50 objets, dont 10 existent en partie.
+  Comptabilité SCF    [P] 10 schémas proposés, jamais passés automatiquement.
+  Messages et preuves [M] Import seul : pacs.008/009, MT700/707/734/754, MT4xx, MT760/767/765/769.
+  KPI et alertes      [M] 17 KPI (§4.8).
+  Chronogrammes       [M] 52 activités PL-001 à PL-052, sur des fenêtres J0 à S8 relatives, à ne pas confondre avec les délais légaux.
+  Fiche opération     [M] La fiche synthèse et le journal des 8 jalons (§4.6).
+  Sources             R1 à R16 (Banque d'Algérie, DGI, JO, ICC RUU 600, RUE 522, RUGD 758, Swift). Elles alimentent les sources des REG.
+
+======================================================================
+3. DÉCISIONS PRISES SANS RETOUR AU CLIENT (logique, loi, cahier)
+======================================================================
+D1. Le dossier racine est l'opération existante (FinBusinessOperation). On l'étend et on ne crée pas de table parallèle.
+    Les micro-importations restent dans leur module actuel. Le module PRO s'applique aux types import et export.
+D2. Aucune décision externe n'est fabriquée.
+    - Le visa, la domiciliation, la quittance, le débit, le crédit, l'apurement et la mainlevée exigent une référence externe
+      et une preuve dans le coffre.
+    - L'application ne génère jamais de numéro de domiciliation ni d'ordre SWIFT.
+D3. Les taux et seuils REG-01 à REG-25 sont semés en version « draft » dans FinRegParamVersion, avec leur source R1 à R16.
+    - Tant qu'un taux n'est pas publié par l'admin (circuit déjà en place), le calcul s'affiche comme une SIMULATION, avec la
+      mention « valeur à confirmer », et rien n'est bloqué sur cette valeur.
+    - Le plancher de 20 000 DA (REG-04) suit la même règle.
+D4. Il n'y a aucune somme multi-devise. Chaque total est affiché par devise. Un équivalent DA n'apparaît qu'avec un cours daté
+    et sa source.
+D5. Le partenaire banque par API contractuelle est reporté en phase 2.
+    En MVP, un utilisateur habilité importe les avis (fichier MT ou XML ISO 20022, CSV, ou saisie avec preuve).
+D6. Analyse des messages SWIFT :
+    - L2 : stockage du fichier avec son hash, et lecture automatique des champs clés de MT700, MT707, MT760, MT767 et pacs.008.
+    - Les autres messages sont rattachés en pièce avec une saisie manuelle.
+D7. Régimes spéciaux (hydrocarbures, mouvements de capitaux) : la qualification bloque la suite du dossier et affiche
+    « circuit non couvert, à traiter avec la banque ».
+D8. Les rôles du cahier sont des fonctions PAR DOSSIER, et non de nouveaux rôles d'organisation.
+    - On ajoute des membres de dossier, chacun avec une fonction : préparateur, contrôleur, fiscaliste, conformité ou finance.
+    - Seuls les membres de l'organisation peuvent être désignés.
+    - La séparation des tâches est contrôlée côté serveur : l'auteur d'une preuve ne peut pas la valider.
+D9. Les semaines du chronogramme servent seulement de dates PRÉVUES sur les jalons. Les horloges légales et contractuelles
+    sont indépendantes (F015), comme l'exige le cahier.
+D10. Une progression de 100 % ne clôture jamais seule : la clôture exige la décision externe (APE, CAL-057, CAL-058).
+D11. Écritures SCF : elles sont proposées en brouillon dans le grand livre et validées par un rôle comptable.
+     Aucune écriture n'est passée automatiquement.
+D12. Le cahier emploie le mot « Client » pour désigner l'entreprise. À l'écran on écrit « Entreprise », pour respecter la règle
+     des textes interdits : ni « client », ni « classeur », ni « onglet », ni formule.
+
+======================================================================
+4. CONCEPTION
+======================================================================
+4.1 Migrations. La dernière existante est 20270520120000_mfa_last_step, ce qui corrige RESTE_A_FAIRE, qui indique 20270519.
+    Chaque migration est appliquée de trois façons :
+    - npm run reprise (base dev, conteneur larbi_mariadb_dev) ;
+    - node --env-file=.env tests/setup.js (les 12 bases de test) ;
+    - ajout en fin de larbi-en-ligne/mise-a-jour-base.sql, en version rejouable (IF NOT EXISTS, DROP ... IF EXISTS).
+
+  M1 20270521120000_trade_pro_core
+     - fin_business_operations, colonnes ajoutées :
+       nature (goods ou services), circuit (TLI, TLS, RBE, RSE, CDI, CDE, RDI, RDE),
+       specialRegime (none, hydrocarbons, capital), resale (booléen), bankName, bankBranch,
+       parentId (sous-dossier), signatoryId, triggerAt (expédition ou service fait), mainDueAt.
+     - fin_trade_axis_states : operationId, axis, state, since, version. Clé unique (operationId, axis).
+     - fin_trade_transitions : operationId, axis, from, to, actorId, reason, proofDocId, at. Ajout seul.
+     - fin_trade_members : operationId, userId, function (preparer, controller, tax, compliance, finance, auditor).
+  M2 20270522120000_trade_counterparty_bank
+     - fin_contact_bank_accounts : contactId, iban ou numéro de compte, swift, banque, pays, devise,
+       status (pending, verified, suspended, replaced), verifiedById, verifiedAt, method (rappel, courrier, banque), proofDocId.
+       Une nouvelle ligne est créée à chaque modification : on ne fait jamais d'UPDATE des coordonnées.
+     - fin_trade_signatories : businessId, nom, fonction, pouvoir (document), validTo.
+  M3 20270523120000_trade_contracts
+     - fin_trade_contracts : operationId, version, status (draft, validated, superseded), reference, amount, currency,
+       incoterm, incotermVersion, namedPlace, paymentTerms, toleranceRate, lines (Json : code SH, quantité, prix),
+       validatedById, validatedAt, amendmentOf.
+  M4 20270524120000_trade_compliance_tax
+     - fin_trade_screenings : operationId, party (counterparty, bank, country, goods), listVersion, result (clear, hit, review),
+       decision, reason, deciderId, decidedAt.
+     - fin_trade_domiciliations : operationId, bankRef (externe, obligatoire sauf dispense), visaAt, dispensed, dispenseReason,
+       proofDocId, status.
+     - fin_trade_taxes : operationId, category (goods_resale, goods_ckd, services, royalty, exempt), baseCurrency, baseAmount,
+       fiscalRate, fiscalRateDate, fiscalRateSource, baseDa, ratePct, floorDa, paramVersionId (REG utilisée), computedDa,
+       paidDa, gapDa, c25Ref, c25bisRef, c25terRef, receiptRef, receiptDocId, attestationDocId, visaAt, status.
+  M5 20270525120000_trade_capacity
+     - fin_trade_capacity_checks : operationId, checkedAt, netAssets, capital, ownFunds, outstandingByBank (Json : banque,
+       montant DA, date), requestDa, residualDa, overDa, usageRate (vide si fonds propres nuls), result
+       (within, review, over), bankDecisionRef, proofDocId.
+  M6 20270526120000_trade_instruments
+     - fin_trade_instruments : operationId, circuit, mode (sight, deferred, acceptance, DP, DA), bank, externalRef, amount,
+       currency, tolerancePct, confirmed, expiresAt, presentationDays, status.
+     - fin_trade_instrument_versions : instrumentId, version, active, changes (Json), externalRef (MT707), acceptedAt.
+     - fin_trade_presentations : instrumentId, presentedAt, deadlineAt, amount, documents (Json, checklist DOC), decision
+       (compliant, discrepant, refused, accepted_with_reserves), decisionAt, bankDays.
+     - fin_trade_reserves : presentationId, label, status (open, lifted, accepted, refused), decisionRef.
+     - fin_trade_bills : instrumentId, acceptedAt, dueAt, amount, currency, status (accepted, paid, protested), sortRef.
+     - fin_trade_securities : sûreté ou couverture. instrumentId ou guaranteeId, kind (cash_margin, deposit, pledge), rate,
+       amountDa, blockedAt, releasedAt, releaseProofId.
+  M7 20270527120000_trade_flows
+     - fin_trade_orders : operationId, amount, currency, beneficiaryAccountId (doit être verified), purpose, fees (OUR, SHA, BEN),
+       status (draft, signed, sent_to_bank), signedById, docId. L'ordre n'est jamais un débit.
+     - fin_trade_flows : businessId, operationId, direction (debit, credit, fee, return), amount, currency, valueDate,
+       bankRef, uetr, rate, rateDate, rateSource, importId, originalFlowId (pour un retour), docId. Clé unique sur bankRef.
+     - fin_trade_allocations : flowId, documentId (facture) ou chargeKind, amount, idempotencyKey (unique).
+       Contrainte côté service : somme allouée ≤ montant du flux.
+  M8 20270528120000_trade_guarantees
+     - fin_trade_guarantees : operationId, direction (issued, received), type (bid, advance, performance, retention, payment,
+       customs_tax, standby, counter), beneficiary, applicant, bank, externalRef, amount, currency, contractPct, expiresAt,
+       claimDeadline, rules (URDG758, ISP98, local), counterOfId, status.
+     - fin_trade_guarantee_acts : guaranteeId, kind (issue, amend, reduce, extend, release), amountDelta, newExpiry, externalRef,
+       docId, at.
+     - fin_trade_guarantee_calls : guaranteeId, receivedAt, amount, extendOrPay, decision (paid, extended, rejected), decisionRef,
+       paidFlowId.
+  M9 20270529120000_trade_closing
+     - fin_trade_clearances : operationId, balanceJustified, piecesComplete, commitmentsFollowed, bankDecisionRef,
+       bankDecisionAt, auditDone, status (open, to_regularise, closable, closed, dispensed).
+     - fin_trade_incidents : operationId, kind (overpayment, late_repatriation, reserve, rejection, return, tax_gap,
+       bank_details_changed, late_presentation, call, other), severity, ownerId, dueAt, decision, regularisedAt, linkedId.
+  M10 20270530120000_trade_checklist_clocks
+     - fin_trade_checklist_items : operationId, code (SOC-F001…), circuit, milestone, actorFunction, applicable, naReason,
+       blocking, plannedAt, doneAt, proofDocId, preparedById, verifiedById (≠ preparedById), status.
+     - fin_trade_clocks : operationId, kind (presentation, expiry, repatriation, bill_due, guarantee_expiry, claim, clearance,
+       tax), dueAt, sourceRef, ruleVersionId, alertsSent (Json : J-30, J-15, J-7, J-1, J0), closedAt.
+     - fin_trade_bank_messages : businessId, format (MT700, MT707, MT734, MT754, MT4xx, MT760, MT767, MT765, MT769,
+       pacs.008, pacs.009, csv), sha256, parsed (Json), linkedType, linkedId, importId, importedById.
+  M11 20270531120000_trade_reg_seed
+     - 25 lignes REG-01 à REG-25 en « draft », avec source R1 à R16, dans fin_reg_param_versions.
+     - Le feature flag trade_pro est créé désactivé.
+
+4.2 Services serveur (dans server/src/services, un fichier par domaine, en suivant le style de finTrade*)
+    tradeCalc.js        Fonctions pures, sans base de données : CAL-001 à CAL-061 (taxe, capacité, soldes, rapatriement, LC,
+                        effets, garanties, clôture, taux KPI). Le module est testé seul.
+    tradeFile.service   Qualification, routage vers le circuit, sous-dossiers, axes d'état, transitions (table de transitions
+                        autorisées par axe), membres et séparation des tâches.
+    tradeChecklist      Instanciation du modèle selon le circuit et les branches. N/A motivé, preuve, validation par une autre
+                        personne, progression = tâches vérifiées / tâches applicables.
+    tradeParty          Coordonnées bancaires versionnées. Une modification invalide la vérification et suspend les ordres
+                        en brouillon.
+    tradeContract       Versions et gel. L'avenant crée la version suivante et relance la TDB (écart seulement) et la checklist.
+    tradeCompliance     Screening (pays TradeCountry, liste versionnée), hit, décision motivée. Le seul critère pays ne mène
+                        jamais à une conclusion.
+    tradeTax            Calcul TDB selon la REG publiée ou en simulation. Rapprochement avec la quittance, écart, régularisation.
+    tradeCapacity       Contrôle daté, R3 et R4, résultat « revue », jamais d'approbation.
+    tradeInstrument     LC, remises, effets, amendements (une seule version active), présentations (délai et jours bancaires
+                        via finCalendar), réserves, couverture.
+    tradeFlow           Ordres, import d'avis (FinBusinessImport, dédup sur bankRef et UETR), allocations idempotentes,
+                        retours, surpaiement (crée un incident), écart de change.
+    tradeGuarantee      Garanties, actes, contre-garanties, appels, disponible, mainlevée conditionnée.
+    tradeClosing        Contrôle des 5 conditions, clôture sur décision externe, dispense séparée, incidents.
+    tradeClock          Calcul des échéances et job d'alertes J-30, J-15, J-7, J-1, J0 via finAlerts et l'outbox, idempotent par
+                        palier.
+    tradeMessages       Lecture MT et pacs (champs clés), hash, rattachement.
+    tradeKpi            Les 17 KPI par devise, avec filtres, chaque chiffre menant à sa liste.
+    tradeLedger         Propositions d'écritures SCF en brouillon.
+    Chaque mutation : écriture dans FinOrganizationJournal (avant/après), If-Match/version, Idempotency.
+    Raisons d'erreur : chacune a un code et un texte fr, en et ar (même règle que REASONS et business.inv.errors).
+
+4.3 Routes (server/src/routes, sous /api/business/:businessId/trade/...)
+    /operations/:id/qualify, /states, /members, /checklist, /contracts, /screenings, /domiciliation, /tax, /capacity,
+    /instruments (/versions, /presentations, /reserves, /bills), /orders, /flows (/import), /allocations, /guarantees
+    (/acts, /calls), /clearance, /incidents, /clocks, /messages (/import), /kpi.
+    Lecture avec trade.read ; écriture avec trade.write et la fonction de dossier exigée.
+
+4.4 Machine à états (une table de transitions par axe ; refus 409 avec un code de raison)
+    Dossier        draft → qualified → in_progress → to_regularise → closable → closed ; cancelled
+    Domiciliation  none → requested → visaed ; dispensed ; refused
+    Fiscalité      not_applicable ; to_compute → declared → paid → controlled → visaed ; gap
+    Instrument     none → requested → issued ou notified → amended → used → settled ; expired ; cancelled
+    Documents      missing → received → examined → compliant ; discrepant → reserves_lifted ou refused
+    Réalisation    planned → shipped ou service_done → received
+    Finance        unpaid → partial → paid ; overpaid ; returned
+    Apurement      not_due → due → cleared ; to_regularise ; dispensed
+    Garantie       requested → issued → reduced ou extended → called → paid ; released
+    Verrous imposés :
+    - expédition interdite sans domiciliation visée ou dispensée, et sans feu vert (SOC-F010) ;
+    - ordre interdit si les coordonnées ne sont pas vérifiées ;
+    - clôture interdite sans les 5 conditions.
+
+4.5 Correspondance des 9 rôles du cahier
+    Titulaire / direction           owner
+    Collaborateur saisie            collaborator, avec la fonction de dossier preparer
+    Contrôleur opérations           finance_manager, ou un membre ayant la fonction controller
+    Fiscaliste habilité             tout membre désigné avec la fonction tax (ou accountant_external sous mandat)
+    Conformité / juridique          tout membre désigné avec la fonction compliance
+    Finance / comptable             accountant_internal, ou accountant_external sous mandat
+    Partenaire banque               phase 2 (D5)
+    Auditeur                        reader, ou la fonction auditor (lecture et export, aucune mutation)
+    Admin technique                 admin plateforme. Il publie les REG et n'accède pas au contenu des dossiers.
+
+4.6 Écrans (client/src/pages/entreprise, avec les textes i18n fr, en et ar, sans aucune formule à l'écran)
+    TradeFile.jsx          Fiche du dossier. Ordre des blocs : Synthèse (fiche opération : identité, contrat, finance,
+                           traitement), puis Avancement (les 9 axes en pastilles), puis le Journal des jalons (8 jalons
+                           prévus et réels).
+    Sections du dossier    Checklist · Contrat · Conformité · Fiscalité · Domiciliation · Instrument · Flux · Garanties ·
+                           Apurement · Incidents · Échéances · Historique
+    TradeQualify.jsx       Assistant de qualification et d'orientation (6 instruments vers les circuits) : il explique sans
+                           recommander.
+    TradeParties.jsx       Coordonnées bancaires des contreparties, avec leur vérification.
+    TradeBoard.jsx         Les 17 KPI par devise. Chaque chiffre mène à sa liste.
+    TradeImports.jsx       Import des avis bancaires.
+    Admin                  Les REG-01 à REG-25 dans l'écran existant des paramètres réglementaires.
+    Trade.jsx actuel       Il garde la liste. Le module PRO s'ouvre derrière le flag trade_pro.
+
+4.7 Comptabilité SCF : les 10 schémas indicatifs du cahier, en propositions brouillon (tradeLedger) :
+    achat import, frais bancaires, couverture LC, écart de change, TDB, retenue à la source, créance export,
+    garantie, appel payé, régularisation.
+
+4.8 KPI (17)
+    Dossiers domiciliés · engagements non réglés · reste à payer · coût rendu · créances à rapatrier ·
+    retard de rapatriement · taux de rapatriement · réserves ouvertes · encours LC · effets D/A à échéance ·
+    exposition résiduelle des garanties · garanties expirantes et appels · taux d'apurement · coûts bancaires ·
+    écart de change · tâches en retard · progression du dossier.
+    Règles d'affichage :
+    - on affiche « n.a. » quand le dénominateur est nul ;
+    - les dispenses sont comptées à part ;
+    - le surpaiement est affiché à part ;
+    - deux actes de garantie ne sont pas additionnés.
+
+======================================================================
+5. TESTS (légers, conformes à la consigne : seulement les fichiers touchés et tests/consistency)
+======================================================================
+T1 tests/unit/tradeCalc.test.js : les 61 jeux CAL-001 à CAL-061, avec les valeurs exactes du cahier (feuille Calculs tests).
+T2 tests/functional/tradeFile.test.js : qualification, axes, verrous (expédition sans visa, ordre sans coordonnées vérifiées,
+   clôture sans les 5 conditions), séparation des tâches. Correspond à T-001 à T-024 (SOC).
+T3 tests/functional/tradeTaxCapacity.test.js : TDB et RIS.
+T4 tests/functional/tradeInstruments.test.js : CDI, CDE, DOC, RDI et RDE.
+T5 tests/functional/tradeFlows.test.js : TLI, TLS, RBE et RSE (import dédupliqué, allocations ≤ flux, retour, surpaiement).
+T6 tests/functional/tradeGuarantees.test.js : GSE, GRE, GTY et GAP.
+T7 tests/functional/tradeClosing.test.js : APE et INC, horloges et alertes (un palier envoyé une seule fois).
+Correspondance : chaque T-xxx de la feuille Recette porte son identifiant dans le nom du test, ce qui permet de suivre les
+276 lignes.
+E2E : un seul parcours, trade-pro-journey (qualification d'un import CDI jusqu'à la clôture), lancé avant la mise en ligne.
+
+======================================================================
+6. LOTS, ORDRE ET ESTIMATIONS
+======================================================================
+L0 Fondations (≈ 5 j)
+   M1, M10 (checklist et horloges), M11 (REG et flag), tradeCalc et ses tests, axes, transitions, membres, journal,
+   modèle de checklist (184 lignes converties en constante serveur), squelette de TradeFile.jsx.
+L1 Socle, dossier, règles, TDB, risque (≈ 12 j)
+   M2, M3, M4, M5 : contreparties et coordonnées, contrat versionné, conformité, domiciliation et feu vert, TDB, capacité,
+   régimes spéciaux, tableau de bord minimal par devise.
+   Livrable : un dossier import ou export qualifié, domicilié, avec sa taxe, bloqué tant qu'il n'est pas visé.
+L2 Paiements, crédits, remises, garanties (≈ 15 j)
+   M6, M7, M8 : les 8 circuits de paiement (ordres, flux, allocations, import des avis, MT et pacs), LC et contrôle
+   documentaire, remises et effets, garanties émises et reçues, appels, couverture, coût rendu, écart de change,
+   propositions SCF.
+L3 Apurement, incidents, régularisation (≈ 7 j)
+   M9 : les 5 conditions de clôture, dispense, incidents, régularisation TDB, alertes J-30 à J0, les 17 KPI avec leur
+   détail, chronogramme des jalons.
+MES Mise en service (≈ 3 j)
+   i18n fr, en et ar complète ; vérification des textes interdits ; activation du flag ; ajout des migrations rejouables
+   en fin de mise-a-jour-base.sql ; suite complète et E2E une seule fois avant le zip ; publication des REG validées
+   par l'admin.
+Total ≈ 42 jours. On peut livrer après chaque lot, flag désactivé tant que L1 n'est pas fini.
+
+======================================================================
+7. POINTS QUI RESTENT HORS DE NOTRE MAIN (sans blocage du développement)
+======================================================================
+- Les valeurs REG-01 à REG-25 : elles doivent être validées par l'expert commerce extérieur, le juriste et le fiscaliste
+  (feuille Sources, bloc « Validation de livraison métier »).
+  D'ici là, elles sont en simulation (D3) et l'admin les publie avec le circuit existant.
+- Les liens R1 à R16 ne sont « pas vérifiés » d'après le cahier lui-même. Ils sont enregistrés comme sources, sans
+  qu'on en tire de conclusion.
+- Le partenaire banque par API : phase 2 (D5).
+- Ajouter une ligne SUIVI R58-100 dans RESTE_A_FAIRE.md au démarrage du lot L0.
+  Corriger aussi la « dernière migration » : c'est 20270520120000_mfa_last_step.
+
+======================================================================
+8. SUIVI DE RÉALISATION
+======================================================================
+24/12 — LOT L0 FAIT (serveur et écran), vérifié par des tests légers.
+  Fichiers créés :
+    server/src/constants/tradePro.js        circuits, 9 axes et leurs transitions, fonctions de dossier,
+                                            modèle de checklist (169 lignes, sans INC), parties par circuit
+    server/src/utils/tradeCalc.js           CAL-001 à CAL-061 en fonctions pures
+    server/src/services/tradeFile.service.js qualification, axes, verrous, tâches (quatre yeux), membres, échéances
+    server/src/controllers/tradeFile.controller.js, server/src/validation/tradeFile.schemas.js
+    server/prisma/migrations/20270521183000_trade_pro_core (M1 et M10 réunies)
+    client/src/pages/entreprise/TradeFile.jsx (inséré dans Trade.jsx, détail d'une opération import ou export)
+    tests : tests/unit/tradeCalc.test.js (63 tests), tests/functional/tradeFile.test.js (6 tests)
+  Fichiers modifiés : schema.prisma, finBusiness.routes.js (8 routes /entreprise/operations/:id/dossier…),
+    constants/regulatoryParams.js (+27 règles TRD-REG), tests/functional/admin-regulatory.test.js (52 paramètres),
+    client locales fr/en/ar (espace « tradeFile », 315 textes ; noms des règles TRD-REG ; groupe « trade »),
+    larbi-en-ligne/mise-a-jour-base.sql (bloc 20270521183000 rejouable, rejoué deux fois sans erreur sur larbi_test).
+  Migration appliquée : base dev (npm run reprise) et 12 bases de test (tests/setup.js).
+  Écarts au plan, décidés en cours de route :
+    - migration nommée 20270521183000, et non 20270521120000 : la session 2 a pris 20270521120000 (cohort_employer_access)
+      et 20270522120000 (reg_source_collect). Les lots suivants prendront des heures autres que 120000 pour ne pas se croiser.
+    - pas de nouveau feature flag « trade_pro » : le module « trade » existe déjà dans les flags et couvre le dossier.
+    - les règles sont semées comme paramètres réglementaires à confirmer (TRD-REG-01 à 25, plus 04M et 05M pour les
+      planchers de 20 000 DA), dans l'écran d'administration existant, et non par une migration (M11 n'existe plus).
+    - fin_trade_bank_messages passe en M7 (lot L2), avec les flux.
+  Comportements livrés :
+    - qualification : sens et nature donnent les circuits possibles ; régime spécial refusé ; micro-importation refusée ;
+      requalification permise tant que rien n'a commencé ;
+    - export : axe taxe « sans objet », aucune tâche TDB ; import de biens : tâches RIS ; CDI/CDE : tâches DOC ;
+    - visa ou dispense de domiciliation exigé avant l'expédition d'un import ; une décision reçue exige sa référence et une
+      preuve du coffre ; dispense, refus, annulation et écart exigent un motif ;
+    - tâche faite avec preuve (document du coffre ou référence), contrôlée par une autre personne (titulaire, responsable
+      financier ou membre ayant la fonction voulue) ; « sans objet » seulement sur une tâche conditionnelle, avec motif ;
+    - progression = contrôlées sur applicables ; jalons dérivés des tâches ; clôture refusée sans apurement reçu et sans
+      toutes les tâches contrôlées ;
+    - échéances datées avec palier d'alerte J-30, J-15, J-7, J-1, J0 ou retard (le job d'envoi des alertes est au lot L3).
+  Non vérifié : l'écran n'a pas été ouvert dans un navigateur (compilation seule).
+  Prochaine étape : lot L1 (contreparties et coordonnées bancaires, contrat versionné, conformité, domiciliation, TDB, capacité).
+
+24/12 — LOT L1 FAIT (serveur et écran), vérifié par des tests légers (182 tests touchés et de cohérence au vert).
+  Fichiers créés :
+    server/src/services/tradeBase.service.js   signataires, coordonnées bancaires, contrat en versions, filtrages,
+                                               taxe de domiciliation, surface financière, prérequis, tableau des dossiers
+    server/prisma/migrations/20270523183000_trade_pro_l1 (M2 à M5 réunies)
+    server/tests/helpers/tradeFile.js          préparation d'un dossier et de son socle complet
+    server/tests/functional/tradeBase.test.js  7 tests (T-001, T-003, T-005, T-007, TDB, RIS, tableau)
+    client/src/pages/entreprise/TradeFileBase.jsx (socle du dossier et tableau des dossiers dans Trade.jsx)
+  Fichiers modifiés : tradeFile.service.js (applyMove partagé, prérequis avant domiciliation, vue complétée),
+    tradeFile.schemas.js, tradeFile.controller.js, finBusiness.routes.js (18 routes), schema.prisma,
+    tradeFile.test.js (le socle est complété avant la domiciliation), locales fr/en/ar (143 textes),
+    mise-a-jour-base.sql (bloc 20270523183000 rejouable, rejoué deux fois sans erreur sur larbi_test).
+  Comportements livrés :
+    - la domiciliation (demande ou dispense) attend le socle complet ; ce qui manque est listé à l'écran :
+      signataire en cours de pouvoirs, contrat validé, coordonnées vérifiées de la contrepartie (import), filtrage sans
+      réserve et aucun filtrage ouvert, taxe acquittée ou exonérée (import), contrôle de surface (import de biens en revente) ;
+    - le numéro de domiciliation est celui reçu de la banque, gardé tel quel sur l'opération ;
+    - coordonnées bancaires : une modification crée une nouvelle ligne, l'ancienne est « remplacée » et la vérification
+      repart ; la vérification est faite par une autre personne (titulaire ou responsable financier), avec méthode et preuve ;
+    - contrat : un seul brouillon à la fois, lignes cohérentes avec le montant, version validée figée, avenant = version
+      suivante qui remplace la précédente ; l'opération reprend l'Incoterm du contrat validé ;
+    - filtrage : pays de l'opération comparés aux listes GAFI/UE enregistrées → « à examiner », jamais de conclusion ;
+      décision par une autre personne (titulaire, responsable financier ou fonction conformité), avec motif ;
+    - taxe : base en DA au cours fiscal daté, règle TRD-REG-04 à 07 avec planchers 04M/05M ; « simulation » tant que
+      l'administrateur n'a pas confirmé la règle ; déclaration C25 ; quittance avec preuve ; écart → état « écart à traiter » ;
+      complément possible ; un avenant recalcule et n'affiche que l'écart, sans remboursement ; exonération sur décision et
+      preuve ; aucune taxe sur une exportation ;
+    - surface financière : actif net/capital, capacité restante, dépassement, utilisation (n.a. si fonds propres nuls),
+      encours à une autre date → « à examiner » ; jamais d'accord ;
+    - tableau : dossiers, domiciliés, dispensés, échéances dépassées, engagements par sens et par devise, sans addition
+      entre devises.
+  Décisions prises : montants en unités mineures comme le reste de l'application ; le minimum de 20 000 DA est converti
+    en unités mineures ; les vérifications de coordonnées et la validation du contrat sont réservées au titulaire et au
+    responsable financier (habilitation « décisions commerciales internes ») ; INC-F004 (coordonnées modifiées) est tracé
+    au journal et deviendra un incident au lot L3.
+  Non vérifié : les écrans n'ont pas été ouverts dans un navigateur (compilation seule).
+  Prochaine étape : lot L2 (ordres et flux, allocations, import des avis bancaires, crédits et remises documentaires,
+    garanties) — migration à nommer 2027052x183000 après vérification des numéros pris par la session 2.
+
+24/12 — LOT L2 FAIT (serveur et écran), vérifié par des tests légers (234 sur 235 ; le seul échec est
+  tests/consistency/wholeCentimes.test.js, fichier nouveau de la session 2 sur les prêts et campagnes, sans lien avec le lot).
+  Migration : 20270525183000_trade_pro_l2 (M6, M7, M8 réunies, plus fin_trade_bank_messages) — appliquée en dev et sur les
+    12 bases de test, ajoutée en fin de mise-a-jour-base.sql, bloc rejoué deux fois sans erreur.
+    Tables : fin_trade_orders, fin_trade_flows, fin_trade_allocations, fin_trade_bank_messages, fin_trade_instruments,
+    fin_trade_instrument_versions, fin_trade_presentations, fin_trade_reserves, fin_trade_bills, fin_trade_guarantees,
+    fin_trade_guarantee_acts, fin_trade_guarantee_calls, fin_trade_securities.
+  Fichiers créés :
+    server/src/utils/tradeMessages.js           lecture des MT700, MT707, MT760, MT767, pacs.008 ; empreinte sha256
+    server/src/services/tradeMoney.service.js   ordres, flux, soldes, affectations, import des messages
+    server/src/services/tradeCommit.service.js  crédits et remises, avenants, présentations, réserves, effets, couvertures,
+                                                garanties, actes, appels, concordance contre-garantie
+    server/tests/unit/tradeMessages.test.js (6), server/tests/functional/tradeMoney.test.js (2 parcours),
+    server/tests/functional/tradeCommit.test.js (4 parcours)
+    client/src/pages/entreprise/TradeFileMoney.jsx (inséré dans TradeFile.jsx après le socle)
+  Fichiers modifiés : tradeFile.service.js (la vue du dossier porte argent et engagements), tradePro.js (axe garantie :
+    retour à « en vigueur » après un appel rejeté, suite possible après un paiement d'appel), tradeFile.schemas.js
+    (22 schémas), tradeFile.controller.js, finBusiness.routes.js (26 routes sous /operations/:id/dossier),
+    tests/helpers/tradeFile.js (tradeDomiciliate), schema.prisma, locales fr/en/ar (≈ 230 textes, 59 erreurs).
+  Comportements livrés :
+    - ordre de transfert (import) : seulement après visa ou dispense, vers un compte VÉRIFIÉ de la contrepartie, dans la
+      devise du contrat, jamais au-delà de ce qui reste à transférer (ordres ouverts compris) ; signé par une autre personne
+      que son auteur, titulaire ou responsable financier, au nom d'un signataire en cours de pouvoirs, copie signée jointe ;
+      « remis à la banque » n'est toujours pas un débit (T-020, T-021) ;
+    - flux : débit, crédit, frais, retour, chacun sur l'avis de la banque ; la même référence bancaire rejouée rend le même
+      flux (doublon signalé), la même référence avec d'autres chiffres est refusée (T-022) ; le retour est rattaché au
+      débit d'origine et ne le dépasse pas (T-023) ; un import est débité, un export crédité (T-041) ; l'équivalent DA
+      exige cours, date et source ; les frais restent à part, par devise ;
+    - soldes CAL-016 à CAL-019 : dû, réglé net des retours, reste, surpaiement affiché sans plafonnement ; l'axe
+      « finance » suit les flux (impayé, partiel, payé, surpayé, retourné) ;
+    - affectations d'un flux à une facture ou à une charge, jamais au-delà du flux, avec clé d'idempotence ;
+    - messages bancaires (D6) : texte importé, format détecté, champs clés lus, empreinte unique (CRLF/LF identiques),
+      flux créé depuis un pacs.008 ; rien n'est envoyé à la banque ;
+    - crédit documentaire (CDI, CDE) et remise (RDI, RDE) : mode adapté au circuit, plafond avec tolérance, demande après
+      visa (import), émission sur référence et preuve (T-056), confirmation distincte (T-057, T-065), avenants en versions
+      — un seul en attente, le refusé reste dans l'historique, seule la version en vigueur sert (T-058) ; présentation
+      avec date limite = la plus proche de expédition + délai (21 j par défaut, RUU 600) et expiration, retard signalé
+      (T-059) ; examen par la banque, réserves levées seulement sur sa référence et sa preuve (T-060) ; tirages jamais
+      au-delà du plafond ; effet accepté ≠ paiement, sort payé / impayé / protesté sur avis (T-061, T-078) ; dénouement,
+      expiration, annulation ;
+    - couvertures (provision, dépôt, nantissement) : ni frais ni paiement (T-054) ; libérées seulement à l'extinction de
+      l'engagement, sans appel en cours, sur confirmation de la banque (T-062, T-099) ;
+    - garanties émises et reçues : montant ou part du contrat, actes émission / modification / réduction / prorogation /
+      mainlevée sur référence et preuve ; appels avant la date limite, encours maintenu tant qu'un appel est pendant
+      (T-098), paiement jamais au-delà de l'appelable, excédent d'appel affiché ; contre-garantie comparée à la garantie
+      locale (écart de montant, marge d'échéance → « à examiner »), jamais additionnée (T-095).
+  Pas encore fait dans L2 (reporté, noté pour L3 ou plus tard) :
+    - propositions SCF et écritures comptables des flux ; coût rendu et écart de change (CAL-020 à 022 codés dans
+      tradeCalc, pas encore branchés à l'écran) ; retenue à la source et attestation de transfert TLS (CAL-024, 025) ;
+    - délai de rapatriement export par expédition (CAL-027 à 029) et alertes : avec les horloges du lot L3 ;
+    - incidents automatiques (surpaiement, retour, réserve, appel) : tracés au journal, deviendront des incidents en L3.
+  Non vérifié : les écrans n'ont pas été ouverts dans un navigateur (compilation seule).
+
+24/12 — LOT L3 FAIT (serveur et écran), vérifié par des tests légers (254 sur 254 : tests trade, alertes projets, audits
+  de routes et cohérence).
+  Migration : 20270526183000_trade_pro_l3 — table fin_trade_incidents ; colonnes d'audit de clôture sur
+    fin_business_operations (clearanceAuditById, clearanceAuditAt, clearanceAuditNote). Appliquée en dev et sur les 12
+    bases de test, ajoutée en fin de mise-a-jour-base.sql, bloc rejoué deux fois sans erreur.
+    Écart au plan : pas de table fin_trade_clearances — les cinq conditions sont calculées à chaque lecture à partir des
+    données du dossier (rien à resynchroniser) ; seul l'audit interne est enregistré.
+  Fichiers créés : server/src/services/tradeClose.service.js, server/tests/functional/tradeClose.test.js (6 parcours),
+    client/src/pages/entreprise/TradeFileClose.jsx (clôture, incidents, rapatriement ; indicateurs dans Trade.jsx).
+  Fichiers modifiés : tradeFile.service.js (incidents ouverts par les mouvements d'axe ; garde de clôture sur les cinq
+    conditions ; apurement réservé à un dossier visé, clôture sur dispense réservée à un dossier dispensé ; la vue porte
+    clôture et incidents), tradeBase.service.js (INC-F004), tradeMoney.service.js (INC-F007, surpaiement, ordres suspendus,
+    échéances de rapatriement closes au paiement), tradeCommit.service.js (INC-F005, F006, F010 ; échéances automatiques),
+    finAlerts.service.js et constants/finNotification.js (type trade_clock), NotificationsPage.jsx, schémas, contrôleur,
+    6 routes, locales fr/en/ar (≈ 110 textes), tests/functional/tradeFile.test.js (nouvelle règle d'apurement).
+  Comportements livrés :
+    - clôture (APE-F001, CAL-057, CAL-058) : solde justifié (reste nul, pas de surpaiement), pièces et tâches vérifiées,
+      engagements suivis (aucun crédit, effet, garantie, couverture ou incident encore ouvert), décision de la banque ou
+      dispense, revue interne ; chaque condition montre ce qui la bloque ; la revue interne n'est possible qu'en dernier,
+      par le titulaire, le responsable financier ou le réviseur du dossier ; le dossier ne passe à « clôturable » qu'avec
+      les cinq ; une dispense ne vaut pas apurement et l'inverse (APE-F003) ;
+    - incidents INC-F001 à F011 et surpaiement : ouverts automatiquement par l'événement (refus de domiciliation, écart de
+      taxe, annulation, coordonnées modifiées, réserves, effet impayé, retour de virement, appel de garantie, échéance de
+      rapatriement dépassée, surpaiement), une seule fois par événement, ou signalés à la main ; régularisés avec décision et
+      preuve, clos par une autre personne (titulaire ou responsable financier) ; jamais effacés ; un incident ouvert de
+      coordonnées bancaires suspend la signature et la remise des ordres (INC-F004) ;
+    - échéances automatiques suivant les engagements : expiration et dernière expédition d'un crédit émis, échéance d'un
+      effet non payé, expiration et date limite d'appel d'une garantie en vigueur ; un avenant ou une prorogation déplace
+      l'échéance et relance ses alertes ; la fin de l'engagement la clôt ;
+    - rapatriement export par expédition (RBE-F010, CAL-027 à 029) : depuis la date réelle, 120 jours dans la règle,
+      jusqu'à 180 avec assurance préalable jointe, au-delà « à examiner » ; simulation tant que TRD-REG-12 n'est pas
+      confirmée ; close quand l'export est entièrement crédité ;
+    - alertes J-30, J-15, J-7, J-1, J0 et retard (REG-25) : notification « trade_clock » au titulaire, aux responsables
+      financiers et aux membres du dossier, chaque palier une seule fois par échéance (alertsSent garde la trace) ;
+    - 17 indicateurs par devise, chacun avec la liste de ses dossiers ; « n.a. » sur base nulle ; dispenses et surpaiement à
+      part ; contre-garantie jamais additionnée ; coût rendu repris du calcul existant (finTradeView.landedCost) ; écart de
+      change CAL-022 entre le cours de la banque et le cours fiscal de la domiciliation.
+  Reste après L3 (pour MES ou plus tard) : propositions d'écritures SCF ; retenue à la source TLS (CAL-024, 025) ;
+    chronogramme des jalons déjà affiché depuis L0 (sans vue graphique) ; E2E trade-pro-journey et suite complète avant
+    mise en ligne ; publication des TRD-REG par l'administrateur.
+  Non vérifié : les écrans n'ont pas été ouverts dans un navigateur (compilation seule).
+
+--- SUIVI MES (mise en service) — 24/12/2026 ---
+- Activation : aucun drapeau à créer ; le module « trade » est déjà ouvert pour PUB-06 à PUB-09.
+- Base : les blocs L0, L1, L2 et L3 sont en fin de larbi-en-ligne/mise-a-jour-base.sql et se rejouent deux fois sans erreur.
+- Traductions : mêmes clés en fr, en et ar, sans texte interdit.
+- Parcours de bout en bout : server/tests/e2e/trade-pro-journey.test.js, 2 sur 2 (dossier, crédit documentaire, présentation avec réserve, incident, garantie, revue interne refusée tant que les conditions manquent).
+- Reste : propositions d'écritures comptables, retenue à la source des services importés (CAL-024/025), confirmation des 27 règles commerce par l'admin, suite complète à lancer avant mise en ligne, zip et déploiement sur demande.
+
+--- SUIVI MES, suite — 24/12/2026 ---
+- Retenue à la source (TLS-F003, F005, F007, F009 ; CAL-024, CAL-025 ; T-028, T-030, T-034) : migration
+  20270527183000_trade_pro_withholding (table fin_trade_withholdings). Saisie sur note fiscale validée (taux du fiscaliste,
+  jamais un taux par défaut), un seul impôt par facture (doubleTax), justification par quittance par une autre personne ;
+  seule une retenue justifiée réduit le reste à payer et le net transférable des ordres ; une retenue à justifier bloque la
+  clôture (balanceJustified : withholding). Écran : partie « Retenues à la source » dans les paiements d'un import de services.
+- Écritures proposées (feuille Comptabilité SCF) : services/tradeLedger.service.js, branché sur « proposer les écritures »
+  du grand livre (sourceKey trade:…, brouillons à valider). Paiement ou encaissement affecté à une facture (401/411 au cours
+  de la facture, 512 au cours de la banque, écart 666/766), frais et commissions (627), retour de fonds, taxe de
+  domiciliation (380 biens, 645 services), provision ou dépôt bloqué puis libéré (275), retenue justifiée (401/512).
+  Non proposés exprès : factures (déjà doc:), facture déjà réglée par la facturation (pay:), affectations « taxe » et
+  « dépôt » (venant de la quittance et de la couverture), garanties (hors bilan), flux sans cours.
+- Écran : l'affectation d'un flux peut viser une facture du dossier (avant : frais seulement).
+- Contrôles : tradeWithholding 3/3 ; trade + grand livre + audits de routes + cohérence 283/283 ; E2E 2/2 ; bloc SQL rejoué deux fois.
+- Reste : confirmation des 27 règles TRD-REG par l'admin (action admin) ; suite complète avant mise en ligne (sur demande).
+
+--- SUIVI MES, suite complète des tests — 25/12/2026 ---
+- Lancée en lots parallèles (16 bases de test) : unitaires 943/943 ; fonctionnels 2 171 ; sécurité + cohérence 546/546 ;
+  navigateur 91 fichiers. Quatre fichiers fonctionnels bloqués sous la charge passent seuls (finAssistant, finTax,
+  finProjectWork, tradeClose).
+- Corrections :
+  · cause principale des échecs navigateur (venant du lot L0) : la fenêtre « valeurs réglementaires à confirmer » couvrait
+    les pages admin — la réinitialisation des tests (tests/helpers/server.js) répond désormais à toutes les valeurs du
+    référentiel dans un parcours navigateur ; les tests fonctionnels gardent le mode simulation ;
+  · routes à fichier facultatif vidées par actionBodySchema (session 2) : assurance d'une opération, demande du
+    commissaire, réponse au commissaire → schémas partiels (insuranceBodySchema, auditItemBodySchema, auditAnswerBodySchema) ;
+  · textes avec formule à l'écran (production) : calendriers 1×8/2×8/3×8, rendement matière, retard d'exécution (fr, en, ar) ;
+  · tests en retard sur le code : finProjectLifecycle (objectif SMART), regulatory-confirm (52 valeurs, repère data-key),
+    referentiel (espaces fermés R60-67), s2-fixed-costs (le bon tableau), fin-production (clic d'onglet robuste).
+- À signaler : 58 autres textes affichent encore une formule (÷, ×, =) hors production (réserve, apprentissage,
+  calendrier, devis…) ; aucun test ne les contrôle.
+- Balayage du site (ar à 375 px) : la page d'une leçon faisait 428 px sur un téléphone de 375 px, dans toutes les langues
+  (le téléphone dézoomait la page). Cause : le bloc R21 de Learn.css redéclarait les deux colonnes APRÈS la règle « une
+  colonne sous 960 px » — la leçon tenait dans 280 px et le sommaire dans 41 px. Corrigé (une colonne sous 960 px, après
+  R21). La détection du balayage nomme maintenant l'élément qui dépasse.
+- Vu en vérifiant : sur téléphone, le bouton de l'assistant couvrait « Plus » (dernier bouton de la barre du bas, seul
+  accès au reste du menu). Il est remonté au-dessus de la barre (AppLayout.css), son panneau raccourci d'autant.
+- Paquet refait le 25/12 : larbi-en-ligne/larbi-app.zip (1 473 fichiers, sans .env) ; mise-a-jour-base.sql à jour jusqu'à
+  20270527183000_trade_pro_withholding.

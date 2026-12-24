@@ -82,6 +82,8 @@ describe('exports taken in the background', () => {
     const opened = await t.request('GET', `/exports-partages/${made.body.jeton}`);
     assert.equal(opened.status, 200);
     assert.match(opened.text, /FAC-2026-0001/);
+    // SRV-0209 (2026-12-24): the file says its source — application, formulas, last event included.
+    assert.match(opened.text, /# Source : FINCLUDIA \S+ · formules [0-9a-f]{10} · événement \d+ · \d{4}-/);
     const [payload, signature] = made.body.jeton.split('.');
     assert.equal((await t.request('GET', `/exports-partages/${payload}.${signature.slice(0, -2)}xx`)).status, 404, 'a changed signature');
     assert.equal((await t.request('GET', '/exports-partages/n-importe-quoi')).status, 404);

@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { HttpError } from '../utils/httpError.js';
-import { newSecret, otpauthUri, verifyTotp } from '../utils/totp.js';
+import { consumeTotp, newSecret, otpauthUri } from '../utils/totp.js';
 import { SESSION_COOKIE, clearSessionCookie, setSessionCookie, verifySession } from '../services/token.service.js';
 import { createSession, hasOpenSession, revokeOtherSessions, revokeSession } from '../services/session.service.js';
 import { isSubscriber } from '../services/subscription.service.js';
@@ -95,7 +95,7 @@ export async function login(req, res, next) {
     // only once the password is right, so it reveals nothing to someone without it).
     if (user.mfaEnabledAt) {
       if (!req.body.code) throw new HttpError(401, 'A one-time code is required', { reason: 'mfaRequired' });
-      if (!verifyTotp(openSecret(user.mfaSecret), req.body.code)) throw new HttpError(401, 'Invalid one-time code', { reason: 'mfaInvalid' });
+      if (!(await consumeTotp(prisma, user.id, openSecret(user.mfaSecret), req.body.code))) throw new HttpError(401, 'Invalid one-time code', { reason: 'mfaInvalid' });
     }
     // P10-06: without a subscription, one screen at a time — the new sign-in
     // is refused while another screen is open (after the password, like the
@@ -298,7 +298,7 @@ export async function postMfaSetup(req, res, next) {
 export async function postMfaEnable(req, res, next) {
   try {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-    if (!user.mfaPendingSecret || !verifyTotp(openSecret(user.mfaPendingSecret), req.body.code)) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
+    if (!user.mfaPendingSecret || !(await consumeTotp(prisma, user.id, openSecret(user.mfaPendingSecret), req.body.code))) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
     await prisma.user.update({ where: { id: user.id }, data: { mfaSecret: sealSecret(openSecret(user.mfaPendingSecret)), mfaPendingSecret: null, mfaEnabledAt: new Date() } });
     await secured(prisma, user, 'mfaEnabled');
     res.json({ mfa: true });
@@ -313,10 +313,10 @@ export async function postMfaDisable(req, res, next) {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
     if (!user.mfaEnabledAt) throw new HttpError(409, 'Two-factor sign-in is off', { reason: 'mfaOff' });
     if (!(await bcrypt.compare(req.body.password, user.passwordHash))) throw new HttpError(422, 'Wrong password', { reason: 'wrongPassword' });
-    if (!verifyTotp(openSecret(user.mfaSecret), req.body.code)) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
+    if (!(await consumeTotp(prisma, user.id, openSecret(user.mfaSecret), req.body.code))) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
     const required = await prisma.finPartnerSpaceMember.count({ where: { userId: user.id, space: { active: true, requireMfa: true } } });
     if (required > 0) throw new HttpError(409, 'A firm you belong to requires it', { reason: 'mfaRequiredByFirm' });
-    await prisma.user.update({ where: { id: user.id }, data: { mfaSecret: null, mfaPendingSecret: null, mfaEnabledAt: null } });
+    await prisma.user.update({ where: { id: user.id }, data: { mfaSecret: null, mfaPendingSecret: null, mfaEnabledAt: null, mfaLastStep: null } });
     await secured(prisma, user, 'mfaDisabled');
     res.json({ mfa: false });
   } catch (err) {

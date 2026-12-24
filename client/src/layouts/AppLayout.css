@@ -629,6 +629,15 @@
   .app-main {
     padding-block-end: calc(var(--app-bottom) + var(--space-sm));
   }
+  /* 2026-12-25: the assistant's button sat ON the bottom bar, over its last
+     entry (« Plus », the only door to the rest of the menu on a phone). It
+     sits above the bar; its panel shortens by the same height. */
+  .app-shell .chatbot {
+    inset-block-end: calc(var(--app-bottom) + 12px);
+  }
+  .app-shell .chatbot-panel {
+    max-height: min(560px, calc(100svh - 108px - var(--app-bottom)));
+  }
   .app-bottom-nav {
     position: fixed;
     inset-inline: 0;

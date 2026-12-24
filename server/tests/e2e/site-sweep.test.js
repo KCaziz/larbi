@@ -70,7 +70,11 @@ describe('site sweep', { skip: findChrome() ? false : 'no Chrome/Chromium found 
     const text = await b.text();
     const raw = text.split('\n').map((l) => l.trim()).filter((l) => /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9_]+)+$/.test(l) && NAMESPACES.has(l.split('.')[0]) && !/\.(com|dz|org|net)$/.test(l)); // « fincludia.com » is the site's address, not a key
     if (raw.length) found.push(`untranslated key: ${raw.slice(0, 3).join(', ')}`);
-    if ((await b.ev('document.documentElement.scrollWidth - window.innerWidth')) > 0) found.push('horizontal overflow');
+    if ((await b.ev('document.documentElement.scrollWidth - window.innerWidth')) > 0) {
+      // 2026-12-25: name the element that sticks out (the widest one past the window), so the fix is found at once.
+      const culprit = await b.ev(`(() => { const w = window.innerWidth; let worst = null; for (const e of document.body.querySelectorAll('*')) { const r = e.getBoundingClientRect(); const out = Math.max(r.right - w, -r.left); if (r.width > 0 && out > 1 && (!worst || out > worst.out)) worst = { out, tag: e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\\s+/).join('.') : '') }; } return worst ? worst.tag + ' +' + Math.round(worst.out) + 'px' : ''; })()`);
+      found.push(`horizontal overflow${culprit ? ` (${culprit})` : ''}`);
+    }
     if (text.trim().length < 40) found.push(`almost empty page (${text.trim().length} characters)`);
     if (/unexpected application error|something went wrong/i.test(text)) found.push('error screen');
     return found;

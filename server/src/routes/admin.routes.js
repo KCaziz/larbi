@@ -130,6 +130,7 @@ import {
   postRegRule,
   postRegSource,
   postRegSourceCheck,
+  postRegSourceCollect,
   postRegSubmit,
   postRegVersion,
   postRegWithdraw,
@@ -224,6 +225,7 @@ import { tradeCountrySchema, tradeListsSchema } from '../validation/tradeCountri
 import { prisma as adminPrisma } from '../config/prisma.js';
 import { pendingQualities, verifyQuality } from '../services/finFirmMission.service.js';
 import { firmQualityDecisionSchema } from '../validation/finBusiness.schemas.js';
+import { actionBodySchema } from '../validation/finNotification.schemas.js';
 
 // CMS administration API. EVERY route below requires an authenticated admin,
 // checked here on the server (the React admin area is only a convenience).
@@ -240,16 +242,16 @@ router.post('/formations', validateBody(createFormationSchema), asyncRoute(creat
 router.get('/formations/:id', asyncRoute(getFormation));
 router.patch('/formations/:id', validateBody(updateFormationSchema), asyncRoute(updateFormation));
 router.delete('/formations/:id', asyncRoute(deleteFormation));
-router.post('/formations/:id/publish', asyncRoute(publishFormation));
-router.post('/formations/:id/unpublish', asyncRoute(unpublishFormation));
+router.post('/formations/:id/publish', validateBody(actionBodySchema), asyncRoute(publishFormation));
+router.post('/formations/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishFormation));
 router.post('/formations/:id/cover', receiveFile, asyncRoute(uploadCover));
 
 // Courses of a formation
 router.get('/dashboard', asyncRoute(getDashboard));
 // Duplication (P3-14)
-router.post('/formations/:id/duplicate', asyncRoute(duplicateFormationRoute));
-router.post('/sections/:id/duplicate', asyncRoute(duplicateSectionRoute));
-router.post('/courses/:id/duplicate', asyncRoute(duplicateLessonRoute));
+router.post('/formations/:id/duplicate', validateBody(actionBodySchema), asyncRoute(duplicateFormationRoute));
+router.post('/sections/:id/duplicate', validateBody(actionBodySchema), asyncRoute(duplicateSectionRoute));
+router.post('/courses/:id/duplicate', validateBody(actionBodySchema), asyncRoute(duplicateLessonRoute));
 router.put('/formations/:id/status', validateBody(statusSchema), asyncRoute(setFormationStatus));
 router.post('/formations/:id/sections', validateBody(createSectionSchema), asyncRoute(createSection));
 router.put('/formations/:id/outline', validateBody(outlineSchema), asyncRoute(saveOutline));
@@ -274,11 +276,11 @@ router.post('/courses/:id/blocks', validateBody(createBlockSchema), asyncRoute(c
 router.post('/courses/:id/blocks/upload', receiveFile, asyncRoute(uploadBlockFile));
 router.put('/courses/:id/blocks/order', validateBody(reorderBlocksSchema), asyncRoute(reorderBlocks));
 router.patch('/blocks/:id', validateBody(updateBlockSchema), asyncRoute(updateBlock));
-router.post('/blocks/:id/duplicate', asyncRoute(duplicateBlock));
+router.post('/blocks/:id/duplicate', validateBody(actionBodySchema), asyncRoute(duplicateBlock));
 router.delete('/blocks/:id', asyncRoute(deleteBlock));
 router.get('/courses/:id/revisions', asyncRoute(listRevisions));
 router.post('/courses/:id/revisions', validateBody(createRevisionSchema), asyncRoute(createRevision));
-router.post('/courses/:id/revisions/:revisionId/restore', asyncRoute(restoreRevision));
+router.post('/courses/:id/revisions/:revisionId/restore', validateBody(actionBodySchema), asyncRoute(restoreRevision));
 router.post('/courses/:id/media', receiveFile, asyncRoute(uploadCourseMedia));
 
 // Blog articles (P3-02)
@@ -294,10 +296,10 @@ router.put('/articles/:id/translations/:lang', validateBody(translationSchema), 
 // Starts a translation from a copy of the article's own text, straight from the
 // articles list (no need to open the editor first): still one row per language,
 // just filled in already instead of blank.
-router.post('/articles/:id/translations/:lang/duplicate', asyncRoute(duplicateTranslation));
+router.post('/articles/:id/translations/:lang/duplicate', validateBody(actionBodySchema), asyncRoute(duplicateTranslation));
 router.delete('/articles/:id/translations/:lang', asyncRoute(deleteTranslation));
-router.post('/articles/:id/publish', asyncRoute(publishArticle));
-router.post('/articles/:id/unpublish', asyncRoute(unpublishArticle));
+router.post('/articles/:id/publish', validateBody(actionBodySchema), asyncRoute(publishArticle));
+router.post('/articles/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishArticle));
 router.post('/articles/:id/cover', receiveFile, asyncRoute(uploadArticleCover));
 router.post('/articles/:id/media', receiveFile, asyncRoute(uploadArticleMedia));
 router.get('/article-categories', asyncRoute(listArticleCategories));
@@ -321,9 +323,9 @@ router.get('/newsletter/digest', validateQuery(digestQuerySchema), asyncRoute(pr
 // SRV-0016 / SRV-0038 / SRV-0150 (24/12): the editions, approved by a second administrator before sending.
 router.get('/newsletter/editions', asyncRoute(getIssues));
 router.post('/newsletter/editions', validateBody(digestQuerySchema), asyncRoute(postIssue));
-router.post('/newsletter/editions/:id/approuver', asyncRoute(postIssueApproval));
-router.post('/newsletter/editions/:id/annuler', asyncRoute(postIssueCancel));
-router.post('/newsletter/editions/:id/envoyer', asyncRoute(postIssueSend));
+router.post('/newsletter/editions/:id/approuver', validateBody(actionBodySchema), asyncRoute(postIssueApproval));
+router.post('/newsletter/editions/:id/annuler', validateBody(actionBodySchema), asyncRoute(postIssueCancel));
+router.post('/newsletter/editions/:id/envoyer', validateBody(actionBodySchema), asyncRoute(postIssueSend));
 
 // Account types (P3-15)
 router.get('/account-types', asyncRoute(listAccountTypes));
@@ -372,24 +374,25 @@ router.patch('/donnees/demandes/:id', validateBody(dataRequestAnswerSchema), asy
 router.get('/veille/sources', asyncRoute(getRegSources));
 router.post('/veille/sources', validateBody(regSourceSchema), asyncRoute(postRegSource));
 router.patch('/veille/sources/:id', validateBody(regSourceUpdateSchema), asyncRoute(patchRegSource));
-router.post('/veille/sources/:id/verification', asyncRoute(postRegSourceCheck));
+router.post('/veille/sources/:id/verification', validateBody(actionBodySchema), asyncRoute(postRegSourceCheck));
+router.post('/veille/sources/:id/collecte', validateBody(actionBodySchema), asyncRoute(postRegSourceCollect));
 router.get('/veille/regles', validateQuery(regRulesQuerySchema), asyncRoute(getRegRules));
 router.post('/veille/regles', validateBody(regRuleSchema), asyncRoute(postRegRule));
 router.get('/veille/regles/:id', asyncRoute(getRegRule));
 router.put('/veille/regles/:id', validateBody(regRuleSchema), asyncRoute(putRegRule));
-router.post('/veille/regles/:id/soumettre', asyncRoute(postRegSubmit));
+router.post('/veille/regles/:id/soumettre', validateBody(actionBodySchema), asyncRoute(postRegSubmit));
 router.post('/veille/regles/:id/approuver', validateBody(regCommentSchema), asyncRoute(postRegApprove));
 router.post('/veille/regles/:id/rejeter', validateBody(regReasonSchema), asyncRoute(postRegReject));
-router.post('/veille/regles/:id/publier', asyncRoute(postRegPublish));
+router.post('/veille/regles/:id/publier', validateBody(actionBodySchema), asyncRoute(postRegPublish));
 router.post('/veille/regles/:id/retirer', validateBody(regReasonSchema), asyncRoute(postRegWithdraw));
-router.post('/veille/regles/:id/version', asyncRoute(postRegVersion));
+router.post('/veille/regles/:id/version', validateBody(actionBodySchema), asyncRoute(postRegVersion));
 router.get('/veille/bulletin', asyncRoute(getRegBulletin));
 router.post('/veille/bulletin', validateBody(regBulletinSchema), asyncRoute(postRegBulletin));
 
 // Certificates (P3-16)
 router.get('/certificates', validateQuery(certificatesQuerySchema), asyncRoute(listCertificates));
 router.post('/certificates/:id/revoke', validateBody(revokeCertificateSchema), asyncRoute(revokeCertificate));
-router.post('/certificates/:id/restore', asyncRoute(restoreCertificate));
+router.post('/certificates/:id/restore', validateBody(actionBodySchema), asyncRoute(restoreCertificate));
 
 // Bank comparator (P4-08): banks and their conditions, rubric by rubric.
 router.get('/comparator/banks', asyncRoute(listBanks));
@@ -407,8 +410,8 @@ router.post('/chatbot', validateBody(createChatbotEntrySchema), asyncRoute(creat
 router.put('/chatbot/order', validateBody(reorderChatbotSchema), asyncRoute(reorderChatbotEntries));
 router.put('/chatbot/order-groups', validateBody(reorderChatbotGroupsSchema), asyncRoute(reorderChatbotGroups));
 router.patch('/chatbot/:id', validateBody(updateChatbotEntrySchema), asyncRoute(updateChatbotEntry));
-router.post('/chatbot/:id/publish', asyncRoute(publishChatbotEntry));
-router.post('/chatbot/:id/unpublish', asyncRoute(unpublishChatbotEntry));
+router.post('/chatbot/:id/publish', validateBody(actionBodySchema), asyncRoute(publishChatbotEntry));
+router.post('/chatbot/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishChatbotEntry));
 router.delete('/chatbot/:id', asyncRoute(deleteChatbotEntry));
 
 // Payment (P3-09): offers, and the orders in READ-ONLY (their status only
@@ -426,23 +429,23 @@ router.get('/glossary/terms/:id', asyncRoute(getTerm));
 router.patch('/glossary/terms/:id', validateBody(updateTermSchema), asyncRoute(updateTerm));
 router.delete('/glossary/terms/:id', asyncRoute(deleteTerm));
 router.get('/glossary/terms/:id/revisions', asyncRoute(listTermRevisions));
-router.post('/glossary/terms/:id/publish', asyncRoute(publishTerm));
-router.post('/glossary/terms/:id/unpublish', asyncRoute(unpublishTerm));
+router.post('/glossary/terms/:id/publish', validateBody(actionBodySchema), asyncRoute(publishTerm));
+router.post('/glossary/terms/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishTerm));
 router.get('/glossary/guides', asyncRoute(listGuides));
 router.post('/glossary/guides', validateBody(createGuideSchema), asyncRoute(createGuide));
 router.get('/glossary/guides/:id', asyncRoute(getGuide));
 router.patch('/glossary/guides/:id', validateBody(updateGuideSchema), asyncRoute(updateGuide));
 router.put('/glossary/guides/order', validateBody(reorderGuidesSchema), asyncRoute(reorderGuides));
-router.post('/glossary/guides/:id/publish', asyncRoute(publishGuide));
-router.post('/glossary/guides/:id/unpublish', asyncRoute(unpublishGuide));
+router.post('/glossary/guides/:id/publish', validateBody(actionBodySchema), asyncRoute(publishGuide));
+router.post('/glossary/guides/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishGuide));
 router.delete('/glossary/guides/:id', asyncRoute(deleteGuide));
 
 // Pedagogical missions (P8-17): entered by an administrator from the client's contents.
 router.get('/fin-missions', asyncRoute(async (req, res) => res.json({ missions: await listMissionsAdmin(missionPrisma) })));
 router.post('/fin-missions', validateBody(createMissionSchema), asyncRoute(async (req, res) => res.status(201).json({ mission: await createMission(missionPrisma, req.body) })));
 router.patch('/fin-missions/:id', validateBody(updateMissionSchema), asyncRoute(async (req, res) => res.json({ mission: await updateMission(missionPrisma, req.params.id, req.body) })));
-router.post('/fin-missions/:id/publish', asyncRoute(async (req, res) => res.json({ mission: await setMissionStatus(missionPrisma, req.params.id, 'published') })));
-router.post('/fin-missions/:id/unpublish', asyncRoute(async (req, res) => res.json({ mission: await setMissionStatus(missionPrisma, req.params.id, 'draft') })));
+router.post('/fin-missions/:id/publish', validateBody(actionBodySchema), asyncRoute(async (req, res) => res.json({ mission: await setMissionStatus(missionPrisma, req.params.id, 'published') })));
+router.post('/fin-missions/:id/unpublish', validateBody(actionBodySchema), asyncRoute(async (req, res) => res.json({ mission: await setMissionStatus(missionPrisma, req.params.id, 'draft') })));
 router.delete('/fin-missions/:id', asyncRoute(async (req, res) => res.json(await deleteMission(missionPrisma, req.params.id))));
 
 // FINCLUDIA deterministic assistant (P3-19).
@@ -450,13 +453,13 @@ router.get('/fin-assistant/intents', asyncRoute(listIntents));
 router.post('/fin-assistant/intents', validateBody(createIntentSchema), asyncRoute(createIntent));
 router.delete('/fin-assistant/intents/:id', asyncRoute(deleteIntent));
 router.patch('/fin-assistant/intents/:id', validateBody(updateIntentSchema), asyncRoute(updateIntent));
-router.post('/fin-assistant/intents/:id/publish', asyncRoute(publishIntent));
-router.post('/fin-assistant/intents/:id/unpublish', asyncRoute(unpublishIntent));
+router.post('/fin-assistant/intents/:id/publish', validateBody(actionBodySchema), asyncRoute(publishIntent));
+router.post('/fin-assistant/intents/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishIntent));
 router.get('/fin-assistant/flows', asyncRoute(listFlows));
 router.post('/fin-assistant/flows', validateBody(createFlowSchema), asyncRoute(createFlow));
 router.get('/fin-assistant/flows/:id', asyncRoute(getFlowAdmin));
-router.post('/fin-assistant/flows/:id/publish', asyncRoute(publishFlow));
-router.post('/fin-assistant/flows/:id/unpublish', asyncRoute(unpublishFlow));
+router.post('/fin-assistant/flows/:id/publish', validateBody(actionBodySchema), asyncRoute(publishFlow));
+router.post('/fin-assistant/flows/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishFlow));
 router.delete('/fin-assistant/flows/:id', asyncRoute(deleteFlow));
 router.post('/fin-assistant/flows/:id/steps', validateBody(createStepSchema), asyncRoute(createStep));
 router.patch('/fin-assistant/flows/:id/steps/:stepId', validateBody(updateStepSchema), asyncRoute(updateStep));
@@ -473,7 +476,7 @@ router.get('/assurances/couvertures', asyncRoute(partners.getAdminCovers));
 router.post('/assurances/couvertures', validateBody(insuranceCoverSchema), asyncRoute(partners.postAdminCover));
 router.put('/assurances/couvertures/:id', validateBody(insuranceCoverSchema), asyncRoute(partners.putAdminCover));
 router.get('/assurances/devis', asyncRoute(partners.getAdminQuotes));
-router.post('/assurances/devis/:id/traite', asyncRoute(partners.postAdminQuoteHandled));
+router.post('/assurances/devis/:id/traite', validateBody(actionBodySchema), asyncRoute(partners.postAdminQuoteHandled));
 
 // R45-A — the register of countries (FATF, EU, agreements of Algeria): every change is kept.
 router.get('/pays', asyncRoute(getCountries));

@@ -260,10 +260,11 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
 
     // The project model of the public: on the home of the organisation (a PME → GP08), then unfolded in the project space.
     await b.goto(`${site.url}/pro?public=PUB-06`);
-    assert.ok(await b.waitFor("!!document.querySelector('.project-model-links a[href=\"/projets/referentiel#GP08\"]')", 'the project model of the PME', 20_000));
+    // R60-67 (24/12): the spaces are closed to one another — the model is described in the space, with no way out to the
+    // project space.
+    assert.ok(await b.waitFor("!!document.querySelector('.project-model-links')", 'the project model of the PME', 20_000));
+    assert.equal(await b.ev("!!document.querySelector('.project-model-links a[href^=\"/projets/\"]')"), false, 'no way out to the project space');
     await b.shot('pro-modele-projet');
-    await b.ev("document.querySelector('.project-model-links a[href=\"/projets/referentiel#GP08\"]').click(); true");
-    await b.waitFor("location.pathname === '/projets/referentiel' && document.getElementById('GP08')?.open === true", 'the model GP08, open', 20_000);
 
     // And on the page of the publics: each public names its model.
     await b.goto(`${site.url}/outils/publics`);

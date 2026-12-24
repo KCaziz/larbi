@@ -108,6 +108,8 @@ function VaultSection({ can, run }) {
   const [revoking, setRevoking] = useState(null);
   const [reason, setReason] = useState('');
   const rules = useApi('/fin/entreprise/coffre/conservation');
+  // SRV-0039: what the law keeps whatever the durations chosen here (invoices, payslips).
+  const legal = useApi('/fin/entreprise/conservation-legale');
   const write = can('vault.write');
   if (data.status === 'loading' && !data.data) return <LoadingState />;
   if (!data.data) return null;
@@ -392,6 +394,23 @@ function VaultSection({ can, run }) {
               </li>
             ))}
           </ul>
+          {legal.data?.conservationLegale && (
+            <>
+              <p className="inv-muted">{t('vault.retention.legalIntro')}</p>
+              <ul className="trade-pieces">
+                {['factures', 'bulletins'].map((k) => {
+                  const row = legal.data.conservationLegale[k];
+                  return (
+                    <li key={k}>
+                      <span>{t(`vault.retention.legal.${k}`)}</span>
+                      <span>{t('vault.retention.years', { count: row.annees })}</span>
+                      <span className="inv-muted">{row.nombre === 0 ? t('vault.retention.legalNone') : t('vault.retention.legalKept', { n: row.nombre, date: formatDate(i18n.language, row.jusqu) })}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
         </details>
       )}
       <p className="watch-ref">{t('vault.note')}</p>

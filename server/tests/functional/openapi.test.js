@@ -37,4 +37,26 @@ describe('OpenAPI', () => {
     const ids = Object.values(doc.paths).flatMap((methods) => Object.values(methods).map((op) => op.operationId));
     assert.equal(new Set(ids).size, ids.length);
   });
+
+  // SRV-0024, SRV-0119, SRV-0156 (2026-12-24): the success of each route, the quota of the routes that have one, and the
+  // description published to every signed-in account without the administration.
+  test('each route says its success and its quota; the description is published to signed-in accounts', async () => {
+    const doc = (await t.request('GET', '/admin/openapi.json', { user: await t.admin() })).body;
+    const login = doc.paths['/api/auth/login'].post;
+    assert.ok(login.responses['201'] && login.responses['200'], 'a post may create or act');
+    assert.equal(login['x-rate-limit'][0].name, 'auth');
+    assert.ok(login.responses['429'], 'a guarded route says it answers 429');
+    assert.match(login.description, /per address/);
+    const list = doc.paths['/api/fin/entreprise/plan-actions'].get;
+    assert.ok(list.responses['200'].headers.ETag);
+    assert.equal(list.responses['429'], undefined, 'no quota of its own, no 429 announced');
+    const csv = Object.entries(doc.paths).find(([path]) => path.endsWith('.csv'));
+    assert.ok(csv && Object.values(csv[1])[0].responses['200'].content['text/csv'], 'a CSV is a download');
+
+    assert.equal((await t.request('GET', '/openapi.json')).status, 401);
+    const shared = await t.request('GET', '/openapi.json', { user: await t.user() });
+    assert.equal(shared.status, 200);
+    assert.ok(Object.keys(shared.body.paths).length > 500);
+    assert.ok(!Object.keys(shared.body.paths).some((path) => path.startsWith('/api/admin')), 'never the administration');
+  });
 });

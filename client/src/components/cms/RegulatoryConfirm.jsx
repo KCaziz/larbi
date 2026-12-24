@@ -110,7 +110,7 @@ export default function RegulatoryConfirm() {
           const current = draft(param);
           const id = `regulatory-${param.key}`;
           return (
-            <li key={param.key} className="regulatory-item">
+            <li key={param.key} className="regulatory-item" data-key={param.key}>
               <div className="regulatory-item-head">
                 <strong>{t(`admin.regulatory.params.${param.key}.name`)}</strong>
                 <span className="regulatory-group">{t(`admin.regulatory.groups.${param.group}`)}</span>

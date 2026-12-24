@@ -66,12 +66,18 @@ describe('the PMI’s production, end to end', { skip: findChrome() ? false : 'n
   test('the PMI has its Production tab, with its sites, its bill of materials and its running order', async () => {
     await b.goto(`${site.url}/app/entreprise?public=PUB-07`);
     assert.ok(await b.waitFor("!!document.querySelector('#business-tab-production')", 'the production tab', 20_000));
+    // 2026-12-25: the space opens on its home, whose path also names « Ordres de fabrication »; the production page is
+    // recognised by its own part (the sites). A click that lands before the page is ready is given a second chance.
+    const onProduction = () => b.waitFor("!!document.querySelector('#prod-sites')", 'the production page', 10_000);
     await b.ev("document.querySelector('#business-tab-production').click(); true");
+    if (!(await onProduction())) await b.ev("document.querySelector('#business-tab-production').click(); true");
+    assert.ok(await onProduction());
     assert.ok(await b.waitText(P.orders.title, 15_000));
     const page = await text();
-    for (const expected of ['Usine Rouiba', 'Atelier cuisson', 'Ligne 1', '500 unités / heure', ids.number, 'Coût standard matière']) assert.ok(page.includes(expected), expected);
-    assert.ok(!/business\.prod\.|\{\{/.test(page), 'no raw key nor placeholder on screen');
     await b.shot('production-overview');
+    const missing = ['Usine Rouiba', 'Atelier cuisson', 'Ligne 1', '500 unités / heure', ids.number, 'Coût standard matière'].filter((expected) => !page.includes(expected));
+    assert.deepEqual(missing, [], page.slice(Math.max(0, page.indexOf(P.sites.title) - 20), page.indexOf(P.sites.title) + 400));
+    assert.ok(!/business\.prod\.|\{\{/.test(page), 'no raw key nor placeholder on screen');
   });
 
   test('closing the order with its proof puts the production in stock', async () => {
@@ -108,7 +114,7 @@ describe('the PMI’s production, end to end', { skip: findChrome() ? false : 'n
     assert.ok(await b.waitFor(`document.body.textContent.replace(/[  ]/g, ' ').includes(${JSON.stringify(S.kinds.panne)} + ' · 4 h')`, 'the stop is listed', 15_000));
     const page = await text();
     assert.ok(!/business\.prod\.|\{\{/.test(page), 'no raw key nor placeholder on screen');
-    assert.ok(!/[=÷×]/.test(page), 'no formula on screen');
+    assert.ok(!/[=÷×]/.test(page), `no formula on screen: ${page.match(/.{0,60}[=÷×].{0,60}/)?.[0]}`);
     await b.shot('production-steering');
   });
 });

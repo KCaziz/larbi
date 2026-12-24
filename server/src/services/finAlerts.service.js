@@ -24,6 +24,7 @@ import { buildDebtSynthesis, listDebts } from './finDebt.service.js';
 import { buildGoalView, goalsWithCapital, listGoals } from './finGoal.service.js';
 import { createNotification } from './finNotification.service.js';
 import { notifyProjectAlerts } from './finProjectAlerts.service.js';
+import { notifyTradeClocks } from './tradeClose.service.js';
 import { occurrencesWithOutcome } from './finOccurrence.service.js';
 import { buildReserveView } from './finReserve.service.js';
 import { buildSynthesis, currentMonth, debtRatioIncome, loadSynthesisData } from './finSynthesis.service.js';
@@ -181,6 +182,9 @@ export async function generateAlerts(prisma, user, { now = new Date(), force = f
 
   // ---- GP-F11 / SOC-F035: the alerts and the late reviews of the projects ----
   await notifyProjectAlerts(prisma, userId, now);
+
+  // ---- plan.txt lot L3: the limits of the international-trade files (REG-25) ----
+  await notifyTradeClocks(prisma, userId, now);
 
   // ---- Gestion commune: bills, tasks and contributions that are due (P9-09) ----
   await scanSpaceAlerts(prisma, userId, now);

@@ -6,7 +6,7 @@ import { assertCohortPlace, cohortPlaces } from './finInstitutionSeats.service.j
 import { journal } from './finOrganization.service.js';
 import { businessCashPlan, businessDashboard } from './finBusiness.service.js';
 import { coverageByMonth } from './finBusinessDebt.service.js';
-import { campaignView } from './finLotG.service.js';
+import { agrementState, assertOfferAuthorized, campaignView } from './finLotG.service.js';
 import { FUNDING_FAMILY, fundingPlan } from './finDiasporaView.service.js';
 
 /**
@@ -99,12 +99,12 @@ export async function financerFiles(prisma, user, spaceId, { status } = {}) {
   const requests = await prisma.finPartnerRequest.findMany({
     where: { offer: { spaceId }, status: status ? status : { not: 'withdrawn' } },
     orderBy: { createdAt: 'desc' },
-    include: { offer: { select: { title: true } }, business: { select: { name: true, tradeName: true, wilaya: true, publicKey: true } }, messages: true },
+    include: { offer: { select: { title: true, partnerType: true, authorization: true, verifiedAt: true } }, business: { select: { name: true, tradeName: true, wilaya: true, publicKey: true } }, messages: true },
   });
   const all = requests.flatMap((r) => r.messages);
   const avg = responseDays(all);
   return {
-    dossiers: requests.map(({ messages, ...r }) => ({ ...r, demandesOuvertes: messages.filter((m) => m.kind === 'piece' && !m.closedAt && !messages.some((x) => x.replyToId === m.id)).length, echeance: messages.filter((m) => m.dueAt && !m.closedAt).map((m) => m.dueAt).sort()[0] ?? null })),
+    dossiers: requests.map(({ messages, ...r }) => ({ ...r, agrement: agrementState(r.offer), demandesOuvertes: messages.filter((m) => m.kind === 'piece' && !m.closedAt && !messages.some((x) => x.replyToId === m.id)).length, echeance: messages.filter((m) => m.dueAt && !m.closedAt).map((m) => m.dueAt).sort()[0] ?? null })),
     delaiReponse: computed('E053', avg === null ? null : Math.round(avg * 10) / 10, { inputs: { demandes: all.filter((m) => m.kind === 'piece').length } }),
     // R57-3 (ECR-0285): « taux de dossiers complets, SLA de suivi ». A file is complete when it has no request for a document
     // still open; a request is late when its date has passed. With no file there is no rate (never 0 %).
@@ -159,8 +159,10 @@ async function scenariosOf(prisma, businessId, now = new Date()) {
 }
 
 async function fileOf(prisma, spaceId, requestId) {
-  const request = await prisma.finPartnerRequest.findFirst({ where: { id: requestId, offer: { spaceId }, status: { not: 'withdrawn' } }, include: { offer: { select: { title: true, partnerName: true } }, business: true, messages: { orderBy: { createdAt: 'asc' } } } });
+  const request = await prisma.finPartnerRequest.findFirst({ where: { id: requestId, offer: { spaceId }, status: { not: 'withdrawn' } }, include: { offer: { select: { title: true, partnerName: true, partnerType: true, authorization: true, verifiedAt: true } }, business: true, messages: { orderBy: { createdAt: 'asc' } } } });
   if (!request) throw new HttpError(404, 'File not found', { reason: 'requestNotFound' });
+  // SRV-0161: a regulated partner whose agrément is missing or stale neither reads nor answers a file.
+  assertOfferAuthorized(request.offer);
   return request;
 }
 

@@ -9,7 +9,7 @@
 import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { HttpError } from '../utils/httpError.js';
-import { verifyTotp } from '../utils/totp.js';
+import { consumeTotp } from '../utils/totp.js';
 import { openSecret } from '../utils/secretBox.js';
 import { journal } from './finOrganization.service.js';
 import { slipSeal } from './finPayrollRun.service.js';
@@ -100,7 +100,7 @@ export async function sign(prisma, ctx, { objet, id, mode, trace, nom, password,
   let confirmation = 'password';
   if (user.mfaEnabledAt) {
     if (!code) throw new HttpError(422, 'A one-time code is required', { reason: 'mfaRequired' });
-    if (!verifyTotp(openSecret(user.mfaSecret), code)) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
+    if (!(await consumeTotp(prisma, user.id, openSecret(user.mfaSecret), code))) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
     confirmation = 'mfa';
   }
   if (mode === 'trace' && (!trace || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(trace) || trace.length > MAX_IMAGE)) {

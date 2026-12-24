@@ -21,6 +21,9 @@ import { PostEntryButton } from './PostEntryButton.jsx';
 import OperationPartners from './OperationPartners.jsx';
 import OperationDispute from './OperationDispute.jsx';
 import OperationBank from './OperationBank.jsx';
+import TradeFile from './TradeFile.jsx';
+import { TradeBoard } from './TradeFileBase.jsx';
+import { TradeKpis } from './TradeFileClose.jsx';
 import { proposalOfImportCost } from './entryProposal.js';
 
 // P13-05, lot D (2026-11-24): micro-import and international trade — the
@@ -88,6 +91,10 @@ export function TradeSection({ business, can, run }) {
           </ul>
         )}
       </section>
+
+      {/* plan.txt lot L1: the international-trade files, per currency. */}
+      <TradeBoard />
+      <TradeKpis />
 
       {/* Lot D bis: the register of country, counterparty and transport risks (ECR-0370). */}
       <RiskRegister business={business} operations={list} write={write} run={run} />
@@ -449,6 +456,7 @@ function OperationCard({ op, business, can, write, items, incoterms, country, or
 
           {write && op.kind !== 'export' && ['draft', 'ordered', 'shipped'].includes(op.status) && <Reception op={op} items={items} run={run} />}
           <OperationPartners op={op} write={write} />
+          {op.kind !== 'micro_import' && <TradeFile op={op} write={write} />}
           <OperationBank op={op} write={write} />
           <OperationDispute op={op} write={write} />
           <Scenario op={op} business={business} />
