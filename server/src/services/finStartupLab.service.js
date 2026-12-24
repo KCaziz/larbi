@@ -89,7 +89,26 @@ function acquisitionTotals(rows) {
   return { budget, nouveauxPayants: payers, clientsDebut: start, clientsPerdus: lost, cac: payers > 0 ? round(budget / payers) : null, attrition: start > 0 ? round(lost / start, 4) : null, retention: start > 0 ? round(1 - lost / start, 4) : null };
 }
 
-export async function startupLab(prisma, { business }) {
+// TST-00103 (24/12): the main indicator follows the model. A SaaS measures its retention; another model picks
+// another one. Default rules, to be confirmed: the list and the default of each model are ours.
+export const STARTUP_MODELS = ['saas', 'marketplace', 'vente', 'service', 'hardware'];
+export const MAIN_INDICATORS = { saas: ['retention'], marketplace: ['cacMarge', 'validation'], vente: ['cacMarge', 'validation'], service: ['validation', 'cacMarge'], hardware: ['validation', 'cacMarge'] };
+export function mainIndicator(model, chosen, lab) {
+  if (!STARTUP_MODELS.includes(model)) return null;
+  const allowed = MAIN_INDICATORS[model];
+  const cle = allowed.includes(chosen) ? chosen : allowed[0];
+  const total = lab.acquisition.total;
+  const tested = lab.experiences.atteintes + lab.experiences.nonAtteintes;
+  const margins = lab.acquisition.lignes.filter((r) => r.margeClient !== null && r.margeClient !== undefined);
+  const avgMargin = margins.length ? margins.reduce((a, r) => a + r.margeClient, 0) / margins.length : null;
+  const valeur =
+    cle === 'retention' ? (total?.retention ?? null)
+    : cle === 'validation' ? (tested > 0 ? round(lab.experiences.atteintes / tested, 4) : null)
+    : total?.cac && avgMargin !== null ? round(avgMargin / total.cac, 2) : null;
+  return { modele: model, cle, valeur, possibles: allowed, regle: 'default' };
+}
+
+export async function startupLab(prisma, { business }, query = {}) {
   const businessId = business.id;
   const today = iso(new Date());
   const [segments, experiments, acquisitions, decisions, milestones] = await Promise.all([
@@ -163,7 +182,7 @@ export async function startupLab(prisma, { business }) {
   const periods = [...new Set(acquisitions.map((a) => a.period))].sort();
   const rows = acquisitions.map(acquisitionRow);
 
-  return {
+  const lab = {
     segments: { lignes: segmentRows, concentration: concentration(segments), sansEntretien: segmentRows.filter((s) => s.sansEntretien).length },
     experiences: {
       lignes: experimentRows,
@@ -186,6 +205,7 @@ export async function startupLab(prisma, { business }) {
     },
     options: { experiences: experimentRows.map((e) => ({ id: e.id, libelle: `${e.date} · ${e.critere}` })), jalons: milestones.map((m) => ({ id: m.id, libelle: m.label })) },
   };
+  return { ...lab, indicateurPrincipal: mainIndicator(query.modele, query.indicateur, lab), modeles: STARTUP_MODELS };
 }
 
 // ---- segments (ECR-0054) ----

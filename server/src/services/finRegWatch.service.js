@@ -56,6 +56,7 @@ function toRule(row, names = new Map()) {
     effectiveTo: day(row.effectiveTo),
     publics: asList(row.publics),
     wilayas: asList(row.wilayas),
+    conditions: row.conditions ?? null,
     status: row.status,
     author: { id: row.authorId, name: names.get(row.authorId) ?? null },
     firstApprover: row.firstApproverId ? { id: row.firstApproverId, name: names.get(row.firstApproverId) ?? null, at: row.firstApprovedAt } : null,
@@ -81,7 +82,7 @@ function stateOf(rule, today = startOfToday()) {
  * profile lacks what the rule depends on — ECR-0144: « profil incomplet :
  * impact indéterminé ») or null (it does not).
  */
-function impactOn(rule, business) {
+export function impactOn(rule, business) {
   const publics = asList(rule.publics);
   const wilayas = asList(rule.wilayas);
   let indeterminate = false;
@@ -93,7 +94,29 @@ function impactOn(rule, business) {
     if (!business.wilaya) indeterminate = true;
     else if (!wilayas.includes(business.wilaya)) return null;
   }
+  // CAL-0487 (2026-12-24): the other conditions, one by one — the tax regime, the activity of the IBS rate, the headcount.
+  // A condition the profile cannot answer makes the impact indeterminate, never « applicable » by default.
+  const conditions = rule.conditions ?? {};
+  const regimes = asList(conditions.regimes);
+  if (regimes.length > 0) {
+    if (!business.taxRegime) indeterminate = true;
+    else if (!regimes.includes(business.taxRegime)) return null;
+  }
+  const activities = asList(conditions.activities);
+  if (activities.length > 0) {
+    if (!business.ibsActivity) indeterminate = true;
+    else if (!activities.includes(business.ibsActivity)) return null;
+  }
+  if (Number.isInteger(conditions.minHeadcount) || Number.isInteger(conditions.maxHeadcount)) {
+    if (!Number.isInteger(business.headcount)) indeterminate = true;
+    else if ((Number.isInteger(conditions.minHeadcount) && business.headcount < conditions.minHeadcount) || (Number.isInteger(conditions.maxHeadcount) && business.headcount > conditions.maxHeadcount)) return null;
+  }
   return indeterminate ? 'indeterminate' : 'concerned';
+}
+
+/** The people under contract today: what a headcount condition of a rule is compared with. */
+async function headcountOf(prisma, businessId) {
+  return prisma.finBusinessEmployee.count({ where: { businessId, endedAt: null } });
 }
 
 async function event(prisma, ruleId, actorId, action, comment = null) {
@@ -196,6 +219,7 @@ const ruleData = (body) => ({
   effectiveTo: body.effectiveTo ? new Date(body.effectiveTo) : null,
   publics: body.publics ?? [],
   wilayas: body.wilayas ?? [],
+  conditions: body.conditions ?? null,
 });
 
 async function assertSource(prisma, sourceId) {
@@ -267,7 +291,8 @@ export async function rejectRule(prisma, admin, id, reason) {
  * or the wilaya are counted apart: their impact is undetermined.
  */
 async function cohort(prisma, rule) {
-  const businesses = await prisma.finBusiness.findMany({ where: live, select: { id: true, publicKey: true, wilaya: true } });
+  const rows = await prisma.finBusiness.findMany({ where: live, select: { id: true, publicKey: true, wilaya: true, taxRegime: true, ibsActivity: true, _count: { select: { employees: { where: { endedAt: null } } } } } });
+  const businesses = rows.map(({ _count, ...b }) => ({ ...b, headcount: _count.employees }));
   const concerned = [];
   let indeterminate = 0;
   for (const business of businesses) {
@@ -337,11 +362,12 @@ export async function newVersion(prisma, admin, id) {
 }
 
 // What changed between two versions (ECR-0296: « diff champ/version »).
-const DIFF_FIELDS = ['reference', 'article', 'title', 'summary', 'theme', 'sourceUrl', 'effectiveFrom', 'effectiveTo', 'publics', 'wilayas'];
+const DIFF_FIELDS = ['reference', 'article', 'title', 'summary', 'theme', 'sourceUrl', 'effectiveFrom', 'effectiveTo', 'publics', 'wilayas', 'conditions'];
 function diff(before, after) {
   const value = (row, field) => {
     if (field === 'effectiveFrom' || field === 'effectiveTo') return day(row[field]);
     if (field === 'publics' || field === 'wilayas') return asList(row[field]).join(', ');
+    if (field === 'conditions') return row.conditions ? JSON.stringify(row.conditions) : '';
     return row[field] ?? null;
   };
   return DIFF_FIELDS.filter((field) => value(before, field) !== value(after, field)).map((field) => ({ field, before: value(before, field), after: value(after, field) }));
@@ -467,8 +493,9 @@ export async function watchOf(prisma, ctx, user) {
   const previousIds = rows.map((row) => row.previousId).filter(Boolean);
   const previous = new Map((await prisma.finRegRule.findMany({ where: { id: { in: previousIds } }, include: { source: true } })).map((r) => [r.id, r]));
   const rules = [];
+  const profile = { ...ctx.business, headcount: await headcountOf(prisma, ctx.business.id) };
   for (const row of rows) {
-    const impact = impactOn(row, ctx.business);
+    const impact = impactOn(row, profile);
     if (!impact) continue;
     const state = stateOf(row, today);
     const before = row.previousId ? previous.get(row.previousId) : null;
@@ -501,7 +528,8 @@ export async function watchOf(prisma, ctx, user) {
 export async function applicableRules(prisma, business) {
   const today = startOfToday();
   const rows = await prisma.finRegRule.findMany({ where: { status: 'published', OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }] }, orderBy: [{ effectiveFrom: 'desc' }, { publishedAt: 'desc' }], take: 500, include: { source: { select: { lastCheckedAt: true, frequencyDays: true } } } });
-  return rows.filter((row) => impactOn(row, business)).map((row) => ({ row, state: stateOf(row, today), impact: impactOn(row, business) }));
+  const profile = { ...business, headcount: await headcountOf(prisma, business.id) };
+  return rows.filter((row) => impactOn(row, profile)).map((row) => ({ row, state: stateOf(row, today), impact: impactOn(row, profile) }));
 }
 
 /**
@@ -540,7 +568,7 @@ export async function publicWatch(prisma) {
 /** « Accuser lecture » — a receipt, never a statement of compliance. */
 export async function acknowledge(prisma, ctx, user, ruleId) {
   const row = await prisma.finRegRule.findUnique({ where: { id: ruleId } });
-  if (!row || row.status !== 'published' || !impactOn(row, ctx.business)) throw new HttpError(404, 'Rule not found');
+  if (!row || row.status !== 'published' || !impactOn(row, { ...ctx.business, headcount: await headcountOf(prisma, ctx.business.id) })) throw new HttpError(404, 'Rule not found');
   const receipt = await prisma.finRegReceipt.upsert({ where: { ruleId_userId: { ruleId, userId: user.id } }, update: {}, create: { ruleId, userId: user.id } });
   return { ruleId, readAt: receipt.readAt };
 }

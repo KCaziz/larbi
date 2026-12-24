@@ -26,6 +26,10 @@ export const PUBLIC_DASHBOARDS = {
           "source": "encaissements"
         },
         {
+          "cle": "encaissements_rapproches",
+          "source": "encaissementsRapproches"
+        },
+        {
           "cle": "charges_reglees",
           "source": "decaissements"
         },
@@ -171,6 +175,10 @@ export const PUBLIC_DASHBOARDS = {
           "source": "encaissements"
         },
         {
+          "cle": "encaissements_rapproches",
+          "source": "encaissementsRapproches"
+        },
+        {
           "cle": "evolution",
           "source": "croissance"
         }
@@ -299,6 +307,10 @@ export const PUBLIC_DASHBOARDS = {
         {
           "cle": "ca_encaisse",
           "source": "encaissements"
+        },
+        {
+          "cle": "encaissements_rapproches",
+          "source": "encaissementsRapproches"
         },
         {
           "cle": "depenses_payees",
@@ -444,6 +456,10 @@ export const PUBLIC_DASHBOARDS = {
         {
           "cle": "ca_encaisse",
           "source": "encaissements"
+        },
+        {
+          "cle": "encaissements_rapproches",
+          "source": "encaissementsRapproches"
         },
         {
           "cle": "evolution",
@@ -753,6 +769,10 @@ export const PUBLIC_DASHBOARDS = {
           "source": "encaissements"
         },
         {
+          "cle": "encaissements_rapproches",
+          "source": "encaissementsRapproches"
+        },
+        {
           "cle": "evolution",
           "source": "croissance"
         }
@@ -900,6 +920,10 @@ export const PUBLIC_DASHBOARDS = {
         {
           "cle": "ebe",
           "source": "ebe"
+        },
+        {
+          "cle": "ebe_reconstitue",
+          "source": "ebeReconstitue"
         },
         {
           "cle": "marge_nette",
@@ -1099,6 +1123,10 @@ export const PUBLIC_DASHBOARDS = {
           "source": "encaissements"
         },
         {
+          "cle": "encaissements_rapproches",
+          "source": "encaissementsRapproches"
+        },
+        {
           "cle": "evolution",
           "source": "croissance"
         }
@@ -1248,6 +1276,10 @@ export const PUBLIC_DASHBOARDS = {
           "source": "ebe"
         },
         {
+          "cle": "ebe_reconstitue",
+          "source": "ebeReconstitue"
+        },
+        {
           "cle": "marge_nette",
           "source": "marge"
         },
@@ -1303,6 +1335,10 @@ export const PUBLIC_DASHBOARDS = {
         {
           "cle": "ca_encaisse",
           "source": "encaissements"
+        },
+        {
+          "cle": "encaissements_rapproches",
+          "source": "encaissementsRapproches"
         },
         {
           "cle": "evolution",
@@ -1450,6 +1486,10 @@ export const PUBLIC_DASHBOARDS = {
         {
           "cle": "ca_encaisse",
           "source": "encaissements"
+        },
+        {
+          "cle": "encaissements_rapproches",
+          "source": "encaissementsRapproches"
         },
         {
           "cle": "evolution",
@@ -1601,6 +1641,10 @@ export const PUBLIC_DASHBOARDS = {
           "source": "attrition"
         },
         {
+          "cle": "attrition_clients",
+          "source": "attritionClients"
+        },
+        {
           "cle": "cac",
           "source": "cac"
         }
@@ -1618,6 +1662,10 @@ export const PUBLIC_DASHBOARDS = {
         {
           "cle": "ca_encaisse",
           "source": "encaissements"
+        },
+        {
+          "cle": "encaissements_rapproches",
+          "source": "encaissementsRapproches"
         },
         {
           "cle": "evolution",

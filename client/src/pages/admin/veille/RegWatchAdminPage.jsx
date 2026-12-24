@@ -147,11 +147,24 @@ function Rules() {
   );
 }
 
-const EMPTY = { reference: '', article: '', title: '', summary: '', theme: 'fiscal', sourceId: '', sourceUrl: '', publishedOn: '', effectiveFrom: '', effectiveTo: '', publics: [], wilayas: [] };
+const EMPTY = { reference: '', article: '', title: '', summary: '', theme: 'fiscal', sourceId: '', sourceUrl: '', publishedOn: '', effectiveFrom: '', effectiveTo: '', publics: [], wilayas: [], cRegimes: [], cActivities: [], cMin: '', cMax: '' };
 
 function RuleForm({ rule = null, sources, onCancel, onSaved }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState(() => (rule ? { ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, rule[k] ?? EMPTY[k]])), sourceId: rule.source?.id ?? '' } : EMPTY));
+  const [form, setForm] = useState(() =>
+    rule
+      ? {
+          ...EMPTY,
+          ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, rule[k] ?? EMPTY[k]])),
+          sourceId: rule.source?.id ?? '',
+          // CAL-0487: the conditions beyond the public and the wilaya.
+          cRegimes: rule.conditions?.regimes ?? [],
+          cActivities: rule.conditions?.activities ?? [],
+          cMin: rule.conditions?.minHeadcount ?? '',
+          cMax: rule.conditions?.maxHeadcount ?? '',
+        }
+      : EMPTY,
+  );
   const [error, setError] = useState(null);
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const toggle = (key, value) => setForm((f) => ({ ...f, [key]: f[key].includes(value) ? f[key].filter((v) => v !== value) : [...f[key], value] }));
@@ -159,8 +172,16 @@ function RuleForm({ rule = null, sources, onCancel, onSaved }) {
   const save = async (event) => {
     event.preventDefault();
     setError(null);
+    const { cRegimes, cActivities, cMin, cMax, ...own } = form;
+    const conditions = {
+      ...(cRegimes.length > 0 ? { regimes: cRegimes } : {}),
+      ...(cActivities.length > 0 ? { activities: cActivities } : {}),
+      ...(cMin !== '' ? { minHeadcount: Number(cMin) } : {}),
+      ...(cMax !== '' ? { maxHeadcount: Number(cMax) } : {}),
+    };
     const body = {
-      ...form,
+      ...own,
+      conditions: Object.keys(conditions).length > 0 ? conditions : null,
       article: form.article || null,
       sourceId: form.sourceId || null,
       sourceUrl: form.sourceUrl || null,
@@ -258,6 +279,34 @@ function RuleForm({ rule = null, sources, onCancel, onSaved }) {
             </label>
           ))}
         </div>
+      </details>
+      <details className="regw-fieldset">
+        <summary>{t('adminRegWatch.f.conditions')}</summary>
+        <p className="regw-hint">{t('adminRegWatch.f.conditionsHint')}</p>
+        <div className="regw-picks">
+          {['ifu', 'bnc', 'reel'].map((code) => (
+            <label key={code} className={form.cRegimes.includes(code) ? 'regw-pick is-on' : 'regw-pick'}>
+              <input type="checkbox" checked={form.cRegimes.includes(code)} onChange={() => toggle('cRegimes', code)} />
+              {t(`adminRegWatch.f.regime.${code}`)}
+            </label>
+          ))}
+        </div>
+        <div className="regw-picks">
+          {['production', 'btph_tourisme', 'autres'].map((code) => (
+            <label key={code} className={form.cActivities.includes(code) ? 'regw-pick is-on' : 'regw-pick'}>
+              <input type="checkbox" checked={form.cActivities.includes(code)} onChange={() => toggle('cActivities', code)} />
+              {t(`adminRegWatch.f.activity.${code}`)}
+            </label>
+          ))}
+        </div>
+        <label className="field">
+          {fieldLabel(t('adminRegWatch.f.minHeadcount'))}
+          <input className="input" type="number" min="0" value={form.cMin} onChange={set('cMin')} />
+        </label>
+        <label className="field">
+          {fieldLabel(t('adminRegWatch.f.maxHeadcount'))}
+          <input className="input" type="number" min="0" value={form.cMax} onChange={set('cMax')} />
+        </label>
       </details>
       {error && (
         <p className="form-error" role="alert">

@@ -231,13 +231,41 @@ export function Sessions({ spaceId, cohorts, run, query = '', trainers = [], tra
   };
   const cohort = cohorts.find((c) => c.id === form.cohortId);
   const allSessions = list.data?.sessions ?? [];
-  const sessions = allSessions.filter((s) => matches(query, s.title, s.trainerName, s.cohort?.name, s.location));
+  // REC-169 / REC-171 (24/12): a month, a status and an order on the sessions (titles only, never a learner).
+  const [periode, setPeriode] = useState('');
+  const [statut, setStatut] = useState('');
+  const [tri, setTri] = useState('recent');
+  const sessions = allSessions
+    .filter((s) => matches(query, s.title, s.trainerName, s.cohort?.name, s.location))
+    .filter((s) => !/^\d{4}-\d{2}$/.test(periode) || String(s.startsAt).startsWith(periode))
+    .filter((s) => !statut || s.status === statut)
+    .sort((x, y) => (tri === 'ancien' ? 1 : -1) * (new Date(x.startsAt) - new Date(y.startsAt)));
   return (
     <section aria-labelledby="own-sessions">
       <h2 id="own-sessions">
         <CalendarCheck size={18} aria-hidden="true" /> {t('institution.sessionsTitle')}
       </h2>
       <p className="business-blocked-intro">{t(trainer ? 'institution.trainerIntro' : 'institution.sessionsIntro')}</p>
+      <div className="business-form-row" role="search">
+        <label>
+          {fieldLabel(t('institution.filters.period'))}
+          <input type="month" value={periode} onChange={(e) => setPeriode(e.target.value)} />
+        </label>
+        <label>
+          {fieldLabel(t('institution.filters.status'))}
+          <select value={statut} onChange={(e) => setStatut(e.target.value)}>
+            <option value="">{t('institution.filters.allStatuses')}</option>
+            {[...new Set(allSessions.map((s) => s.status))].map((k) => (<option key={k} value={k}>{t(`institution.sessionStatuses.${k}`)}</option>))}
+          </select>
+        </label>
+        <label>
+          {fieldLabel(t('institution.filters.sort'))}
+          <select value={tri} onChange={(e) => setTri(e.target.value)}>
+            <option value="recent">{t('institution.filters.recent')}</option>
+            <option value="ancien">{t('institution.filters.oldest')}</option>
+          </select>
+        </label>
+      </div>
       {trainer ? null : cohorts.length === 0 ? (
         <p className="business-empty">{t('institution.noCohort')}</p>
       ) : (

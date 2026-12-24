@@ -147,3 +147,34 @@ Message de départ à coller dans la prochaine session 1 :
 - Test navigateur project-dossier-journey.test.js adapté (clic « Voir l'aperçu » puis « Créer ») mais NON relancé ; un test navigateur qui approuve un projet sans objectif validé échouera maintenant (noSmart).
 - Tests passés : finProjectWork + Dossier + Combined + autorisations + p5-01 + data + OpenAPI 79/79 ; 9 fichiers J3 77/77.
 - RESTE (gestion de projet commune) : BMC-108 (seuil, coût, responsable, échéance du test de chaque hypothèse : ajouter ces champs à hypothesisSchema et à l'écran), SOC-F009 (états vides : 0 confirmé / donnée manquante / sans objet), GP-F11 (rappel de revue non envoyé), GP-F08 (onglets de l'espace projet selon le mode), GP-F20 (architecture cible : instance distincte, isolation), MOD18 (écran stock/voyage distinct de GP02).
+
+## Mise à jour de la session 2 (24/12)
+
+Dernière ligne de suivi de la session 2 : **R60-62**. Dernière migration de la session 2 : **20270509120000_quiz_grading_version** ; la prochaine libre est 20270510120000.
+
+Fait depuis la section précédente :
+- R60-60 recherche : lignes de budget de projet, affectations, éléments HSE, actions de risque et relances sont cherchables ; 12 lignes REC fermées.
+- R60-61 copilote : 19 lignes BOT fermées (comparer les financements, acheter un équipement, chiffres du thème joints aux questions de thème).
+- R60-62 quiz : numéro de version de la grille de correction (ECR-0154), gardé sur chaque tentative et affiché au résultat.
+- Mesures : rien de plus à fermer chez moi. Les mesures de projet (MES-0076 à 0124) sont des écrans de la session 1.
+
+Deux contrôles de cohérence échouent à cause de travaux en cours qui ne sont pas à la session 2 :
+- la route GET /fin/entreprise/projets/taches de ProjectsTaskBoard.jsx n'est pas au contrat des routes (session 1) ;
+- le texte firm.pilotProgress.title manque en français (fichier AccountingFirm.jsx, autre session).
+
+Reste à la session 2 : seulement ce qui attend le client ou l'hébergeur. Avant la mise en ligne : SECRETS_KEY dans le .env du serveur, puis la suite complète.
+
+
+## Point du 24/12 (fin de journée) — seule session au travail
+
+Fait aujourd'hui (R58-79 à R58-86) : retraitements de l'EBITDA, rapprochement bancaire des encaissements, churn clients, exports en arrière-plan avec lien signé, antivirus des fichiers déposés, recherche RH avec droits, onglets Tâches / Documents / Décisions / Clôture du dossier de projet, rejeu idempotent sur toutes les écritures de projet, SWOT du portefeuille, fiche BMC allégée, onze mesures de budget de projet, ETag des listes, version des formules dans les instantanés, copilote par droit, formations recommandées par niveau, matrice d'exposition par pays et instrument, conditions d'application des règles, orientation du besoin de financement par garantie.
+
+Dernière ligne de suivi : R58-86. Dernière migration : 20270513120000_reg_rule_conditions (déjà dans mise-a-jour-base.sql). Prochaine migration libre : 20270514120000.
+
+Reste dans test.txt (141 partielles, 36 ouvertes) :
+- SRV (84) : file d'événements, métriques, liens signés, chiffrement, double authentification, sauvegardes — surtout de l'hébergement ; vérifications de routes SRV-0168 à SRV-0188 non faites.
+- REC (30) : filtres de recherche manquants (REC-003, 006, 007), imports et correspondances du cabinet (REC-165, 166), filtres des financeurs (REC-169 à 173).
+- ECR (11), RGL (11), MES (6), DEC (5), PAR (3 : étapes guidées en écran propre), TDB-119, FAC-017, CAL-0661.
+- Deuxième phase décidée par le client : courtier (DRT-009, TDB-119, BOT-073), Bourse Lab (BOT-074, TST-00226 à 00228), feuilles de temps (TST-00162), API ouverte aux tiers (ORD-L4).
+
+Avant la mise en ligne : suite complète avec les tests navigateur, corriger l'échec « account types » de l'administration et les tests navigateur qui approuvent un projet sans objectif validé ; SECRETS_KEY dans le .env en ligne ; refaire le zip ; importer mise-a-jour-base.sql.

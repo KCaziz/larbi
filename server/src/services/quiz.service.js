@@ -54,6 +54,12 @@ export function quizProblems(quiz) {
 export const isQuizComplete = (quiz) => quizProblems(quiz).length === 0;
 
 // Keeps the denormalised `isComplete` column in step (called by every CMS change of a quiz).
+// ECR-0154: the grading grid changes each time a question or a choice is added, changed or removed. Its number rises, so an
+// attempt can say which grid it was graded under. Putting a question in another place does not change the grid.
+export async function bumpGradingVersion(tx, quizId) {
+  await tx.quiz.update({ where: { id: quizId }, data: { gradingVersion: { increment: 1 } } });
+}
+
 export async function refreshQuizCompleteness(tx, quizId) {
   const quiz = await tx.quiz.findUnique({ where: { id: quizId }, include: { questions: { include: { choices: true } } } });
   if (!quiz) return null;

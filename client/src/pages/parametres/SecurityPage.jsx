@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Bell, Download, KeyRound, Languages, ShieldCheck } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
+import { matches } from '../../lib/textMatch.js';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
@@ -21,6 +22,9 @@ export default function SecurityPage() {
   const overview = useApi('/fin/confiance/securite');
   const devices = useApi('/fin/confiance/appareils');
   const [message, setMessage] = useState(null);
+  // REC-095 (24/12): the journal is searched by the words of its kind (in the language shown) and by month.
+  const [journalQ, setJournalQ] = useState('');
+  const [journalMonth, setJournalMonth] = useState('');
   const announce = (kind, text) => setMessage({ kind, text });
   if (overview.status === 'loading' && !overview.data) return <LoadingState />;
   if (overview.status === 'error' || !overview.data) return <ErrorState message={t('state.loadError')} onRetry={overview.reload} />;
@@ -97,11 +101,26 @@ export default function SecurityPage() {
 
         <h2>{t('securityCenter.journal.title')}</h2>
         <p className="fin-hint">{t('securityCenter.journal.intro')}</p>
+        {journal.length > 0 && (
+          <div className="business-form-row" role="search">
+            <label>
+              {t('securityCenter.journal.search')}
+              <input type="search" value={journalQ} maxLength={60} onChange={(e) => setJournalQ(e.target.value)} />
+            </label>
+            <label>
+              {t('securityCenter.journal.month')}
+              <input type="month" value={journalMonth} onChange={(e) => setJournalMonth(e.target.value)} />
+            </label>
+          </div>
+        )}
         {journal.length === 0 ? (
           <p className="fin-hint">{t('securityCenter.journal.empty')}</p>
         ) : (
           <ul className="trust-devices">
-            {journal.map((e) => (
+            {journal
+              .filter((e) => matches(journalQ, t(`securityCenter.journal.kinds.${e.type}`), e.type))
+              .filter((e) => !/^\d{4}-\d{2}$/.test(journalMonth) || String(e.date).startsWith(journalMonth))
+              .map((e) => (
               <li key={e.id}>
                 <span>{t(`securityCenter.journal.kinds.${e.type}`)}</span>
                 <span className="fin-hint">{when(e.date)}</span>

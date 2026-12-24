@@ -6,6 +6,7 @@ import {
   REQUIRED_PIECES,
 } from '../constants/finTrade.js';
 import { HttpError } from '../utils/httpError.js';
+import { IFU_MICRO_IMPORT } from '../constants/finFiscalSocialRules.js';
 import { journal, checkVersion } from './finOrganization.service.js';
 import { confirmedValue } from './regulatoryParams.service.js';
 import { convert, fxScenario, landedCost, microImportTrips, operationView } from './finTradeView.service.js';
@@ -313,4 +314,25 @@ export async function operationScenario(prisma, { business }, id, { variation, p
   const losses = await prisma.finBusinessStockMove.findMany({ where: { lotId: { in: entries.map((m) => m.id) }, kind: 'loss' } });
   const netUnits = entries.length > 0 ? stockLots([...entries, ...losses]).reduce((sum, lot) => sum + lot.net, 0) : operation.quantityOrdered;
   return fxScenario({ costs, base: business.currency, variation, netUnits, unitPrice: prixVente ?? null, unitSellingCost: fraisVente ?? 0 });
+}
+
+/**
+ * RGL-0132 (24/12) « Vérification statut » of the micro-importer: the preparatory file (card, NIF, trade register, IFU
+ * regime, the trips ceiling) and a verdict. FINCLUDIA has no official registry to check the card against, so a complete
+ * file reads « à vérifier » (never « conforme »); a missing piece reads « incomplet » with what is missing.
+ */
+export async function microImportStatus(prisma, ctx) {
+  const { business } = ctx;
+  if (business.publicKey !== 'PUB-08') throw new HttpError(403, 'Only for the micro-importer', { reason: 'moduleNotForPublic' });
+  const owner = await prisma.finOrganizationMember.findFirst({ where: { businessId: business.id, role: 'owner', status: 'active' }, select: { userId: true } });
+  const identity = owner?.userId ? await prisma.userProIdentity.findUnique({ where: { userId: owner.userId } }) : null;
+  const profile = identity?.profile ?? {};
+  const pieces = [
+    { cle: 'carte', present: Boolean(profile.microImportCard) },
+    { cle: 'nif', present: Boolean(business.taxId ?? identity?.taxId) },
+    { cle: 'registre', present: Boolean(business.tradeRegister ?? identity?.tradeRegister) },
+    { cle: 'regimeIfu', present: profile.taxRegime === 'ifu' },
+  ];
+  const missing = pieces.filter((p) => !p.present).map((p) => p.cle);
+  return { verdict: missing.length ? 'incomplet' : 'a_verifier', manquants: missing, pieces, plafondDeplacementsMois: IFU_MICRO_IMPORT.tripsPerMonth, verificationOfficielle: false };
 }

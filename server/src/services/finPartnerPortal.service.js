@@ -1,4 +1,6 @@
 import { HttpError } from '../utils/httpError.js';
+import { createHash } from 'node:crypto';
+import { formulaVersions } from '../constants/finBusiness.js';
 import { computed } from './finance/contract.js';
 import { assertCohortPlace, cohortPlaces } from './finInstitutionSeats.service.js';
 import { journal } from './finOrganization.service.js';
@@ -303,16 +305,18 @@ export async function financerCompare(prisma, user, spaceId, requestId, { a, b }
   const ctx = { business: request.business };
   const [da, db] = await Promise.all([businessDashboard(prisma, ctx, monthBounds(a)), businessDashboard(prisma, ctx, monthBounds(b))]);
   const value = (d, k) => (d[k] && typeof d[k] === 'object' && 'resultat' in d[k] ? d[k].resultat : null);
-  return {
-    periodes: { a, b },
-    lignes: DASHBOARD_KEYS.map((k) => {
-      const va = value(da, k);
-      const vb = value(db, k);
-      return { cle: k, a: va, b: vb, ecart: typeof va === 'number' && typeof vb === 'number' ? vb - va : null };
-    }),
-    devise: request.business.currency,
-    luLe: new Date().toISOString(),
-  };
+  const lignes = DASHBOARD_KEYS.map((k) => {
+    const va = value(da, k);
+    const vb = value(db, k);
+    return { cle: k, a: va, b: vb, ecart: typeof va === 'number' && typeof vb === 'number' ? vb - va : null };
+  });
+  // ECR-0135 (24/12): the reading is versioned — the version of each formula used, the date of the reading and the
+  // fingerprint of the figures. Two readings with the same fingerprint show the same figures; a later correction of the
+  // organisation's records gives another fingerprint, so the financer sees that the figures moved since.
+  const luLe = new Date().toISOString();
+  const versions = formulaVersions();
+  const empreinte = createHash('sha256').update(JSON.stringify({ periodes: { a, b }, lignes, devise: request.business.currency, versions })).digest('hex');
+  return { periodes: { a, b }, lignes, devise: request.business.currency, luLe, versionFormules: versions, empreinte };
 }
 
 /** ECR-0137: the comparison of the scenarios as a CSV file (amounts in the currency's units). */
@@ -492,7 +496,15 @@ export async function myCohorts(prisma, user) {
 export async function answerCohort(prisma, user, memberId, accept) {
   const member = await prisma.finPartnerCohortMember.findFirst({ where: { id: memberId, OR: [{ userId: user.id }, { email: user.email.toLowerCase() }] }, include: { cohort: { include: { program: { include: { space: true } } } } } });
   if (!member || !['invited', 'active'].includes(member.status)) throw new HttpError(404, 'Invitation not found', { reason: 'invitationNotFound' });
-  if (!accept) return prisma.finPartnerCohortMember.update({ where: { id: memberId }, data: { status: 'declined', userId: null, consentAt: null } });
+  // SRV-0163 / SRV-0164 (24/12): leaving a cohort removes what the institution held on the person in it — the attendance
+  // marks are deleted, the link to the account is cut. The person's own learning (quizzes, entry tests) stays theirs and no
+  // longer counts in the cohort's figures, which read only the active participants.
+  if (!accept) {
+    return prisma.$transaction(async (tx) => {
+      await tx.finInstitutionAttendance.deleteMany({ where: { memberId } });
+      return tx.finPartnerCohortMember.update({ where: { id: memberId }, data: { status: 'declined', userId: null, consentAt: null } });
+    });
+  }
   const space = member.cohort.program.space;
   // ECR-0143: a cohort given places by a purchase takes one of them; the others keep the space's licences.
   const places = member.status !== 'active' ? await cohortPlaces(prisma, member.cohortId) : null;

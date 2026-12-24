@@ -321,6 +321,8 @@ export function errorKey(err, overrides = {}) {
   if (reason === 'noFirmBooks' || reason === 'nothingToInvoice' || reason === 'feesUnknown') return `firm.books.errors.${reason}`;
   // R25-01: a module that is not part of the organisation's public.
   if (reason === 'moduleNotForPublic') return 'errors.moduleNotForPublic';
+  // SRV-0165: a module the platform switched off for now.
+  if (reason === 'moduleSwitchedOff') return 'errors.moduleSwitchedOff';
   // R27: an account type of a space that is not open; a closed international solution.
   if (reason === 'typeOtherSpace') return 'errors.typeOtherSpace';
   if (reason === 'solutionClosed') return 'errors.solutionClosed';

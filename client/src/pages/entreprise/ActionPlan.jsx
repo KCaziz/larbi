@@ -1,3 +1,4 @@
+import { AgeText } from './FreshnessMeasures.jsx';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListChecks } from 'lucide-react';
@@ -33,6 +34,11 @@ export function ActionPlanSection({ can, run, onOpen }) {
         <ListChecks size={18} aria-hidden="true" /> {t('business.actions.title')}
       </h2>
       <p className="business-blocked-intro">{t('business.actions.intro')}</p>
+      {data.collecte && (
+        <p className="inv-muted" data-measure="collecte">
+          {t('freshness.collected')} <AgeText age={data.collecte} />
+        </p>
+      )}
       <ul className="prod-kpis">
         <li>
           <span>{t('business.actions.kpi.open')}</span>

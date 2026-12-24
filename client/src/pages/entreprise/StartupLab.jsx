@@ -76,7 +76,10 @@ function Table({ title, head, rows, t, scope, write, onDelete }) {
 
 export function StartupLabSection({ can, run, currency }) {
   const { t, i18n } = useTranslation();
-  const lab = useApi(BASE);
+  // TST-00103: the model and the main indicator, kept in this browser (a default choice, to be confirmed).
+  const [model, setModel] = useState(() => window.localStorage.getItem('startupLab.model') ?? '');
+  const [indicator, setIndicator] = useState(() => window.localStorage.getItem('startupLab.indicator') ?? '');
+  const lab = useApi(model ? `${BASE}?modele=${model}${indicator ? `&indicateur=${indicator}` : ''}` : BASE, { keep: true });
   const write = can('validation.write');
   const [view, setView] = useState('segments');
   const [draft, setDraft] = useState({});
@@ -117,6 +120,51 @@ export function StartupLabSection({ can, run, currency }) {
         <ClipboardList size={18} aria-hidden="true" /> {t('startupLab.title')}
       </h2>
       <p className="business-blocked-intro">{t('startupLab.intro')}</p>
+      <div className="business-form-row" data-startup="main-indicator">
+        <label>
+          {fieldLabel(t('startupLab.main.model'))}
+          <select
+            value={model}
+            onChange={(e) => {
+              setModel(e.target.value);
+              setIndicator('');
+              window.localStorage.setItem('startupLab.model', e.target.value);
+              window.localStorage.removeItem('startupLab.indicator');
+            }}
+          >
+            <option value="">{t('startupLab.main.chooseModel')}</option>
+            {(lab.data.modeles ?? []).map((m) => (
+              <option key={m} value={m}>
+                {t(`startupLab.main.models.${m}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {lab.data.indicateurPrincipal && (
+          <label>
+            {fieldLabel(t('startupLab.main.indicator'))}
+            <select
+              value={lab.data.indicateurPrincipal.cle}
+              onChange={(e) => {
+                setIndicator(e.target.value);
+                window.localStorage.setItem('startupLab.indicator', e.target.value);
+              }}
+            >
+              {lab.data.indicateurPrincipal.possibles.map((k) => (
+                <option key={k} value={k}>
+                  {t(`startupLab.main.indicators.${k}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+      {lab.data.indicateurPrincipal && (
+        <p role="status" className="fin-hint">
+          {t('startupLab.main.value', { name: t(`startupLab.main.indicators.${lab.data.indicateurPrincipal.cle}`), value: lab.data.indicateurPrincipal.valeur === null ? t('fincludia.notComputed') : lab.data.indicateurPrincipal.cle === 'cacMarge' ? `${lab.data.indicateurPrincipal.valeur}` : pct(lab.data.indicateurPrincipal.valeur) })}{' '}
+          {t('startupLab.main.defaultRule')}
+        </p>
+      )}
       <div className="business-tabs watch-views" role="tablist" aria-label={t('startupLab.title')}>
         {VIEWS.map(([key, Icon]) => (
           <button key={key} type="button" role="tab" aria-selected={view === key} className={view === key ? 'business-tab is-on' : 'business-tab'} onClick={() => setView(key)}>

@@ -831,7 +831,8 @@
     "solutionRequired": "Choisissez la solution à ouvrir.",
     "typeOtherSpace": "Ce type de compte n’a pas encore d’espace sur votre compte. Créez d’abord son organisation (ou ouvrez son espace depuis « Mes espaces »), puis changez de type.",
     "budgetNameTaken": "Vous avez déjà un budget de ce nom sur cette période. Choisissez un autre nom.",
-    "mfaRequiredByFirm": "Ce cabinet exige la double authentification : activez-la dans votre profil pour ouvrir son espace."
+    "mfaRequiredByFirm": "Ce cabinet exige la double authentification : activez-la dans votre profil pour ouvrir son espace.",
+    "moduleSwitchedOff": "Ce module est momentanément fermé par la plateforme."
   },
   "state": {
     "loading": "Chargement…",
@@ -1376,7 +1377,35 @@
         "recipients_other": "{{count}} destinataires confirmés au total.",
         "noArticles": "Aucun article publié à envoyer."
       },
-      "churn": "Taux de désabonnement ({{days}} jours)"
+      "churn": "Taux de désabonnement ({{days}} jours)",
+      "issues": {
+        "title": "Éditions à envoyer",
+        "intro": "Une édition fige le contenu ci-dessus avec son empreinte. Un autre administrateur la relit et l'approuve ; seule une édition approuvée part, une fois par abonné confirmé, avec son lien de désinscription. Un envoi interrompu reprend où il s'est arrêté.",
+        "create": "Figer cette édition",
+        "created": "Édition figée : elle attend l'approbation d'un autre administrateur.",
+        "approve": "Approuver",
+        "approved": "Édition approuvée.",
+        "send": "Envoyer",
+        "sent": "{{n}} message(s) envoyé(s) ; {{left}} restant(s).",
+        "cancel": "Annuler",
+        "cancelled": "Édition annulée.",
+        "line": "préparée le {{prepared}}, approuvée le {{approved}} — {{sent}} envoyé(s), {{failed}} échec(s)",
+        "status": {
+          "draft": "À approuver",
+          "approved": "Approuvée",
+          "sent": "Envoyée",
+          "cancelled": "Annulée"
+        },
+        "errors": {
+          "secondPersonRequired": "Un autre administrateur que celui qui l'a préparée doit l'approuver.",
+          "issueChanged": "L'édition a changé depuis sa préparation : figez-en une nouvelle.",
+          "issueNotApproved": "Seule une édition approuvée s'envoie.",
+          "mailUnavailable": "Aucun service d'envoi de courriels n'est configuré.",
+          "noArticles": "Aucun article publié à envoyer.",
+          "issueNotDraft": "Cette édition est déjà approuvée ou fermée.",
+          "issueClosed": "Cette édition est déjà envoyée ou annulée."
+        }
+      }
     },
     "lines": {
       "add": "Ajouter",
@@ -2052,6 +2081,26 @@
     "listFilter": {
       "label": "Filtrer :",
       "placeholder": "Texte, mot-clé, nom"
+    },
+    "flags": {
+      "title": "Modules ouverts par public",
+      "intro": "Coupez un module pour un public ou pour tous (par exemple pendant une correction), puis rouvrez-le. Le module sort du menu et le serveur le refuse ; chaque changement est numéroté et garde son motif.",
+      "module": "Module",
+      "public": "Public",
+      "allPublics": "Tous les publics",
+      "state": "État",
+      "off": "Coupé",
+      "on": "Ouvert",
+      "note": "Motif",
+      "save": "Enregistrer",
+      "saved": "Changement enregistré.",
+      "none": "Aucun module coupé.",
+      "version": "version {{n}} du {{date}}",
+      "errors": {
+        "flagUnchanged": "Ce module est déjà dans cet état.",
+        "unknownModule": "Module inconnu.",
+        "unknownPublic": "Public inconnu."
+      }
     }
   },
   "learn": {
@@ -2329,7 +2378,8 @@
       "nextPassed": "poursuivez la formation.",
       "nextRetry": "relisez les questions ci-dessus, puis refaites le quiz.",
       "nextNoRetry": "relisez les leçons concernées : il n'y a plus de nouvelle tentative pour le moment."
-    }
+    },
+    "gradingVersion": "Grille de correction version {{version}}"
   },
   "maintenance": {
     "banner": "Le site est en maintenance : seuls les administrateurs peuvent le parcourir normalement.",
@@ -5190,7 +5240,11 @@
       "seats_quota": "Quota de places atteint",
       "experiment_result": "Résultats de test d’une startup",
       "period_closed": "Clôture du mois",
-      "milestone_missed": "Jalon non atteint"
+      "milestone_missed": "Jalon non atteint",
+      "project_alert": "Alerte d’un projet",
+      "project_review_late": "Revue de projet en retard",
+      "export_ready": "Export prêt",
+      "runway_low": "Autonomie de trésorerie sous l'objectif"
     },
     "messages": {
       "budgetAlert": {
@@ -5276,7 +5330,11 @@
       "experimentReached": "Test de « {{organisation}} » : critère atteint (« {{criterion}} »).",
       "experimentMissed": "Test de « {{organisation}} » : critère non atteint (« {{criterion}} »).",
       "periodClosed": "Le mois {{period}} est clôturé pour {{organisation}} (version {{version}} de l’instantané).",
-      "milestoneMissed": "{{organisation}} : le jalon « {{milestone}} », prévu le {{date}}, n’est pas atteint et une décision y est liée."
+      "milestoneMissed": "{{organisation}} : le jalon « {{milestone}} », prévu le {{date}}, n’est pas atteint et une décision y est liée.",
+      "projectAlert": "{{organisation}} : le projet « {{project}} » a une alerte à traiter.",
+      "projectReviewLate": "{{organisation}} : la revue du projet « {{project}} » est en retard (prévue le {{date}}).",
+      "exportReady": "{{organisation}} : votre export « {{module}} » ({{format}}) est prêt.",
+      "runwayLow": "{{organisation}} : l'autonomie de trésorerie est de {{months}} mois, sous l'objectif de {{target}} mois."
     },
     "families": {
       "budgets": "Budgets et comptes",
@@ -5625,7 +5683,9 @@
         "tax.regime": "a déclaré le régime fiscal",
         "tax.filed": "a marqué une déclaration comme déposée",
         "tax.unfiled": "a retiré la marque de dépôt d’une déclaration",
-        "tax.label": "a déclaré le label Startup"
+        "tax.label": "a déclaré le label Startup",
+        "webhook.created": "a déclaré une adresse de notification",
+        "webhook.revoked": "a retiré une adresse de notification"
       },
       "errors": {
         "roleForbidden": "Votre rôle ne permet pas cette action.",
@@ -6175,7 +6235,9 @@
         "obligationNotApplicable": "Une obligation sans objet n’a pas de statut officiel.",
         "imperativeObligation": "Une obligation impérative ne peut pas passer « sans objet » : suivez-la jusqu’à sa pièce.",
         "extensionNotForProfile": "Cette extension n’est pas compatible avec le profil de l’organisation.",
-        "modelTwice": "Le modèle principal ne se combine pas avec lui-même."
+        "modelTwice": "Le modèle principal ne se combine pas avec lui-même.",
+        "runNotValidated": "Un bulletin en brouillon se modifie directement : la rectification ne concerne qu'un lot validé.",
+        "nothingCorrected": "La rectification ne change aucun montant."
       },
       "print": {
         "action": "Imprimer ou enregistrer en PDF",
@@ -6247,6 +6309,37 @@
           "costMissing": "coût direct non déclaré dans « Rentabilité »",
           "inputsMissing": "non calculé : saisissez les frais indirects, la contribution visée et les unités prévues",
           "notComputable": "non calculé"
+        }
+      },
+      "reminderOwner": "Responsable de la relance",
+      "noOwner": "Personne en particulier",
+      "pastReminder": "{{date}} — {{channel}} — responsable : {{owner}}",
+      "mentions": {
+        "missing": "Mentions à vérifier sur cette facture : {{list}}.",
+        "notBlocking": "C’est un avertissement : l’émission n’est pas bloquée.",
+        "keys": {
+          "vendeur": {
+            "name": "nom du vendeur",
+            "taxId": "NIF du vendeur",
+            "tradeRegister": "registre de commerce du vendeur",
+            "statisticalId": "numéro statistique du vendeur"
+          },
+          "client": {
+            "contact": "acheteur",
+            "taxId": "NIF de l’acheteur",
+            "address": "adresse de l’acheteur"
+          },
+          "facture": {
+            "number": "numéro",
+            "issuedAt": "date",
+            "tax": "taxe"
+          },
+          "lignes": {
+            "lines": "lignes de facture",
+            "designation": "désignation d’une ligne",
+            "quantity": "quantité d’une ligne",
+            "unitPrice": "prix unitaire d’une ligne"
+          }
         }
       }
     },
@@ -6519,7 +6612,18 @@
       "ordersIncluded": "Commandes non encore facturées : {{inAmount}} à encaisser, {{outAmount}} à payer. Une commande facturée n’est comptée qu’une fois, par sa facture.",
       "ordersHypotheses": "Hypothèses : montants hors taxes ; achats payés à la date de livraison prévue plus le délai de paiement convenu ; ventes encaissées à la date souhaitée par votre client, plus le retard choisi.",
       "avoidable": "Achats approuvés, non reçus, qui tombent avant la première semaine en tension — ils peuvent encore être décalés :",
-      "avoidableLine": "{{number}} : {{amount}} (semaine {{week}})"
+      "avoidableLine": "{{number}} : {{amount}} (semaine {{week}})",
+      "revision": {
+        "title": "Révisions de budget en attente",
+        "hint": "Une révision ne change le budget qu’une fois approuvée par le propriétaire ou un responsable financier autre que son auteur.",
+        "line": "de {{from}} à {{to}}",
+        "approve": "Approuver",
+        "refuse": "Refuser",
+        "waiting": "en attente d’une autre personne",
+        "approvedOk": "Révision approuvée.",
+        "refusedOk": "Révision refusée.",
+        "selfApproved": "{{count}} ligne(s) de ce mois ont été révisées sans autre approbateur : approuvées par leur auteur."
+      }
     },
     "trade": {
       "title": "Opérations internationales",
@@ -6686,7 +6790,50 @@
       },
       "tripsMonth": "{{total}} déplacements de micro-importation prévus en {{month}}, au-delà de la limite de {{limit}} par mois.",
       "tripUndated": "Date du déplacement non saisie : il n’est pas compté dans la limite de déplacements du mois.",
-      "notIncluded": "Coût en plus, non compris dans le prix de l’Incoterm {{incoterm}}"
+      "notIncluded": "Coût en plus, non compris dans le prix de l’Incoterm {{incoterm}}",
+      "exposure": {
+        "title": "Exposition par pays et par instrument",
+        "intro": "Les opérations ouvertes par pays et par instrument bancaire émis, le pire risque d’abord. Le risque vient du registre des pays ; un pays absent du registre est « inconnu ».",
+        "country": "Pays",
+        "instrument": "Instrument bancaire",
+        "risk": "Risque du pays",
+        "operations": "Opérations ouvertes",
+        "delay": "Retard maximal",
+        "counterparties": "Contreparties",
+        "days": "{{count}} j",
+        "watch": "À regarder ({{count}}) : {{names}}",
+        "instruments": {
+          "none": "Aucun instrument émis",
+          "domiciliation": "Domiciliation",
+          "documentary_credit": "Crédit documentaire",
+          "documentary_collection": "Remise documentaire",
+          "bank_guarantee": "Garantie bancaire",
+          "advance_payment": "Paiement d’avance"
+        },
+        "risks": {
+          "none": "Aucun",
+          "eu_listed": "Liste UE",
+          "grey": "Liste grise GAFI",
+          "call_action": "Appel à action GAFI",
+          "unknown": "Inconnu"
+        }
+      },
+      "microStatus": {
+        "title": "Statut de micro-importateur",
+        "verdicts": {
+          "incomplet": "Dossier incomplet : complétez les pièces signalées.",
+          "a_verifier": "Dossier complet, à vérifier auprès de l'administration : FINCLUDIA ne peut pas contrôler la carte auprès d'un registre officiel."
+        },
+        "pieces": {
+          "carte": "Carte de micro-importateur",
+          "nif": "NIF",
+          "registre": "Registre du commerce",
+          "regimeIfu": "Régime IFU déclaré"
+        },
+        "present": "renseigné",
+        "missing": "manquant",
+        "ceiling": "Plafond retenu : {{count}} déplacements par mois."
+      }
     },
     "dia": {
       "projectsTitle": "Projets suivis à distance",
@@ -6900,6 +7047,47 @@
         "months": "Durée en mois",
         "add": "Ajouter la source",
         "islamicHint": "Mourabaha, ijara… : indiquez la marge annuelle de la banque comme coût ; la mensualité est indicative."
+      },
+      "followup": {
+        "title": "Suivi après financement",
+        "intro": "Ce que le financeur attend une fois l'argent obtenu : rapports, engagements, justification de l'emploi des fonds, remboursements.",
+        "used": "Déjà employé",
+        "remaining": "Reste à employer",
+        "late": "Engagements en retard",
+        "overUsed": "Les dépenses payées dépassent le montant de ce financement.",
+        "usedRule": "Employé : dépenses du projet payées dans la même devise depuis le {{date}}, hors dépenses rejetées.",
+        "none": "Aucun engagement enregistré pour ce financement.",
+        "due": "échéance le {{date}}",
+        "lateTag": "en retard",
+        "evidenceShown": "preuve : {{evidence}}",
+        "evidence": "Preuve (référence du document)",
+        "markDone": "Fait",
+        "markWaived": "Levé par le financeur",
+        "reopen": "Rouvrir",
+        "kind": "Type d'engagement",
+        "label": "Libellé",
+        "dueAt": "Échéance",
+        "add": "Ajouter l'engagement",
+        "added": "Engagement ajouté.",
+        "saved": "Engagement mis à jour.",
+        "snapshot": "Enregistrer un instantané vérifié",
+        "snapshotTaken": "Instantané enregistré.",
+        "snapshotLine": "Instantané du {{date}} : {{used}} employés, {{late}} engagement(s) en retard",
+        "verified": "vérifié",
+        "altered": "empreinte non conforme",
+        "defaultRule": "Règles par défaut, à confirmer : un engagement ne se ferme qu'avec sa preuve, et un instantané n'est jamais modifié.",
+        "kinds": {
+          "report": "Rapport au financeur",
+          "covenant": "Engagement (ratio, condition)",
+          "use_of_funds": "Justification de l'emploi des fonds",
+          "repayment": "Remboursement",
+          "other": "Autre"
+        },
+        "statuses": {
+          "open": "ouvert",
+          "done": "fait",
+          "waived": "levé"
+        }
       }
     },
     "tools": {
@@ -7027,7 +7215,9 @@
           "sharedFiles": "Les dossiers partagés avec des financeurs, leur date et leur fin ; la révocation se fait dans la partie Financement.",
           "cacQuestion": "Le coût d’acquisition : dépenses marketing ÷ nouveaux clients payants, par période saisie.",
           "roundEffect": "Les scénarios de levée saisis et la part que prendrait le capital nouveau, dans ce modèle simplifié.",
-          "nextAction": "Votre prochaine action :"
+          "nextAction": "Votre prochaine action :",
+          "goEquipment": "Acheter un équipement se simule d'abord : comptant, crédit ou location, avec votre trésorerie. Aucun accord de financement n'est présumé.",
+          "goCompareFunding": "Les comparateurs (dispositifs publics, offres, crédit classique et islamique) sont dans les outils : chaque ligne porte ses frais, ses conditions et sa source datée."
         },
         "open": "Ouvrir « {{part}} »",
         "notFollowed": "Ce chiffre n'est pas suivi dans votre espace pour le moment.",
@@ -7167,7 +7357,17 @@
           "delivery": "Livraison",
           "productionSite": "Site, atelier ou ligne",
           "qualityCheck": "Contrôle qualité",
-          "startupMilestone": "Jalon de la start-up"
+          "startupMilestone": "Jalon de la start-up",
+          "projectBudgetLine": "Ligne de budget de projet",
+          "projectAllocation": "Affectation à un projet",
+          "projectHse": "Registre HSE du projet",
+          "riskAction": "Action sur un risque",
+          "reminder": "Relance envoyée",
+          "segment": "Segment de clientèle",
+          "campaignPoint": "Point de diligence",
+          "campaignCommitment": "Engagement de la campagne",
+          "indicator": "Indicateur",
+          "financingRequest": "Demande à un partenaire"
         },
         "kind": "Type d’élément",
         "allKinds": "Tous les types",
@@ -7225,8 +7425,33 @@
           "incident": "incident",
           "conforme": "conforme",
           "actif": "actif",
-          "archive": "archivé"
-        }
+          "archive": "archivé",
+          "fait": "fait",
+          "a_faire": "à faire",
+          "open": "ouvert",
+          "closed": "clos",
+          "email": "courriel",
+          "telephone": "téléphone",
+          "sms": "SMS",
+          "courrier": "courrier",
+          "visite": "visite",
+          "autre": "autre"
+        },
+        "flag": "Signalement",
+        "flags": {
+          "none": "Tous les signalements",
+          "retard": "En retard",
+          "dependance": "Dépendance (30 % ou plus)",
+          "tresorerie": "Trésorerie",
+          "financement": "Financement",
+          "industrie": "Industrie",
+          "activite": "Activité"
+        },
+        "stillDue": "reste dû {{amount}}",
+        "share": "{{pct}} % du chiffre d'affaires ou des achats",
+        "duration": "Durée (mois)",
+        "durationPlaceholder": "Durée en mois",
+        "durationUpTo": "jusqu'à {{count}} mois"
       },
       "sim": {
         "title": "Simulateurs et comparateurs",
@@ -7303,7 +7528,8 @@
         "payrollGrossToNet": "Paie : du brut au net",
         "payrollBudget": "Budget de masse salariale",
         "hiringPlan": "Coût d’un plan de recrutement",
-        "equipmentFunding": "Simulation d'un équipement : apport, subvention et crédit"
+        "equipmentFunding": "Simulation d'un équipement : apport, subvention et crédit",
+        "machineDowntime": "Machine contre arrêts récurrents : coût des arrêts et délai de retour"
       },
       "simHelp": {
         "disposable": "Ce qui reste vraiment, une fois payées les dépenses, les charges à venir et la réserve.",
@@ -7351,7 +7577,8 @@
         "absenteeism": "Jours d’absence rapportés aux jours de travail de l’effectif.",
         "payrollGrossToNet": "Bulletin estimé avec les barèmes de paie par défaut.",
         "payrollBudget": "Coût employeur de l’effectif sur la période, avec les barèmes par défaut.",
-        "hiringPlan": "Coût employeur des recrutements prévus."
+        "hiringPlan": "Coût employeur des recrutements prévus.",
+        "machineDowntime": "Le coût des arrêts (heures perdues × marge d'une heure, plus la réparation de chaque arrêt), le gain si la machine en supprime une part, et le délai pour la rembourser. Justifiée si elle se rembourse dans la durée choisie (règle par défaut, à confirmer)."
       },
       "in": {
         "cashIn": "Encaissements",
@@ -7489,7 +7716,12 @@
         "monthsInPost": "Mois en poste sur la période",
         "downPayment": "Apport personnel",
         "subsidy": "Subvention ou aide",
-        "annualGain": "Gain annuel attendu"
+        "annualGain": "Gain annuel attendu",
+        "stopsPerMonth": "Arrêts par mois",
+        "hoursPerStop": "Heures perdues par arrêt",
+        "marginPerHour": "Marge perdue par heure d'arrêt",
+        "repairPerStop": "Réparation par arrêt",
+        "reduction": "Part des arrêts supprimée par la nouvelle machine"
       },
       "out": {
         "freeIncome": "Revenu disponible",
@@ -7602,7 +7834,10 @@
         "needToFinance": "Reste à financer (sans la subvention espérée)",
         "cashCostPv": "Coût net comptant actualisé",
         "loanCostPv": "Coût net à crédit actualisé",
-        "leaseCostPv": "Coût net en location actualisé"
+        "leaseCostPv": "Coût net en location actualisé",
+        "downtimeCost": "Coût annuel des arrêts",
+        "annualGain": "Gain annuel attendu",
+        "justified": "Achat justifié (1 = oui, 0 = non)"
       },
       "comparators": {
         "equipmentFinancing": "Équipement : comptant, crédit ou location",
@@ -8773,7 +9008,17 @@
           "socialWorks": "Œuvres sociales",
           "employerCost": "Coût employeur"
         }
-      }
+      },
+      "correct": "Rectifier",
+      "correctTitle": "Bulletin rectificatif",
+      "correctIntro": "Le bulletin validé n'est pas réécrit : la rectification crée une nouvelle version, avec le motif et les écarts.",
+      "correctReason": "Motif de la rectification",
+      "correctSave": "Enregistrer la rectification",
+      "corrected": "Rectification enregistrée.",
+      "regulTitle": "Régularisations",
+      "regulLine": "{{name}} — version {{version}} du {{date}} : {{reason}}",
+      "regulDelta": "Écart sur le net : {{net}} ; sur le coût employeur : {{cost}}",
+      "regulTotals": "Après régularisations : net {{net}}, coût employeur {{cost}}"
     },
     "ledger": {
       "title": "Comptabilité",
@@ -9324,7 +9569,63 @@
       },
       "snapshot": "Instantané v{{version}} : résultat {{result}}, trésorerie {{cash}} · empreinte {{hash}}",
       "snapshotDiff": "écart avec {{period}} : résultat {{result}}, trésorerie {{cash}}",
-      "snapshotNoPrev": "pas de mois précédent clôturé à comparer"
+      "snapshotNoPrev": "pas de mois précédent clôturé à comparer",
+      "exportBooks": "Exporter les écritures",
+      "exportFailed": "L'export n'a pas pu être téléchargé. Réessayez.",
+      "exportHint": "Le fichier suit le format de l'import (journal, pièce, date, compte, libellé, débit, crédit) : un autre logiciel comptable le relit tel quel. Seules les écritures validées sont exportées, sauf si vous choisissez un autre statut.",
+      "ebe": {
+        "title": "Pont des résultats : EBITDA reconstitué",
+        "intro": "L’EBITDA reconstitué est l’excédent brut d’exploitation des écritures, plus les retraitements que vous avez déclarés et qu’une autre personne a approuvés. Rien n’est retraité automatiquement.",
+        "year": "Année",
+        "bridge": "De l’EBE à l’EBITDA reconstitué",
+        "ebe": "Excédent brut d’exploitation (écritures validées)",
+        "approvedTotal": "Retraitements approuvés",
+        "reconstituted": "EBITDA reconstitué",
+        "unknown": "Non calculé",
+        "noEntries": "Aucune écriture validée sur cette année : l’EBE n’est pas calculé, et le retraitement ne peut pas l’être non plus.",
+        "waiting": "{{count}} retraitement(s) attendent l’approbation d’une autre personne et ne sont pas comptés.",
+        "none": "Aucun retraitement déclaré pour cette année.",
+        "label": "Retraitement",
+        "amount": "Montant",
+        "reason": "Justification",
+        "status": "État",
+        "decide": "Décision",
+        "state": {
+          "proposed": "Proposé",
+          "approved": "Approuvé",
+          "rejected": "Refusé"
+        },
+        "selfApproved": "non vu par une autre personne",
+        "approve": "Approuver",
+        "reject": "Refuser",
+        "formTitle": "Déclarer un retraitement",
+        "direction": "Effet sur l’EBE",
+        "add": "Ajouter à l’EBE",
+        "deduct": "Retirer de l’EBE",
+        "proof": "Pièce",
+        "submit": "Déclarer",
+        "saved": "Retraitement déclaré.",
+        "approved": "Retraitement approuvé.",
+        "rejected": "Retraitement refusé."
+      },
+      "payBank": {
+        "title": "Encaissements confirmés par le relevé",
+        "intro": "Un règlement de vente est confirmé quand une ligne du relevé du même montant, à {{days}} jours près, existe. Nous proposons les paires ; chacune est confirmée par une personne. Rien n'est écrit dans la comptabilité.",
+        "summary": "{{confirmed}} règlement(s) confirmé(s), {{open}} sans ligne de relevé.",
+        "noStatement": "Aucun relevé importé : importez-en un pour confirmer vos encaissements.",
+        "noProposal": "Aucune paire à proposer pour le moment.",
+        "statementLine": "Ligne du relevé",
+        "receipt": "Règlement de la vente",
+        "gap": "Écart",
+        "action": "Action",
+        "days_one": "{{count}} jour",
+        "days_other": "{{count}} jours",
+        "confirm": "Confirmer",
+        "confirmedTitle": "Déjà confirmés",
+        "release": "Défaire",
+        "confirmed": "Encaissement confirmé.",
+        "released": "Confirmation retirée."
+      }
     },
     "staff": {
       "timeTitle": "Temps de travail",
@@ -9641,7 +9942,8 @@
         "noDueDate": "sans échéance",
         "overdue": "échue",
         "belowMinimum": "sous le montant minimum",
-        "notFound": "introuvable"
+        "notFound": "introuvable",
+        "clientFlagged": "client signalé à risque"
       },
       "batches": "Lots préparés",
       "noBatch": "Aucun lot préparé.",
@@ -9970,7 +10272,10 @@
         "taux_cloture_actions_projet": "Taux clôture actions projet",
         "patrimoine_brut_diaspora": "Patrimoine brut diaspora",
         "patrimoine_net_diaspora": "Patrimoine net diaspora",
-        "impact_change_projet_diaspora": "Impact change projet diaspora"
+        "impact_change_projet_diaspora": "Impact change projet diaspora",
+        "ebe_reconstitue": "EBITDA reconstitué",
+        "encaissements_rapproches": "Encaissements confirmés par le relevé",
+        "attrition_clients": "Churn clients"
       },
       "heading": "Vos tableaux de bord",
       "notFollowed": "Pas encore suivi dans cet espace : ce chiffre demande des données que la plateforme ne collecte pas encore.",
@@ -10725,7 +11030,31 @@
         "countDate": "Date du comptage",
         "expected": "{{item}} — attendu {{qty}}",
         "saveCount": "Enregistrer l’inventaire",
-        "counted": "Inventaire enregistré, écarts passés en stock."
+        "counted": "Inventaire enregistré, écarts passés en stock.",
+        "import": {
+          "title": "Importer un stock initial dans un dépôt",
+          "hint": "Une ligne par article : nom de l'article ; quantité ; coût total (facultatif) ; repère de lot (facultatif). Un article inconnu refuse tout le fichier.",
+          "date": "Date d'entrée",
+          "lines": "Lignes à importer",
+          "placeholder": "Vis inox;50;50000;V-01",
+          "badLines": "Lignes illisibles : {{lines}}. Rien n'a été importé.",
+          "submit": "Importer",
+          "done": "Stock importé."
+        },
+        "control": {
+          "title": "Contrôle des sorties et instantanés",
+          "ok": "Les {{count}} sorties des {{days}} derniers jours sont justifiées.",
+          "issues": "{{count}} point(s) à vérifier sur les {{days}} derniers jours.",
+          "unjustified": "sortie sans facture, livraison, fabrication ni inventaire",
+          "beforeLot": "sortie datée avant l'entrée de son lot",
+          "overdrawn": "lot à découvert ({{left}})",
+          "snapshot": "Enregistrer un instantané vérifié du stock",
+          "snapshotTaken": "Instantané du stock enregistré.",
+          "snapshotLine": "Instantané du {{date}} · {{count}} dépôt(s)",
+          "verified": "vérifié",
+          "altered": "empreinte non conforme",
+          "defaultRule": "Règles par défaut, à confirmer : une sortie est justifiée par une facture, une livraison, une fabrication ou un inventaire ; un instantané n'est jamais modifié."
+        }
       },
       "ana": {
         "title": "Comptabilité analytique",
@@ -11422,7 +11751,8 @@
       "decl": {
         "G50": "IRG salaires (G50) — {{period}}",
         "DAC": "Déclaration de cotisations CNAS (DAC) — {{period}}",
-        "DAS": "Déclaration annuelle des salaires (DAS) — {{period}}"
+        "DAS": "Déclaration annuelle des salaires (DAS) — {{period}}",
+        "G50TER": "IRG salaires (G50 ter) — {{period}}"
       },
       "deadlinesNote": "Calendrier de référence : préparation, dépôt et paiement sont distincts. Les pénalités ne sont pas calculées.",
       "filesToComplete": "{{n}} dossier(s) salarié à compléter : {{names}}",
@@ -11780,7 +12110,7 @@
       "c02Show": "Afficher quand même les états des petites entités",
       "receiptsExcl": "Recettes hors taxe",
       "expensesExcl": "Dépenses hors taxe",
-      "balanceExcl": "Solde hors taxe (bénéfice)",
+      "balanceExcl": "Solde hors taxe (indicatif)",
       "vatCollected": "TVA collectée encaissée",
       "vatDeductible": "TVA déductible payée",
       "vatNet": "TVA à reverser (collectée − déductible)",
@@ -12427,7 +12757,9 @@
         "cotisationPatronale": "Cotisation patronale",
         "coutATerminaison": "Coût à terminaison du portefeuille",
         "surcoutEngage": "Surcoût engagé du portefeuille",
-        "investissementPaye": "Cash payé des investissements"
+        "investissementPaye": "Cash payé des investissements",
+        "estimationAuDessusBudget": "Projets dont l’estimation dépasse le budget",
+        "courbeEnS": "Courbe en S des investissements"
       },
       "how": {
         "actionsDecidees": "Actions terminées ÷ actions échues des plans de maîtrise des risques.",
@@ -12443,7 +12775,14 @@
         "cotisationPatronale": "Somme des cotisations patronales du dernier lot de paie validé.",
         "coutATerminaison": "Somme des estimations à terminaison des projets actifs dans la devise de l'organisation.",
         "surcoutEngage": "Coûts engagés ou constatés moins budgets de référence des projets actifs dans la devise de l'organisation. Un résultat positif est un dépassement.",
-        "investissementPaye": "Dépenses des projets actifs réellement payées, dans la devise de l'organisation, séparées de l'engagé."
+        "investissementPaye": "Dépenses des projets actifs réellement payées, dans la devise de l'organisation, séparées de l'engagé.",
+        "estimationAuDessusBudget": "Nombre de projets actifs dont l’estimation à terminaison est au-dessus du budget de référence ; ils sont nommés.",
+        "courbeEnS": "Part du prévu cumulé déjà payée, mois par mois, sur les projets actifs."
+      },
+      "curve": {
+        "month": "Mois",
+        "planned": "Prévu cumulé",
+        "paid": "Payé cumulé"
       }
     },
     "ratios": {
@@ -12638,6 +12977,17 @@
       "round": {
         "ok": "Scénario créé : retrouvez-le dans « Valorisation et dilution » pour le comparer.",
         "error": "Le scénario n'a pas pu être créé."
+      },
+      "prudent": {
+        "tension": "Scénario prudent (clients payés {{delay}} jours en retard) : première tension le {{date}}.",
+        "earlier": "Scénario prudent (clients payés {{delay}} jours en retard) : première tension le {{date}}, soit {{days}} jours plus tôt.",
+        "none": "Scénario prudent (clients payés {{delay}} jours en retard) : aucune tension sur 13 semaines."
+      },
+      "guarantee": {
+        "label": "Garantie à donner",
+        "unknown": "Je ne sais pas",
+        "yes": "Oui, j’en ai une",
+        "no": "Non, aucune"
       }
     },
     "corrections": {
@@ -13832,7 +14182,9 @@
       "add": "Ajouter une personne",
       "remove": "Retirer",
       "save": "Enregistrer",
-      "saved": "Capacité enregistrée."
+      "saved": "Capacité enregistrée.",
+      "need": "Pour absorber {{hours}} h au-dessus des capacités, il faut ajouter {{people}} personne(s) (capacité moyenne déclarée : {{perPerson}} h).",
+      "needUnknown": "{{hours}} h dépassent les capacités ou n’ont pas de responsable ; aucune capacité n’est déclarée, le nombre de personnes à ajouter n’est pas calculé."
     },
     "projectPortfolio": {
       "title": "Portefeuille de projets",
@@ -13864,7 +14216,31 @@
       "risksSummary": "{{open}} risque(s) ouvert(s), {{blockers}} contrôle(s) impératif(s), {{above}} au-dessus du seuil interne de {{threshold}}/25.",
       "risksNone": "Aucun risque bloquant ni au-dessus du seuil.",
       "riskBlocker": "contrôle impératif (prime sur le score)",
-      "riskScore": "{{score}}/25"
+      "riskScore": "{{score}}/25",
+      "cashTitle": "Trésorerie consolidée sur 13 semaines",
+      "cashNone": "Aucun projet ouvert dans cette devise : la trésorerie consolidée n’est pas calculée.",
+      "cashSummary": "{{count}} projet(s) ouverts. Prévisions seulement ; déjà encaissé : {{received}}, déjà payé : {{paid}}.",
+      "cashWorst": "Point le plus bas : semaine {{week}}, cumul {{amount}}.",
+      "cashWeek": "Semaine du",
+      "cashIn": "Encaissements prévus",
+      "cashOut": "Paiements prévus",
+      "cashCumul": "Cumul",
+      "cashOtherCurrency": "{{count}} projet(s) dans une autre devise, non convertis, restent à part.",
+      "swot": {
+        "title": "SWOT du portefeuille",
+        "empty": "Aucun facteur SWOT n’est encore saisi dans les projets.",
+        "category": {
+          "S": "Forces",
+          "W": "Faiblesses",
+          "O": "Opportunités",
+          "T": "Menaces"
+        },
+        "counts": "{{total}} au total, {{confirmed}} confirmés, {{proposed}} proposés",
+        "recurring": "Facteurs qui reviennent dans plusieurs projets",
+        "noRecurring": "Aucun facteur ne revient dans plusieurs projets.",
+        "inProjects": "{{count}} projets : {{names}}",
+        "without": "Sans SWOT ({{count}}) : {{names}}"
+      }
     },
     "projectMigration": {
       "title": "Changer de modèle",
@@ -14191,6 +14567,68 @@
       "owner": "Responsable",
       "allOwners": "Tous les responsables",
       "none": "Aucune tâche dans ces projets."
+    },
+    "hrSearch": {
+      "title": "Rechercher dans le personnel",
+      "intro": "Cherchez une personne, un contrat, une absence, des heures, une compétence, une formation ; avec les droits de paie, un bulletin ou ses éléments variables. Jamais un montant, un salaire ni un numéro de sécurité sociale.",
+      "query": "Recherche",
+      "kind": "Type",
+      "allKinds": "Tous",
+      "search": "Rechercher",
+      "failed": "La recherche n'a pas pu être faite (droits RH nécessaires).",
+      "none": "Aucun résultat.",
+      "count_one": "{{count}} résultat",
+      "count_other": "{{count}} résultats",
+      "types": {
+        "employee": "Personne",
+        "contract": "Contrat",
+        "absence": "Absence",
+        "timesheet": "Heures",
+        "skill": "Compétence",
+        "training": "Formation",
+        "payslip": "Bulletin",
+        "variable": "Éléments variables"
+      }
+    },
+    "homeSearch": {
+      "label": "Rechercher dans l'organisation",
+      "placeholder": "Une facture, un tiers, un projet…",
+      "submit": "Rechercher"
+    },
+    "invoicing": {
+      "sealOk": "Scellée à l'émission le {{date}} · empreinte {{print}} · inchangée depuis",
+      "sealChanged": "Scellée à l'émission le {{date}} · empreinte {{print}} · le contenu a changé depuis l'émission"
+    },
+    "webhooks": {
+      "title": "Notifications signées vers vos logiciels",
+      "intro": "Chaque action du journal devient un événement. Une adresse https reçoit les événements qu'elle demande, signés, dans l'ordre et une seule fois. Un envoi qui échoue est retenté plus tard, puis abandonné après {{max}} essais ; vous pouvez alors le rejouer. La notification dit ce qui s'est passé et sur quel objet, jamais son contenu.",
+      "url": "Adresse https",
+      "actions": "Actions (facultatif)",
+      "actionsPlaceholder": "ex. : contact, document, payroll (vide : toutes)",
+      "add": "Ajouter l'adresse",
+      "secretOnce": "Clé de signature, affichée une seule fois : conservez-la pour vérifier les signatures.",
+      "waiting": "{{n}} événement(s) en attente de publication.",
+      "empty": "Aucune adresse déclarée.",
+      "allActions": "toutes les actions",
+      "active": "Active",
+      "revoked": "Retirée le {{date}}",
+      "revoke": "Retirer",
+      "deliveries": "Derniers envois",
+      "delivery": "Événement n° {{seq}} — {{tries}} essai(s)",
+      "next": "prochain essai le {{date}}",
+      "replay": "Rejouer",
+      "status": {
+        "pending": "En attente",
+        "ok": "Reçu",
+        "abandoned": "Abandonné"
+      },
+      "errors": {
+        "webhookUrlInvalid": "Une adresse https valide est demandée.",
+        "webhookUrlPrivate": "Une adresse de réseau privé ou local est refusée.",
+        "webhookUrlUnresolved": "Cette adresse ne répond pas : vérifiez le nom de domaine.",
+        "tooManyWebhooks": "Cinq adresses au plus : retirez-en une avant d'en ajouter.",
+        "alreadyDelivered": "Cet envoi est déjà reçu."
+      }
     }
   },
   "creditSim": {
@@ -14800,7 +15238,14 @@
     "done": "Terminée",
     "missionsAvailable_one": "{{count}} mission à jouer",
     "missionsAvailable_other": "{{count}} missions à jouer",
-    "academyHint": "Chaque formation FINCLUDIA Academy a son propre parcours (prétest, modules, cas intégrateur). Il apparaît en haut de la page de la formation, une fois inscrit."
+    "academyHint": "Chaque formation FINCLUDIA Academy a son propre parcours (prétest, modules, cas intégrateur). Il apparaît en haut de la page de la formation, une fois inscrit.",
+    "locked": "À débloquer",
+    "lockedLine": "{{title}} — s’ouvre après une formation de niveau {{level}} terminée",
+    "levels": {
+      "beginner": "débutant",
+      "intermediate": "intermédiaire",
+      "advanced": "avancé"
+    }
   },
   "payslip": {
     "title": "Décodeur de fiche de paie",
@@ -15960,7 +16405,10 @@
       "refuse": "Refuser",
       "verified": "Qualité vérifiée.",
       "refused": "Qualité refusée."
-    }
+    },
+    "amountMin": "Montant minimum (DA)",
+    "amountMax": "Montant maximum (DA)",
+    "durationMax": "Durée maximale (mois)"
   },
   "adminForum": {
     "title": "Modération du forum",
@@ -16266,7 +16714,8 @@
       "b": "Second mois",
       "figure": "Indicateur",
       "gap": "Écart",
-      "none": "Non calculé"
+      "none": "Non calculé",
+      "version": "Lecture du {{date}} · empreinte des chiffres {{print}} (une empreinte différente signifie que les chiffres ont changé depuis)"
     },
     "joinedDocument": "Ouvrir la pièce jointe",
     "loansCount": "{{n}} emprunt(s) en cours",
@@ -16611,6 +17060,14 @@
     "roles": {
       "member": "Gestionnaire",
       "trainer": "Formateur"
+    },
+    "filters": {
+      "period": "Mois",
+      "status": "Statut",
+      "allStatuses": "Tous les statuts",
+      "sort": "Ordre",
+      "recent": "Les plus récentes d'abord",
+      "oldest": "Les plus anciennes d'abord"
     }
   },
   "fields": {
@@ -17353,7 +17810,10 @@
         "client": "Client",
         "piece": "Pièce",
         "anomalie": "Anomalie",
-        "revue": "Revue"
+        "revue": "Revue",
+        "import": "Import",
+        "correspondance": "Correspondance de compte",
+        "cloture": "Clôture annuelle"
       }
     },
     "projects": {
@@ -17371,6 +17831,20 @@
       "wholeFirm": "Pas encore affecté : tous les membres du cabinet voient ce projet.",
       "saveAssignees": "Enregistrer l’affectation",
       "assigned": "Affectation enregistrée."
+    },
+    "pilotProgress": {
+      "title": "Progression du pilotage de l'entreprise suivie",
+      "none": "Aucune étape de pilotage enregistrée",
+      "count": "{{done}} étape(s) terminée(s) sur {{total}} ; les étapes annulées ne sont pas comptées."
+    },
+    "snapshots": {
+      "title": "Instantanés du portefeuille ({{count}})",
+      "hint": "Un instantané fige l'état de vos dossiers à un jour donné, avec une empreinte qui permet de vérifier qu'il n'a pas été modifié. Il couvre les clients que vous voyez.",
+      "take": "Enregistrer un instantané vérifié",
+      "saved": "Instantané enregistré.",
+      "line": "Instantané du {{date}} · {{clients}} client(s) · {{late}} pièce(s) en retard · {{anomalies}} anomalie(s) ouverte(s)",
+      "verified": "vérifié",
+      "altered": "empreinte non conforme"
     }
   },
   "tax": {
@@ -17585,6 +18059,25 @@
       "due": "TVA à reverser",
       "credit": "Crédit à reporter",
       "note": "TVA à reverser = TVA collectée sur vos factures de vente − TVA déductible sur vos factures d’achat − crédit du mois précédent (avoirs déduits). Indicatif : l’exigibilité des services à l’encaissement et les exclusions sont à vérifier par votre comptable."
+    },
+    "sourcesIntro": "Sites officiels pour préparer vos déclarations :",
+    "sourceTitle": "Déposer ou consulter sur le site : {{body}}",
+    "sources": {
+      "dgi": "Direction générale des impôts (DGI)",
+      "casnos": "CASNOS (non-salariés)",
+      "cnas": "CNAS (salariés)",
+      "cnrc": "CNRC (registre du commerce)"
+    },
+    "ordinal": {
+      "title": "Obligations envers votre ordre professionnel.",
+      "intro": "Elles ne sont pas fiscales et n'entrent pas dans les échéances ci-dessous ; leurs dates sont fixées par votre ordre (liste par défaut, à confirmer).",
+      "items": {
+        "inscription": "Inscription au tableau de l'ordre et sa mise à jour",
+        "cotisation": "Cotisation annuelle à l'ordre",
+        "assurance_rcp": "Assurance responsabilité civile professionnelle",
+        "formation_continue": "Formation continue obligatoire",
+        "deontologie": "Respect du code de déontologie"
+      }
     }
   },
   "regWatch": {
@@ -17723,7 +18216,21 @@
       "publicsHint": "Aucun coché : toutes les organisations.",
       "wilayas": "Wilayas concernées ({{count}})",
       "wilayasHint": "Aucune cochée : tout le pays.",
-      "wilayasShort": "Wilayas"
+      "wilayasShort": "Wilayas",
+      "conditions": "Conditions d’application (facultatif)",
+      "conditionsHint": "Régime fiscal, activité du taux d’IBS et effectif : chaque condition est vérifiée une à une. Une condition que l’organisation n’a pas renseignée rend l’impact « indéterminé », jamais « concerné » par défaut.",
+      "regime": {
+        "ifu": "IFU",
+        "bnc": "BNC",
+        "reel": "Régime réel"
+      },
+      "activity": {
+        "production": "Production",
+        "btph_tourisme": "BTPH et tourisme",
+        "autres": "Autres activités"
+      },
+      "minHeadcount": "Effectif minimal",
+      "maxHeadcount": "Effectif maximal"
     },
     "saveDraft": "Enregistrer le brouillon",
     "back": "Retour aux règles",
@@ -18259,6 +18766,13 @@
       "cancelIssue": "Annuler cette émission",
       "cancelReason": "Motif de l’annulation (inscrit au journal) :",
       "cancelled": "Émission annulée."
+    },
+    "validation": {
+      "valid": "Prévision validée par le dirigeant (version {{version}}).",
+      "stale": "Prévision modifiée depuis sa validation (version {{version}}) : à revalider.",
+      "none": "Prévision non validée.",
+      "action": "Valider cette prévision",
+      "done": "Prévision validée."
     }
   },
   "recurring": {
@@ -19817,7 +20331,12 @@
       "plannedMargin": "Marge prévue",
       "margin": "Marge",
       "payback": "Délai de retour",
-      "remainingCommitted": "Reste engagé"
+      "remainingCommitted": "Reste engagé",
+      "available": "Budget encore disponible à engager",
+      "budgetVariation": "Variation du budget",
+      "marginAtCompletion": "Marge à terminaison",
+      "milestonesOnTime": "Jalons à temps",
+      "executionDelay": "Indice de retard d’exécution"
     },
     "milestonesIntro": "L’avancement du projet est celui de ses jalons validés, chacun compté selon son poids.",
     "costsIntro": "Quatre états tenus à part : engagé (une commande, un contrat), facturé, réalisé, payé.",
@@ -20072,7 +20591,11 @@
         "risques": "Risques",
         "tableau": "Tableau de bord",
         "etapes": "Étapes",
-        "previsionnel": "Prévisionnel"
+        "previsionnel": "Prévisionnel",
+        "taches": "Tâches",
+        "documents": "Documents",
+        "decisions": "Décisions",
+        "cloture": "Clôture"
       },
       "spaceTool": {
         "jalons": "Les jalons pondérés du projet, déclarés puis acceptés.",
@@ -20417,7 +20940,9 @@
         "obligations_one": "{{count}} obligation proposée par les règles, chacune une seule fois :",
         "obligations_other": "{{count}} obligations proposées par les règles, chacune une seule fois :",
         "confirm": "Je confirme cette composition (modèle combiné et extensions)."
-      }
+      },
+      "moreTools": "Autres outils disponibles, un clic pour les ajouter :",
+      "bmcLight": "Fiche allégée pour une opération courte : quatre blocs (segments, valeur, revenus, coûts). Passez en mode structuré ou avancé pour le Canvas complet ; le contenu des autres blocs est conservé."
     },
     "guide": {
       "intro": "Les douze modèles métiers de gestion de projet, avec leurs étapes, contrôles, indicateurs, risques, SWOT, objectifs SMART et chronogrammes, puis la méthode complète. Chaque dossier de projet part de l'un de ces modèles.",
@@ -20482,7 +21007,10 @@
       "next": "Prochain : {{label}}, {{date}}",
       "highCount": "{{count}} haute(s)",
       "indicators": "Indicateurs",
-      "cpiSpi": "Coût {{cpi}} · Délai {{spi}}"
+      "cpiSpi": "Coût {{cpi}} · Délai {{spi}}",
+      "noMilestone": "Aucun jalon prévu (sans objet)",
+      "noBudget": "Budget non saisi (donnée manquante)",
+      "indicatorsMissing": "Il manque un budget approuvé, un avancement ou des coûts réels."
     },
     "createPreview": {
       "title": "Aperçu avant création",
@@ -20494,6 +21022,27 @@
       "next": "Le dossier (modèle, mode, extensions) se compose juste après, avec son propre aperçu.",
       "show": "Voir l’aperçu",
       "edit": "Modifier"
+    },
+    "mission": {
+      "title": "Factures et jalons de la mission",
+      "intro": "Chaque facture émise se rattache à une seule mission, et au jalon qu'elle facture.",
+      "totals": "Facturé {{invoiced}} · encaissé {{received}} · reste {{left}}",
+      "toInvoice": "{{count}} jalon(s) accepté(s) sans facture : à facturer.",
+      "beforeAccepted": "{{count}} facture(s) émise(s) avant l'acceptation de leur jalon.",
+      "none": "Aucune facture rattachée à cette mission.",
+      "received": "encaissé {{amount}}",
+      "earlyTag": "facturé avant acceptation",
+      "unlink": "Détacher",
+      "unlinked": "Facture détachée.",
+      "linked": "Facture rattachée.",
+      "invoice": "Facture émise",
+      "choose": "Choisir une facture",
+      "milestone": "Jalon facturé",
+      "noMilestone": "Aucun jalon",
+      "link": "Rattacher",
+      "defaultRule": "Règles par défaut, à confirmer : seule une facture de vente émise se rattache, et l'encaissé est lu sur ses règlements.",
+      "budgetLine": "Budget prévu jusqu'à ce jalon {{planned}} · dépensé au {{date}} {{spent}}",
+      "overBudget": "au-dessus du budget prévu"
     }
   },
   "aeFormalities": {
@@ -22114,6 +22663,25 @@
         "milestone": "Jalon"
       },
       "record": "Enregistrer"
+    },
+    "main": {
+      "model": "Modèle de la start-up",
+      "chooseModel": "Choisir le modèle",
+      "indicator": "Indicateur principal",
+      "value": "{{name}} : {{value}}.",
+      "defaultRule": "Par défaut : la rétention pour un SaaS, un autre indicateur pour les autres modèles (à confirmer).",
+      "models": {
+        "saas": "Logiciel par abonnement (SaaS)",
+        "marketplace": "Place de marché",
+        "vente": "Vente de produits",
+        "service": "Prestation de service",
+        "hardware": "Produit matériel"
+      },
+      "indicators": {
+        "retention": "Rétention des clients",
+        "cacMarge": "Marge par client ÷ coût d'acquisition",
+        "validation": "Taux d'expériences validées"
+      }
     }
   },
   "securityCenter": {
@@ -22155,7 +22723,9 @@
         "emailChanged": "Adresse e-mail modifiée",
         "sessionsClosed": "Sessions fermées",
         "dataExported": "Données exportées"
-      }
+      },
+      "search": "Chercher dans le journal",
+      "month": "Mois"
     },
     "consents": {
       "title": "Consentements",
@@ -22211,6 +22781,9 @@
       },
       "project": {
         "exported": "Dossier de projet exporté"
+      },
+      "export": {
+        "downloaded": "Export téléchargé"
       }
     },
     "print": {
@@ -22368,7 +22941,9 @@
       "ratio": "Taux de marge",
       "hours": "Heures",
       "perHour": "CA par heure",
-      "marginPerHour": "Marge par heure"
+      "marginPerHour": "Marge par heure",
+      "fixed": "Frais fixes",
+      "afterFixed": "Résultat après frais fixes"
     },
     "total": "Total",
     "fill": "Renseigner",
@@ -22407,6 +22982,17 @@
         "costsMissing": "Indisponible : toutes les prestations n'ont pas de coût direct renseigné.",
         "inputsMissing": "Indisponible : indiquez vos frais fixes et la contribution visée (0 est une valeur valable).",
         "notComputable": "Indisponible avec ces valeurs."
+      },
+      "allocationKey": "Clé de répartition des frais fixes",
+      "allocation": {
+        "ca": "Au prorata du chiffre d’affaires de chaque prestation",
+        "coutDirect": "Au prorata du coût direct de chaque prestation"
+      },
+      "allocationReason": {
+        "noService": "Aucune prestation vendue sur la période : les frais fixes ne sont répartis nulle part.",
+        "costsMissing": "Une prestation n’a pas de coût direct : la répartition par coût direct n’est pas calculée.",
+        "noBase": "La base de répartition est nulle : les frais fixes ne sont pas répartis.",
+        "noFixedCosts": "Aucun frais fixe déclaré."
       }
     },
     "purchases": {
@@ -22418,6 +23004,12 @@
       "notAttached": "Non rattachée",
       "saved": "Rattachement enregistré.",
       "fromPurchases": "d’après les achats rattachés"
+    },
+    "history": {
+      "open": "Versions de « {{name}} »",
+      "none": "Aucune version antérieure : les valeurs n’ont pas changé depuis la création.",
+      "line": "Version {{version}} ({{date}}) : coût direct {{cost}}, {{minutes}} min par unité, cible horaire {{target}}",
+      "current": "actuelle"
     }
   },
   "practice": {
@@ -22657,7 +23249,8 @@
       "neverChecked": "jamais vérifiée",
       "noStepDue": "Aucune démarche exigible pour l'instant.",
       "noCheck": "Aucun rapprochement enregistré."
-    }
+    },
+    "collected": "Dernier enregistrement :"
   },
   "prodMeasures": {
     "materialYield": "Rendement matière (quantité bonne ÷ matière consommée)",
@@ -22699,7 +23292,146 @@
       "noClosingDue": "Aucun mois écoulé à clôturer depuis la création de l’organisation.",
       "noActionDue": "Aucune action arrivée à échéance sur la période.",
       "noMilestoneDue": "Aucun jalon de projet prévu sur la période.",
-      "noObjectiveDefinition": "Les objectifs financiers exigibles ne sont pas définis pour ce profil : à préciser."
+      "noObjectiveSet": "Aucune limite n’est fixée sur un ratio, ou aucune écriture n’est validée : les objectifs financiers sont les limites que l’organisation fixe elle-même."
+    }
+  },
+  "margins": {
+    "title": "Marge par produit et par client",
+    "basis": "Marge calculée sur les marchandises vendues sur stock, au coût des lots sortis. Taux global : {{rate}}.",
+    "product": "Produit",
+    "client": "Contact",
+    "revenue": "Chiffre d’affaires",
+    "cost": "Coût des lots sortis",
+    "goods": "Dont marchandises",
+    "margin": "Marge",
+    "rate": "Taux de marge",
+    "thin": "gros chiffre d’affaires, marge faible",
+    "noClient": "Sans contact",
+    "notComputed": "Non calculé",
+    "note": "Une prestation de service n’a pas de coût en stock : la marge d’un contact se lit sur ses marchandises seulement. Un lot sans coût rend la marge non calculée."
+  },
+  "dispute": {
+    "title": "Dossier de litige",
+    "none": "Aucun litige sur cette opération.",
+    "kind": "Nature du litige",
+    "subject": "Objet du litige",
+    "amount": "Montant réclamé ({{currency}}) (facultatif)",
+    "firstNote": "Première note (facultatif)",
+    "open": "Ouvrir le dossier",
+    "note": "Nouvelle note de suivi",
+    "addNote": "Ajouter au suivi",
+    "negotiate": "Passer en négociation",
+    "outcomeField": "Issue du litige",
+    "settledField": "Montant réglé ({{currency}}) (facultatif)",
+    "resolve": "Clore : réglé",
+    "close": "Clore : abandonné",
+    "claimed": "réclamé : {{amount}}",
+    "outcome": "issue : {{text}}",
+    "kinds": {
+      "quality": "Qualité",
+      "delay": "Délai",
+      "payment": "Paiement",
+      "customs": "Douane",
+      "other": "Autre"
+    },
+    "statuses": {
+      "open": "Ouvert",
+      "negotiation": "En négociation",
+      "resolved": "Réglé",
+      "closed": "Abandonné"
+    },
+    "footnote": "Un litige consigne une réclamation, jamais un paiement : rien n’est écrit en comptabilité depuis cet écran. Une fois clos, le dossier n’est plus modifié.",
+    "error": {
+      "generic": "Action refusée.",
+      "currencyRequired": "Un montant réclamé s’accompagne de sa devise.",
+      "pieceNotOfOperation": "Une pièce citée n’appartient pas à cette opération.",
+      "outcomeRequired": "La clôture demande l’issue du litige.",
+      "settledNeedsResolved": "Un montant n’est réglé que si le litige est réglé.",
+      "disputeEnded": "Un litige clos n’est plus modifié.",
+      "disputeNotFound": "Litige introuvable."
+    }
+  },
+  "bankFile": {
+    "title": "Dossier bancaire de l'opération",
+    "none": "Aucune domiciliation ni garantie enregistrée pour cette opération.",
+    "kinds": {
+      "domiciliation": "Domiciliation bancaire",
+      "documentary_credit": "Crédit documentaire",
+      "documentary_collection": "Remise documentaire",
+      "bank_guarantee": "Garantie bancaire",
+      "advance_payment": "Paiement d’avance"
+    },
+    "statuses": {
+      "requested": "Demandée",
+      "issued": "Émise",
+      "used": "Utilisée",
+      "released": "Libérée",
+      "cancelled": "Annulée"
+    },
+    "kind": "Nature",
+    "bank": "Banque",
+    "amount": "Montant ({{currency}})",
+    "amountOptional": "Montant ({{currency}}, facultatif)",
+    "expiry": "Échéance (facultatif)",
+    "note": "Note (facultatif)",
+    "reference": "Référence de la banque",
+    "create": "Enregistrer",
+    "markIssued": "Marquer comme émise",
+    "markUsed": "Marquer comme utilisée",
+    "markReleased": "Marquer comme libérée",
+    "cancel": "Annuler la demande",
+    "referenceIs": "référence {{reference}}",
+    "expiresOn": "échéance le {{date}}",
+    "late": "échue",
+    "soon": "échéance dans {{days}} jours",
+    "lateCount": "{{count}} garantie(s) émise(s) au-delà de leur échéance.",
+    "soonCount": "{{count}} garantie(s) arrivent à échéance dans moins de {{days}} jours.",
+    "covered": "Garanties émises encore ouvertes : {{amounts}} (chaque devise à part).",
+    "footnote": "Ce dossier garde le papier de la banque : aucune écriture n'est passée et aucun paiement n'est déplacé. Règles par défaut, à valider.",
+    "error": {
+      "generic": "L'enregistrement n'a pas abouti. Vérifiez les champs et réessayez.",
+      "amountRequired": "Une garantie indique son montant.",
+      "currencyRequired": "Un montant indique sa devise.",
+      "datesOutOfOrder": "L'échéance ne peut pas précéder l'émission.",
+      "referenceRequired": "Une pièce émise porte la référence de la banque.",
+      "invalidTransition": "Cette étape ne suit pas l'état actuel.",
+      "bankItemEnded": "Un élément terminé ne se modifie plus.",
+      "statusNotForKind": "Une domiciliation se libère, elle ne s’utilise pas.",
+      "pieceNotOfOperation": "Cette preuve n'appartient pas à l'opération."
+    }
+  },
+  "backgroundExports": {
+    "title": "Exports préparés en arrière-plan",
+    "intro": "Demandez un export : il se prépare sur le serveur pendant que vous continuez, vous êtes prévenu quand il est prêt, et il reste disponible {{days}} jours. Un lien permet de l'ouvrir sans compte, pour 7 jours au plus.",
+    "asked": "Export demandé : il se prépare, vous serez prévenu.",
+    "failed": "L'export n'a pas pu être demandé.",
+    "prepare": "Préparer",
+    "askAgain": "demandez-le à nouveau",
+    "download": "Télécharger",
+    "link": "Créer un lien",
+    "linkReady": "Lien valable jusqu'au {{date}} :",
+    "state": {
+      "en_preparation": "en préparation",
+      "pret": "prêt",
+      "echec": "échec",
+      "interrompu": "interrompu",
+      "expire": "expiré"
+    },
+    "preparePdf": "Préparer en PDF",
+    "plan": "Planifier",
+    "planned": "Export planifié.",
+    "frequency": "Fréquence des exports planifiés",
+    "frequencies": {
+      "hebdomadaire": "Chaque semaine",
+      "mensuel": "Chaque mois"
+    },
+    "planIntro": "Un export planifié est préparé à la première visite de ce centre après sa date, avec vos droits du moment ; il s'arrête si vous perdez le droit du module.",
+    "schedulesTitle": "Exports planifiés",
+    "nextOn": "prochain le {{date}}",
+    "stop": "Arrêter",
+    "stopped": {
+      "stopped": "arrêté",
+      "rightLost": "arrêté : droit du module retiré"
     }
   }
 }

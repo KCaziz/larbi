@@ -81,6 +81,22 @@ describe('E4 — the performance ratios', () => {
     assert.ok(res.body.ratios.every((r) => r.valeur === null && r.alerte === null));
   });
 
+  test('MES-0174: the financial objectives are the organisation\'s own limits; reached = the ratio is inside its limit', async () => {
+    const { call } = await setUp();
+    // Nothing set, nothing validated: not computable with the reason, never 0.
+    let m = (await call('GET', '/tableau-de-bord')).body.mesuresProgression.finance;
+    assert.deepEqual([m.resultat, m.raison], [null, 'noObjectiveSet']);
+    await books(call);
+    // Validated entries but no limit: still nothing due.
+    m = (await call('GET', '/tableau-de-bord')).body.mesuresProgression.finance;
+    assert.deepEqual([m.resultat, m.raison], [null, 'noObjectiveSet']);
+    // Two limits: gross margin 75 % is inside 0.5-0.9, net margin is outside a 0.9 minimum.
+    assert.equal((await call('PUT', '/ratios/grossMargin/limites', { min: 0.5, max: 0.9 })).status, 204);
+    assert.equal((await call('PUT', '/ratios/netMargin/limites', { min: 0.9, max: null })).status, 204);
+    m = (await call('GET', '/tableau-de-bord')).body.mesuresProgression.finance;
+    assert.deepEqual([m.entrees.objectifsAtteints, m.entrees.objectifsExigibles, m.resultat], [1, 2, 0.5]);
+  });
+
   test('from the books: the ratios, the limit set by the organisation, and the alert only past it', async () => {
     const { call } = await setUp();
     await books(call);

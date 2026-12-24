@@ -915,6 +915,133 @@ function NewHolding({ business, run }) {
   );
 }
 
+// TST-00174 (24/12): the follow-up after a funding is obtained (default rules, to be confirmed).
+const FOLLOWUP_KINDS = ['report', 'covenant', 'use_of_funds', 'repayment', 'other'];
+
+function FundingFollowup({ line, base, manage, run, money }) {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const path = `${base}/financements/${line.id}/suivi`;
+  const data = useApi(open ? path : null);
+  const [form, setForm] = useState({ kind: 'report', label: '', dueAt: '' });
+  const [evidence, setEvidence] = useState({});
+  const act = async (action, okKey) => {
+    if (await run(action, okKey)) data.reload();
+  };
+  const f = data.data;
+  return (
+    <details className="funding-followup" data-funding-followup={line.id} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{t('business.dia.followup.title')}</summary>
+      {open && data.status === 'loading' && !f && <LoadingState />}
+      {f && (
+        <>
+          <p className="inv-muted inv-note">{t('business.dia.followup.intro')}</p>
+          <div className="fin-figure-grid trade-figures">
+            <div className="fin-figure" data-followup="used">
+              <p className="fin-figure-label">{t('business.dia.followup.used')}</p>
+              <strong>{money(f.figures.used, f.figures.currency)}</strong>
+              {f.figures.usedRate !== null && <span className="inv-muted"> · {formatRatio(i18n.language, f.figures.usedRate / 100)}</span>}
+            </div>
+            <div className="fin-figure" data-followup="remaining">
+              <p className="fin-figure-label">{t('business.dia.followup.remaining')}</p>
+              <strong>{money(f.figures.remaining, f.figures.currency)}</strong>
+            </div>
+            <div className="fin-figure" data-followup="late">
+              <p className="fin-figure-label">{t('business.dia.followup.late')}</p>
+              <strong>{f.figures.engagements.late}</strong>
+            </div>
+          </div>
+          {f.figures.overUsed && <p className="form-error">{t('business.dia.followup.overUsed')}</p>}
+          <p className="inv-muted inv-note">{t('business.dia.followup.usedRule', { date: formatDate(i18n.language, f.figures.since) })}</p>
+          {f.engagements.length === 0 ? (
+            <p className="business-empty">{t('business.dia.followup.none')}</p>
+          ) : (
+            <ul className="trade-pieces">
+              {f.engagements.map((e) => (
+                <li key={e.id} data-followup-item={e.id} data-status={e.late ? 'late' : e.status}>
+                  <span>
+                    <strong>{e.label}</strong> · {t(`business.dia.followup.kinds.${e.kind}`)} · {t('business.dia.followup.due', { date: formatDate(i18n.language, e.dueAt) })}
+                    {' · '}
+                    {e.late ? <span className="form-error">{t('business.dia.followup.lateTag')}</span> : t(`business.dia.followup.statuses.${e.status}`)}
+                    {e.evidence ? ` · ${t('business.dia.followup.evidenceShown', { evidence: e.evidence })}` : ''}
+                  </span>
+                  {manage && e.status === 'open' && (
+                    <span className="business-form-row">
+                      <input aria-label={t('business.dia.followup.evidence')} placeholder={t('business.dia.followup.evidence')} value={evidence[e.id] ?? ''} onChange={(ev) => setEvidence((p) => ({ ...p, [e.id]: ev.target.value }))} />
+                      <Button type="button" variant="ghost" onClick={() => act(() => api.put(`${path}/${e.id}`, { status: 'done', evidence: evidence[e.id] || null }), 'business.dia.followup.saved')}>
+                        <Check size={16} aria-hidden="true" /> {t('business.dia.followup.markDone')}
+                      </Button>
+                      <Button type="button" variant="ghost" onClick={() => act(() => api.put(`${path}/${e.id}`, { status: 'waived', evidence: evidence[e.id] || null }), 'business.dia.followup.saved')}>
+                        {t('business.dia.followup.markWaived')}
+                      </Button>
+                    </span>
+                  )}
+                  {manage && e.status !== 'open' && (
+                    <Button type="button" variant="ghost" onClick={() => act(() => api.put(`${path}/${e.id}`, { status: 'open' }), 'business.dia.followup.saved')}>
+                      {t('business.dia.followup.reopen')}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {manage && (
+            <form
+              className="business-form-row"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                const key = newIdempotencyKey();
+                await act(() => api.post(path, form, { idempotencyKey: key }), 'business.dia.followup.added');
+                setForm({ kind: 'report', label: '', dueAt: '' });
+              }}
+            >
+              <label>
+                {fieldLabel(t('business.dia.followup.kind'))}
+                <select value={form.kind} onChange={(e) => setForm((p) => ({ ...p, kind: e.target.value }))}>
+                  {FOLLOWUP_KINDS.map((k) => (
+                    <option key={k} value={k}>
+                      {t(`business.dia.followup.kinds.${k}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {fieldLabel(t('business.dia.followup.label'))}
+                <input required maxLength={200} value={form.label} onChange={(e) => setForm((p) => ({ ...p, label: e.target.value }))} />
+              </label>
+              <label>
+                {fieldLabel(t('business.dia.followup.dueAt'))}
+                <DateInput required value={form.dueAt} onChange={(e) => setForm((p) => ({ ...p, dueAt: e.target.value }))} />
+              </label>
+              <Button type="submit" variant="ghost">
+                <Plus size={16} aria-hidden="true" /> {t('business.dia.followup.add')}
+              </Button>
+            </form>
+          )}
+          {manage && (
+            <Button type="button" variant="ghost" onClick={() => act(() => api.post(`${base}/financements/${line.id}/instantanes`, {}, { idempotencyKey: newIdempotencyKey() }), 'business.dia.followup.snapshotTaken')}>
+              {t('business.dia.followup.snapshot')}
+            </Button>
+          )}
+          {f.snapshots.length > 0 && (
+            <ul className="trade-pieces" data-followup="snapshots">
+              {f.snapshots.map((sn) => (
+                <li key={sn.id}>
+                  {t('business.dia.followup.snapshotLine', { date: formatDate(i18n.language, sn.takenAt), used: money(sn.figures.used, sn.figures.currency), late: sn.figures.engagements.late })}
+                  {' · '}
+                  {sn.verified ? t('business.dia.followup.verified') : <span className="form-error">{t('business.dia.followup.altered')}</span>}
+                  <code className="inv-muted"> {sn.fingerprint.slice(0, 12)}</code>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="inv-muted inv-note">{t('business.dia.followup.defaultRule')}</p>
+        </>
+      )}
+    </details>
+  );
+}
+
 // ---- test.txt D2 (2026-12-20): the financing plan of a project (SIM-130, SIM-180, CMP-062) ----
 const FUNDING_KINDS = ['apport_devises', 'apport_dinars', 'associe', 'credit', 'islamique', 'leasing', 'aide_publique', 'autre'];
 const DEBT_KINDS = ['credit', 'islamique', 'leasing'];
@@ -999,6 +1126,7 @@ export function FundingPlan({ project, base, manage, run }) {
               ) : (
                 <span className="business-document-state">{t(`business.dia.funding.statuses.${l.status}`)}</span>
               )}
+              {l.status !== 'planned' && <FundingFollowup line={l} base={base} manage={manage} run={run} money={money} />}
             </li>
           ))}
         </ul>

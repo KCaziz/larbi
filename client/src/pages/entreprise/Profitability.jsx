@@ -15,10 +15,34 @@ import './Watch.css';
 
 const EMPTY = { label: '', directCost: '', minutes: '', targetHourly: '', note: '' };
 
+// TST-00085, TST-00140: the versions of a service of the catalogue, read when opened — the current values and each earlier one.
+function ServiceHistory({ id, name, currency }) {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const history = useApi(open ? `/fin/entreprise/rentabilite/prestations/${id}/historique` : null);
+  const versions = history.data?.versions ?? [];
+  const money = (v) => (v === null || v === undefined ? '—' : formatAmount(i18n.language, v, currency));
+  return (
+    <details onToggle={(e) => setOpen(e.currentTarget.open)} data-service-history={id}>
+      <summary>{t('profitability.history.open', { name })}</summary>
+      {open && versions.length <= 1 && <p className="inv-muted">{t('profitability.history.none')}</p>}
+      {open && versions.length > 1 && (
+        <ul>
+          {versions.map((v) => (
+            <li key={v.version} data-version={v.version}>
+              {t('profitability.history.line', { version: v.version, date: v.current ? t('profitability.history.current') : v.at, cost: money(v.values.directCost), minutes: v.values.minutesPerUnit ?? '—', target: money(v.values.targetHourly) })}
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
+  );
+}
+
 export function ProfitabilitySection({ currency, can, run }) {
   const { t, i18n } = useTranslation();
   const [range, setRange] = useState({ from: '', to: '' });
-  const [hourly, setHourly] = useState({ hours: '', fixed: '', contribution: '' });
+  const [hourly, setHourly] = useState({ hours: '', fixed: '', contribution: '', key: 'ca' });
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState(null);
   const params = new URLSearchParams();
@@ -30,7 +54,10 @@ export function ProfitabilitySection({ currency, can, run }) {
   if (hourly.hours.trim() && hoursValue > 0) params.set('availableHours', String(hoursValue));
   const fixedValue = hourly.fixed.trim() ? toMinorUnits(hourly.fixed, currency, { allowZero: true }) : null;
   const contributionValue = hourly.contribution.trim() ? toMinorUnits(hourly.contribution, currency, { allowZero: true }) : null;
-  if (fixedValue !== null) params.set('fixedCosts', String(fixedValue));
+  if (fixedValue !== null) {
+    params.set('fixedCosts', String(fixedValue));
+    params.set('allocationKey', hourly.key);
+  }
   if (contributionValue !== null) params.set('targetContribution', String(contributionValue));
   const query = params.toString() ? `?${params.toString()}` : '';
   const board = useApi(`/fin/entreprise/rentabilite?${query.slice(1)}`, { keep: true });
@@ -38,6 +65,7 @@ export function ProfitabilitySection({ currency, can, run }) {
   const d = board.data;
   if (!d) return null;
   const money = (v) => (v === null || v === undefined ? t('profitability.unavailable') : formatAmount(i18n.language, v, currency));
+  const shared = Boolean(d.repartition && !d.repartition.raison && d.repartition.fraisFixes !== null);
   const set = (key) => (event) => setForm((f) => ({ ...f, [key]: event.target.value }));
   const edit = (row) =>
     setForm({
@@ -103,6 +131,18 @@ export function ProfitabilitySection({ currency, can, run }) {
           <input inputMode="decimal" value={hourly.fixed} onChange={(e) => setHourly((h) => ({ ...h, fixed: e.target.value }))} />
         </label>
         <label>
+          {t('profitability.hourly.allocationKey')}
+          <select value={hourly.key} onChange={(e) => setHourly((h) => ({ ...h, key: e.target.value }))}>
+            <option value="ca">{t('profitability.hourly.allocation.ca')}</option>
+            <option value="coutDirect">{t('profitability.hourly.allocation.coutDirect')}</option>
+          </select>
+        </label>
+        {fixedValue !== null && d.repartition?.raison && (
+          <p className="inv-muted" data-measure="repartition">
+            {t(`profitability.hourly.allocationReason.${d.repartition.raison}`)}
+          </p>
+        )}
+        <label>
           {t('profitability.hourly.contribution', { currency })}
           <input inputMode="decimal" value={hourly.contribution} onChange={(e) => setHourly((h) => ({ ...h, contribution: e.target.value }))} />
         </label>
@@ -130,7 +170,7 @@ export function ProfitabilitySection({ currency, can, run }) {
           <table className="pilot-table">
             <thead>
               <tr>
-                {['service', 'volume', 'revenue', 'cost', 'margin', 'ratio', 'hours', 'perHour', 'marginPerHour'].map((c) => (
+                {['service', 'volume', 'revenue', 'cost', 'margin', 'ratio', 'hours', 'perHour', 'marginPerHour', ...(shared ? ['fixed', 'afterFixed'] : [])].map((c) => (
                   <th key={c}>{t(`profitability.cols.${c}`)}</th>
                 ))}
                 <th />
@@ -141,6 +181,7 @@ export function ProfitabilitySection({ currency, can, run }) {
                 <tr key={r.prestation}>
                   <th scope="row">
                     {r.prestation}
+                    {r.id && <ServiceHistory id={r.id} name={r.prestation} currency={currency} />}
                     {r.margeNegative && (
                       <span className="form-error" role="alert">
                         {' '}
@@ -165,6 +206,8 @@ export function ProfitabilitySection({ currency, can, run }) {
                   <td>{r.heures === null ? t('profitability.unavailable') : formatNumber(i18n.language, r.heures, { digits: 2 })}</td>
                   <td>{money(r.caParHeure)}</td>
                   <td>{money(r.margeParHeure)}</td>
+                  {shared && <td>{money(r.fraisFixes)}</td>}
+                  {shared && <td>{money(r.resultatApresFraisFixes)}</td>}
                   <td>
                     {can('reports.write') && (
                       <Button type="button" variant="ghost" onClick={() => edit(r)}>
@@ -186,6 +229,8 @@ export function ProfitabilitySection({ currency, can, run }) {
                 <td>{total.heures === null ? t('profitability.unavailable') : formatNumber(i18n.language, total.heures, { digits: 2 })}</td>
                 <td>{money(total.caParHeure)}</td>
                 <td />
+                {shared && <td>{money(d.repartition.fraisFixes)}</td>}
+                {shared && <td />}
                 <td />
               </tr>
             </tfoot>

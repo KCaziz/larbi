@@ -148,6 +148,31 @@ export async function saveRatioLimit(prisma, ctx, ratio, { min, max }) {
   });
 }
 
+/**
+ * MES-0174 / CAL-0157 (24/12): the financial objectives of an organisation are the limits it sets itself on its ratios
+ * (the client gave no list of objectives per profile, so none is imposed). An objective is due when a limit is set on a
+ * ratio that can be computed from validated entries; it is reached when the ratio is inside that limit.
+ * Without a limit, or without validated entries, nothing is due: the figure says so and is never 0.
+ */
+export async function financeObjectives(prisma, ctx) {
+  const limits = await prisma.finRatioLimit.findMany({ where: { businessId: ctx.business.id } });
+  if (limits.length === 0) return { objectifsAtteints: 0, objectifsExigibles: 0 };
+  const first = await prisma.finLedgerEntry.findFirst({ where: { businessId: ctx.business.id, status: 'validated' }, orderBy: { date: 'asc' }, select: { date: true } });
+  if (!first) return { objectifsAtteints: 0, objectifsExigibles: 0 };
+  const today = new Date().toISOString().slice(0, 10);
+  const { ratios } = await figuresAt(prisma, ctx, today, iso(first.date));
+  const limitOf = new Map(limits.map((l) => [l.ratio, l]));
+  let due = 0;
+  let reached = 0;
+  for (const ratio of ratios) {
+    const limit = limitOf.get(ratio.id);
+    if (!limit || ratio.value === null || (limit.min === null && limit.max === null)) continue;
+    due += 1;
+    if ((limit.min === null || ratio.value >= limit.min) && (limit.max === null || ratio.value <= limit.max)) reached += 1;
+  }
+  return { objectifsAtteints: reached, objectifsExigibles: due };
+}
+
 /** BOT-016: the ratios past the limits the organisation set. `limitsSet` false = « règle absente : à vérifier ». */
 export async function ratiosInAlert(prisma, ctx) {
   const data = await ratiosOf(prisma, ctx);

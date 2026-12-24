@@ -13,6 +13,7 @@ import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { PositionRequirements, SkillCoverage } from './PositionRequirements.jsx';
 import { measureValue } from './SalesMeasures.jsx';
+import HrSearch from './HrSearch.jsx';
 
 // P13-05, lot H (2026-11-24): the rest of human resources (ECR-0274 to 0277):
 // timesheets approved by another person (approved overtime feeds the payroll),
@@ -77,6 +78,7 @@ export function StaffSection({ business, can, run }) {
   return (
     <>
       <EmployerExtension />
+      <HrSearch />
       <section aria-labelledby="staff-time">
         <h2 id="staff-time">
           <Clock size={18} aria-hidden="true" /> {t('business.staff.timeTitle')}

@@ -41,7 +41,9 @@ export const STEP_TABS = {
   GP12: ['sales', 'trade', 'trade', 'trade', 'trade'],
 };
 export const SPACE_TOOLS = { jalons: 'jalons', couts: 'couts', risques: 'risques', tableau: 'tableau-de-bord' };
-export const PROJECT_TOOLS = [...DOSSIER_TOOLS, ...Object.keys(SPACE_TOOLS)];
+// GP-F08: tasks, documents, decisions and closing open inside the file (same list as the server's).
+export const EMBEDDED_TOOLS = ['taches', 'documents', 'decisions', 'cloture'];
+export const PROJECT_TOOLS = [...DOSSIER_TOOLS, ...Object.keys(SPACE_TOOLS), ...EMBEDDED_TOOLS];
 export const PROJECT_MODES = ['essentiel', 'structure', 'avance'];
 export const BMC_BLOCKS = ['segments', 'valeur', 'canaux', 'relations', 'revenus', 'ressources', 'activites', 'partenaires', 'couts'];
 // The short Canvas of a short operation (same list as the server's hypothesisRules).

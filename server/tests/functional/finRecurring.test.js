@@ -2,7 +2,7 @@ import '../helpers/setup-env.js';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boot } from '../helpers/server.js';
-import { addMonths, mrrBreakdown } from '../../src/services/finRecurring.service.js';
+import { addMonths, clientChurn, mrrBreakdown } from '../../src/services/finRecurring.service.js';
 
 // ECR-0253 (2026-12-07): facturation récurrente et abonnements.
 
@@ -127,6 +127,30 @@ describe('ECR-0253 — recurring invoicing', () => {
     ];
     assert.deepEqual(mrrBreakdown(contracts, events, '2026-11'), { mois: '2026-11', debut: 1500, nouveau: 0, reactivation: 0, expansion: 200, contraction: 0, perdu: -1000, fin: 700 });
     assert.equal(mrrBreakdown(contracts, events, '2026-12').debut, 700, 'k1 ended before December: not counted');
+  });
+
+  test('IND-0313: the client churn is the clients lost in the month over the clients active at its start', () => {
+    // Atlas has two contracts (one ends in November, the other goes on): not lost. Beta ends in November: lost.
+    // Gamma started in November: not active at the start. Delta has no written movement: left out and counted.
+    const contracts = [
+      { id: 'a1', contactId: 'atlas', endsOn: '2026-11-20' },
+      { id: 'a2', contactId: 'atlas', endsOn: null },
+      { id: 'b1', contactId: 'beta', endsOn: '2026-11-10' },
+      { id: 'c1', contactId: 'gamma', endsOn: null },
+      { id: 'd1', contactId: 'delta', endsOn: null },
+    ];
+    const events = [
+      { contractId: 'a1', kind: 'new', delta: 500, mrrAfter: 500, occurredAt: '2026-08-01T10:00:00Z' },
+      { contractId: 'a2', kind: 'new', delta: 300, mrrAfter: 300, occurredAt: '2026-09-01T10:00:00Z' },
+      { contractId: 'b1', kind: 'new', delta: 200, mrrAfter: 200, occurredAt: '2026-09-01T10:00:00Z' },
+      { contractId: 'c1', kind: 'new', delta: 400, mrrAfter: 400, occurredAt: '2026-11-15T10:00:00Z' },
+    ];
+    const november = clientChurn(contracts, events, '2026-11');
+    assert.equal(november.actifsDebut, 2);
+    assert.equal(november.perdus, 1);
+    assert.equal(november.taux, 0.5);
+    assert.equal(november.sansHistorique, 1);
+    assert.equal(clientChurn([], [], '2026-11').taux, null, 'no active client at the start: not calculated, never 0');
   });
 
   test('a supplier, another organisation’s client, an end before the start are refused', async () => {

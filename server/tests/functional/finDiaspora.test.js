@@ -26,7 +26,7 @@ async function setUp() {
   const site = await t.adult();
   const invited = await call('POST', '/membres', { email: site.email, role: 'project_manager' });
   await t.request('POST', `/fin/entreprise/invitations/${invited.body.membre.id}/accepter`, { user: site });
-  return { owner, site, siteMemberId: invited.body.membre.id, call };
+  return { owner, site, siteMemberId: invited.body.membre.id, call, as };
 }
 
 describe('a project followed from abroad', () => {
@@ -97,5 +97,54 @@ describe('the patrimony across countries', () => {
     view = (await call('GET', '/patrimoine')).body;
     assert.equal(view.net.resultat, C(10_000_000));
     assert.equal(view.lignes[0].values.length, 2, 'the former valuation is kept');
+  });
+});
+
+describe('TST-00256 — diaspora: compare the budget with what was realised, and project the final cost', () => {
+  test('realised, left to spend, committed, the projected final cost and its gap to the budget', async () => {
+    const { owner, call, as } = await setUp();
+    // Budget 8 000 000 DA. Realised: a validated invoice of 10 000 EUR at 250 DA = 2 500 000 DA, and one of 1 500 000 DA.
+    // Committed (an order not yet invoiced): 1 000 000 DA. The rest to do, not yet committed: 3 000 000 DA.
+    // Final cost = 4 000 000 + 1 000 000 + 3 000 000 = 8 000 000: on budget. Then the rest to do rises to 4 000 000: +1 000 000 (12,5 %).
+    const project = (await call('POST', '/projets', { name: 'Maison Tizi Ouzou', nature: 'construction', budget: C(8_000_000), currency: 'DZD' })).body.projet;
+    const base = `/projets/${project.id}`;
+    const eur = await call('POST', `${base}/depenses`, { label: 'Gros œuvre', amount: C(10_000), currency: 'EUR', rate: 250, rateDate: '2026-11-01', rateSource: 'Banque d’Algérie', spentAt: day('2026-11-01'), proofRef: 'FA-1' });
+    const dza = await call('POST', `${base}/depenses`, { label: 'Menuiserie', amount: C(1_500_000), currency: 'DZD', spentAt: day('2026-11-05'), proofRef: 'FA-2' });
+    const order = await call('POST', `${base}/depenses`, { label: 'Commande carrelage', amount: C(1_000_000), currency: 'DZD', spentAt: day('2026-11-10'), stage: 'committed' });
+    for (const e of [eur, dza, order]) assert.equal(e.status, 201, JSON.stringify(e.body).slice(0, 200));
+    // Only a validated expense is realised: a finance manager, another person than the declarer, validates the two invoices.
+    const second = await t.adult();
+    const invited = await call('POST', '/membres', { email: second.email, role: 'finance_manager' });
+    await t.request('POST', `/fin/entreprise/invitations/${invited.body.membre.id}/accepter`, { user: second });
+    for (const e of [eur, dza]) assert.equal((await call('POST', `${base}/depenses/${e.body.depense.id}/valider`, {}, second)).status, 200);
+
+    const read = async () => (await call('GET', '/projets')).body.projets.find((p) => p.id === project.id);
+    let p = await read();
+    assert.equal(p.calcul.realise.resultat, C(4_000_000), '10 000 EUR × 250 + 1 500 000');
+    assert.equal(p.calcul.reste.resultat, C(4_000_000), 'budget − realised');
+    assert.equal(p.calcul.resteEngage.resultat, C(1_000_000));
+    assert.equal(p.calcul.coutFinal.resultat, null, 'without the rest to do the projection is not computed, never the realised alone');
+
+    const setRest = async (amount) => {
+      const current = await read();
+      return t.request('PUT', `/fin/entreprise${base}`, { user: owner, headers: { ...as, 'If-Match': String(current.version) }, json: { remainingToDo: C(amount) } });
+    };
+    assert.equal((await setRest(3_000_000)).status, 200);
+    p = await read();
+    assert.equal(p.calcul.coutFinal.resultat, C(8_000_000));
+    assert.equal(p.calcul.ecartBudget.montant, 0, 'on budget');
+    assert.equal((await setRest(4_000_000)).status, 200);
+    p = await read();
+    assert.equal(p.calcul.coutFinal.resultat, C(9_000_000));
+    assert.equal(p.calcul.ecartBudget.montant, C(1_000_000));
+    assert.equal(p.calcul.ecartBudget.taux.resultat, 0.125);
+  });
+
+  test('without the dated rate of a foreign expense the realised is not computed, never a partial sum', async () => {
+    const { call } = await setUp();
+    const project = (await call('POST', '/projets', { name: 'Atelier', nature: 'industrie', budget: C(1_000_000), currency: 'DZD' })).body.projet;
+    const refused = await call('POST', `/projets/${project.id}/depenses`, { label: 'Machine', amount: C(1_000), currency: 'EUR', spentAt: day('2026-11-01'), proofRef: 'F' });
+    assert.equal(refused.status, 422);
+    assert.equal(refused.body.error.details.reason, 'rateRequired');
   });
 });

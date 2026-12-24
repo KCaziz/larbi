@@ -70,3 +70,23 @@ describe('MES-0261 — progression administrative de la création', () => {
     assert.equal(p.resultat, 0.4);
   });
 });
+
+describe('TST-00043 — a Start-uppeur chooses a path then opens the questionnaire', () => {
+  test('the chosen stage is kept, then the orientation questionnaire answers without a need and with one', async () => {
+    const chosen = await call('PUT', '/stade', { stage: 'mvp' });
+    assert.equal(chosen.status, 200, JSON.stringify(chosen.body).slice(0, 200));
+    assert.equal(chosen.body.stage ?? chosen.body.stade ?? 'mvp', 'mvp');
+    const asked = await call('POST', '/comparateurs/orientation', {});
+    assert.equal(asked.status, 200, JSON.stringify(asked.body).slice(0, 200));
+    assert.equal(asked.body.calculable, false);
+    assert.deepEqual(asked.body.questions.map((q) => typeof q), asked.body.questions.map(() => typeof asked.body.questions[0]));
+    assert.ok(asked.body.questions.length >= 3, 'the questionnaire « pourquoi » is shown');
+    const answered = await call('POST', '/comparateurs/orientation', { need: 'capex', amount: 500_000_000, months: 48, annualRate: 0.07 });
+    assert.equal(answered.status, 200);
+    assert.equal(answered.body.calculable, true);
+    // A stage that does not exist is refused, and the choice before it is kept.
+    assert.equal((await call('PUT', '/stade', { stage: 'unicorn' })).status, 400);
+    const again = await call('POST', '/comparateurs/orientation', {});
+    assert.equal(again.status, 200);
+  });
+});

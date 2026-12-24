@@ -23,8 +23,10 @@ const DOSSIER = {
 describe('the rules of the Canvas hypotheses', () => {
   test('a test needs its method, its threshold and an owner; a decision needs its proof and its result', () => {
     assert.equal(hypothesisProblem({ decision: 'a_tester' }), null);
-    assert.deepEqual(hypothesisProblem({ decision: 'en_test', method: 'Entretiens' }).missing, ['threshold', 'owner']);
-    assert.equal(hypothesisProblem({ decision: 'en_test', method: 'Entretiens', threshold: '5 sur 10', owner: 'Karim' }), null);
+    assert.deepEqual(hypothesisProblem({ decision: 'en_test', method: 'Entretiens' }).missing, ['threshold', 'owner', 'dueAt', 'cost']);
+    // BMC-108: a test also has its due date and its cost; 0 is a cost (a free test), not a missing value.
+    assert.deepEqual(hypothesisProblem({ decision: 'en_test', method: 'Entretiens', threshold: '5 sur 10', owner: 'Karim' }).missing, ['dueAt', 'cost']);
+    assert.equal(hypothesisProblem({ decision: 'en_test', method: 'Entretiens', threshold: '5 sur 10', owner: 'Karim', dueAt: '2027-02-01', cost: 0 }), null);
     for (const decision of ['confirmee', 'invalidee', 'inconclusive']) {
       assert.deepEqual(hypothesisProblem({ decision }).missing, ['evidence', 'result'], decision);
     }
@@ -117,7 +119,7 @@ describe('the hypotheses of a project through the API', () => {
     assert.equal(edit.status, 422);
     assert.equal(edit.body.error.details.reason, 'bmcFrozen');
     assert.deepEqual(edit.body.error.details.blocks, ['valeur']);
-    const goOn = await put({ ...DOSSIER, hypotheses: [view.hypotheses[0], { ...view.hypotheses[1], decision: 'en_test', method: 'Prévente', threshold: '3 abonnés', owner: 'Karim' }] });
+    const goOn = await put({ ...DOSSIER, hypotheses: [view.hypotheses[0], { ...view.hypotheses[1], decision: 'en_test', method: 'Prévente', threshold: '3 abonnés', owner: 'Karim', dueAt: '2027-03-01', cost: 0 }] });
     assert.equal(goOn.status, 200, JSON.stringify(goOn.body));
   });
 });

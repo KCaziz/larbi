@@ -62,14 +62,16 @@ export function extensionCompatibility(publicKey, functions, extensions) {
 // Where a step comes from: a model (GP01…) or an extension (ext:employeur…).
 export const STEP_SOURCE = /^(GP(0[1-9]|1[0-2])|ext:[a-z_]{3,20})$/;
 export const SPACE_TOOLS = ['jalons', 'couts', 'risques', 'tableau'];
-export const PROJECT_TOOLS = [...DOSSIER_TOOLS, ...SPACE_TOOLS];
+// GP-F08 (2026-12-24): the other tabs of the project file — tasks, documents, decisions, closing — open in the file itself.
+export const EMBEDDED_TOOLS = ['taches', 'documents', 'decisions', 'cloture'];
+export const PROJECT_TOOLS = [...DOSSIER_TOOLS, ...SPACE_TOOLS, ...EMBEDDED_TOOLS];
 
 // What each mode proposes, in this order; the person changes it at will (« le mode peut évoluer à tout moment ; les
 // fonctions désactivées sont masquées, non supprimées »).
 export const TOOLS_OF_MODE = {
   essentiel: ['etapes', 'checklist', 'smart', 'chronogramme', 'couts'],
-  structure: ['etapes', 'swot', 'smart', 'bmc', 'chronogramme', 'jalons', 'couts', 'risques', 'previsionnel'],
-  avance: ['etapes', 'swot', 'smart', 'bmc', 'chronogramme', 'jalons', 'couts', 'risques', 'indicateurs', 'tableau', 'checklist', 'previsionnel'],
+  structure: ['etapes', 'swot', 'smart', 'bmc', 'chronogramme', 'taches', 'jalons', 'couts', 'risques', 'previsionnel', 'documents', 'decisions', 'cloture'],
+  avance: ['etapes', 'swot', 'smart', 'bmc', 'chronogramme', 'taches', 'jalons', 'couts', 'risques', 'indicateurs', 'tableau', 'checklist', 'previsionnel', 'documents', 'decisions', 'cloture'],
 };
 
 export const SWOT_CATEGORIES = ['S', 'W', 'O', 'T'];

@@ -22,7 +22,7 @@ export default function ManagementIndicators() {
     <section className="public-dashboards" aria-labelledby="mgmt-title">
       <h2 id="mgmt-title">{t('business.mgmt.heading')}</h2>
       <div className="fin-figure-grid">
-        {items.map(({ cle, reponse }) => {
+        {items.map(({ cle, reponse, serie, devise }) => {
           const text = show(reponse, i18n.language);
           return (
             <article key={cle} className={text === null ? 'fin-figure fin-figure-pending' : 'fin-figure'} data-indicator={cle}>
@@ -30,6 +30,17 @@ export default function ManagementIndicators() {
               <p className={text === null ? 'fin-figure-value fin-figure-unknown' : 'fin-figure-value'}>{text ?? t('fincludia.notComputed')}</p>
               <p className="fin-howto">{t(`business.mgmt.how.${cle}`)}</p>
               {reponse.avertissements?.[0] && <p className="fin-howto">{reponse.avertissements[0]}</p>}
+              {/* IND-0339: the S curve, month by month — planned and paid, cumulative. */}
+              {serie?.length > 0 && (
+                <table className="inv-table" data-s-curve={serie.length}>
+                  <thead><tr><th>{t('business.mgmt.curve.month')}</th><th>{t('business.mgmt.curve.planned')}</th><th>{t('business.mgmt.curve.paid')}</th></tr></thead>
+                  <tbody>
+                    {serie.map((row) => (
+                      <tr key={row.mois}><td>{row.mois}</td><td>{formatMoney(i18n.language, row.prevu, devise)}</td><td>{formatMoney(i18n.language, row.paye, devise)}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </article>
           );
         })}

@@ -40,7 +40,7 @@ async function nextNumber(tx, model, businessId, prefix, date) {
 }
 
 /** The lots with their depot. */
-function lotsWithDepot(moves) {
+export function lotsWithDepot(moves) {
   const depotOf = new Map(moves.filter((m) => m.kind === 'in').map((m) => [m.id, m.depotId ?? null]));
   return stockLots(moves).map((lot) => ({ ...lot, depotId: depotOf.get(lot.id) ?? null }));
 }
@@ -122,7 +122,7 @@ export async function createDepot(prisma, ctx, body) {
   });
 }
 
-async function ownDepot(prisma, businessId, id) {
+export async function ownDepot(prisma, businessId, id) {
   if (!id) return null;
   const depot = await prisma.finBusinessDepot.findFirst({ where: { id, businessId, archivedAt: null } });
   if (!depot) throw new HttpError(404, 'Depot not found', { reason: 'depotNotFound' });

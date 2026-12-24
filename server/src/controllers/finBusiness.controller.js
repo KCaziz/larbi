@@ -1,3 +1,6 @@
+import { linkMissionInvoice, missionView, unlinkMissionInvoice } from '../services/finProjectMission.service.js';
+import { createFollowup, listFollowup, takeSnapshot, updateFollowup } from '../services/finFundingFollowup.service.js';
+import { informationAge } from '../services/finFreshnessMeasures.service.js';
 import { createHash } from 'node:crypto';
 import { simulateImportCash } from '../services/finImportCash.service.js';
 import * as work from '../services/finProjectWork.service.js';
@@ -14,10 +17,13 @@ import * as modelMigration from '../services/finProjectModelMigration.service.js
 import * as employerExt from '../services/finEmployerExtension.service.js';
 import * as projectReportSvc from '../services/finProjectReport.service.js';
 import * as startupInd from '../services/finStartupIndicators.service.js';
+import { marginsView } from '../services/finMargins.service.js';
 import * as projectKpi from '../services/finProjectKpi.service.js';
 import * as followOn from '../services/finProjectFollowOn.service.js';
 import { steeringView } from '../services/finProjectSteering.service.js';
 import { projectPurchases } from '../services/finPurchasing.service.js';
+import { portfolioSwot } from '../utils/projectPortfolioSwot.js';
+import { tradeMatrix } from '../utils/tradeMatrix.js';
 import { accessTo as projectAccess, need as projectNeed } from '../services/finDiaspora.service.js';
 import * as projectCash from '../services/finProjectCash.service.js';
 import * as projectHse from '../services/finProjectHse.service.js';
@@ -45,7 +51,7 @@ import { HttpError } from '../utils/httpError.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
 import { discardTemp, ingestUpload, readStored, removeStored } from '../services/storage.service.js';
 import { INTERNATIONAL_SOLUTIONS, spaceOfPublic } from '../constants/userSpaces.js';
-import { solutionsOf } from '../services/userSpaces.service.js';
+import { needsPremium, solutionsOf } from '../services/userSpaces.service.js';
 import { officialRate } from '../services/finExchange.service.js';
 import { backtest, investLabOverview, stockSheet } from '../services/investLab.service.js';
 import {
@@ -110,8 +116,10 @@ import {
   updateProgram,
   validateReport,
 } from '../services/finPartnerPortal.service.js';
-import { annualStatement, createRun, discardRun, getRun, linkEmployeeAccount, moveRun, myPayslips, payrollOverview, setConditions, simulatePayslip, updateSlip, verifySeal } from '../services/finPayrollRun.service.js';
+import { annualStatement, correctSlip, createRun, discardRun, getRun, linkEmployeeAccount, moveRun, myPayslips, payrollOverview, setConditions, simulatePayslip, updateSlip, verifySeal } from '../services/finPayrollRun.service.js';
 import { addCandidate, createTraining, createVacancy, decideTimesheet, moveCandidate, recordTimesheet, removeCandidate, removeRequirement, removeSkill, setRequirement, setSkill, staffOverview, updateTraining, updateVacancy } from '../services/finStaff.service.js';
+import { searchHr } from '../services/finHrSearch.service.js';
+import { matchPayment, paymentMatchView } from '../services/finPaymentBank.service.js';
 import { autoMatch, bankView, closeYear, createAsset, disposeAsset, importBankStatement, listAssets, matchBankLine, proposeDepreciation } from '../services/finLedgerClose.service.js';
 import {
   closePeriod,
@@ -121,6 +129,7 @@ import {
   discardEntry,
   importChart,
   importEntries,
+  exportEntries,
   ledgerOfAccount,
   ledgerOverview,
   listEntries,
@@ -153,6 +162,7 @@ import {
   listCashPositions,
   listStock,
   setBudget,
+  decideBudgetRevision,
   createContact,
   createCreditNote,
   createDeposit,
@@ -165,7 +175,9 @@ import {
   listContacts,
   listDocuments,
   listReminders,
+  reminderOwners,
   moveDocument,
+  issuanceProof,
   updateBusiness,
   updateDocument,
 } from '../services/finBusiness.service.js';
@@ -210,6 +222,7 @@ export function getReferences(req, res) {
   });
 }
 
+import { decideEbeAdjustment, listEbeAdjustments, proposeEbeAdjustment } from '../services/finEbeAdjustment.service.js';
 const resolve = (req, action, options) => resolveOrganization(prisma, req, action, options);
 
 // The current organisation, with the person's role and what it allows.
@@ -217,7 +230,8 @@ export async function getBusiness(req, res) {
   const ctx = await resolve(req, 'org.read', { optional: true });
   // AE correctifs T12: the statuses the organisation evolved through (same organisation, from a date).
   const statuts = ctx?.business ? await prisma.finBusinessStatusChange.findMany({ where: { businessId: ctx.business.id }, orderBy: { effectiveAt: 'asc' }, select: { fromStatus: true, toStatus: true, fromPublic: true, toPublic: true, effectiveAt: true, reason: true, createdAt: true } }) : [];
-  res.json({ entreprise: ctx?.business ?? null, role: ctx?.role ?? null, permissions: ctx?.permissions ?? [], modules: ctx?.modules ?? [], statuts });
+  // Point 25 (24/12): the date the profile was last saved, as an age (CAL-0078, same engine as the sources screen).
+  res.json({ entreprise: ctx?.business ? { ...ctx.business, collecte: informationAge(ctx.business.updatedAt) } : null, role: ctx?.role ?? null, permissions: ctx?.permissions ?? [], modules: ctx?.modules ?? [], statuts });
 }
 
 // A new organisation: every adult may create one, and is its owner.
@@ -234,6 +248,10 @@ export async function putBusiness(req, res) {
   // R27: nor to an international solution the account has not opened.
   if (req.body.publicKey && INTERNATIONAL_SOLUTIONS.includes(req.body.publicKey) && !(await solutionsOf(prisma, req.user)).includes(req.body.publicKey)) {
     throw new HttpError(403, 'This solution is not open for this account', { reason: 'solutionClosed', publicKey: req.body.publicKey });
+  }
+  // R60-69: nor into a solution opened by an invitation, or with a premium that ended.
+  if (req.body.publicKey && req.body.publicKey !== ctx.business.publicKey && needsPremium(req.user, req.body.publicKey)) {
+    throw new HttpError(403, 'Moving an organisation into this space is reserved to premium accounts', { reason: 'premiumRequired' });
   }
   // R32-09: only the owner links an account, and only one of their own, open, in the organisation's currency.
   if (req.body.linkedAccountId !== undefined) {
@@ -334,7 +352,8 @@ export async function postCreditNote(req, res) {
 }
 
 export async function getReminders(req, res) {
-  res.json({ relances: await listReminders(prisma, await resolve(req, 'finance.read'), req.params.id) });
+  const ctx = await resolve(req, 'finance.read');
+  res.json({ relances: await listReminders(prisma, ctx, req.params.id), membres: [...(await reminderOwners(prisma, ctx.business.id))].map(([id, nom]) => ({ id, nom })) });
 }
 
 export async function postReminder(req, res) {
@@ -393,6 +412,10 @@ export async function getIndicatorEntries(req, res) {
 }
 export async function putIndicatorEntry(req, res) {
   res.json(await saveIndicatorEntry(prisma, await resolve(req, 'indicators.write'), req.body));
+}
+
+export async function getMargins(req, res) {
+  res.json(await marginsView(prisma, await resolve(req, 'finance.read'), req.query));
 }
 
 export async function getManagementIndicators(req, res) {
@@ -457,6 +480,11 @@ export async function postStockMove(req, res) {
 
 export async function getBudgets(req, res) {
   res.json({ budgets: await listBudgets(prisma, await resolve(req, 'finance.read'), req.query) });
+}
+
+// Point 18: approving or refusing the revision of a budget line.
+export async function postBudgetRevision(req, res) {
+  res.json({ budget: await decideBudgetRevision(prisma, await resolve(req, 'budget.approve'), req.params.id, req.body) });
 }
 
 export async function putBudget(req, res) {
@@ -525,6 +553,23 @@ export async function getOperationScenario(req, res) {
 // ---- lot E : diaspora --------------------------------------------------------------
 // A project is reached by every member (`org.read`), then checked project by
 // project: its managers, or a share in force (CNV-14).
+
+// MOD03 (2026-12-24): the SWOT of the portfolio — read only, from the projects this member may read.
+// CAL-0620 (2026-12-24): the comparative matrix of the international operations — read only.
+export async function getTradeMatrix(req, res) {
+  const ctx = await resolve(req, 'trade.read');
+  const operations = await listOperations(prisma, ctx);
+  const [items, rows] = await Promise.all([
+    prisma.finOperationBankItem.findMany({ where: { operationId: { in: operations.map((o) => o.id) } }, select: { operationId: true, kind: true, status: true } }),
+    prisma.tradeCountry.findMany({ select: { iso: true, fatf: true, euListed: true } }),
+  ]);
+  res.json(tradeMatrix({ operations, bankItems: items, countries: Object.fromEntries(rows.map((r) => [r.iso, r])) }));
+}
+
+export async function getPortfolioSwot(req, res) {
+  const ctx = await resolve(req, 'project.read');
+  res.json(portfolioSwot(await listProjects(prisma, ctx)));
+}
 
 export async function getProjects(req, res) {
   const ctx = await resolve(req, 'project.read');
@@ -598,6 +643,27 @@ export async function postProjectFunding(req, res) {
 }
 export async function putProjectFunding(req, res) {
   res.json({ source: await updateFunding(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.body) });
+}
+export async function getMission(req, res) {
+  res.json(await missionView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+export async function postMissionInvoice(req, res) {
+  res.status(201).json({ lien: await linkMissionInvoice(prisma, await resolve(req, 'project.read'), req.params.id, req.body) });
+}
+export async function deleteMissionInvoice(req, res) {
+  res.json(await unlinkMissionInvoice(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub));
+}
+export async function getFundingFollowup(req, res) {
+  res.json(await listFollowup(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub));
+}
+export async function postFundingFollowup(req, res) {
+  res.status(201).json({ engagement: await createFollowup(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.body) });
+}
+export async function putFundingFollowup(req, res) {
+  res.json({ engagement: await updateFollowup(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.params.item, req.body) });
+}
+export async function postFundingSnapshot(req, res) {
+  res.status(201).json({ snapshot: await takeSnapshot(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub) });
 }
 export async function deleteProjectFunding(req, res) {
   res.json(await deleteFunding(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub));
@@ -718,9 +784,9 @@ export async function deleteProjectGuest(req, res) {
 }
 
 export async function getSearch(req, res) {
-  const { q, type, module, periode, statut, montantMin, montantMax, tri, page, taille } = req.query;
+  const { q, type, module, periode, statut, montantMin, montantMax, duree, tri, page, taille } = req.query;
   if (montantMin !== undefined && montantMax !== undefined && montantMin > montantMax) throw new HttpError(422, 'The minimum is above the maximum', { reason: 'amountRangeInverted' });
-  res.json(await searchBusiness(prisma, await resolve(req, 'org.read'), q, type, { module, periode, statut, montantMin: montantMin ?? null, montantMax: montantMax ?? null, tri, page, taille }));
+  res.json(await searchBusiness(prisma, await resolve(req, 'org.read'), q, type, { module, periode, statut, montantMin: montantMin ?? null, montantMax: montantMax ?? null, duree: duree ?? null, tri, page, taille }));
 }
 
 export async function postCopilot(req, res) {
@@ -874,6 +940,18 @@ export async function putSmallEntityClosing(req, res) {
   res.json(await smallEntityStatements(prisma, ctx, { year: req.body.annee }));
 }
 
+export async function getEbeAdjustments(req, res) {
+  res.json(await listEbeAdjustments(prisma, await resolve(req, 'ledger.read'), req.query.year ?? new Date().getUTCFullYear()));
+}
+
+export async function postEbeAdjustment(req, res) {
+  res.status(201).json({ retraitement: await proposeEbeAdjustment(prisma, await resolve(req, 'ledger.write'), req.body) });
+}
+
+export async function postEbeDecision(req, res) {
+  res.json({ retraitement: await decideEbeAdjustment(prisma, await resolve(req, 'validation.approve'), req.params.sub, req.body) });
+}
+
 export async function getOfficialStatements(req, res) {
   res.json(await officialStatements(prisma, await resolve(req, 'ledger.read'), req.query));
 }
@@ -948,6 +1026,14 @@ const yearOf = (value) => {
 
 export async function putPayrollAccess(req, res) {
   res.json(await linkEmployeeAccount(prisma, await resolve(req, 'payroll.manage'), req.params.id, req.body));
+}
+
+// TST-00144: the books for another accounting software, in the format the import reads.
+export async function getLedgerExport(req, res) {
+  const csv = await exportEntries(prisma, await resolve(req, 'ledger.read'), req.query);
+  res.set('Content-Type', 'text/csv; charset=utf-8');
+  res.set('Content-Disposition', 'attachment; filename="fincludia-ecritures.csv"');
+  res.send(csv);
 }
 
 export async function getAnnualStatement(req, res) {
@@ -1052,6 +1138,23 @@ export async function postBankStatement(req, res) {
 
 export async function postBankAutoMatch(req, res) {
   res.json(await autoMatch(prisma, await resolve(req, 'ledger.write'), req.body.account ?? '512'));
+}
+
+export async function getHrSearch(req, res) {
+  // The staff and the pay are masked by role: the person needs HR or payroll rights, checked again inside the search.
+  const ctx = await resolveOrganization(prisma, req, 'hr.read').catch(async (error) => {
+    if (error?.statusCode === 403) return resolveOrganization(prisma, req, 'payroll.read');
+    throw error;
+  });
+  res.json(await searchHr(prisma, ctx, req.query.q, { type: req.query.type ?? null, page: req.query.page ?? 1, taille: req.query.taille ?? 30 }));
+}
+
+export async function getBankPayments(req, res) {
+  res.json(await paymentMatchView(prisma, await resolve(req, 'ledger.read'), req.query));
+}
+
+export async function putBankPayment(req, res) {
+  res.json({ ligne: await matchPayment(prisma, await resolve(req, 'ledger.write'), req.params.id, req.body) });
 }
 
 export async function putBankLine(req, res) {
@@ -1584,4 +1687,17 @@ export async function getProjectPieceFile(req, res) {
 // GP-F09 (2026-12-23): the board in a new order.
 export async function putProjectTaskOrder(req, res) {
   res.status(200).json(await work.reorderTasks(prisma, await resolve(req, 'project.read'), req.params.id, req.body.ids));
+}
+
+export async function getIssuanceProof(req, res) {
+  res.json(await issuanceProof(prisma, await resolve(req, 'finance.read'), req.params.id));
+}
+
+export async function getMicroImportStatus(req, res) {
+  const { microImportStatus } = await import('../services/finTrade.service.js');
+  res.json(await microImportStatus(prisma, await resolve(req, 'trade.read')));
+}
+
+export async function postPayslipCorrection(req, res) {
+  res.status(201).json({ rectificatif: await correctSlip(prisma, await resolve(req, 'payroll.manage'), req.params.id, req.params.sub, req.body) });
 }

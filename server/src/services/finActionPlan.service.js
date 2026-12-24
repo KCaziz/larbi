@@ -1,3 +1,4 @@
+import { informationAge } from './finFreshnessMeasures.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { businessCashPlan } from './finBusiness.service.js';
@@ -82,8 +83,11 @@ export async function actionPlan(prisma, ctx, now = new Date()) {
   const order = { high: 0, normal: 1, low: 2 };
   const actions = rows.map((a) => view(a, names, today)).sort((a, b) => (a.statut === 'open' ? 0 : 1) - (b.statut === 'open' ? 0 : 1) || order[a.priorite] - order[b.priorite] || (a.echeance ?? '9999').localeCompare(b.echeance ?? '9999'));
   const open = actions.filter((a) => a.statut === 'open');
+  // Point 25 (24/12): the information of the centre is as old as its latest change (CAL-0078).
+  const lastChange = rows.reduce((latest, a) => (!latest || a.updatedAt > latest ? a.updatedAt : latest), null);
   return {
     actions,
+    collecte: informationAge(lastChange, now),
     declenchees: suggestions,
     synthese: { ouvertes: open.length, enRetard: open.filter((a) => a.enRetard).length, sansResponsable: open.filter((a) => !a.responsable).length, terminees: actions.filter((a) => a.statut === 'done').length },
     membres: [...names].map(([id, nom]) => ({ id, nom })),

@@ -499,6 +499,15 @@ export function BusinessModelSection({ business, can, run }) {
             <span className="watch-theme">{s.nom}</span>
             <span className="watch-state state-upcoming">{t('startupModel.model.horizonLine', { n: s.horizonMois, growth: s.croissanceMensuelle ?? 0 })}</span>
           </div>
+          {/* TST-00120: the manager's validation of this forecast; a later change makes it stale. */}
+          <p data-forecast-validation={s.validation?.valide ? 'valid' : s.validation?.aRevalider ? 'stale' : 'none'} className="inv-muted">
+            {s.validation?.valide ? t('startupModel.validation.valid', { version: s.validation.versionValidee }) : s.validation?.aRevalider ? t('startupModel.validation.stale', { version: s.validation.versionValidee }) : t('startupModel.validation.none')}
+            {can('validation.approve') && !s.validation?.valide && (
+              <Button type="button" variant="ghost" onClick={() => act(() => api.post(`/fin/entreprise/modele-economique/${s.id}/valider`, {}), 'startupModel.validation.done')}>
+                {t('startupModel.validation.action')}
+              </Button>
+            )}
+          </p>
           {editing === s.id ? (
             <ScenarioEditor initial={toForm(s, currency)} currency={currency} onCancel={() => setEditing(null)} onSave={(body) => act(() => api.put(`/fin/entreprise/modele-economique/${s.id}`, { ...body, version: s.version }), 'startupModel.model.saved')} />
           ) : (

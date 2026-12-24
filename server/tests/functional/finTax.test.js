@@ -280,3 +280,37 @@ describe('R24 — the tax calendar and the annual return, by category', () => {
     assert.equal(g50[11].dueAt.toISOString().slice(0, 10), '2027-01-20', 'December is declared in January');
   });
 });
+
+describe('TST-00073, TST-00093 — the official source of each declaration', () => {
+  test('a liberal profession opens its planned declaration and its official source', async () => {
+    const c = await company('PUB-01');
+    const cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body;
+    const g13 = cal.echeances.find((e) => e.obligation === 'G13');
+    assert.deepEqual(g13.source, { organisme: 'dgi', url: 'https://www.mfdgi.gov.dz/' });
+    assert.ok(cal.echeances.every((e) => /^https:\/\//.test(e.source.url)), 'every deadline has its official site');
+    assert.deepEqual(cal.sourcesOfficielles.map((x) => x.organisme), ['dgi', 'casnos']);
+  });
+
+  test('an auto-entrepreneur prepares the IFU and the CASNOS from official links', async () => {
+    const c = await company('PUB-02');
+    const cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body;
+    assert.equal(cal.regime, 'ifu');
+    const urls = Object.fromEntries(cal.sourcesOfficielles.map((x) => [x.organisme, x.url]));
+    assert.equal(urls.dgi, 'https://www.mfdgi.gov.dz/');
+    assert.equal(urls.casnos, 'https://www.casnos.dz/');
+    assert.equal(urls.cnas, undefined, 'no employees, no CNAS');
+  });
+});
+
+describe('TST-00087 — a practitioner tells taxes from its ordinal obligations', () => {
+  test('the order obligations are listed apart, never among the tax deadlines', async () => {
+    const c = await company('PUB-01');
+    const cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body;
+    assert.deepEqual(cal.obligationsOrdinales.map((o) => o.cle), ['inscription', 'cotisation', 'assurance_rcp', 'formation_continue', 'deontologie']);
+    assert.ok(cal.obligationsOrdinales.every((o) => o.nature === 'ordinale'));
+    const keys = new Set(cal.echeances.map((e) => e.obligation));
+    assert.ok(cal.obligationsOrdinales.every((o) => !keys.has(o.cle)), 'not mixed with the taxes');
+    const other = await company('PUB-07');
+    assert.deepEqual((await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: other.owner, headers: other.as })).body.obligationsOrdinales, []);
+  });
+});

@@ -5,6 +5,7 @@ import { fileTypeFromFile } from 'file-type';
 import { env } from '../config/env.js';
 import { openBytes, sealBytes } from '../utils/secretBox.js';
 import { HttpError } from '../utils/httpError.js';
+import { scanFile } from '../utils/antivirus.js';
 
 // Private media storage (shared by the CMS: formations now, articles later).
 //
@@ -69,6 +70,9 @@ export async function ingestUpload(file, allowedKinds, { sealed = true } = {}) {
       throw new HttpError(413, 'File too large');
     }
 
+    // SRV-0153 / 0202: a file the antivirus finds infected is refused and never written; without a scanner it is « unscanned ».
+    if ((await scanFile(file.path)) === 'infected') throw new HttpError(422, 'File refused by the antivirus', { reason: 'infected' });
+
     const storageKey = `${randomBytes(16).toString('hex')}.${type.ext}`;
     if (sealed && type.kind !== 'video') {
       await fs.writeFile(path.join(PRIVATE_DIR, storageKey), sealBytes(await fs.readFile(file.path)));
@@ -95,6 +99,13 @@ export function pathForKey(storageKey) {
 }
 
 /** The content of a stored file, decrypted when it was stored encrypted. */
+// 2026-12-24 (SRV-0020): a file built by the server (an export) is kept encrypted like the files people deposit.
+export async function storeBytes(buffer, ext = 'csv') {
+  const storageKey = `${randomBytes(16).toString('hex')}.${ext}`;
+  await fs.writeFile(path.join(PRIVATE_DIR, storageKey), sealBytes(buffer));
+  return storageKey;
+}
+
 export async function readStored(storageKey) {
   return openBytes(await fs.readFile(pathForKey(storageKey)));
 }

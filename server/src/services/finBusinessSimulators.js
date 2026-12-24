@@ -145,6 +145,19 @@ export const BUSINESS_SIMULATORS = [
     },
   },
   {
+    // TST-00128 (24/12): a PMI justifies a machine by its recurring stoppages. What the stoppages cost (hours lost × the
+    // margin of an hour, plus the repair of each), the share the new machine removes, and the months to pay it back.
+    // Default rule, to be confirmed: the purchase is justified when it pays back within the period the person gives.
+    code: 'machineDowntime',
+    inputs: [['stopsPerMonth', 'number'], ['hoursPerStop', 'number'], ['marginPerHour', 'money'], ['repairPerStop', 'money'], ['price', 'money'], ['reduction', 'ratio'], ['months', 'months']],
+    run: ({ stopsPerMonth, hoursPerStop, marginPerHour, repairPerStop, price, reduction, months }) => {
+      const monthlyLoss = stopsPerMonth * (hoursPerStop * marginPerHour + repairPerStop);
+      const monthlyGain = monthlyLoss * reduction;
+      const payback = monthlyGain > 0 ? price / monthlyGain : null;
+      return [out('downtimeCost', 'money', monthlyLoss * 12), out('annualGain', 'money', monthlyGain * 12), out('paybackMonths', 'months', payback), out('justified', 'number', payback === null ? null : payback <= months ? 1 : 0)];
+    },
+  },
+  {
     code: 'leaseVsBuy',
     // MES-0599 (CAL-0295, 23/12): with a discount rate typed by the person (never assumed), the same contractual flows
     // discounted month by month at rate ÷ 12: the cash price today, the loan and lease payments at the end of each month,

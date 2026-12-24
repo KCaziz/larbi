@@ -212,6 +212,35 @@ describe('receivables, reminders, export', () => {
     assert.equal(reminder.body.error.details.reason, 'nothingDue');
   });
 
+  test('TST-00054: a reminder is entrusted to a member of the organisation, never to an outsider; the history says who', async () => {
+    const { call, clientId } = await setUp();
+    const invoice = (await call('POST', '/documents', { kind: 'sale', contactId: clientId, label: 'Livraison', issuedAt: day('2026-01-10'), dueAt: day('2026-02-09'), amountExcl: DA(110000), currency: 'DZD' })).body.document;
+    const colleague = await t.adult();
+    const invited = await call('POST', '/membres', { email: colleague.email, role: 'collaborator' });
+    await t.request('POST', `/fin/entreprise/invitations/${invited.body.membre.id}/accepter`, { user: colleague });
+    const stranger = await t.adult();
+
+    const outside = await call('POST', `/documents/${invoice.id}/relances`, { channel: 'email', ownerUserId: stranger.id });
+    assert.equal(outside.status, 422);
+    assert.equal(outside.body.error.details.reason, 'ownerNotMember');
+    assert.equal((await call('GET', `/documents/${invoice.id}/relances`)).body.relances.length, 0, 'refused: nothing recorded');
+
+    const made = await call('POST', `/documents/${invoice.id}/relances`, { channel: 'telephone', note: 'Appeler la comptabilité', ownerUserId: colleague.id });
+    assert.equal(made.status, 201, JSON.stringify(made.body));
+    const listed = (await call('GET', `/documents/${invoice.id}/relances`)).body;
+    assert.equal(listed.relances[0].responsable.id, colleague.id);
+    assert.ok(listed.relances[0].responsable.nom, 'the person is named');
+    assert.ok(listed.membres.some((m) => m.id === colleague.id), 'the screen offers the members to entrust it to');
+    assert.ok(!listed.membres.some((m) => m.id === stranger.id));
+    const entry = await t.prisma.finOrganizationJournal.findFirst({ where: { action: 'reminder.recorded' } });
+    assert.equal(entry.details.ownerUserId, colleague.id, 'the journal keeps who it was entrusted to');
+    assert.equal((await findDoc(call, invoice.id)).reglement.outstanding, DA(110000), 'a reminder changes no balance');
+
+    const nobody = await call('POST', `/documents/${invoice.id}/relances`, { channel: 'email' });
+    assert.equal(nobody.status, 201, 'the owner stays optional');
+    assert.equal((await call('GET', `/documents/${invoice.id}/relances`)).body.relances.find((r) => r.id === nobody.body.relance.id).responsable, null);
+  });
+
   test('the export lists issued invoices and credit notes with their ids, never quotes or drafts', async () => {
     const { owner, as, call, clientId } = await setUp();
     const invoice = (await call('POST', '/documents', { kind: 'sale', contactId: clientId, label: 'A; "spéciale"', issuedAt: day('2026-01-10'), amountExcl: DA(1000), currency: 'DZD' })).body.document;

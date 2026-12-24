@@ -1,8 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Info } from 'lucide-react';
 import { formatAmount, formatNumber, formatRatio } from '../../lib/format.js';
 import { howToCompute } from '../../lib/howToCompute.js';
+import { spaceOfPath } from '../../config/spaces.js';
 import './Fincludia.css';
 
 // One computed figure (P6-03, P6-04, and the KPI card of P1-12). It takes an
@@ -80,10 +81,16 @@ export default function FigureCard({ label, answer, simulation = false, detail =
 // when the figure does not come from one.
 export function HowToCompute({ answer = null, hint = null, className = 'fin-howto' }) {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   const { key, to } = hint ?? howToCompute(answer);
+  // R60-67 (24/12): the spaces are closed to one another — a hint that would open another space is said, not linked.
+  const target = typeof to === 'string' ? to.split(/[?#]/)[0] : to?.pathname ?? '';
+  const here = spaceOfPath(pathname);
+  const there = spaceOfPath(target);
+  const crosses = Boolean(here && there && here !== there);
   return (
     <p className={className}>
-      {t('fincludia.howTo.lead')} <Link to={to}>{t(`fincludia.howTo.${key}`)}</Link>
+      {t('fincludia.howTo.lead')} {crosses ? t(`fincludia.howTo.${key}`) : <Link to={to}>{t(`fincludia.howTo.${key}`)}</Link>}
     </p>
   );
 }

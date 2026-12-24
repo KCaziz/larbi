@@ -1,4 +1,5 @@
 import { runFormula } from './finFormulas.js';
+import { financeObjectives } from './finRatios.service.js';
 
 /**
  * R61-8 (2026-12-22) — « Progression des capacités de gestion » (ECR-0190), the four measures of the client's tab
@@ -6,8 +7,9 @@ import { runFormula } from './finFormulas.js';
  *   - discipline (CAL-0153): monthly closings done ÷ closings due, never counting a month that is not over;
  *   - actions (CAL-0154): actions finished by their due date ÷ actions due, an action not due yet is out of the count;
  *   - projects (CAL-0155): ACCEPTED milestones ÷ milestones due in the period (an accepted milestone, not a physical progress);
- *   - finance (CAL-0157): financial objectives reached ÷ objectives due — the client says « definition of the objectives per
- *     profile », and none is given: not computable, with that reason, never 0.
+ *   - finance (CAL-0157): financial objectives reached ÷ objectives due. The client gave no list of objectives per profile, so
+ *     the objectives are the limits the organisation sets itself on its ratios (24/12): reached = the ratio is inside its limit.
+ *     No limit set, or no validated entries: not computable, with that reason, never 0.
  *
  * PURE functions; every figure goes through `runFormula`; a missing input gives `resultat: null` and a `raison`, never 0.
  * The period is the last 12 months up to today (our choice, shown on the screen); a closing is due from the month the
@@ -45,7 +47,7 @@ export function dueMonths({ createdAt, now }) {
   return months;
 }
 
-export function progressionMeasures({ createdAt, closedPeriods = [], actions = [], milestones = [], now = new Date() }) {
+export function progressionMeasures({ createdAt, closedPeriods = [], actions = [], milestones = [], objectives = { objectifsAtteints: 0, objectifsExigibles: 0 }, now = new Date() }) {
   const months = dueMonths({ createdAt, now });
   const closed = new Set(closedPeriods);
   const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - WINDOW_MONTHS, 1));
@@ -62,16 +64,17 @@ export function progressionMeasures({ createdAt, closedPeriods = [], actions = [
     discipline: rate('CAL-0153', 'cloturesFaites', 'cloturesDues', months.filter((m) => closed.has(m)).length, months.length, 'noClosingDue'),
     actions: rate('CAL-0154', 'actionsTerminees', 'actionsPrevues', onTime.length, dueActions.length, 'noActionDue'),
     projets: rate('CAL-0155', 'jalonsAcceptes', 'jalonsPrevus', accepted.length, dueMilestones.length, 'noMilestoneDue'),
-    finance: measure('CAL-0157', { objectifsAtteints: null, objectifsExigibles: null }, 'noObjectiveDefinition'),
+    finance: rate('CAL-0157', 'objectifsAtteints', 'objectifsExigibles', objectives.objectifsAtteints, objectives.objectifsExigibles, 'noObjectiveSet'),
   };
 }
 
 /** Reads what the measures need for one organisation. Only reads. */
-export async function loadProgression(prisma, business, now = new Date()) {
-  const [periods, actions, milestones] = await Promise.all([
+export async function loadProgression(prisma, business, ctx = null, now = new Date()) {
+  const [periods, actions, milestones, objectives] = await Promise.all([
     prisma.finLedgerPeriod.findMany({ where: { businessId: business.id, status: 'closed' }, select: { period: true } }),
     prisma.finBusinessAction.findMany({ where: { businessId: business.id }, select: { status: true, dueAt: true, doneAt: true } }),
     prisma.finBusinessProjectMilestone.findMany({ where: { project: { businessId: business.id } }, select: { status: true, dueAt: true } }),
+    ctx ? financeObjectives(prisma, ctx) : { objectifsAtteints: 0, objectifsExigibles: 0 },
   ]);
-  return progressionMeasures({ createdAt: business.createdAt, closedPeriods: periods.map((p) => p.period), actions, milestones, now });
+  return progressionMeasures({ createdAt: business.createdAt, closedPeriods: periods.map((p) => p.period), actions, milestones, objectives, now });
 }

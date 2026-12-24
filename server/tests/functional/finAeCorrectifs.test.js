@@ -201,6 +201,28 @@ describe('auto-entrepreneur — the client’s full worked case (section 5)', ()
     await ok('POST', '/mouvements-titulaire', move('apport', 1000, `${y}-08-01`));
   });
 
+  test('TST-00078: three successive years closed one after the other; each keeps its own figures and the next year starts clean', async () => {
+    const { ok, call } = await organisation();
+    const years = [y - 2, y - 1, y];
+    const amounts = [DA(30000), DA(50000), DA(70000)];
+    for (const [i, year] of years.entries()) {
+      const v = (await ok('POST', '/documents', sale(`C${i}`, `${year}-03-01`, amounts[i] / 100, `${year}-04-01`))).document;
+      await ok('POST', `/documents/${v.id}/reglements`, pay(amounts[i] / 100, `${year}-03-10`));
+    }
+    for (const [i, year] of years.entries()) {
+      assert.equal((await ok('POST', `/registre/${year}/cloturer`, { confirm: true })).fermee, true, `the year ${year} closes`);
+      // Each closed year reads its own turnover; the following ones are not yet closed.
+      assert.equal((await ok('GET', `/registre?year=${year}`)).gestion.caEncaisseNet, amounts[i]);
+      assert.equal((await ok('GET', `/registre?year=${year}`)).cloture.fermee, true);
+      if (i < years.length - 1) assert.equal((await ok('GET', `/registre?year=${years[i + 1]}`)).cloture.fermee, false);
+    }
+    // All three stay closed and untouched: nothing is recorded in any of them.
+    for (const year of years) {
+      const refused = await call('POST', '/documents', sale('Cx', `${year}-09-01`, 1000, `${year}-10-01`));
+      assert.equal(refused.body.error.details.reason, 'periodClosed', String(year));
+    }
+  });
+
   test('T12: the same organisation evolves to a SARL from a date of this month; the AE history stays as it was', async () => {
     const { ok, call, owner, as } = await organisation();
     const now = new Date();

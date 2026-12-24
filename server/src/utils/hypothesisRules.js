@@ -29,10 +29,13 @@ export const duplicateHypotheses = (hypotheses = []) => {
   return hypotheses.filter((h) => (seen.has(h.id) ? true : (seen.add(h.id), false))).map((h) => h.id);
 };
 
-/** What each hypothesis needs before its status can move: a test needs its method, its threshold and an owner. */
+/**
+ * What each hypothesis needs before its status can move: a test needs its method, its threshold, an owner and, BMC-108
+ * (2026-12-24), its due date and its cost (0 is a cost: a free test says so).
+ */
 export function hypothesisProblem(h) {
   if (h.decision === 'en_test') {
-    const missing = ['method', 'threshold', 'owner'].filter((f) => !known(h[f]));
+    const missing = ['method', 'threshold', 'owner', 'dueAt', 'cost'].filter((f) => !known(h[f]));
     if (missing.length > 0) return { reason: 'testIncomplete', missing };
   }
   if (DONE.includes(h.decision)) {

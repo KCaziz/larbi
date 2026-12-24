@@ -25,7 +25,7 @@ describe('R61-8 — progression of the management capabilities', () => {
   test('a new organisation: nothing due, said with the reason, never 0', async () => {
     const m = (await call('GET', '/tableau-de-bord')).body.mesuresProgression;
     assert.equal(m.periode.mois, 12);
-    for (const [key, reason] of [['discipline', 'noClosingDue'], ['actions', 'noActionDue'], ['projets', 'noMilestoneDue'], ['finance', 'noObjectiveDefinition']]) {
+    for (const [key, reason] of [['discipline', 'noClosingDue'], ['actions', 'noActionDue'], ['projets', 'noMilestoneDue'], ['finance', 'noObjectiveSet']]) {
       assert.equal(m[key].resultat, null, key);
       assert.equal(m[key].raison, reason, key);
     }

@@ -372,7 +372,20 @@ export const BUSINESS_FORMULAS = [
   { id: 'E162', fn: 'grossPatrimony', unit: 'money', version: 1, label: 'Patrimoine brut', rule: 'Σ valeurs des biens, converties au cours saisi', condition: 'Au moins un bien valorisé, avec son cours' },
   // test.txt D2 (2026-12-20, SIM-130 / SIM-180): the financing plan of a project.
   { id: 'E163', fn: 'projectFundingGap', unit: 'money', version: 1, label: 'Financement manquant du projet', rule: 'max(0, (budget + BFR initial) − (fonds reçus + fonds confirmés))', condition: 'Chaque source en devise avec son cours daté ; une source seulement prévue n’est pas comptée comme acquise' },
+  // test.txt IND-0623 (2026-12-24): receipts confirmed against the bank statement.
+  { id: 'E164', fn: 'reconciledReceipts', unit: 'ratio', version: 1, label: 'Encaissements rapprochés du relevé', rule: 'Σ règlements de ventes confirmés par une ligne du relevé ÷ Σ règlements de ventes de l’année', condition: 'Au moins une ligne de relevé importée et au moins un règlement de vente' },
+  // test.txt IND-0313 (2026-12-24): the monthly churn of clients.
+  // test.txt MES-0076… MES-0124 (2026-12-24): the budget measures of a project, shown on its screen.
+  { id: 'E166', fn: 'projectBudgetAvailable', unit: 'money', version: 1, label: 'Budget encore disponible à engager', rule: 'budget de référence approuvé - réalisé - engagé non encore facturé', condition: 'Un budget de référence approuvé et un réalisé calculable' },
+  { id: 'E167', fn: 'projectMarginAtCompletion', unit: 'ratio', version: 1, label: 'Marge à terminaison', rule: '(revenu attendu - coût final estimé) ÷ revenu attendu', condition: 'Un revenu attendu déclaré et un coût final calculable (réalisé, engagé et reste à faire)' },
+  { id: 'E168', fn: 'projectMilestonesOnTime', unit: 'ratio', version: 1, label: 'Jalons à temps', rule: 'jalons acceptés au plus tard à leur échéance ÷ jalons acceptés qui ont une échéance', condition: 'Au moins un jalon accepté avec une échéance' },
+  { id: 'E169', fn: 'projectExecutionDelay', unit: 'ratio', version: 1, label: 'Indice de retard d’exécution', rule: 'jalons échus non acceptés ÷ jalons échus (les tâches n’ont pas d’échéance propre)', condition: 'Au moins un jalon échu' },
+  { id: 'E170', fn: 'projectBudgetVariation', unit: 'money', version: 1, label: 'Variation du budget', rule: 'budget révisé approuvé - budget initial (première version figée)', condition: 'Un budget de référence approuvé' },
+  { id: 'E165', fn: 'clientChurn', unit: 'ratio', version: 1, label: 'Churn clients', rule: 'clients perdus dans le mois / clients actifs au début du mois (un client est actif tant qu’un de ses contrats est en cours)', condition: 'Au moins un client actif au début du mois, avec l’historique de ses contrats' },
 ];
+
+/** The version of every formula of the catalogue, by id: what a closed month or year was computed with (SRV-0031). */
+export const formulaVersions = () => Object.fromEntries(BUSINESS_FORMULAS.map((f) => [f.id, f.version ?? 1]));
 
 export const BUSINESS_FORMULA_IDS = BUSINESS_FORMULAS.map((f) => f.id);
 export const businessFormulaById = (id) => BUSINESS_FORMULAS.find((f) => f.id === id) ?? null;

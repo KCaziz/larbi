@@ -67,7 +67,12 @@ describe('pseudonymised follow-up of a session', () => {
     assert.ok([403, 404].includes((await t.request('GET', `${base}/sessions/${session.id}/suivi.csv`, { user: await t.adult() })).status), 'a third party gets no file');
 
     // A learner who withdraws leaves the follow-up; the group falls under the threshold again.
+    const bMember = (await t.prisma.finPartnerCohortMember.findFirst({ where: { userId: b.id } })).id;
+    await ok('PUT', `/sessions/${session.id}/presence`, { memberId: bMember, present: true });
     assert.equal((await answer(b, 'refuser')).status, 200);
     assert.equal((await file()).status, 422);
+    // SRV-0163 / SRV-0164 (24/12): leaving deletes the institution's marks on the person and cuts the link to the account.
+    assert.equal(await t.prisma.finInstitutionAttendance.count({ where: { memberId: bMember } }), 0);
+    assert.equal((await t.prisma.finPartnerCohortMember.findUnique({ where: { id: bMember } })).userId, null);
   });
 });

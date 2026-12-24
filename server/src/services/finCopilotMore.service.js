@@ -27,7 +27,7 @@ export const INDICATOR_INTENTS = [
   { intent: 'margin', sources: ['marge', 'contribution'], words: ['marge', 'rentable', 'margin', 'هامش'] },
   { intent: 'runway', sources: ['autonomie'], words: ['autonomie', 'combien de mois', 'mois puis je tenir', 'mois restants', 'tenir', 'runway', 'months left', 'how long can', 'كم شهر', 'الاستقلالية'] },
   { intent: 'breakEven', sources: ['seuil'], words: ['seuil de rentabilite', 'rentabilite', 'break even', 'breakeven', 'نقطة التعادل'] },
-  { intent: 'bfr', sources: ['bfr', 'delaiClients', 'delaiFournisseurs'], words: ['bfr', 'besoin en fonds', 'immobilise', 'working capital', 'رأس المال العامل'] },
+  { intent: 'bfr', sources: ['bfr', 'delaiClients', 'delaiFournisseurs'], words: ['bfr', 'besoin en fonds', 'immobilise', 'working capital', 'رأس المال العامل', 'cash baisse', 'tresorerie baisse', 'pourquoi ma tresorerie', 'pourquoi mon cash', 'cash diminue', 'cash dropping', 'cash falling', 'تنخفض خزينتي'] }, // TST-00079 (24/12): « pourquoi mon cash baisse ? » opens the working capital.
   { intent: 'mrr', sources: ['mrr'], words: ['mrr', 'revenu recurrent', 'recurring revenue', 'الإيراد المتكرر'] },
   { intent: 'threshold', sources: ['aeSeuil'], words: ['seuil', 'plafond', 'proche d un seuil', 'threshold', 'ceiling', 'سقف', 'عتبة'] },
   { intent: 'provision', sources: ['aeProvision', 'aeCotisations'], words: ['provision', 'provisionner', 'set aside', 'مخصص'] },
@@ -42,12 +42,16 @@ export const INDICATOR_INTENTS = [
 // The questions that only point to the part of the space that does the job (the tab key of the space).
 export const GO_INTENTS = [
   { intent: 'goCreate', tab: 'company', words: ['creer mon entreprise', 'creer une entreprise', 'create my business', 'إنشاء مؤسستي'] },
+  // BOT-021 (24/12): the comparators of schemes, offers and Islamic financing are in the tools, not in the funding part.
+  { intent: 'goCompareFunding', tab: 'tools', words: ['comparer les financements', 'comparer les financement', 'comparer des financements', 'comparer des financement', 'comparer mes financements', 'comparer mes financement', 'comparatif des financements', 'comparer les credits', 'comparer les offres de financement', 'compare financing', 'compare the financing', 'مقارنة التمويل'] },
   { intent: 'goFinancing', tab: 'funding', words: ['financement', 'financements', 'financer', 'financeurs', 'quelle solution', 'levee', 'financing', 'تمويل'] },
   { intent: 'goCrowdfunding', tab: 'funding', words: ['participatif', 'crowdfunding', 'تمويل تشاركي'] },
   { intent: 'goPassport', tab: 'funding', words: ['passeport', 'passport', 'جواز'] },
-  { intent: 'goInvoice', tab: 'sales', words: ['facturer', 'creer une facture', 'nouvelle facture', 'devis', 'avoir', 'impaye', 'impayes', 'issue an invoice', 'quote', 'credit note', 'إصدار فاتورة'] },
+  { intent: 'goInvoice', tab: 'sales', words: ['facturation', 'facturer', 'creer une facture', 'nouvelle facture', 'devis', 'avoir', 'impaye', 'impayes', 'issue an invoice', 'quote', 'credit note', 'إصدار فاتورة'] },
+  // BOT-010, BOT-096 (24/12): buying equipment or a machine is a simulation (cash or credit or lease), not a purchase order.
+  { intent: 'goEquipment', tab: 'tools', words: ['acheter un equipement', 'acheter une machine', 'une machine', 'un equipement', 'equipement', 'materiel', 'acheter du materiel', 'acheter un materiel', 'buy equipment', 'buy a machine', 'شراء معدات', 'شراء آلة'] },
   { intent: 'goPurchasing', tab: 'purchasing', words: ['acheter une', 'acheter un', 'commander', 'achat', 'achats', 'purchase', 'شراء'] },
-  { intent: 'goProject', tab: 'projects', words: ['creer un projet', 'nouveau projet', 'create a project', 'إنشاء مشروع'] },
+  { intent: 'goProject', tab: 'projects', words: ['projet', 'projets', 'creer un projet', 'nouveau projet', 'create a project', 'إنشاء مشروع'] },
   { intent: 'goDocuments', tab: 'documents', words: ['quels documents', 'documents necessaires', 'documents pour financer', 'pieces a fournir', 'required documents', 'documents for', 'الوثائق المطلوبة'] },
   { intent: 'goImport', tab: 'documents', words: ['importer', 'import my file', 'import file', 'استيراد ملف'] },
   { intent: 'goReport', tab: 'reports', words: ['rapport', 'ratios', 'report', 'تقرير'] },
@@ -65,6 +69,21 @@ export const GO_INTENTS = [
   { intent: 'goStockPlace', tab: 'stock', words: ['entrepot', 'entrepots', 'rupture de stock', 'ruptures', 'warehouse', 'stockout', 'مستودع'] },
   { intent: 'goRisks', tab: 'risks', words: ['dette', 'risque', 'risques', 'debt', 'risk', 'مخاطر'] },
 ];
+
+// BOT-026 … BOT-042 (24/12): the answer of a theme also carries the figures of the dashboards that measure it — the same engine,
+// the same « non calculé » — when the organisation's public follows them; a theme without such a figure only opens its part.
+export const GO_FIGURES = {
+  goInvoice: ['caFacture', 'creances', 'echu'],
+  goEquipment: ['tresorerieDisponible', 'tresorerie', 'detteFinanciere'],
+  goCredit: ['couvertureDette', 'detteFinanciere', 'solvabilite'],
+  goLeasing: ['detteFinanciere', 'couvertureDette'],
+  goProject: ['projetsAvancement', 'projetsEnRetard', 'projetsDisponible'],
+  goPayroll: ['partCoutsPersonnel'],
+  goWatch: ['obligations30', 'obligationsEnRetard'],
+  goClosing: ['obligationsEnRetard'],
+  goStockPlace: ['stock', 'rotationStock', 'rupturesCritiques'],
+  goFinancing: ['besoin13', 'tresorerieDisponible'],
+};
 
 /** « Je suis perdu » and the like: the parts of the space, one click each — never a guess. */
 export const LOST_WORDS = ['perdu', 'je ne trouve pas', 'cette fonction', 'aide', 'lost', 'help', 'can t find', 'ضائع', 'مساعدة'];
@@ -118,6 +137,33 @@ export const ROUND_INTENT = { intent: 'roundEffect', words: ['effet aurait cette
 export const MISSION_INTENT = { intent: 'missionMargin', words: ['mission est elle rentable', 'mission rentable', 'missions rentables', 'prestations rentables', 'rentabilite de mes prestations', 'rentabilite par mission', 'is my mission profitable', 'profitable mission', 'هل مهمتي مربحة'] };
 // BOT-023 (R60-57): « Quelle est ma prochaine action ? » — the plan of actions: the rules raised, then the open actions.
 export const NEXT_INTENT = { intent: 'nextAction', words: ['prochaine action', 'prochaines actions', 'que dois je faire', 'quoi faire maintenant', 'next action', 'what should i do next', 'الإجراء التالي'] };
+// CAL-0493, BOT-033, BOT-040, BOT-041 (2026-12-24): the right each part of the space needs. The copilot opens a part only
+// for someone who has that right (the HR manager reaches payroll and leave without reading the finances); without it the
+// question is refused, never answered with a closed door. An intent not listed here follows the right to read the figures
+// (the accounting parts too: a public without the books module has no ledger right, yet its copilot still points to them).
+export const INTENT_RIGHT = {
+  goPayroll: 'payroll.read',
+  goLeave: 'hr.read',
+  goTrade: 'trade.read',
+  goProduction: 'production.read',
+  goStockPlace: 'stock.read',
+  goPurchasing: 'purchase.read',
+  goProject: 'project.read',
+};
+
+/** The right that opens an intent; the right to read the figures when it has none of its own. */
+export const rightOf = (intent) => INTENT_RIGHT[intent] ?? 'finance.read';
+
+// CAL-0494 (2026-12-24): the fields an intent needs before it can answer, listed and versioned — a change of the list
+// is a new version, and each « missing field » answer says which version it follows.
+export const REQUIRED_FIELDS = {
+  version: 1,
+  intents: { invoiceStatus: ['invoiceNumber'], clientBalance: ['client'], cashNegative: ['openingBalance'] },
+};
+
+/** The answer that asks for one missing field, with the list it comes from. */
+export const needing = (intent, field, extra = {}) => ({ intent, needs: field, required: REQUIRED_FIELDS.intents[intent] ?? [field], fieldsVersion: REQUIRED_FIELDS.version, ...extra });
+
 export const MORE_INTENTS = [NEXT_INTENT, RATIO_INTENT, MVP_INTENT, STEERING_INTENT, FACTORING_INTENT, SHARED_INTENT, CAC_INTENT, ROUND_INTENT, MISSION_INTENT, ...INDICATOR_INTENTS, ...MODULE_INTENTS, ...GO_INTENTS, { intent: 'lost', words: LOST_WORDS }, { intent: 'whoOwes', words: ['relancer', 'relance', 'qui doit', 'qui me doit', 'chase', 'who owes', 'من يدين لي'] }];
 
 /** Accents, punctuation and case removed: « Je n'ai pas… » and « je n ai pas » read the same. */
@@ -406,7 +452,14 @@ export async function answerMore(prisma, ctx, intent) {
   }
   // BOT-049 (R60-56): who is available today — only for a role that reads the staff.
   if (go && intent === 'goLeave' && ctx.permissions.includes('hr.read')) return { intent, go: { tab: go.tab }, staff: await availableToday(prisma, ctx) };
-  if (go) return { intent, go: { tab: go.tab } };
+  if (go) {
+    const sources = GO_FIGURES[intent];
+    if (sources) {
+      const { indicators, currency } = await indicatorsFor(prisma, ctx, { intent, sources });
+      if (indicators.length) return { intent, go: { tab: go.tab }, indicators, currency };
+    }
+    return { intent, go: { tab: go.tab } };
+  }
   if (intent === 'lost') return { intent, goMany: ['sales', 'steer', 'accounting', 'documents', 'funding', 'reports'].map((tab) => ({ tab })) };
   return null;
 }

@@ -232,7 +232,60 @@ function Digest() {
           )}
         </>
       )}
+      <Editions limit={limit} />
     </>
+  );
+}
+
+/** SRV-0016 / SRV-0038 (24/12): an edition is frozen, approved by a second administrator, then sent (resumable). */
+function Editions({ limit }) {
+  const { t, i18n } = useTranslation();
+  const list = useApi('/admin/newsletter/editions');
+  const [message, setMessage] = useState(null);
+  const act = async (fn, okKey) => {
+    setMessage(null);
+    try {
+      const out = await fn();
+      setMessage({ ok: true, text: t(okKey, { n: out?.envoyes ?? 0, left: out?.reste ?? 0 }) });
+    } catch (err) {
+      const reason = err?.details?.reason;
+      setMessage({ ok: false, text: t(`admin.newsletter.issues.errors.${reason}`, { defaultValue: t(errorKey(err)) }) });
+    }
+    list.reload();
+  };
+  const date = (d) => (d ? new Date(d).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }) : '—');
+  return (
+    <section className="newsletter-preview" aria-labelledby="nl-issues">
+      <h3 id="nl-issues">{t('admin.newsletter.issues.title')}</h3>
+      <p className="cms-intro">{t('admin.newsletter.issues.intro')}</p>
+      <Button type="button" variant="secondary" onClick={() => act(() => api.post('/admin/newsletter/editions', { limit: Number(limit) || 5 }), 'admin.newsletter.issues.created')}>
+        {t('admin.newsletter.issues.create')}
+      </Button>
+      {message && <p role="status">{message.text}</p>}
+      <ul>
+        {(list.data?.editions ?? []).map((e) => (
+          <li key={e.id}>
+            <strong>{t(`admin.newsletter.issues.status.${e.statut}`)}</strong> — {t('admin.newsletter.issues.line', { prepared: date(e.prepareeLe), approved: date(e.approuveeLe), sent: e.envois?.envoyes ?? 0, failed: e.envois?.echecs ?? 0 })}{' '}
+            <code>{e.empreinte.slice(0, 12)}</code>{' '}
+            {e.statut === 'draft' && (
+              <Button type="button" variant="ghost" onClick={() => act(() => api.post(`/admin/newsletter/editions/${e.id}/approuver`, {}), 'admin.newsletter.issues.approved')}>
+                {t('admin.newsletter.issues.approve')}
+              </Button>
+            )}
+            {(e.statut === 'approved' || e.statut === 'sent') && (
+              <Button type="button" variant="ghost" onClick={() => act(() => api.post(`/admin/newsletter/editions/${e.id}/envoyer`, {}), 'admin.newsletter.issues.sent')}>
+                {t('admin.newsletter.issues.send')}
+              </Button>
+            )}
+            {(e.statut === 'draft' || e.statut === 'approved') && (
+              <Button type="button" variant="ghost" onClick={() => act(() => api.post(`/admin/newsletter/editions/${e.id}/annuler`, {}), 'admin.newsletter.issues.cancelled')}>
+                {t('admin.newsletter.issues.cancel')}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

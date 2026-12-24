@@ -20,7 +20,7 @@ import { bmcViolations, duplicateHypotheses } from '../utils/hypothesisRules.js'
  * (DEC-018). FINCLUDIA moves no money (DEC-016).
  */
 
-const projectInclude = {
+export const projectInclude = {
   milestones: { orderBy: [{ dueAt: 'asc' }, { createdAt: 'asc' }], include: { hypothesis: { select: { id: true, statement: true, status: true, result: true, testedAt: true } } } },
   // test.txt B5: the analytic key and the invoices it carries, with their payments.
   costCenter: { include: { documents: { where: { deletedAt: null, archivedAt: null }, include: { payments: true } } } },

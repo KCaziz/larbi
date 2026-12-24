@@ -241,3 +241,26 @@ describe('ECR-0069 — shareholders register', () => {
     assert.match(text, /'=HYPERLINK/);
   });
 });
+
+describe('TST-00120 — the manager validates a new forecast', () => {
+  const scenario = { nom: 'Abonnement mensuel', revenus: [{ label: 'Abonnement', unit: 'abonnement', price: 200_000, unitCost: 50_000, volume: 100 }], couts: [{ label: 'Loyer', amount: 8_000_000 }], partenaires: [], canaux: ['site'], horizonMois: 12, croissanceMensuelle: 0, budgetLancement: 50_000_000 };
+  test('validated at a version; any change makes it stale; the same version is not validated twice; an empty forecast is refused', async () => {
+    const { call, ok, businessId } = await setUp();
+    const s = (await ok('POST', '/modele-economique', scenario)).scenario;
+    assert.equal(s.validation.valide, false);
+    const done = (await ok('POST', `/modele-economique/${s.id}/valider`, {})).scenario;
+    assert.deepEqual([done.validation.valide, done.validation.versionValidee, done.validation.aRevalider], [true, 1, false]);
+    assert.ok(done.validation.le && done.validation.par);
+    assert.equal((await call('POST', `/modele-economique/${s.id}/valider`, {})).body.error.details.reason, 'alreadyValidated');
+
+    const changed = (await ok('PUT', `/modele-economique/${s.id}`, { horizonMois: 24, version: 1 })).scenario;
+    assert.deepEqual([changed.validation.valide, changed.validation.aRevalider, changed.validation.versionValidee], [false, true, 1], 'a change makes the validation stale');
+    const again = (await ok('POST', `/modele-economique/${s.id}/valider`, {})).scenario;
+    assert.deepEqual([again.validation.valide, again.validation.versionValidee], [true, 2]);
+
+    const empty = (await ok('POST', '/modele-economique', { ...scenario, nom: 'Vide', revenus: [] })).scenario;
+    assert.equal((await call('POST', `/modele-economique/${empty.id}/valider`, {})).body.error.details.reason, 'scenarioEmpty');
+    const lines = await t.prisma.finOrganizationJournal.findMany({ where: { businessId, action: 'startup.model.validated' } });
+    assert.equal(lines.length, 2, 'each validation is journalled');
+  });
+});

@@ -23,6 +23,7 @@ import { SignaturePanel, SignatureProof } from './SignaturePanel.jsx';
 import StampZone from '../../components/business/StampZone.jsx';
 import { proposalOfDocument } from './entryProposal.js';
 import SalesMeasures, { measureValue } from './SalesMeasures.jsx';
+import Margins from './Margins.jsx';
 
 // P13-05, lot B (2026-11-23): selling and collecting, as the client's tab
 // 19_CYCLE_FACTURE describes it. Quote → invoice (drafted, then issued with
@@ -413,6 +414,7 @@ export function InvoicingSection({ business, documents, can, run, measures = nul
         <p className="business-blocked-intro">{t('business.inv.intro')}</p>
         {/* R61-1: turnover, receivables, collections, unpaid and recovered rates, days late (MES of the sales screens). */}
         <SalesMeasures measures={measures} />
+        <Margins currency={business.currency} />
         {can('documents.write') && <NewDocument business={business} contacts={list} operations={openOperations} items={items} can={can} run={runAndReload} />}
 
         <div className="inv-filters" role="group" aria-label={t('business.inv.filter')}>
@@ -1191,6 +1193,13 @@ function DocumentCard({ doc, business, can, run }) {
         )}
       </div>
       {printing && <PrintSheet doc={doc} business={business} onDone={() => setPrinting(false)} />}
+      {doc.mentions && !doc.mentions.complete && (
+        <p className="business-document-warning" role="status" data-measure="mentions">
+          {t('business.inv.mentions.missing', { list: doc.mentions.manquantes.map((m) => t(`business.inv.mentions.keys.${m.partie}.${m.cle}`, { defaultValue: m.cle })).join(', ') })}
+          {' '}
+          {t('business.inv.mentions.notBlocking')}
+        </p>
+      )}
 
       {write && isQuoteLike(doc) && doc.state === 'draft' && <p className="fin-hint inv-note">{t('business.inv.sendHint')}</p>}
       {write && (
@@ -1268,6 +1277,8 @@ function DocumentCard({ doc, business, can, run }) {
       <PostEntryButton proposal={proposalOfDocument(doc, business.publicKey)} can={can} className="inv-post-entry" />
       {/* 2026-12-19: the simple electronic signatures of the document. */}
       {(doc.state !== 'draft' || QUOTE_LIKE_TYPES.includes(doc.docType)) && <SignaturePanel objet="document" id={doc.id} canSign={can('documents.write')} />}
+      {/* RGL-0023 (24/12): the seal written at issuance, compared with the invoice as it is now. */}
+      {doc.docType === 'invoice' && doc.state === 'issued' && <IssuanceSeal id={doc.id} />}
 
       {issued && settlement.outstanding > 0 && can('payments.write') && (
         <NewPayment doc={doc} run={run} />
@@ -1280,6 +1291,18 @@ function DocumentCard({ doc, business, can, run }) {
 
 // The quote or invoice as a sheet to print or save as PDF (the browser's own
 // « Save as PDF »). Only this sheet is printed; the page stays as it was.
+function IssuanceSeal({ id }) {
+  const { t, i18n } = useTranslation();
+  const proof = useApi(`/fin/entreprise/documents/${id}/preuve-emission`);
+  const p = proof.data;
+  if (!p?.empreinteEmission) return null;
+  return (
+    <p className="inv-muted" data-seal={p.inchangee ? 'ok' : 'changed'}>
+      {t(p.inchangee ? 'business.invoicing.sealOk' : 'business.invoicing.sealChanged', { date: new Date(p.emiseLe).toLocaleString(i18n.language), print: p.empreinteEmission.slice(0, 12) })}
+    </p>
+  );
+}
+
 function PrintSheet({ doc, business, onDone }) {
   const { t, i18n } = useTranslation();
   // Once per opening: the parent's callback changes at every render, and
@@ -1650,8 +1673,12 @@ function ReminderForm({ doc, business, run, onDone }) {
   const [channel, setChannel] = useState(doc.contact?.email ? 'email' : 'telephone');
   const [note, setNote] = useState('');
   const [nextActionAt, setNextActionAt] = useState('');
+  const [ownerUserId, setOwnerUserId] = useState('');
   const [copied, setCopied] = useState(false);
   const [key] = useState(newIdempotencyKey);
+  // TST-00054: the reminders already made, and the members one can entrust the next one to.
+  const past = useApi(`/fin/entreprise/documents/${doc.id}/relances`);
+  const members = past.data?.membres ?? [];
   const amount = formatAmount(i18n.language, doc.reglement.outstanding, doc.currency);
   const text = t(doc.dueAt ? 'business.inv.reminderText' : 'business.inv.reminderTextNoDue', {
     client: doc.contact?.name ?? t('business.inv.dearClient'),
@@ -1668,7 +1695,7 @@ function ReminderForm({ doc, business, run, onDone }) {
       className="business-form inv-reminder"
       onSubmit={async (event) => {
         event.preventDefault();
-        const body = { channel, ...(note.trim() ? { note: note.trim() } : {}), ...(nextActionAt ? { nextActionAt: iso(nextActionAt) } : {}) };
+        const body = { channel, ...(note.trim() ? { note: note.trim() } : {}), ...(nextActionAt ? { nextActionAt: iso(nextActionAt) } : {}), ...(ownerUserId ? { ownerUserId } : {}) };
         if (await run(() => api.post(`/fin/entreprise/documents/${doc.id}/relances`, body, { idempotencyKey: key }), 'business.inv.reminderRecorded')) onDone();
       }}
     >
@@ -1714,7 +1741,29 @@ function ReminderForm({ doc, business, run, onDone }) {
           {fieldLabel(t('business.inv.nextActionAt'))}
           <DateInput value={nextActionAt} min={today()} onChange={(e) => setNextActionAt(e.target.value)} />
         </label>
+        {members.length > 0 && (
+          <label>
+            {fieldLabel(t('business.inv.reminderOwner'))}
+            <select value={ownerUserId} onChange={(e) => setOwnerUserId(e.target.value)}>
+              <option value="">{t('business.inv.noOwner')}</option>
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.nom}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
+      {past.data?.relances?.length > 0 && (
+        <ul className="inv-note">
+          {past.data.relances.map((r) => (
+            <li key={r.id}>
+              {t('business.inv.pastReminder', { date: formatDate(i18n.language, r.sentAt), channel: t(`business.inv.channels.${r.channel}`), owner: r.responsable?.nom ?? t('business.inv.noOwner') })}
+            </li>
+          ))}
+        </ul>
+      )}
       <Button type="submit" variant="secondary">
         <BellRing size={16} aria-hidden="true" />
         {t('business.inv.recordReminder')}

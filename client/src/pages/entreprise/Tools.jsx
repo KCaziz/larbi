@@ -32,7 +32,7 @@ const SUGGESTED = ['clientBalance', 'invoiceStatus', 'earned', 'cashNow', 'cashN
 // E1 (2026-12-22): the other closed questions, shown after the first eight and recognised in a typed question as well.
 const MORE_SUGGESTED = ['margin', 'runway', 'breakEven', 'bfr', 'threshold', 'provision', 'deadlines', 'forecast', 'whoOwes', 'goInvoice', 'goFinancing', 'goPassport', 'goReport', 'goClosing', 'nextAction', 'lost'];
 // Where a search result opens.
-const TAB_OF = { position: 'hr', training: 'hr', vacancy: 'hr', campaign: 'funding', projectExpense: 'projects', projectFunding: 'projects', document: 'sales', contact: 'sales', operation: 'trade', item: 'stock', project: 'projects', holding: 'projects', purchaseOrder: 'purchasing', salesOrder: 'sales', risk: 'risks', formula: 'tools', action: 'steer', payment: 'sales', journalEntry: 'accounting', vaultDoc: 'documents', workOrder: 'production', bom: 'production', hypothesis: 'validation', member: 'team', simulator: 'tools', financing: 'funding', rule: 'watch', projectLot: 'projects', projectTask: 'projects', projectMilestone: 'projects', projectPiece: 'projects', projectChange: 'projects', projectReview: 'projects', projectObligation: 'projects', ledgerPeriod: 'accounting', payrollRun: 'payroll', report: 'reports', stockLot: 'stock', reception: 'purchasing', delivery: 'sales', productionSite: 'production', qualityCheck: 'production', startupMilestone: 'validation' };
+const TAB_OF = { reminder: 'sales', projectBudgetLine: 'projects', projectAllocation: 'projects', projectHse: 'projects', riskAction: 'risks', position: 'hr', training: 'hr', vacancy: 'hr', campaign: 'funding', projectExpense: 'projects', projectFunding: 'projects', document: 'sales', contact: 'sales', operation: 'trade', item: 'stock', project: 'projects', holding: 'projects', purchaseOrder: 'purchasing', salesOrder: 'sales', risk: 'risks', formula: 'tools', action: 'steer', payment: 'sales', journalEntry: 'accounting', vaultDoc: 'documents', workOrder: 'production', bom: 'production', hypothesis: 'validation', member: 'team', simulator: 'tools', financing: 'funding', financingRequest: 'funding', rule: 'watch', projectLot: 'projects', projectTask: 'projects', projectMilestone: 'projects', projectPiece: 'projects', projectChange: 'projects', projectReview: 'projects', projectObligation: 'projects', ledgerPeriod: 'accounting', payrollRun: 'payroll', report: 'reports', stockLot: 'stock', reception: 'purchasing', delivery: 'sales', productionSite: 'production', qualityCheck: 'production', startupMilestone: 'validation', segment: 'validation', campaignPoint: 'funding', campaignCommitment: 'funding', indicator: 'steer' };
 
 function useFormat(currency) {
   const { t, i18n } = useTranslation();
@@ -449,7 +449,8 @@ const SEARCH_SORTS = ['pertinence', 'recent', 'montant'];
 function SearchPanel({ business, onOpen }) {
   const { t, i18n } = useTranslation();
   const currency = business?.currency ?? 'DZD';
-  const [q, setQ] = useState('');
+  // REC-063: the words typed on the home arrive in the address (?q=).
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q')?.slice(0, 80) ?? '');
   const [debounced, setDebounced] = useState('');
   useEffect(() => {
     const timer = window.setTimeout(() => setDebounced(q.trim()), 300);
@@ -458,12 +459,13 @@ function SearchPanel({ business, onOpen }) {
   const [kind, setKind] = useState('');
   const [periode, setPeriode] = useState('');
   const [statut, setStatut] = useState('');
+  const [duree, setDuree] = useState('');
   const [module, setModule] = useState('');
   const [minText, setMinText] = useState('');
   const [maxText, setMaxText] = useState('');
   const [tri, setTri] = useState('pertinence');
   // A new search or a new filter starts again on the first page: the page is kept only for the filters it was chosen with.
-  const filterKey = [debounced, kind, module, periode, statut, minText, maxText, tri].join('\u0001');
+  const filterKey = [debounced, kind, module, periode, statut, minText, maxText, duree, tri].join('\u0001');
   const [paging, setPaging] = useState({ key: '', page: 1 });
   const page = paging.key === filterKey ? paging.page : 1;
   const setPage = (next) => setPaging({ key: filterKey, page: typeof next === 'function' ? next(page) : next });
@@ -471,7 +473,7 @@ function SearchPanel({ business, onOpen }) {
   const min = minText.trim() ? toMinorUnits(minText, currency, { allowZero: true }) : null;
   const max = maxText.trim() ? toMinorUnits(maxText, currency, { allowZero: true }) : null;
   const inverted = min !== null && max !== null && min > max;
-  const filters = `${kind ? `&type=${kind}` : ''}${module ? `&module=${module}` : ''}${/^\d{4}(-\d{2})?$/.test(periode) ? `&periode=${periode}` : ''}${statut.trim() ? `&statut=${encodeURIComponent(statut.trim())}` : ''}${min !== null && !inverted ? `&montantMin=${min}` : ''}${max !== null && !inverted ? `&montantMax=${max}` : ''}${tri !== 'pertinence' ? `&tri=${tri}` : ''}&page=${page}&taille=20`;
+  const filters = `${kind ? `&type=${kind}` : ''}${module ? `&module=${module}` : ''}${/^\d{4}(-\d{2})?$/.test(periode) ? `&periode=${periode}` : ''}${statut.trim() ? `&statut=${encodeURIComponent(statut.trim())}` : ''}${min !== null && !inverted ? `&montantMin=${min}` : ''}${max !== null && !inverted ? `&montantMax=${max}` : ''}${tri !== 'pertinence' ? `&tri=${tri}` : ''}&page=${page}&taille=20${/^\d{1,3}$/.test(duree.trim()) && Number(duree) > 0 ? `&duree=${Number(duree)}` : ''}`;
   const results = useApi(debounced.length >= 2 ? `/fin/entreprise/recherche?q=${encodeURIComponent(debounced)}${filters}` : null);
   const rows = results.data?.resultats ?? [];
   const pages = results.data?.pages ?? 1;
@@ -492,6 +494,14 @@ function SearchPanel({ business, onOpen }) {
       </select>
       <input id="business-search-period" value={periode} onChange={(e) => setPeriode(e.target.value)} maxLength={7} placeholder={t('business.tools.search.periodPlaceholder')} aria-label={t('business.tools.search.period')} />
       <input id="business-search-status" value={statut} onChange={(e) => setStatut(e.target.value)} maxLength={40} placeholder={t('business.tools.search.statusPlaceholder')} aria-label={t('business.tools.search.status')} />
+      {/* REC-003: the two flags a person may look for directly — late invoices, dependent third parties. */}
+      <select id="business-search-flag" value={['retard', 'dependance', 'tresorerie', 'financement', 'industrie', 'activite'].includes(statut) ? statut : ''} onChange={(e) => setStatut(e.target.value)} aria-label={t('business.tools.search.flag')}>
+        <option value="">{t('business.tools.search.flags.none')}</option>
+        <option value="retard">{t('business.tools.search.flags.retard')}</option>
+        <option value="dependance">{t('business.tools.search.flags.dependance')}</option>
+        {['tresorerie', 'financement', 'industrie', 'activite'].map((f) => (<option key={f} value={f}>{t(`business.tools.search.flags.${f}`)}</option>))}
+      </select>
+      <input id="business-search-duration" type="number" min="1" max="600" value={duree} onChange={(e) => setDuree(e.target.value)} placeholder={t('business.tools.search.durationPlaceholder')} aria-label={t('business.tools.search.duration')} />
       <select id="business-search-module" value={module} onChange={(e) => setModule(e.target.value)} aria-label={t('business.tools.search.module')}>
         <option value="">{t('business.tools.search.allModules')}</option>
         {SEARCH_MODULES.map((m) => (
@@ -530,6 +540,10 @@ function SearchPanel({ business, onOpen }) {
                   {/* R60-58: the status and the amount an object carries. */}
                   {row.statut && <small className="inv-muted" data-status={row.statut}> · {t(`business.tools.search.statuses.${row.statut}`, { defaultValue: row.statut })}</small>}
                   {row.montant !== undefined && row.montant !== null && <small className="inv-muted"> · {formatAmount(i18n.language, row.montant, row.devise)}</small>}
+                  {(row.flags ?? []).map((f) => (<small key={f} className="inv-badge" data-tone="warn"> {t(`business.tools.search.flags.${f}`)}</small>))}
+                  {row.resteDu > 0 && <small className="inv-muted"> · {t('business.tools.search.stillDue', { amount: formatAmount(i18n.language, row.resteDu, row.devise) })}</small>}
+                  {row.dureeMaxMois != null && <small className="inv-muted"> · {t('business.tools.search.durationUpTo', { count: row.dureeMaxMois })}</small>}
+                  {row.partCA !== undefined && <small className="inv-muted"> · {t('business.tools.search.share', { pct: (row.partCA * 100).toFixed(1) })}</small>}
                   {/* MES-0146: the age of the official source of a rule found. */}
                   {row.type === 'rule' && row.ageSource && (
                     <small className="inv-muted">

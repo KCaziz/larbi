@@ -6,6 +6,8 @@ import { ASSET_THRESHOLD, AUTO_ACCOUNTS, EXPENSE_ACCOUNT_OF, SCF_CODES } from '.
 import { computed } from './finance/contract.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { correctionRate, entryGap, ledgerMeasures } from './finLedgerMeasures.service.js';
+import { neutralise } from '../utils/csvSafe.js';
+import { formulaVersions } from '../constants/finBusiness.js';
 import { employerRules } from './finPayrollEngine.js';
 import { balanceCheck, chartOf, entryTotals, generalLedger, isValidAccount, ledgerAnomalies, parseChartFile, parseEntriesFile, statements, suggestAccount, trialBalance } from './finLedgerView.js';
 
@@ -411,6 +413,29 @@ export async function importEntries(prisma, ctx, { content, apply }) {
   return { ...report, applique: true, creees: created, dejaImportees: report.pieces.length - created };
 }
 
+/**
+ * TST-00144: the books for another accounting software. One line per entry line, in the very columns the import
+ * reads (journal;piece;date;compte;libelle;debit;credit): what leaves here goes back in unchanged. Validated entries
+ * only unless a status is asked; amounts in dinars with two decimals; a label never carries a separator or a formula.
+ */
+export async function exportEntries(prisma, ctx, { from, to, journal: journalCode, status = 'validated' } = {}) {
+  const entries = await prisma.finLedgerEntry.findMany({
+    where: {
+      businessId: ctx.business.id,
+      status,
+      ...(journalCode ? { journal: journalCode } : {}),
+      ...(from || to ? { date: { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lte: new Date(to) } : {}) } } : {}),
+    },
+    include: lineInclude,
+    orderBy: [{ date: 'asc' }, { journal: 'asc' }, { number: 'asc' }],
+  });
+  const money = (v) => (v > 0 ? (v / 100).toFixed(2) : '');
+  const cell = (text) => neutralise(String(text ?? '')).replace(/[;\r\n]+/g, ' ').trim();
+  const rows = entries.flatMap((e) => e.lines.map((l) => [e.journal, cell(e.number), e.date.toISOString().slice(0, 10), l.account, cell(l.label ?? e.label), money(l.debit), money(l.credit)].join(';')));
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'ledger.exported', objectType: 'ledger', details: { entries: entries.length, lines: rows.length, status, journal: journalCode ?? null } });
+  return `\uFEFF${['journal;piece;date;compte;libelle;debit;credit', ...rows].join('\r\n')}\r\n`;
+}
+
 // ---- closing (ECR-0248) and reconciliation (ECR-0246) ---------------------------------------------------
 
 /** The figures of a month as they stand when it is closed (R57-6, ECR-0348): validated entries only, in minor units. */
@@ -432,6 +457,8 @@ export async function periodSnapshot(prisma, businessId, period) {
     creances: sum(upTo, '411', 1),
     dettes: -sum(upTo, '401', 1),
     ecritures: entries.filter((e) => e.date >= start).length,
+    // SRV-0031 (2026-12-24): the version of each formula this snapshot was computed with; a later change never rewrites it.
+    formules: formulaVersions(),
   };
   const hash = createHash('sha256').update(JSON.stringify({ period, figures })).digest('hex');
   return { figures, hash };

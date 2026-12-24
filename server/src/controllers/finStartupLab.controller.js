@@ -16,7 +16,7 @@ const removed = (service) => async (req, res) => {
   res.status(204).end();
 };
 
-export const getStartupLab = async (req, res) => res.json(await startupLab(prisma, await read(req)));
+export const getStartupLab = async (req, res) => res.json(await startupLab(prisma, await read(req), { modele: typeof req.query.modele === 'string' ? req.query.modele : null, indicateur: typeof req.query.indicateur === 'string' ? req.query.indicateur : null }));
 export const postSegment = created(createSegment);
 export const putSegment = changed(updateSegment);
 export const removeSegment = removed(deleteSegment);

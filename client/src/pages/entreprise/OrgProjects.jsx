@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, FolderKanban } from 'lucide-react';
+import { FolderKanban } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
-import { openProjectsOf } from '../../lib/organisation.js';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
@@ -41,13 +39,7 @@ import ProjectAnalytics from './ProjectAnalytics.jsx';
 // test.txt B1 (2026-12-16, the client: « il n'y a que le référentiel, les intégrations n'ont pas été faites »): the
 // Projects tab of an organisation is the project file itself — its projects, the file of the one chosen (model of
 // the public, tools chosen and ordered, SWOT, SMART, BMC, chronogram, checklist, indicators) — no longer a door to
-// the project space. The milestones, costs, dashboard and risks stay in the project space, one click away.
-const MORE = [
-  ['dashboard', 'tableau-de-bord'],
-  ['milestones', 'jalons'],
-  ['costs', 'couts'],
-  ['risks', 'risques'],
-];
+// the project space. R60-67 (24/12, the client): the spaces are closed to one another, so no links lead out of it.
 
 export function OrgProjects({ business, can, run: report }) {
   const { t } = useTranslation();
@@ -71,7 +63,6 @@ export function OrgProjects({ business, can, run: report }) {
   const has = (fn) => frame.fonctions.includes(fn);
   const projects = space.data.projets ?? [];
   const project = projects.find((p) => p.id === chosen) ?? projects[0] ?? null;
-  const toSpace = () => openProjectsOf(business.id);
 
   return (
     <section aria-labelledby="org-projects-title" className="org-projects">
@@ -106,19 +97,7 @@ export function OrgProjects({ business, can, run: report }) {
                 </select>
               </label>
             )}
-            <span className="org-projects-more">
-              {MORE.map(([key, slug]) => (
-                <Link key={key} to={`/projets/${slug}?projet=${project.id}`} onClick={toSpace}>
-                  {t(`projectsSpace.nav.${key}`)}
-                </Link>
-              ))}
-              <Link to="/projets/nouveau" onClick={toSpace}>
-                {t('projectsSpace.nav.create')}
-              </Link>
-              <Link to="/projets" onClick={toSpace}>
-                <ExternalLink size={14} aria-hidden="true" /> {t('orgProjects.openSpace')}
-              </Link>
-            </span>
+            {/* R60-67 (24/12, the client: the spaces are closed to one another): no links out to the project space. */}
           </div>
           <h3 className="pilot-subtitle">{t('orgProjects.dossierOf', { name: project.name })}</h3>
           <ModulesNote project={project} />

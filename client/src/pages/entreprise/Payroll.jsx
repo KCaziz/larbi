@@ -427,10 +427,24 @@ function RunDetail({ id, business, manage, can, run, onGone }) {
 
       <ul className="business-documents">
         {lot.slips.map((s) => (
-          <Slip key={s.id} slip={s} business={business} editable={manage && draft} canSign={manage} onSave={(body) => act(() => api.put(`${base}/bulletins/${s.id}`, body), 'business.pay.slipSaved')} onPrint={() => setPrinting(s)} />
+          <Slip key={s.id} slip={s} business={business} editable={manage && draft} canSign={manage} correctable={manage && !draft} onCorrect={(body) => act(() => api.post(`${base}/bulletins/${s.id}/rectificatif`, body), 'business.pay.corrected')} onSave={(body) => act(() => api.put(`${base}/bulletins/${s.id}`, body), 'business.pay.slipSaved')} onPrint={() => setPrinting(s)} />
         ))}
       </ul>
 
+      {lot.regularisations?.lignes?.length > 0 && (
+        <>
+          <h4 className="pilot-subtitle">{t('business.pay.regulTitle')}</h4>
+          <ul className="trade-pieces">
+            {lot.regularisations.lignes.map((r) => (
+              <li key={r.id}>
+                <span>{t('business.pay.regulLine', { name: r.nom ?? '—', version: r.version, date: formatDate(i18n.language, r.le), reason: r.motif })}</span>
+                <span className="business-document-state">{t('business.pay.regulDelta', { net: money(r.ecarts?.net ?? 0), cost: money(r.ecarts?.employerCost ?? 0) })}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="inv-muted inv-note">{t('business.pay.regulTotals', { net: money(lot.regularisations.totauxApres.net), cost: money(lot.regularisations.totauxApres.employerCost) })}</p>
+        </>
+      )}
       <h4 className="pilot-subtitle">{t('business.pay.declarationsTitle')}</h4>
       <ul className="trade-pieces">
         <li>
@@ -448,9 +462,11 @@ function RunDetail({ id, business, manage, can, run, onGone }) {
   );
 }
 
-function Slip({ slip, business, editable, canSign, onSave, onPrint }) {
+function Slip({ slip, business, editable, canSign, correctable = false, onCorrect, onSave, onPrint }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [correcting, setCorrecting] = useState(false);
+  const [reason, setReason] = useState('');
   const [values, setValues] = useState(() => Object.fromEntries(VARIABLES.map((k) => [k, fromMinorUnits(slip[k], business.currency)])));
   return (
     <li className="business-document">
@@ -468,7 +484,35 @@ function Slip({ slip, business, editable, canSign, onSave, onPrint }) {
           <Printer size={16} aria-hidden="true" />
           {t('business.pay.print')}
         </Button>
+        {correctable && (
+          <Button type="button" variant="ghost" aria-expanded={correcting} onClick={() => setCorrecting(!correcting)}>
+            {t('business.pay.correct')}
+          </Button>
+        )}
       </div>
+      {correctable && correcting && (
+        <form
+          className="business-form"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (await onCorrect({ ...toBody(values, business.currency), reason: reason.trim() })) {
+              setCorrecting(false);
+              setReason('');
+            }
+          }}
+        >
+          <h5 className="pilot-subtitle">{t('business.pay.correctTitle')}</h5>
+          <p className="inv-muted inv-note">{t('business.pay.correctIntro')}</p>
+          <VariableFields idPrefix={`fix-${slip.id}`} business={business} values={values} onChange={(k, v) => setValues((p) => ({ ...p, [k]: v }))} />
+          <label>
+            {fieldLabel(t('business.pay.correctReason'))}
+            <input required maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </label>
+          <Button type="submit" variant="secondary" disabled={!reason.trim()}>
+            {t('business.pay.correctSave')}
+          </Button>
+        </form>
+      )}
       {open && (
         <div className="trade-details">
           {editable ? (

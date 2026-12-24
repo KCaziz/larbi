@@ -205,3 +205,39 @@ describe('MES-0605 — comparateur d’offres et limites', () => {
     assert.equal((await call('POST', '/comparateurs/offres', body({ maxDebt: 1 }))).status, 400);
   });
 });
+
+describe('TST-00114, TST-00128 — financing a tool, justifying a machine', () => {
+  test('a micro-enterprise examines the financing of a tool', async () => {
+    const owner = await t.adult();
+    const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Boulangerie', currency: 'DZD', publicKey: 'PUB-05' } });
+    const headers = { 'X-Organisation': created.body.entreprise.id };
+    const call = (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers, json });
+    const catalogue = (await call('GET', '/simulateurs')).body;
+    assert.ok(catalogue.comparateurs.some((c) => c.code === 'equipmentOffers'), 'the micro-enterprise has the equipment comparator');
+    // A kneader of 600 000 DA: 100 000 own funds, a 2-year credit at 8 %, it saves 25 000 DA a month.
+    const res = await call('POST', '/simulateurs/equipmentFunding', { inputs: { price: 60_000_000, downPayment: 10_000_000, subsidy: 0, annualRate: 0.08, months: 24, annualGain: 30_000_000 } });
+    assert.equal(res.status, 200, JSON.stringify(res.body).slice(0, 200));
+    const v = Object.fromEntries(res.body.outputs.map((o) => [o.key, o.value]));
+    assert.equal(v.financed, 50_000_000);
+    assert.ok(Math.abs(v.monthlyPayment - 2_261_365) < 2, `monthly ${v.monthlyPayment}`);
+    assert.ok(v.paybackMonths > 24 && v.paybackMonths < 26);
+  });
+
+  test('a PMI justifies a machine by its recurring stoppages', async () => {
+    const owner = await t.adult();
+    const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Usine', currency: 'DZD', publicKey: 'PUB-07' } });
+    const headers = { 'X-Organisation': created.body.entreprise.id };
+    const call = (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers, json });
+    // 4 stoppages a month, 6 h each, 20 000 DA of margin an hour, 30 000 DA of repair: 600 000 DA a month.
+    // The new machine (12 000 000 DA) removes 80 %: 480 000 a month → 25 months; justified within 36, not within 24.
+    const run = async (months) => Object.fromEntries((await call('POST', '/simulateurs/machineDowntime', { inputs: { stopsPerMonth: 4, hoursPerStop: 6, marginPerHour: 2_000_000, repairPerStop: 3_000_000, price: 1_200_000_000, reduction: 0.8, months } })).body.outputs.map((o) => [o.key, o.value]));
+    const in36 = await run(36);
+    assert.equal(in36.downtimeCost, 720_000_000);
+    assert.equal(in36.annualGain, 576_000_000);
+    assert.equal(in36.paybackMonths, 25);
+    assert.equal(in36.justified, 1);
+    assert.equal((await run(24)).justified, 0);
+    const none = Object.fromEntries((await call('POST', '/simulateurs/machineDowntime', { inputs: { stopsPerMonth: 0, hoursPerStop: 6, marginPerHour: 2_000_000, repairPerStop: 0, price: 1_200_000_000, reduction: 0.8, months: 36 } })).body.outputs.map((o) => [o.key, o.value]));
+    assert.equal(none.paybackMonths, null, 'no stoppage, no payback: never invented');
+  });
+});

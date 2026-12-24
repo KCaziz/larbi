@@ -12,6 +12,7 @@ import { newIdempotencyKey } from '../../lib/organisation.js';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { ReportTable } from './Reports.jsx';
+import BackgroundExports from './BackgroundExports.jsx';
 import './Watch.css';
 
 // R56-13 — ECR-0016 « Exports et rapports », ECR-0189 « Rapports et exportations », ECR-0322 « Centre des exports »,
@@ -217,6 +218,8 @@ export function ExportCenterSection({ business }) {
           </ul>
         </>
       )}
+
+      <BackgroundExports modules={modules} />
 
       <h3>
         <FileText size={16} aria-hidden="true" /> {t('exportCenter.journalTitle')}

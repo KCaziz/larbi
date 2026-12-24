@@ -179,3 +179,30 @@ describe('GP12-F006 — the repatriation reminders', () => {
     assert.deepEqual(keys({ statut: 'attendu', echeance: '2027-03-01' }), [], 'far away: no reminder yet');
   });
 });
+
+describe('GP-F11 / SOC-F035: the alerts and a late review are sent as notifications', () => {
+  test('an open alert and a late weekly review reach the owner once; an acknowledged alert is not sent', async () => {
+    const { prisma } = await import('../../src/config/prisma.js');
+    const { notifyProjectAlerts } = await import('../../src/services/finProjectAlerts.service.js');
+    const owner = await t.adult();
+    const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Atelier du Sud', currency: 'DZD', publicKey: 'PUB-05' } });
+    const as = { 'X-Organisation': created.body.entreprise.id };
+    const call = (method, path, json, extra = {}) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers: { ...as, ...extra }, json });
+    const project = (await call('POST', '/projets', { name: 'Atelier B', nature: 'construction', budget: C(1_000_000), currency: 'DZD' })).body.projet;
+    const blocker = (await call('POST', '/risques-projets', { scope: 'Atelier', projectId: project.id, title: 'Autorisation', category: 'delai', probability: 1, impact: 2, blocker: true, ownerName: 'Lina' })).body.risque;
+    await prisma.finBusinessProject.update({ where: { id: project.id }, data: { dossier: { mode: 'essentiel' } } });
+
+    await notifyProjectAlerts(prisma, owner.id, NOW);
+    await notifyProjectAlerts(prisma, owner.id, NOW);
+    const rows = await prisma.finNotification.findMany({ where: { userId: owner.id, type: { in: ['project_alert', 'project_review_late'] } } });
+    assert.deepEqual(rows.map((r) => r.type).sort(), ['project_alert', 'project_review_late'], 'once each, not twice');
+    assert.equal(rows.find((r) => r.type === 'project_alert').referenceId, `project-alert:${project.id}:risk:${blocker.id}:blocker`);
+
+    // Acknowledged, a new alert of the same project is not sent again; a review recorded today ends the delay.
+    await prisma.finNotification.deleteMany({ where: { userId: owner.id } });
+    await prisma.finBusinessProject.update({ where: { id: project.id }, data: { alertConfig: { states: { [`risk:${blocker.id}:blocker`]: { status: 'acknowledged' } } } } });
+    await prisma.finProjectReview.create({ data: { projectId: project.id, kind: 'weekly', decision: 'continue', reason: 'Point hebdomadaire', authorId: owner.id, decidedAt: NOW } });
+    await notifyProjectAlerts(prisma, owner.id, NOW);
+    assert.equal(await prisma.finNotification.count({ where: { userId: owner.id, type: { in: ['project_alert', 'project_review_late'] } } }), 0);
+  });
+});

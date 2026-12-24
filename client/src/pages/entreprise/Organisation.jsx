@@ -1,6 +1,8 @@
+import { AgeText } from './FreshnessMeasures.jsx';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import SpaceLink from '../../components/ui/SpaceLink.jsx';
 import { Building2, FileBadge, History, Landmark, Plus, Save, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { api, ApiError, errorKey, WRITE_DONE_EVENT } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
@@ -245,6 +247,11 @@ export function IdentitySection({ business, canWrite, onSaved }) {
         <FileBadge size={18} aria-hidden="true" /> {t('business.org.identityTitle')}
       </h2>
       <p className="business-blocked-intro">{t('business.org.identityIntro')}</p>
+      {business.collecte && (
+        <p className="inv-muted" data-measure="collecte">
+          {t('freshness.collected')} <AgeText age={business.collecte} />
+        </p>
+      )}
       {missing.length > 0 && <p className="business-document-warning">{t('business.org.identityMissing', { fields: missing.map((field) => t(`business.org.identity.${field}`)).join(', ') })}</p>}
       <form className="business-form" onSubmit={submit}>
         <fieldset disabled={!canWrite || busy} className="business-fieldset">
@@ -668,7 +675,7 @@ export function LinkedAccountSection({ business, isOwner, onSaved }) {
             </label>
           </div>
           <p className="fin-hint">
-            {t('business.org.linked.hint', { currency: business.currency })} <Link to="/app/comptes">{t('business.org.linked.manageAccounts')}</Link>
+            {t('business.org.linked.hint', { currency: business.currency })} <SpaceLink to="/app/comptes">{t('business.org.linked.manageAccounts')}</SpaceLink>
           </p>
           {message && (
             <p className={message.kind === 'ok' ? 'form-status' : 'form-error'} role="status">

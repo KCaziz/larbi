@@ -63,3 +63,24 @@ describe('ECR-0067 — besoins de capitaux', () => {
     assert.equal(noValuation.comparaison.fondsPropres.dilution, null);
   });
 });
+
+describe('TST-00063 — the tension date under the prudent scenario', () => {
+  test('customers paying 30 days late bring the first tension forward', async () => {
+    await call('POST', '/tresorerie/soldes', { observedAt: day(0), amount: DA(100_000) });
+    const sale = await call('POST', '/documents', { docType: 'invoice', kind: 'sale', number: 'FAC-1', label: 'Licence', issuedAt: inDays(-1), dueAt: inDays(5), currency: 'DZD', lines: [{ label: 'Licence', quantity: 1, unitPrice: DA(500_000) }] });
+    assert.equal(sale.status, 201, JSON.stringify(sale.body).slice(0, 200));
+    const bought = await call('POST', '/documents', { docType: 'invoice', kind: 'purchase', number: 'FOUR-2', label: 'Serveurs', issuedAt: inDays(-1), dueAt: inDays(20), currency: 'DZD', lines: [{ label: 'Serveurs', quantity: 1, unitPrice: DA(550_000) }] });
+    assert.equal(bought.status, 201, JSON.stringify(bought.body).slice(0, 200));
+    const body = (await call('GET', '/besoin-financement')).body;
+    assert.ok(body.scenarioPrudent, 'the prudent scenario is computed with a plan');
+    assert.equal(body.scenarioPrudent.retardClientsJours, 30);
+    assert.ok(body.scenarioPrudent.cashOut, 'late customers put the plan under zero');
+    assert.ok(body.scenarioPrudent.pointBas < (body.pointBas ?? 0) || body.cashOut === null, 'the prudent low point is lower');
+    if (body.cashOut) assert.ok(body.scenarioPrudent.avanceJours >= 0);
+    else assert.equal(body.scenarioPrudent.avanceJours, null);
+  });
+
+  test('without a plan there is no prudent scenario', async () => {
+    assert.equal((await call('GET', '/besoin-financement')).body.scenarioPrudent, null);
+  });
+});

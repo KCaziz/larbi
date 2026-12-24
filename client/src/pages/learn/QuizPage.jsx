@@ -268,6 +268,7 @@ export default function QuizPage() {
             <span className="quiz-score">{result.score} %</span>
             <strong>{result.passed ? t('quiz.resultPassed') : t('quiz.resultFailed', { score: result.passingScore })}</strong>
             <span>{t('quiz.pointsEarned', { earned: result.earnedPoints, total: result.totalPoints })}</span>
+            {result.gradingVersion != null && <small>{t('quiz.gradingVersion', { version: result.gradingVersion })}</small>}
             {result.criticalErrors > 0 && <span>{t('quiz.criticalFailed', { count: result.criticalErrors })}</span>}
             {enrollment?.certification && (
               <span className="learn-chip learn-chip-done">

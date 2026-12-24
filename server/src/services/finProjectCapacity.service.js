@@ -1,7 +1,7 @@
 import { HttpError } from '../utils/httpError.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { accessTo, need } from './finDiaspora.service.js';
-import { loadOf } from '../utils/capacityRules.js';
+import { loadOf, teamNeed } from '../utils/capacityRules.js';
 
 /** test.txt V2-U, SOC-F026 (2026-12-23): load against the capacity the manager declared; never an invented number of hours. */
 
@@ -12,7 +12,8 @@ export async function capacityView(prisma, ctx, projectId) {
   need(access, 'read');
   const tasks = await prisma.finProjectTask.findMany({ where: { projectId }, select: { ownerName: true, effortHours: true, status: true } });
   const capacity = project.capacity?.people ?? [];
-  return { version: project.version, declared: capacity, ...loadOf(tasks, capacity) };
+  const load = loadOf(tasks, capacity);
+  return { version: project.version, declared: capacity, ...load, besoinEquipe: teamNeed(load) };
 }
 
 export async function saveCapacity(prisma, ctx, projectId, body, ifMatch) {

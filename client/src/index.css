@@ -930,6 +930,11 @@ main {
 [dir='rtl'] .label-hint::after {
   transform: translateX(50%);
 }
+/* R60-66 (24/12): a hidden bubble takes no room. Invisible, it still reached past the right edge
+   of the screen (a « ? » near it, e.g. in the payroll form) and made the whole page scroll sideways. */
+.label-hint:not(:hover):not(:focus):not(:focus-visible)::after {
+  display: none;
+}
 .label-hint:hover::after,
 .label-hint:focus-visible::after,
 .label-hint:focus::after {

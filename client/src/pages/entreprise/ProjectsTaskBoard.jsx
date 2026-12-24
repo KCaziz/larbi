@@ -15,7 +15,8 @@ export default function ProjectsTaskBoard() {
   const [owner, setOwner] = useState('');
   const [projectId, setProjectId] = useState('');
   const query = new URLSearchParams({ ...(owner ? { owner } : {}), ...(projectId ? { projectId } : {}) }).toString();
-  const board = useApi(`/fin/entreprise/projets/taches${query ? `?${query}` : ''}`, { keep: true });
+  const path = query ? `/fin/entreprise/projets/taches?${query}` : '/fin/entreprise/projets/taches';
+  const board = useApi(path, { keep: true });
   const data = board.data;
   if (!data) return null;
   return (

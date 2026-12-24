@@ -16,7 +16,7 @@ const NEEDS = ['receivable', 'stock', 'capex', 'growth', 'cashGap'];
 
 export function FinancingNeedSection({ currency }) {
   const { t, i18n } = useTranslation();
-  const [form, setForm] = useState({ need: '', months: '', margin: '', growth: '', rate: '', valuation: '', contribution: '', subsidy: '', subsidyObtained: false });
+  const [form, setForm] = useState({ need: '', months: '', margin: '', growth: '', rate: '', valuation: '', contribution: '', subsidy: '', subsidyObtained: false, guarantee: '' });
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const params = new URLSearchParams();
   if (form.need) params.set('besoin', form.need);
@@ -34,6 +34,8 @@ export function FinancingNeedSection({ currency }) {
     params.set('subvention', String(subsidy));
     if (form.subsidyObtained) params.set('subventionObtenue', '1');
   }
+  // CAL-0293: whether the person can give a guarantee — the routing then ranks the families that ask for one.
+  if (form.guarantee) params.set('garantie', form.guarantee);
   const [round, setRound] = useState(null);
   const state = useApi(`/fin/entreprise/besoin-financement?${params.toString()}`);
   const data = state.data;
@@ -90,6 +92,14 @@ export function FinancingNeedSection({ currency }) {
             <input id="need-subsidy" inputMode="decimal" value={form.subsidy} onChange={set('subsidy')} />
           </label>
           <label>
+            {fieldLabel(`${t('business.need.guarantee.label')} (${t('business.prod.optional')})`)}
+            <select id="need-guarantee" className="input" value={form.guarantee} onChange={set('guarantee')}>
+              <option value="">{t('business.need.guarantee.unknown')}</option>
+              <option value="oui">{t('business.need.guarantee.yes')}</option>
+              <option value="non">{t('business.need.guarantee.no')}</option>
+            </select>
+          </label>
+          <label>
             <input id="need-subsidy-obtained" type="checkbox" checked={form.subsidyObtained} onChange={(e) => setForm((f) => ({ ...f, subsidyObtained: e.target.checked }))} />{' '}
             {t('business.need.measures.subsidyObtained')}
           </label>
@@ -108,6 +118,13 @@ export function FinancingNeedSection({ currency }) {
           {data.cashOut && (
             <p className={data.cashOut.rappel ? 'form-error' : 'business-hint'} role={data.cashOut.rappel ? 'alert' : undefined}>
               {t(data.cashOut.rappel ? 'business.need.cashOutSoon' : 'business.need.cashOut', { date: formatDate(i18n.language, data.cashOut.date), days: data.cashOut.jours })}
+            </p>
+          )}
+          {data.scenarioPrudent && (
+            <p className={data.scenarioPrudent.cashOut ? 'form-error' : 'business-hint'} data-need="prudent">
+              {data.scenarioPrudent.cashOut
+                ? t(data.scenarioPrudent.avanceJours > 0 ? 'business.need.prudent.earlier' : 'business.need.prudent.tension', { delay: data.scenarioPrudent.retardClientsJours, date: formatDate(i18n.language, data.scenarioPrudent.cashOut.date), days: data.scenarioPrudent.avanceJours })
+                : t('business.need.prudent.none', { delay: data.scenarioPrudent.retardClientsJours })}
             </p>
           )}
           <ul className="prod-kpis">

@@ -291,7 +291,7 @@ export function financingOf(eligible, advanceRate, feeRate) {
 export async function financingCandidates(prisma, ctx, { minAmount = 0, advanceRate = 0.8, feeRate = 0.01, now = new Date() } = {}) {
   const businessId = ctx.business.id;
   const [documents, payments, live] = await Promise.all([
-    prisma.finBusinessDocument.findMany({ where: { businessId, archivedAt: null, deletedAt: null }, include: { contact: { select: { id: true, name: true, taxId: true } } } }),
+    prisma.finBusinessDocument.findMany({ where: { businessId, archivedAt: null, deletedAt: null }, include: { contact: { select: { id: true, name: true, taxId: true, riskFlaggedAt: true } } } }),
     prisma.finBusinessPayment.findMany({ where: { businessId, archivedAt: null, deletedAt: null } }),
     prisma.finBusinessFinancingItem.findMany({ where: { batch: { businessId, status: { in: LIVE_BATCH } } }, select: { documentId: true, batch: { select: { label: true } } } }),
   ]);
@@ -307,6 +307,8 @@ export async function financingCandidates(prisma, ctx, { minAmount = 0, advanceR
     const reasons = [];
     if (assigned.has(d.id)) reasons.push('alreadyInBatch');
     if (d.disputedAt) reasons.push('disputed');
+    // RGL-0027 (24/12): a client flagged at risk by hand (« client interdit ») is not proposed to a financer.
+    if (d.contact?.riskFlaggedAt) reasons.push('clientFlagged');
     if (!d.contactId) reasons.push('noClient');
     else if (!d.contact?.taxId) reasons.push('payerUnidentified');
     if (!d.dueAt) reasons.push('noDueDate');

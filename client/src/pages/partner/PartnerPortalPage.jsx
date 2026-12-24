@@ -332,6 +332,10 @@ function File({ spaceId, id, run, onChange }) {
                   </tbody>
                 </table>
               )}
+              {/* ECR-0135 (24/12): the version of this reading — date and fingerprint of the figures. */}
+              {compare.data?.empreinte && (
+                <p className="inv-muted">{t('partnerPortal.compare.version', { date: new Date(compare.data.luLe).toLocaleString(i18n.language), print: compare.data.empreinte.slice(0, 12) })}</p>
+              )}
             </li>
           )}
           {shared.loans && (

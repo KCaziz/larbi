@@ -1,3 +1,4 @@
+import { approvedEbeAdjustments, reconstitutedEbe } from './finEbeAdjustment.service.js';
 import { dashboardsOf } from '../constants/finDashboards.js';
 import { modulesOf } from '../constants/finPublicModules.js';
 import { computed } from './finance/contract.js';
@@ -17,6 +18,7 @@ import { OPEN_WORK_ORDER } from '../constants/finProduction.js';
 import { moreIndicators } from './finMoreIndicators.service.js';
 import { enteredAnswer, latestEntries } from './finIndicatorEntries.service.js';
 import { registerFigures } from './finRegister.service.js';
+import { reconciledReceipts } from './finPaymentBank.service.js';
 
 /**
  * R30 (2026-12-03), the client: « chaque dashboard est spécifique, pas de
@@ -116,12 +118,13 @@ function projectsFigures(projects, currency, now) {
 // R41-04 (2026-12-09): the figures of the PME dashboards that come from other parts of the space — the debts
 // (ECR-0103), the simplified accounting, the risk register, the projects, the tax calendar, the financing
 // file, the cost centres. Each is read only when a dashboard of the public asks for it.
-const LEDGER_SOURCES = ['ebe', 'resultatOperationnel', 'resultatNet', 'fondsDeRoulement', 'liquidite', 'solvabilite', 'rentabiliteNette'];
+const LEDGER_SOURCES = ['ebe', 'ebeReconstitue', 'resultatOperationnel', 'resultatNet', 'fondsDeRoulement', 'liquidite', 'solvabilite', 'rentabiliteNette'];
 async function moreFigures(prisma, ctx, needed, { modules, plan, now }) {
   const { business } = ctx;
   const currency = business.currency;
   const want = (...keys) => keys.some((k) => needed.has(k));
   const out = {};
+  if (want('encaissementsRapproches')) out.encaissementsRapproches = await reconciledReceipts(prisma, ctx, { now });
   if (want('detteFinanciere', 'echeances12Mois', 'couvertureDette') && modules.includes('debt')) Object.assign(out, await debtFigures(prisma, ctx, now));
   if (want('semainesEnTension')) {
     const known = plan.semaines?.length > 0;
@@ -149,6 +152,11 @@ async function moreFigures(prisma, ctx, needed, { modules, plan, now }) {
     const warnings = ledger.provisoire ? ['Comptabilité sur des règles provisoires.'] : [];
     const ratio = (a, b) => (kept && b > 0 ? Math.round((a / b) * 10000) / 10000 : null);
     out.ebe = computed('E096', kept ? r.ebe : null, { inputs, currency, warnings, now });
+    if (want('ebeReconstitue')) {
+      // IND-0389: the EBE plus the restatements approved for the current year; none approved leaves the EBE itself, said so.
+      const adjustments = await approvedEbeAdjustments(prisma, business.id, now.getUTCFullYear());
+      out.ebeReconstitue = computed('E096', kept ? reconstitutedEbe(r.ebe, adjustments) : null, { inputs: { ...inputs, retraitements_approuves: adjustments.length }, currency, warnings, now });
+    }
     out.resultatOperationnel = computed('E097', kept ? r.resultatOperationnel : null, { inputs, currency, warnings, now });
     out.resultatNet = ledger.etats.resultatNet;
     out.fondsDeRoulement = computed('E098', kept ? equity + passif.emprunts + passif.provisions - fixed : null, { inputs, currency, warnings, now });
@@ -224,13 +232,16 @@ async function moreFigures(prisma, ctx, needed, { modules, plan, now }) {
     out.pmiUnitesConformes = computed('E126', closed.length ? sum(closed, (o) => o.goodQuantity ?? 0) : null, { inputs: { ...oInputs, clotures_du_mois: closed.length }, currency, now });
   }
   // test.txt D2: the startup's recurring revenue and its churn.
-  if (want('mrr', 'attrition') && modules.includes('recurring')) {
+  if (want('mrr', 'attrition', 'attritionClients') && modules.includes('recurring')) {
     const board = await recurringBoard(prisma, ctx, now);
     const yearAgo = new Date(now.getTime() - 365 * 86_400_000);
     const ended = board.contrats.filter((c) => c.statut === 'termine' && (!c.fin || new Date(c.fin) >= yearAgo)).length;
     const active = board.indicateurs.contratsActifs;
     const inputs = { contrats: board.contrats.length, actifs: active, termines_12_mois: ended };
     out.mrr = computed('E131', board.indicateurs.mrr, { inputs, currency, now });
+    // IND-0313: the monthly client churn, on the last full month.
+    const churn = board.attritionClients;
+    out.attritionClients = computed('E165', churn.taux, { inputs: { mois: churn.mois, clients_actifs_debut: churn.actifsDebut, clients_perdus: churn.perdus, contrats_sans_historique: churn.sansHistorique }, currency, now });
     out.attrition = computed('E130', active + ended > 0 ? Math.round((ended / (active + ended)) * 10000) / 10000 : null, { inputs, currency, now });
   }
   return out;

@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { SLOW_REQUEST_MS, maskRoute, recordIncident } from './techIncidents.service.js';
+import { mailAvailable, sendMail } from './mail.service.js';
 
 // R60-7 (SRV-0022, 0069, 0158, 0207): « métriques, taux d'erreurs, durée des traitements, alertes ». Every answer of the API is
 // counted by hour and by route (masked, no personal data) with its duration in five bands, so the administration sees the error
@@ -74,6 +75,44 @@ export function checkAlert(now = Date.now()) {
   if (!message) return null;
   lastAlert = now;
   recordIncident({ kind: 'alert', method: 'ALERT', route: '/api', status: null, message });
+  mailAlert(message);
+  return message;
+}
+
+/**
+ * SRV-0022, 0069, 0158 (24/12): an alert also leaves the application — an e-mail to every administrator, at most once an
+ * hour (the same limit as the alert). Never awaited, never thrown: a mail that fails stays an incident in the list.
+ */
+export function mailAlert(message) {
+  if (!mailAvailable()) return Promise.resolve(0);
+  return prisma.user
+    .findMany({ where: { role: 'admin', status: { not: 'suspended' } }, select: { email: true }, take: 20 })
+    .then(async (admins) => {
+      let sent = 0;
+      for (const a of admins) {
+        try {
+          await sendMail({ to: a.email, subject: 'Fincludia — alerte technique', text: `${message}.\n\nDétail : page « Incidents techniques » de l'administration.` });
+          sent += 1;
+        } catch {
+          // the next administrator
+        }
+      }
+      return sent;
+    })
+    .catch(() => 0);
+}
+
+/** SRV-0158 (24/12): the background tasks watched too — an event not published after 15 minutes raises an alert. */
+let lastJobAlert = 0;
+export async function checkJobs(prisma, now = Date.now()) {
+  if (now - lastJobAlert < ALERT_EVERY_MS) return null;
+  const stuck = await prisma.finOutboxEvent.count({ where: { publishedAt: null, occurredAt: { lt: new Date(now - 15 * 60_000) } } });
+  const givenUp = await prisma.finBusinessWebhookDelivery.count({ where: { status: 'abandoned', createdAt: { gt: new Date(now - 3_600_000) } } });
+  if (stuck === 0 && givenUp === 0) return null;
+  lastJobAlert = now;
+  const message = stuck ? `${stuck} événement(s) non publié(s) depuis plus de 15 minutes` : `${givenUp} notification(s) abandonnée(s) après 8 essais dans l'heure`;
+  recordIncident({ kind: 'alert', method: 'JOB', route: '/outbox', status: null, message });
+  mailAlert(message);
   return message;
 }
 
@@ -82,6 +121,7 @@ export function resetMetricsState() {
   minutes.clear();
   lastFlush = 0;
   lastAlert = 0;
+  lastJobAlert = 0;
 }
 
 /** Writes what was counted, adding to the hour's row. */

@@ -68,3 +68,22 @@ export function openSecret(stored) {
   }
   throw new Error('A stored secret cannot be decrypted (SECRETS_KEY or JWT_SECRET changed)');
 }
+
+/**
+ * SRV-0099, 0124, 0148, 0117 (24/12): a stored value to write again — kept in clear (stored before the encryption), or
+ * readable only with the old key (SECRETS_KEY set since): sealing it again puts it under the current key (rotation).
+ */
+export function needsReseal(stored) {
+  if (stored === null || stored === undefined || stored === '') return false;
+  if (!String(stored).startsWith(PREFIX)) return true;
+  const raw = Buffer.from(String(stored).slice(PREFIX.length), 'base64url');
+  const [iv, tag, data] = [raw.subarray(0, 12), raw.subarray(12, 28), raw.subarray(28)];
+  try {
+    const decipher = createDecipheriv('aes-256-gcm', keys()[0], iv);
+    decipher.setAuthTag(tag);
+    Buffer.concat([decipher.update(data), decipher.final()]);
+    return false;
+  } catch {
+    return true;
+  }
+}

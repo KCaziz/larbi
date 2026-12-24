@@ -584,7 +584,7 @@ describe('the acceptance profiles R01 and R03', () => {
   test('R03: GP03 without a tax file — SWOT, Canvas and tests work, nothing is declared nor booked', async () => {
     const { call, p, businessId } = await org('PUB-03');
     const swot = [{ id: 'S1', category: 'S', label: 'Réseau de commerçants', impact: 3, urgency: 2, confirmed: false }];
-    const hypotheses = [{ id: 'H1', block: 'segments', text: 'Les commerçants paient la livraison', criticality: 'elevee', decision: 'en_test', method: 'Dix entretiens', threshold: '6 sur 10', dueAt: '2027-02-01', owner: 'Karim' }];
+    const hypotheses = [{ id: 'H1', block: 'segments', text: 'Les commerçants paient la livraison', criticality: 'elevee', decision: 'en_test', method: 'Dix entretiens', threshold: '6 sur 10', dueAt: '2027-02-01', owner: 'Karim', cost: 0 }];
     const saved = await call('PUT', `/projets/${p.id}/dossier`, DOSSIER('GP03', 'essentiel', { swot, hypotheses }), { 'If-Match': String(p.version) });
     assert.equal(saved.status, 200, JSON.stringify(saved.body).slice(0, 300));
     assert.deepEqual([saved.body.projet.dossier.swot.length, saved.body.projet.dossier.hypotheses.length, saved.body.projet.dossier.bmc.segments], [1, 1, 'Commerçants']);

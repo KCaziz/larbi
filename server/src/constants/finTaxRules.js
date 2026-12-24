@@ -80,6 +80,15 @@ export const TAX_OBLIGATIONS = [
   { key: 'CNRC', form: 'CNRC', regimes: ['reel'], due: { kind: 'annual', month: 7, day: 31, next: true } },
 ];
 
+// TST-00073, TST-00093 (24/12): the official site where each deadline is filed or read. A default of ours
+// (the home page of each administration), to be confirmed; a deeper link can replace it without other change.
+export const OFFICIAL_SOURCES = { dgi: 'https://www.mfdgi.gov.dz/', casnos: 'https://www.casnos.dz/', cnas: 'https://www.cnas.dz/', cnrc: 'https://www.cnrc.dz/' };
+// TST-00087 (24/12): what a regulated practitioner owes its professional order, kept apart from the taxes.
+// A default list (the usual obligations of an order), with no date computed: each order fixes its own; to be confirmed.
+export const ORDINAL_OBLIGATIONS = ['inscription', 'cotisation', 'assurance_rcp', 'formation_continue', 'deontologie'];
+export const SOURCE_OF_OBLIGATION = { DAS: 'cnas', CNRC: 'cnrc' };
+export const sourceOf = (key) => SOURCE_OF_OBLIGATION[key] ?? 'dgi';
+
 // The annual return each regime prepares from the books.
 export const RETURN_OF_REGIME = { reel: 'liasse', irg: 'liasse', bnc: 'g13', ifu: 'g12' };
 

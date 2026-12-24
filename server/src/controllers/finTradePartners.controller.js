@@ -4,6 +4,8 @@ import { resolveOrganization } from '../services/finOrganization.service.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
 import { carrierProofFieldsSchema, insuranceFieldsSchema } from '../validation/finBusiness.schemas.js';
 import { fields, withOptionalFile } from '../utils/optionalUpload.js';
+import { listDisputes, openDispute, updateDispute } from '../services/finTradeDispute.service.js';
+import { createBankItem, listBankItems, updateBankItem } from '../services/finTradeBank.service.js';
 import {
   addInsurance,
   addMilestone,
@@ -93,3 +95,12 @@ export const postCarrierProof = async (req, res) =>
       (body, stored, sha256) => addProof(prisma, req.params.secret, body, stored, sha256),
     ),
   );
+
+// TST-00250 (2026-12-24): the dispute dossier of an operation.
+export const getDisputes = async (req, res) => res.json(await listDisputes(prisma, await org(req, 'trade.read'), req.params.id));
+export const postDispute = async (req, res) => res.status(201).json({ litige: await openDispute(prisma, await org(req, 'trade.write'), req.params.id, req.body) });
+export const putDispute = async (req, res) => res.json({ litige: await updateDispute(prisma, await org(req, 'trade.write'), req.params.id, req.params.sub, req.body) });
+// TST-00198, TST-00199: the bank file of an international operation.
+export const getBankItems = async (req, res) => res.json(await listBankItems(prisma, await org(req, 'trade.read'), req.params.id));
+export const postBankItem = async (req, res) => res.status(201).json({ element: await createBankItem(prisma, await org(req, 'trade.write'), req.params.id, req.body) });
+export const putBankItem = async (req, res) => res.json({ element: await updateBankItem(prisma, await org(req, 'trade.write'), req.params.id, req.params.sub, req.body) });

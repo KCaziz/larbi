@@ -28,6 +28,8 @@ import { latestCampaignCoverage } from './finLotG.service.js';
  * cash-out date is reminded when it falls within CASH_OUT_REMINDER_DAYS (a default of ours: the client gives no number).
  */
 export const CASH_OUT_REMINDER_DAYS = 56;
+// TST-00063 (24/12): the prudent scenario — the customers pay this many days late. A default of ours, to be confirmed.
+export const PRUDENT_CLIENT_DELAY_DAYS = 30;
 
 const num = (v) => (v === undefined || v === null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 
@@ -56,13 +58,30 @@ export async function financingNeed(prisma, ctx, query = {}) {
   const operating = gross === null ? null : gross + cushion;
   const growthAmount = growth !== null && growth >= 0 ? Math.round(growth) : 0;
   const total = operating === null ? null : operating + growthAmount;
-  const orientation = need && total !== null && total > 0 ? orientNeed({ need, amount: total, months: horizon, annualRate: rate, available: [] }) : null;
+  // CAL-0293 (2026-12-24): the duration, the guarantee the person can give and the own funds weigh in the routing, not only the need.
+  const guarantee = ['oui', 'true', '1'].includes(String(query.garantie ?? '').toLowerCase()) ? true : ['non', 'false', '0'].includes(String(query.garantie ?? '').toLowerCase()) ? false : null;
+  const orientation = need && total !== null && total > 0 ? orientNeed({ need, amount: total, months: horizon, annualRate: rate, available: [], guaranteeAvailable: guarantee, ownFunds: contribution }) : null;
 
   // The cash-out date: the start of the first week the plan goes under its floor.
   const tensionWeek = hasPlan && plan.premiereTension ? plan.semaines[plan.premiereTension - 1] : null;
   const cashOutAt = tensionWeek?.debut ? new Date(tensionWeek.debut) : null;
   const now = new Date();
   const days = cashOutAt ? Math.ceil((cashOutAt - now) / 86_400_000) : null;
+  // TST-00063: the same plan when customers pay late; it only reads, nothing is created.
+  let prudent = null;
+  if (hasPlan) {
+    const p = await businessCashPlan(prisma, ctx, { retardClients: PRUDENT_CLIENT_DELAY_DAYS });
+    const w = p.premiereTension ? p.semaines[p.premiereTension - 1] : null;
+    const at = w?.debut ? new Date(w.debut) : null;
+    prudent = {
+      retardClientsJours: PRUDENT_CLIENT_DELAY_DAYS,
+      pointBas: p.plusBas,
+      cashOut: at ? { date: at.toISOString().slice(0, 10), jours: Math.ceil((at - now) / 86_400_000) } : null,
+      // How many days earlier the tension comes than in the base plan (null when one of the two has none).
+      avanceJours: at && cashOutAt ? Math.round((cashOutAt - at) / 86_400_000) : null,
+      regle: 'default',
+    };
+  }
   const milestones = await prisma.finBusinessMilestone.findMany({ where: { businessId: ctx.business.id, doneAt: null }, orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }] });
   // « Jalons financés »: a milestone due before the cash runs out is covered by the cash held; with no plan or no date, unknown.
   const jalons = milestones.map((m) => ({
@@ -96,6 +115,7 @@ export async function financingNeed(prisma, ctx, query = {}) {
     pointBas: hasPlan ? plan.plusBas : null,
     // « Cash insuffisant avant échéance : action »
     action: hasPlan && plan.premiereTension ? { cle: 'cashBeforeDeadline', semaine: plan.premiereTension } : null,
+    scenarioPrudent: prudent,
     cashOut: cashOutAt ? { date: cashOutAt.toISOString().slice(0, 10), jours: days, rappel: days !== null && days <= CASH_OUT_REMINDER_DAYS, seuilJours: CASH_OUT_REMINDER_DAYS } : null,
     jalons: { total: jalons.length, finances: jalons.filter((j) => j.finance === true).length, lignes: jalons },
     comparaison,

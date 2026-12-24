@@ -13,6 +13,15 @@ const DAY = 86_400_000;
 // The client gives no freshness limit (« SLA »): 35 days — a monthly entry and its delay — until the client sets one.
 export const FRESHNESS_DAYS = 35;
 
+// Legal weekly working time (the 40-hour week): the basis of the activity rate of a part-time employee. Internal default until the client sets one.
+export const LEGAL_WEEK_HOURS = 40;
+/** IND-0739: 1 for a full-time employee; weekly hours / 40 (at most 1) for a part-time one; null if his hours are unknown. */
+export function activityRate(employee) {
+  if (!employee.partTime) return 1;
+  const hours = employee.dossier?.weeklyHours;
+  return typeof hours === 'number' && hours > 0 ? Math.min(1, hours / LEGAL_WEEK_HOURS) : null;
+}
+
 const share = (num, den) => (den > 0 ? Math.round((num / den) * 10000) / 10000 : null);
 
 function answer(cle, result, { unite = 'ratio', inputs = {}, warnings = [], now }) {
@@ -81,9 +90,13 @@ export async function managementIndicators(prisma, ctx, now = new Date()) {
   const known = annuities.filter((v) => v !== null);
   out.push(answer('annuiteCredit', known.length ? Math.round(known.reduce((s, v) => s + v, 0)) : null, { unite: business.currency, inputs: { emprunts: loans.length, avec_taux: known.length }, warnings: loans.length > known.length ? ['Un emprunt sans taux n\'est pas compté.'] : [], now }));
 
-  // Full-time equivalents: the active employees; a part-time employee has no stored activity rate, so the figure is not given then.
-  const staff = await prisma.finBusinessEmployee.findMany({ where: { ...where, startedAt: { lte: now }, OR: [{ endedAt: null }, { endedAt: { gt: now } }] }, select: { partTime: true } });
-  out.push(answer('etp', staff.length === 0 || staff.some((e) => e.partTime) ? null : staff.length, { unite: 'etp', inputs: { salaries_actifs: staff.length, temps_partiel: staff.filter((e) => e.partTime).length }, warnings: staff.some((e) => e.partTime) ? ['Un salarié à temps partiel n\'a pas de taux d\'activité enregistré : le total n\'est pas donné.'] : [], now }));
+  // Full-time equivalents (IND-0739 to 0769, 2026-12-24): a full-time employee counts 1; a part-time one counts his weekly hours
+  // (the HR file) over the legal week of 40 hours, never more than 1. A part-time employee without weekly hours makes the total
+  // not computed — no rate is invented.
+  const staff = await prisma.finBusinessEmployee.findMany({ where: { ...where, startedAt: { lte: now }, OR: [{ endedAt: null }, { endedAt: { gt: now } }] }, select: { partTime: true, dossier: true } });
+  const rates = staff.map((e) => activityRate(e));
+  const unknown = rates.filter((r) => r === null).length;
+  out.push(answer('etp', staff.length === 0 || unknown > 0 ? null : Math.round(rates.reduce((a, r) => a + r, 0) * 100) / 100, { unite: 'etp', inputs: { salaries_actifs: staff.length, temps_partiel: staff.filter((e) => e.partTime).length, sans_heures: unknown, semaine_legale_heures: LEGAL_WEEK_HOURS }, warnings: unknown > 0 ? ['Un salarié à temps partiel n\'a pas d\'heures hebdomadaires dans son dossier : le total n\'est pas donné.'] : [], now }));
 
   // Missions in progress and their weighted progress.
   const projects = await prisma.finBusinessProject.findMany({ where: { ...where, status: 'active' }, select: { id: true, milestones: { select: { weight: true, status: true } } } });
@@ -131,7 +144,37 @@ export async function managementIndicators(prisma, ctx, now = new Date()) {
     const warnings = ['Aucun projet actif n\'a un coût calculable (cours de change manquant ou aucune dépense).'];
     out.push(answer('surcoutEngage', known.length ? known.reduce((s, p) => s + figure(p) - p.budget, 0) : null, { unite: business.currency, inputs: { ...inputs, engage_total: known.reduce((s, p) => s + figure(p), 0) }, warnings, now }));
     const paid = active.filter((p) => p.calcul?.paye !== null && p.calcul?.paye !== undefined);
+    // IND-0339 (2026-12-24): « estimation > budget » — the active projects whose estimate at completion exceeds their reference budget,
+    // named; and the S curve of the portfolio — month by month, the cumulative planned spending against the cumulative paid.
+    const estimated = active.filter((p) => p.budget > 0 && p.calcul?.eac?.resultat !== null && p.calcul?.eac?.resultat !== undefined);
+    const above = estimated.filter((p) => p.calcul.eac.resultat > p.budget);
+    const alert = answer('estimationAuDessusBudget', estimated.length ? above.length : null, { unite: 'nombre', inputs: { projets_estimes: estimated.length, projets_au_dessus: above.length }, warnings: ['Aucun projet actif n\'a une estimation à terminaison calculable (budget approuvé et indice de coût).'], now });
+    if (above.length > 0) alert.reponse.avertissements = [`Estimation au-dessus du budget : ${above.map((p) => p.name).join(', ')}.`];
+    out.push(alert);
+    const curve = sCurve(active, now);
+    out.push({ ...answer('courbeEnS', curve.length ? share(curve.at(-1).paye, curve.at(-1).prevu) : null, { unite: 'ratio', inputs: { mois: curve.length, prevu_cumule: curve.at(-1)?.prevu ?? null, paye_cumule: curve.at(-1)?.paye ?? null }, warnings: ['Aucune dépense datée sur les projets actifs.'], now }), serie: curve, devise: business.currency });
     out.push(answer('investissementPaye', paid.length ? paid.reduce((s, p) => s + p.calcul.paye, 0) : null, { unite: business.currency, inputs: { projets_actifs: active.length, projets_avec_paiement_calculable: paid.length }, warnings: ['Aucun projet actif n\'a un paiement calculable.'], now }));
   }
   return out;
+}
+
+/**
+ * IND-0339 (2026-12-24): the S curve of the active projects — for each month from the first dated expense to the current one
+ * (at most 24), the cumulative planned spending (every expense not rejected, at its date) and the cumulative paid (at its
+ * payment date). An expense in another currency than its project is left out: nothing is converted.
+ */
+export function sCurve(projects, now = new Date()) {
+  const rows = projects.flatMap((p) => (p.expenses ?? []).filter((e) => e.status !== 'rejected' && e.currency === p.currency && e.spentAt));
+  if (rows.length === 0) return [];
+  const key = (d) => new Date(d).toISOString().slice(0, 7);
+  const end = key(now);
+  let first = rows.map((e) => key(e.spentAt)).sort()[0];
+  if (first > end) return [];
+  const months = [];
+  for (let y = Number(first.slice(0, 4)), m = Number(first.slice(5, 7)); `${y}-${String(m).padStart(2, '0')}` <= end; m === 12 ? ((m = 1), (y += 1)) : (m += 1)) months.push(`${y}-${String(m).padStart(2, '0')}`);
+  return months.slice(-24).map((month) => ({
+    mois: month,
+    prevu: Math.round(rows.filter((e) => key(e.spentAt) <= month).reduce((s, e) => s + e.amount, 0)),
+    paye: Math.round(rows.filter((e) => e.paidAt && key(e.paidAt) <= month).reduce((s, e) => s + e.amount, 0)),
+  }));
 }

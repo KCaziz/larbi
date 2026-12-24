@@ -63,6 +63,17 @@ export function projectView({ project, expenses = [], milestones = [], documents
   // « EAC signalé non fiable si CPI nul » — and while it rests on one accepted milestone only.
   const fewMilestones = milestones.filter((m) => m.status === 'accepted').length < 2;
 
+  // test.txt MES-0076… MES-0124 (2026-12-24): the budget measures of the project, each from what the file holds.
+  const initialBudget = project.baseline ? (project.baseline.historique?.[0]?.budget ?? project.baseline.budget ?? null) : null;
+  const available = approved && realised !== null && committedOnly !== null ? bac - realised - committedOnly : null;
+  const budgetVariation = approved && initialBudget !== null ? bac - initialBudget : null;
+  const acceptedDated = milestones.filter((m) => m.status === 'accepted' && m.dueAt);
+  const dayOf = (d) => new Date(d).toISOString().slice(0, 10);
+  const onTime = acceptedDated.filter((m) => m.decidedAt && dayOf(m.decidedAt) <= dayOf(m.dueAt)).length;
+  const onTimeRate = acceptedDated.length === 0 ? null : Math.round((onTime / acceptedDated.length) * 10000) / 10000;
+  const overdue = milestones.filter((m) => m.status !== 'rejected' && m.dueAt && new Date(m.dueAt) < today);
+  const delayRate = overdue.length === 0 ? null : Math.round((overdue.filter((m) => m.status !== 'accepted').length / overdue.length) * 10000) / 10000;
+
   // The margin of a project done for a client, and the payback of an investment: hypotheses, declared.
   const revenue = project.expectedRevenue ?? null;
   const margin = revenue === null ? null : realised === null ? null : round2(revenue - realised);
@@ -113,6 +124,11 @@ export function projectView({ project, expenses = [], milestones = [], documents
     eac: computed('E112', eac, { inputs: { budget_reference: approved ? bac : null, cpi }, currency, now, warnings: eac !== null && fewMilestones ? ['Estimation fragile : elle repose sur un seul jalon accepté.'] : [] }),
     resteEngage: computed('E113', committedOnly, { inputs, currency, now }),
     marge: computed('E114', margin, { inputs: { revenu_attendu: revenue, cout_reel: realised }, currency, now }),
+    disponibleAEngager: computed('E166', available, { inputs: { budget_reference: approved ? bac : null, realise: realised, engage: committedOnly }, currency, now }),
+    margeATerminaison: computed('E167', revenue > 0 && finalCost !== null ? Math.round(((revenue - finalCost) / revenue) * 10000) / 10000 : null, { inputs: { revenu_attendu: revenue, cout_final: finalCost }, now }),
+    jalonsATemps: computed('E168', onTimeRate, { inputs: { acceptes_avec_echeance: acceptedDated.length, a_temps: onTime }, now }),
+    indiceRetard: computed('E169', delayRate, { inputs: { jalons_echus: overdue.length, non_acceptes: overdue.filter((m) => m.status !== 'accepted').length }, now }),
+    variationBudget: computed('E170', budgetVariation, { inputs: { budget_revise: approved ? bac : null, budget_initial: initialBudget }, currency, now }),
     margePrevue: computed('E114', plannedMargin, { inputs: { revenu_attendu: revenue, budget_reference: bac }, currency, now }),
     retour: computed('E115', payback, { inputs: { budget: bac, gain_annuel: project.annualGain ?? null }, now }),
     budgetApprouve: approved,

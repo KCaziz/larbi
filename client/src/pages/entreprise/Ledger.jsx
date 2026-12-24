@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, Check, FileUp, Lock, Plus, Trash2, Undo2, Unlock, Wand2 } from 'lucide-react';
+import { BookOpen, Check, Download, FileUp, Lock, Plus, Trash2, Undo2, Unlock, Wand2 } from 'lucide-react';
 import { api } from '../../lib/api.js';
+import { downloadCsv } from '../../lib/downloadCsv.js';
 import { useApi } from '../../lib/useApi.js';
 import LedgerChecks from './LedgerChecks.jsx';
 import { formatAmount, formatDate } from '../../lib/format.js';
@@ -16,6 +17,9 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { OfficialStatements } from './OfficialStatements.jsx';
+import EbeBridge from './EbeBridge.jsx';
+import { SignaturePanel } from './SignaturePanel.jsx';
+import PaymentBank from './PaymentBank.jsx';
 import { ClosingFile } from './ClosingFile.jsx';
 import { useAccountLabel } from '../../lib/scfLabels.js';
 import { useOrgProjects } from './useOrgProjects.js';
@@ -77,7 +81,12 @@ export function LedgerSection({ business, can, run }) {
           <LedgerChecks measures={data.mesures} />
           {view === 'entries' && <Entries business={business} chart={data.plan} range={range} write={write} run={reload} counts={data.compteurs} />}
           {view === 'balance' && <Balance business={business} balance={data.balance} range={range} ownCodes={new Set(data.plan.filter((a) => a.own).map((a) => a.code))} />}
-          {view === 'statements' && <Statements business={business} etats={data.etats} />}
+          {view === 'statements' && (
+            <>
+              <Statements business={business} etats={data.etats} />
+              <EbeBridge business={business} can={can} run={run} />
+            </>
+          )}
           {view === 'official' && <OfficialStatements business={business} />}
           {view === 'assets' && <Assets business={business} write={write} run={reload} />}
           {view === 'bank' && <Bank business={business} chart={data.plan} write={write} run={reload} />}
@@ -97,6 +106,7 @@ export function LedgerSection({ business, can, run }) {
 function Entries({ business, chart, range, write, run, counts }) {
   const { t, i18n } = useTranslation();
   const [filter, setFilter] = useState({ journal: '', status: '' });
+  const [exportFailed, setExportFailed] = useState(false);
   const params = new URLSearchParams({ ...range, ...(filter.journal ? { journal: filter.journal } : {}), ...(filter.status ? { status: filter.status } : {}) }).toString();
   const entries = useApi(`/fin/entreprise/compta/ecritures?${params}`);
   const act = async (action, okKey) => {
@@ -140,7 +150,21 @@ function Entries({ business, chart, range, write, run, counts }) {
             <option value="validated">{t('business.ledger.statuses.validated')}</option>
           </select>
         </label>
+        {/* TST-00144: the books for another accounting software, in the format the import reads. */}
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={async () => {
+            const exportParams = new URLSearchParams({ ...range, ...(filter.journal ? { journal: filter.journal } : {}), status: filter.status || 'validated' }).toString();
+            setExportFailed(!(await downloadCsv(`/fin/entreprise/compta/export?${exportParams}`, 'fincludia-ecritures.csv')));
+          }}
+        >
+          <Download size={16} aria-hidden="true" />
+          {t('business.ledger.exportBooks')}
+        </Button>
       </div>
+      {exportFailed && <Notice variant="action-needed">{t('business.ledger.exportFailed')}</Notice>}
+      <p className="inv-muted inv-note">{t('business.ledger.exportHint')}</p>
       {entries.status === 'loading' && !entries.data ? (
         <LoadingState />
       ) : list.length === 0 ? (
@@ -819,6 +843,7 @@ function Bank({ business, chart, write, run }) {
               </tbody>
             </table>
           )}
+          <PaymentBank business={business} account={account} write={write} run={act} />
         </>
       )}
     </>
@@ -1089,11 +1114,13 @@ function Closing({ business, data, write, run }) {
                   {p.ecartN1 ? ` · ${t('business.ledger.snapshotDiff', { period: p.ecartN1.periode, result: formatAmount(i18n.language, p.ecartN1.resultat, business.currency), cash: formatAmount(i18n.language, p.ecartN1.tresorerie, business.currency) })}` : ` · ${t('business.ledger.snapshotNoPrev')}`}
                 </small>
               )}
-              {write && p.status === 'closed' && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
+              {/* ECR-0348 (24/12): the closed month is signed on its snapshot (hash and version). */}
+              {p.status === 'closed' && p.snapshotHash && <SignaturePanel objet="periode" id={p.id} canSign={write} />}
+              {write && p.status === 'closed' && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
                     const reason = window.prompt(t('business.ledger.reopenReason'));
                     if (reason?.trim()) run(() => api.post(`/fin/entreprise/compta/periodes/${p.period}/rouvrir`, { reason: reason.trim() }), 'business.ledger.periodReopened');
                   }}

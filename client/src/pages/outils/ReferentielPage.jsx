@@ -12,7 +12,6 @@ import Section from '../../components/ui/Section.jsx';
 import { FiscalSocialTabs } from './FiscalSocialPage.jsx';
 import { matches, useReferentiel } from './referentielData.js';
 import { PublicRegimeFacts } from './RegimeGuide.jsx';
-import { useAuth } from '../../auth/useAuth.js';
 import { CLOSEST_MODEL, MODEL_OF_REFERENTIEL_PUBLIC, loadProjectModels } from '../projets/projectModels.js';
 import './FiscalSocial.css';
 
@@ -122,7 +121,6 @@ function useModelTitles() {
 /** 2026-12-15 (« des intégrations pour chaque public cible »): the project model a public starts from. */
 function PublicProjectModel({ publicId }) {
   const { t } = useTranslation();
-  const { status } = useAuth();
   const titles = useModelTitles();
   const id = MODEL_OF_REFERENTIEL_PUBLIC[publicId];
   if (!id || !titles) return null;
@@ -131,7 +129,7 @@ function PublicProjectModel({ publicId }) {
     <div>
       <dt>{t('referentiel.fields.publics.project')}</dt>
       <dd>
-        {status === 'authenticated' ? <Link to={{ pathname: '/projets/referentiel', hash: id }}>{label}</Link> : label}
+        {label}
         {CLOSEST_MODEL.includes(publicId) && <span className="activities-meta"> ({t('referentiel.closestModel')})</span>}
       </dd>
     </div>

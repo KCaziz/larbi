@@ -49,8 +49,10 @@ describe('R61-8 — progression measures worked by hand', () => {
     assert.deepEqual([m.resultat, m.entrees.jalonsAcceptes, m.entrees.jalonsPrevus], [0.333, 1, 3]);
   });
 
-  test('finance (CAL-0157): the objectives per profile are not defined, so not computable with that reason', () => {
-    const m = progressionMeasures({ createdAt: at('2026-01-01'), now: NOW }).finance;
-    assert.deepEqual([m.resultat, m.raison], [null, 'noObjectiveDefinition']);
+  test('finance (CAL-0157): the objectives are the organisation\'s own ratio limits; none set = not computable, never 0', () => {
+    const none = progressionMeasures({ createdAt: at('2026-01-01'), now: NOW }).finance;
+    assert.deepEqual([none.resultat, none.raison], [null, 'noObjectiveSet']);
+    const two = progressionMeasures({ createdAt: at('2026-01-01'), objectives: { objectifsAtteints: 1, objectifsExigibles: 2 }, now: NOW }).finance;
+    assert.deepEqual([two.resultat, two.raison, two.entrees.objectifsAtteints, two.entrees.objectifsExigibles], [0.5, null, 1, 2]);
   });
 });

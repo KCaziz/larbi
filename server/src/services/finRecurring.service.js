@@ -87,6 +87,34 @@ export function mrrBreakdown(contracts, events, month) {
   }
   return row;
 }
+/**
+ * IND-0313 « Churn clients » (2026-12-24): clients lost in a month / clients active at the start of it. A client is
+ * active when one of its contracts is in force (an amount still billed, the end date not passed); it is lost when none
+ * is in force any more at the end of the month. Contracts without a written movement are left out and counted, never
+ * guessed. Null when no client was active at the start.
+ */
+export function clientChurn(contracts, events, month) {
+  const from = new Date(`${month}-01T00:00:00.000Z`);
+  const to = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1));
+  const byContract = new Map();
+  for (const e of [...events].sort((a, b) => new Date(a.occurredAt) - new Date(b.occurredAt))) {
+    const list = byContract.get(e.contractId) ?? [];
+    list.push(e);
+    byContract.set(e.contractId, list);
+  }
+  const inForceOn = (c, d) => {
+    const ended = c.endsOn ? new Date(c.endsOn) : null;
+    if (ended && ended < d) return false;
+    const last = (byContract.get(c.id) ?? []).filter((e) => new Date(e.occurredAt) < d).at(-1);
+    return Boolean(last) && last.mrrAfter > 0;
+  };
+  const tracked = contracts.filter((c) => c.contactId && byContract.has(c.id));
+  const atStart = new Set(tracked.filter((c) => inForceOn(c, from)).map((c) => c.contactId));
+  const atEnd = new Set(tracked.filter((c) => inForceOn(c, to)).map((c) => c.contactId));
+  const lost = [...atStart].filter((id) => !atEnd.has(id)).length;
+  return { mois: month, actifsDebut: atStart.size, perdus: lost, taux: atStart.size > 0 ? Math.round((lost / atStart.size) * 10000) / 10000 : null, sansHistorique: contracts.filter((c) => !byContract.has(c.id)).length };
+}
+
 const inForce = (c, on) => c.status === 'actif' && (!c.endsOn || dayOf(c.endsOn) >= on);
 
 function view(c) {
@@ -158,6 +186,8 @@ export async function recurringBoard(prisma, { business }, now = new Date()) {
   });
   return {
     contrats: rows.map(view),
+    // IND-0313: the client churn of the last full month.
+    attritionClients: clientChurn(rows, events, iso(addMonths(thisMonth, -1)).slice(0, 7)),
     // « Échéances récurrentes » : the contracts in force, by next issue date; « à générer » when it is due.
     echeances: active.map((c) => ({ id: c.id, contrat: c.contract, client: c.contact?.name ?? null, date: iso(dayOf(c.nextIssueOn)), montantHt: c.amountExcl, due: dayOf(c.nextIssueOn) <= today })),
     brouillons: drafts.map((d) => ({ id: d.id, libelle: d.label, date: d.issuedAt, montantHt: d.amountExcl, taxe: d.taxAmount })),

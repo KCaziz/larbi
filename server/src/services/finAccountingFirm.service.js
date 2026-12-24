@@ -11,6 +11,7 @@ import { ledgerOverview } from './finLedger.service.js';
 import { correctionRate } from './finLedgerMeasures.service.js';
 import { preparePassport } from './finPassport.service.js';
 import { financingNeed } from './finFinancingNeed.service.js';
+import { pilotProgress } from '../utils/startupIndicatorRules.js';
 
 /**
  * R23 (2026-11-30) — accounting firms, the « Partenaire comptable » of the
@@ -284,19 +285,29 @@ export async function firmSearch(prisma, user, spaceId, { q, periode = null, sta
   const mandates = await visibleMandates(prisma, member);
   const ids = mandates.map((m) => m.id);
   const nameOf = new Map(mandates.map((m) => [m.id, m.business.name]));
-  const [pieces, anomalies, reviews] = ids.length
+  // REC-165 / REC-166 (24/12): the client's imports, account mappings and annual closing files, by the client's business.
+  const businessIds = [...new Set(mandates.map((m) => m.businessId))];
+  const mandateOfBusiness = new Map(mandates.map((m) => [m.businessId, m.id]));
+  const [pieces, anomalies, reviews, imports, mappings, closings] = ids.length
     ? await Promise.all([
         prisma.finFirmPiece.findMany({ where: { mandateId: { in: ids } }, take: 3000 }),
         prisma.finFirmAnomaly.findMany({ where: { mandateId: { in: ids } }, take: 3000 }),
         prisma.finFirmReview.findMany({ where: { mandateId: { in: ids } }, take: 1000 }),
+        prisma.finBusinessImport.findMany({ where: { businessId: { in: businessIds } }, orderBy: { createdAt: 'desc' }, take: 1000 }),
+        prisma.finLedgerMapping.findMany({ where: { businessId: { in: businessIds } }, take: 3000 }),
+        prisma.finClosingFile.findMany({ where: { businessId: { in: businessIds } }, take: 500 }),
       ])
-    : [[], [], []];
+    : [[], [], [], [], [], []];
   const hit = (...fields) => fields.some((f) => foldText(f).includes(query));
   const rows = [];
   for (const m of mandates) if (hit(m.business.name, m.business.tradeName, m.business.taxId, m.purpose)) rows.push({ type: 'client', id: m.id, mandateId: m.id, titre: m.business.name, statut: m.dossierStatus ?? null, periode: null });
   for (const p of pieces) if (hit(p.label, p.period, nameOf.get(p.mandateId))) rows.push({ type: 'piece', id: p.id, mandateId: p.mandateId, titre: p.label, client: nameOf.get(p.mandateId), statut: p.status, periode: p.period });
   for (const a of anomalies) if (hit(a.label, a.code, a.period, nameOf.get(a.mandateId))) rows.push({ type: 'anomalie', id: a.id, mandateId: a.mandateId, titre: a.label, client: nameOf.get(a.mandateId), statut: a.status, periode: a.period ?? null });
   for (const r of reviews) if (hit(r.note, r.period, nameOf.get(r.mandateId))) rows.push({ type: 'revue', id: r.id, mandateId: r.mandateId, titre: `${nameOf.get(r.mandateId) ?? ''} · ${r.period}`, client: nameOf.get(r.mandateId), statut: r.status, periode: r.period });
+  const clientOf = (businessId) => nameOf.get(mandateOfBusiness.get(businessId));
+  for (const i of imports) if (hit(i.fileName, i.type, clientOf(i.businessId))) rows.push({ type: 'import', id: i.id, mandateId: mandateOfBusiness.get(i.businessId), titre: i.fileName, client: clientOf(i.businessId), statut: i.status, periode: i.createdAt.toISOString().slice(0, 7) });
+  for (const m of mappings) if (hit(m.sourceCode, m.sourceLabel, m.account, clientOf(m.businessId))) rows.push({ type: 'correspondance', id: m.id, mandateId: mandateOfBusiness.get(m.businessId), titre: `${m.sourceCode} → ${m.account ?? '—'}`, client: clientOf(m.businessId), statut: m.account ? 'rapprochee' : 'a_rapprocher', periode: null });
+  for (const c of closings) if (hit(String(c.year), c.status, clientOf(c.businessId))) rows.push({ type: 'cloture', id: c.id, mandateId: mandateOfBusiness.get(c.businessId), titre: `${clientOf(c.businessId) ?? ''} · ${c.year}`, client: clientOf(c.businessId), statut: c.status, periode: String(c.year) });
   const kept = rows.filter((r) => (!type || r.type === type) && (!periode || (r.periode ?? '').startsWith(periode)) && (!statut || r.statut === statut));
   return { resultats: kept.slice(0, 100), total: kept.length };
 }
@@ -681,3 +692,14 @@ export async function clientFinancingNeed(prisma, user, spaceId, mandateId, quer
   return { devise: need.devise, incomplet: need.incomplet, totalAMobiliser: need.totalAMobiliser, mesures: need.mesures };
 }
 
+
+/**
+ * IND-0822, IND-0844 (2026-12-24): the progress of the client's action plan, read by the firm under a mandate that covers
+ * « finance »: the share of the steps done, a cancelled step not counted. Read only; nothing about the steps themselves leaves.
+ */
+export async function clientPilotProgress(prisma, user, spaceId, mandateId) {
+  const member = await firmMember(prisma, user, spaceId);
+  const mandate = await mandateFor(prisma, member, mandateId, 'finance');
+  const actions = await prisma.finBusinessAction.findMany({ where: { businessId: mandate.businessId }, select: { status: true } });
+  return { client: mandate.business.name, progressionPilotage: pilotProgress(actions) };
+}

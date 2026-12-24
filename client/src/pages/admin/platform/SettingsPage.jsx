@@ -114,6 +114,82 @@ function CoreSettings({ settings, onSaved }) {
   );
 }
 
+/** SRV-0165 (24/12): switch a module off for a public (or all), then on again; each change is versioned, with its reason. */
+function FeatureFlags() {
+  const { t, i18n } = useTranslation();
+  const list = useApi('/admin/fonctionnalites');
+  const [form, setForm] = useState({ module: '', publicKey: '*', enabled: false, note: '' });
+  const [message, setMessage] = useState(null);
+  const data = list.data;
+  if (!data) return null;
+  const save = async (e) => {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await api.put('/admin/fonctionnalites', { ...form, note: form.note.trim() });
+      setMessage({ ok: true, text: t('admin.flags.saved') });
+      setForm((f) => ({ ...f, note: '' }));
+      list.reload();
+    } catch (err) {
+      setMessage({ ok: false, text: t(`admin.flags.errors.${err?.details?.reason}`, { defaultValue: t(errorKey(err)) }) });
+    }
+  };
+  return (
+    <section className="admin-panel" aria-labelledby="flags-title">
+      <h2 id="flags-title">{t('admin.flags.title')}</h2>
+      <p>{t('admin.flags.intro')}</p>
+      <form onSubmit={save} className="admin-form">
+        <Field label={t('admin.flags.module')} htmlFor="flag-module">
+          <select id="flag-module" required value={form.module} onChange={(e) => setForm({ ...form, module: e.target.value })}>
+            <option value="">—</option>
+            {data.modules.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t('admin.flags.public')} htmlFor="flag-public">
+          <select id="flag-public" value={form.publicKey} onChange={(e) => setForm({ ...form, publicKey: e.target.value })}>
+            {data.publics.map((p) => (
+              <option key={p} value={p}>
+                {p === '*' ? t('admin.flags.allPublics') : p}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t('admin.flags.state')} htmlFor="flag-state">
+          <select id="flag-state" value={form.enabled ? 'on' : 'off'} onChange={(e) => setForm({ ...form, enabled: e.target.value === 'on' })}>
+            <option value="off">{t('admin.flags.off')}</option>
+            <option value="on">{t('admin.flags.on')}</option>
+          </select>
+        </Field>
+        <Field label={t('admin.flags.note')} htmlFor="flag-note">
+          <input id="flag-note" required minLength={3} maxLength={300} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+        </Field>
+        <Button type="submit" variant="secondary">
+          {t('admin.flags.save')}
+        </Button>
+      </form>
+      {message && <Notice variant={message.ok ? 'success' : 'action-needed'}>{message.text}</Notice>}
+      {data.drapeaux.length === 0 ? (
+        <p>{t('admin.flags.none')}</p>
+      ) : (
+        <ul>
+          {data.drapeaux.map((d) => (
+            <li key={d.id}>
+              <strong>
+                {d.module} — {d.public === '*' ? t('admin.flags.allPublics') : d.public}
+              </strong>{' '}
+              : {d.actif ? t('admin.flags.on') : t('admin.flags.off')} ({t('admin.flags.version', { n: d.version, date: new Date(d.modifieLe).toLocaleDateString(i18n.language) })}){d.note ? ` — ${d.note}` : ''}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export default function SettingsPage() {
   const { t } = useTranslation();
   const list = useApi('/admin/settings');
@@ -128,6 +204,7 @@ export default function SettingsPage() {
         {list.status === 'error' && <ErrorState message={t('admin.settings.loadError')} onRetry={list.reload} />}
         {list.status !== 'error' && list.data && <CoreSettings settings={list.data.settings} onSaved={list.reload} />}
       </div>
+      <FeatureFlags />
     </>
   );
 }

@@ -19,7 +19,36 @@ const key = (label) => String(label).trim().toLowerCase().replace(/\s+/g, ' ').s
 const round = (n) => Math.round(n);
 const round2 = (n) => Math.round(n * 100) / 100;
 
-export async function profitability(prisma, { business }, { from, to, availableHours, fixedCosts, targetContribution } = {}) {
+/**
+ * Point 19 (24/12): the fixed costs of the period (loyer, assurance…) tied to no service are shared between the services.
+ * The key is the revenue of each service (default) or its direct cost, at the person's choice. The shares are whole minor
+ * units and ALWAYS add up to the fixed costs (the largest remainders take the last units). Nothing is shared when the costs
+ * are not declared, when a service has no direct cost for a share by cost, or when the base is empty: the reason says so and
+ * no share is ever 0 by default. The result after fixed costs is the margin minus the share.
+ */
+export function allocateFixedCosts(services, fixedCosts, key = 'ca') {
+  const none = (raison) => ({ cle: key, fraisFixes: fixedCosts ?? null, raison, parts: null });
+  if (fixedCosts === undefined || fixedCosts === null) return none('noFixedCosts');
+  if (services.length === 0) return none('noService');
+  const base = services.map((s) => (key === 'coutDirect' ? s.coutDirect : s.ca));
+  if (base.some((b) => b === null || b === undefined)) return none('costsMissing');
+  const total = base.reduce((sum, b) => sum + b, 0);
+  if (!(total > 0)) return none('noBase');
+  const exact = base.map((b) => (fixedCosts * b) / total);
+  const parts = exact.map(Math.floor);
+  let left = fixedCosts - parts.reduce((sum, p) => sum + p, 0);
+  [...exact.keys()]
+    .sort((a, b) => exact[b] - Math.floor(exact[b]) - (exact[a] - Math.floor(exact[a])) || a - b)
+    .forEach((i) => {
+      if (left > 0) {
+        parts[i] += 1;
+        left -= 1;
+      }
+    });
+  return { cle: key, fraisFixes: fixedCosts, raison: null, parts };
+}
+
+export async function profitability(prisma, { business }, { from, to, availableHours, fixedCosts, targetContribution, allocationKey } = {}) {
   const end = to ? new Date(to) : new Date();
   const start = from ? new Date(from) : new Date(Date.UTC(end.getUTCFullYear(), 0, 1));
   const [documents, profiles] = await Promise.all([
@@ -84,6 +113,12 @@ export async function profitability(prisma, { business }, { from, to, availableH
     })
     .sort((a, b) => b.ca - a.ca);
 
+  const sharing = allocateFixedCosts(services, fixedCosts, allocationKey ?? 'ca');
+  services.forEach((s, i) => {
+    s.fraisFixes = sharing.parts ? sharing.parts[i] : null;
+    s.resultatApresFraisFixes = sharing.parts && s.marge !== null ? s.marge - sharing.parts[i] : null;
+  });
+
   const withHours = services.filter((s) => s.heures);
   const totalHours = withHours.reduce((sum, s) => sum + s.heures, 0);
   const totalRevenue = services.reduce((sum, s) => sum + s.ca, 0);
@@ -102,6 +137,7 @@ export async function profitability(prisma, { business }, { from, to, availableH
     periode: { du: start.toISOString().slice(0, 10), au: end.toISOString().slice(0, 10) },
     devise: business.currency,
     prestations: services,
+    repartition: { cle: sharing.cle, fraisFixes: sharing.fraisFixes, raison: sharing.raison },
     // Profiles entered for a service that has no sale in the period: kept visible so it can be corrected or removed.
     sansVente: profiles
       .filter((p) => !rows.has(p.labelKey))
@@ -159,7 +195,17 @@ function hourlyView({ totalHours, totalRevenue, directCosts, partial, availableH
   };
 }
 
-export async function saveServiceProfile(prisma, ctx, body) {
+const PROFILE_FIELDS = ['label', 'directCost', 'minutesPerUnit', 'targetHourly', 'note'];
+
+/** The versions of a service of the catalogue: the current values and each earlier one, newest first. */
+export async function serviceProfileHistory(prisma, { business }, id) {
+  const row = await prisma.finBusinessServiceProfile.findFirst({ where: { id, businessId: business.id } });
+  if (!row) throw new HttpError(404, 'Service not found', { reason: 'serviceNotFound' });
+  const current = { version: row.version, at: row.updatedAt.toISOString().slice(0, 10), by: null, values: Object.fromEntries(PROFILE_FIELDS.map((k) => [k, row[k] ?? null])), current: true };
+  return { id: row.id, prestation: row.label, versions: [current, ...[...(row.history ?? [])].reverse()] };
+}
+
+export async function saveServiceProfile(prisma, ctx, body, now = new Date()) {
   const { business, member } = ctx;
   const labelKey = key(body.label);
   if (!labelKey) throw new HttpError(422, 'Name the service', { reason: 'labelRequired' });
@@ -171,9 +217,15 @@ export async function saveServiceProfile(prisma, ctx, body) {
     note: body.note?.trim() || null,
   };
   return prisma.$transaction(async (tx) => {
+    // TST-00085, TST-00140: a change of a value keeps the previous version (values, date, author); a save that changes nothing makes none.
+    const before = await tx.finBusinessServiceProfile.findUnique({ where: { businessId_labelKey: { businessId: business.id, labelKey } } });
+    const changed = before && PROFILE_FIELDS.some((k) => (before[k] ?? null) !== (data[k] ?? null));
+    const versioned = changed
+      ? { version: before.version + 1, history: [...(before.history ?? []), { version: before.version, at: now.toISOString().slice(0, 10), by: member.userId, values: Object.fromEntries(PROFILE_FIELDS.map((k) => [k, before[k] ?? null])) }] }
+      : {};
     const saved = await tx.finBusinessServiceProfile.upsert({
       where: { businessId_labelKey: { businessId: business.id, labelKey } },
-      update: data,
+      update: { ...data, ...versioned },
       create: { businessId: business.id, labelKey, ...data },
     });
     await journal(tx, { businessId: business.id, actorId: member.userId, action: 'profitability.saved', objectType: 'service', objectId: saved.id, details: { label: data.label } });

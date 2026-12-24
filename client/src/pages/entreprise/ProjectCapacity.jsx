@@ -46,6 +46,13 @@ export default function ProjectCapacity({ project, base, run }) {
           ))}
         </ul>
       )}
+      {data.besoinEquipe && data.besoinEquipe.heuresACouvrir > 0 && (
+        <p data-team-need={data.besoinEquipe.personnesAAjouter ?? 'unknown'}>
+          {data.besoinEquipe.personnesAAjouter === null
+            ? k('needUnknown', { hours: data.besoinEquipe.heuresACouvrir })
+            : k('need', { hours: data.besoinEquipe.heuresACouvrir, people: data.besoinEquipe.personnesAAjouter, perPerson: data.besoinEquipe.heuresParPersonne })}
+        </p>
+      )}
       {data.unassigned.tasks > 0 && <p className="inv-muted">{k('unassigned', { count: data.unassigned.tasks, hours: data.unassigned.hours })}</p>}
       {canManage && (
         <form onSubmit={save} className="business-form">

@@ -112,6 +112,16 @@ export function BudgetSection({ currency, canWrite, run }) {
   const [form, setForm] = useState({ category: 'loyer', amount: '' });
   const rows = board.data?.pilotage?.budgetMois?.lignes ?? [];
   const money = (value) => formatAmount(i18n.language, value, currency);
+  // Point 18: the revisions of the month waiting for an approval by someone other than their author.
+  const lines = useApi(`/fin/entreprise/budgets?mois=${month}`);
+  const waiting = (lines.data?.budgets ?? []).filter((l) => l.revisionAmount !== null);
+  const selfApproved = (lines.data?.budgets ?? []).filter((l) => l.selfApproved);
+  const decide = async (line, decision) => {
+    if (await run(() => api.post(`/fin/entreprise/budgets/${line.id}/revision`, { decision }), decision === 'approve' ? 'business.pilot.revision.approvedOk' : 'business.pilot.revision.refusedOk')) {
+      lines.reload();
+      board.reload();
+    }
+  };
 
   return (
     <section aria-labelledby="business-budget">
@@ -153,6 +163,33 @@ export function BudgetSection({ currency, canWrite, run }) {
         <p className="business-empty">{t('business.pilot.noBudget')}</p>
       )}
       <BudgetMeasures measures={board.data?.mesuresBudget} currency={currency} />
+      {waiting.length > 0 && (
+        <div data-measure="budgetRevisions">
+          <h3 className="pilot-subtitle">{t('business.pilot.revision.title')}</h3>
+          <p className="inv-muted">{t('business.pilot.revision.hint')}</p>
+          <ul className="business-list">
+            {waiting.map((line) => (
+              <li key={line.id}>
+                {t(`business.pilot.categories.${line.category}`)} — {t('business.pilot.revision.line', { from: money(line.amount), to: money(line.revisionAmount) })}
+                {line.peutApprouver ? (
+                  <>
+                    {' '}
+                    <Button type="button" variant="secondary" onClick={() => decide(line, 'approve')}>
+                      {t('business.pilot.revision.approve')}
+                    </Button>
+                    <Button type="button" variant="ghost" onClick={() => decide(line, 'refuse')}>
+                      {t('business.pilot.revision.refuse')}
+                    </Button>
+                  </>
+                ) : (
+                  <span className="inv-muted"> · {t('business.pilot.revision.waiting')}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {selfApproved.length > 0 && <p className="inv-muted">{t('business.pilot.revision.selfApproved', { count: selfApproved.length })}</p>}
       {canWrite && (
         <form
           className="business-form business-payment"

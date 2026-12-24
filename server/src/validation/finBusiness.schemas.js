@@ -267,6 +267,8 @@ export const createReminderSchema = z
     sentAt: isoDate.optional(),
     note: optionalText(300),
     nextActionAt: isoDate.optional().nullable(),
+    // TST-00054: the member entrusted with the reminder.
+    ownerUserId: z.string().uuid().optional().nullable(),
   })
   .strict();
 
@@ -318,6 +320,8 @@ export const profitabilityQuerySchema = z
     availableHours: z.coerce.number().finite().positive().max(100000).optional(),
     fixedCosts: z.coerce.number().int().min(0).max(1e12).optional(),
     targetContribution: z.coerce.number().int().min(0).max(1e12).optional(),
+    // Point 19 (24/12): how the fixed costs are shared between the services — by revenue (default) or by direct cost.
+    allocationKey: z.enum(['ca', 'coutDirect']).optional(),
   })
   .strict();
 export const dashboardQuerySchema = z.object({ from: isoDate.optional(), to: isoDate.optional() }).strict();
@@ -379,6 +383,8 @@ export const setBudgetSchema = z
   .strict();
 
 export const budgetQuerySchema = z.object({ mois: month.optional() }).strict();
+// Point 18: the decision on a pending revision of a budget line.
+export const budgetRevisionSchema = z.object({ decision: z.enum(['approve', 'refuse']) }).strict();
 
 export const createCashPositionSchema = z
   .object({
@@ -773,6 +779,16 @@ export const updateProjectFundingSchema = z
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
 
+// TST-00174: an engagement after the funding (default rules, to be confirmed).
+const FOLLOWUP_KINDS = ['report', 'covenant', 'use_of_funds', 'repayment', 'other'];
+export const fundingFollowupSchema = z.object({ kind: z.enum(FOLLOWUP_KINDS), label: shortText(200), dueAt: dayDate }).strict();
+export const fundingFollowupUpdateSchema = z
+  .object({ label: shortText(200).optional(), dueAt: dayDate.optional(), status: z.enum(['open', 'done', 'waived']).optional(), doneAt: dayDate.optional(), evidence: optionalText(300) })
+  .strict()
+  .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
+
+// TST-00084: tie an issued invoice to a mission (and its milestone).
+export const missionInvoiceSchema = z.object({ documentId: z.string().uuid(), milestoneId: z.string().uuid().optional().nullable() }).strict();
 export const createMilestoneSchema = z.object({ label: shortText(200), weight: z.number().int().min(1).max(100), dueAt: dayDate.optional().nullable(), hypothesisId: z.string().uuid().optional().nullable() }).strict();
 
 // The body of a step: a proof, a note, a payment date — each step reads what it needs.
@@ -1025,7 +1041,7 @@ export const guestReportSchema = z.object({ status: z.enum(['conform', 'reserves
 export const guestStatusSchema = z.object({ status: z.enum(['received', 'in_review', 'more_info', 'decided_outside']), note: z.string().trim().max(500).nullish() }).strict();
 
 // REC (2026-12-22): « type_objet » of the generic search contract — the kinds are the ones searchBusiness returns.
-export const SEARCH_TYPES = ['document', 'contact', 'operation', 'item', 'purchaseOrder', 'salesOrder', 'risk', 'action', 'payment', 'journalEntry', 'vaultDoc', 'workOrder', 'bom', 'hypothesis', 'member', 'formula', 'simulator', 'financing', 'rule', 'project', 'holding', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview', 'projectObligation', 'ledgerPeriod', 'payrollRun', 'report', 'campaign', 'projectExpense', 'projectFunding', 'position', 'training', 'vacancy', 'stockLot', 'reception', 'delivery', 'productionSite', 'qualityCheck', 'startupMilestone'];
+export const SEARCH_TYPES = ['document', 'contact', 'operation', 'item', 'purchaseOrder', 'salesOrder', 'risk', 'action', 'payment', 'journalEntry', 'vaultDoc', 'workOrder', 'bom', 'hypothesis', 'member', 'formula', 'simulator', 'financing', 'rule', 'project', 'holding', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview', 'projectObligation', 'ledgerPeriod', 'payrollRun', 'report', 'campaign', 'projectExpense', 'projectFunding', 'position', 'training', 'vacancy', 'stockLot', 'reception', 'delivery', 'productionSite', 'qualityCheck', 'startupMilestone', 'financingRequest'];
 export const searchQuerySchema = z
   .object({
     q: z.string().trim().min(2).max(80),
@@ -1037,6 +1053,8 @@ export const searchQuerySchema = z
     // R60-58: an amount range in minor units of the organisation's currency, and the order of the results.
     montantMin: z.coerce.number().int().min(0).max(1e15).optional(),
     montantMax: z.coerce.number().int().min(0).max(1e15).optional(),
+    // REC-007: the duration (months) a financing offer must reach.
+    duree: z.coerce.number().int().min(1).max(600).optional(),
     tri: z.enum(['pertinence', 'recent', 'montant']).optional(),
     page: z.coerce.number().int().min(1).max(1000).default(1),
     taille: z.coerce.number().int().min(1).max(100).default(30),
@@ -1047,7 +1065,7 @@ export const searchQuerySchema = z
 export const firmSearchQuerySchema = z
   .object({
     q: z.string().trim().min(2).max(80),
-    type: z.enum(['client', 'piece', 'anomalie', 'revue']).optional(),
+    type: z.enum(['client', 'piece', 'anomalie', 'revue', 'import', 'correspondance', 'cloture']).optional(),
     periode: z.string().regex(/^\d{4}(-\d{2})?$/).optional(),
     statut: z.string().trim().min(1).max(20).optional(),
   })
@@ -1231,6 +1249,11 @@ export const partnerOfferSchema = z
     spaceId: z.string().uuid().optional().nullable(),
     validUntil: dayDate.optional().nullable(),
     active: z.boolean().optional(),
+    // REC-007: the declared range and duration, used by the search filters (never a promise of the partner).
+    amountMin: z.number().int().min(0).max(1e15).optional().nullable(),
+    amountMax: z.number().int().min(0).max(1e15).optional().nullable(),
+    currency: z.string().trim().regex(/^[A-Z]{3}$/).optional().nullable(),
+    durationMaxMonths: z.number().int().min(1).max(600).optional().nullable(),
   })
   .strict();
 
@@ -1249,6 +1272,8 @@ export const payslipUpdateSchema = z
   .object({ ...payVariables, note: optionalText(300) })
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
+// MES-0551 (24/12): the correction of a validated bulletin — a reason and the variables that change.
+export const payslipCorrectionSchema = z.object({ ...payVariables, reason: shortText(300) }).strict();
 export const payrollConditionsSchema = z
   .object({ employeeNumber: optionalText(30), socialNumber: optionalText(30), baseSalary: amount.nullable().optional(), partTime: z.boolean().optional() })
   .strict()
@@ -1332,6 +1357,18 @@ export const taxFilingSchema = z
     note: optionalText(500),
   })
   .strict();
+// IND-0389: a restatement of the EBE, declared with its reason (centimes are not used: the amount is in the organisation's currency).
+export const ebeAdjustmentSchema = z
+  .object({
+    year: z.number().int().min(2000).max(2100),
+    label: z.string().trim().min(2).max(160),
+    // In the minor units of the organisation's currency, like the books; negative for a deduction.
+    amount: z.number().int().min(-1e13).max(1e13).refine((v) => v !== 0, { message: 'zero' }),
+    justification: z.string().trim().min(5).max(400),
+    proofRef: z.string().trim().min(1).max(160).optional(),
+  })
+  .strict();
+export const ebeDecisionSchema = z.object({ decision: z.enum(['approve', 'reject']) }).strict();
 export const yearQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2100).optional() }).strict();
 // test.txt C2 (2026-12-16): the closing inventory of a small entity (centimes; the bank and the corrections signed).
 const cents = z.number().int().min(-1e13).max(1e13);
@@ -1379,6 +1416,19 @@ export const assetSchema = z
 export const assetDisposalSchema = z.object({ disposedAt: day }).strict();
 export const bankQuerySchema = z.object({ account: accountCode.optional() }).strict();
 export const bankStatementSchema = z.object({ account: accountCode, content: fileContent }).strict();
+export const hrSearchQuerySchema = z
+  .object({
+    q: z.string().trim().min(2).max(100),
+    type: z.enum(['employee', 'contract', 'absence', 'timesheet', 'skill', 'training', 'payslip', 'variable']).optional(),
+    page: z.coerce.number().int().min(1).max(1000).optional(),
+    taille: z.coerce.number().int().min(1).max(100).optional(),
+  })
+  .strict();
+export const exportJobSchema = z.object({ kind: z.enum(['documents', 'clients', 'tresorerie', 'coffre']), format: z.enum(['csv', 'pdf']).optional(), query: z.record(z.string().max(40), z.string().max(100)).optional() }).strict();
+// ECR-0016 « Planifier » (24/12).
+export const exportScheduleSchema = z.object({ kind: z.enum(['documents', 'clients', 'tresorerie', 'coffre']), format: z.enum(['csv', 'pdf']).optional(), frequency: z.enum(['hebdomadaire', 'mensuel']), firstRunAt: z.string().datetime().optional(), query: z.record(z.string().max(40), z.string().max(100)).optional() }).strict();
+export const exportLinkSchema = z.object({ jours: z.number().int().min(1).max(7).optional() }).strict();
+export const bankPaymentMatchSchema = z.object({ paymentId: z.string().uuid().nullable() }).strict();
 export const bankMatchSchema = z.object({ lineId: z.string().uuid().nullable() }).strict();
 
 // ---- lot I: partners' space, crowdfunding report ------------------------------------------------
@@ -1701,7 +1751,7 @@ export const apiRangeQuerySchema = z.object({ from: apiDay.optional(), to: apiDa
 export const apiEntrySchema = ledgerEntrySchema.extend({ externalId: optionalText(80) });
 
 // 2026-12-19: simple electronic signatures.
-const signable = z.enum(['document', 'bulletin', 'rapport']);
+const signable = z.enum(['document', 'bulletin', 'rapport', 'periode']);
 export const signatureQuerySchema = z.object({ objet: signable, id: z.string().uuid() }).strict();
 export const signatureSchema = z
   .object({
@@ -2241,4 +2291,56 @@ export const firmProjectAssigneesSchema = z.object({ userIds: z.array(z.string()
 
 export const projectMandateSchema = z
   .object({ spaceId: z.string().uuid(), purpose: z.enum(['montage_financement', 'suivi_comptable', 'revue']), startsAt: isoDay, endsAt: isoDay, consent: z.literal(true) })
+  .strict();
+
+// TST-00250 (2026-12-24): the dispute dossier of an international operation.
+export const disputeOpenSchema = z
+  .object({
+    kind: z.enum(['quality', 'delay', 'payment', 'customs', 'other']),
+    subject: shortText(200),
+    openedAt: dayText.optional(),
+    amountClaimed: z.number().positive().max(1e13).nullable().optional(),
+    currency: z.string().regex(/^[A-Z]{3}$/).nullable().optional(),
+    pieceIds: z.array(z.string().uuid()).max(30).optional(),
+    note: z.string().trim().max(500).optional(),
+  })
+  .strict();
+// TST-00198, TST-00199 (2026-12-24): the bank file of an international operation (default rules, to confirm).
+export const bankItemSchema = z
+  .object({
+    kind: z.enum(['domiciliation', 'documentary_credit', 'documentary_collection', 'bank_guarantee', 'advance_payment']),
+    bank: shortText(120),
+    reference: z.string().trim().min(1).max(60).nullable().optional(),
+    amount: z.number().positive().max(1e13).nullable().optional(),
+    currency: z.string().regex(/^[A-Z]{3}$/).nullable().optional(),
+    issuedAt: dayText.nullable().optional(),
+    expiresAt: dayText.nullable().optional(),
+    note: z.string().trim().max(300).optional(),
+    pieceIds: z.array(z.string().uuid()).max(30).optional(),
+  })
+  .strict();
+export const bankItemUpdateSchema = z
+  .object({
+    status: z.enum(['requested', 'issued', 'used', 'released', 'cancelled']).optional(),
+    reference: z.string().trim().min(1).max(60).nullable().optional(),
+    issuedAt: dayText.nullable().optional(),
+    expiresAt: dayText.nullable().optional(),
+    note: z.string().trim().max(300).nullable().optional(),
+    pieceIds: z.array(z.string().uuid()).max(30).optional(),
+  })
+  .strict();
+export const disputeUpdateSchema = z
+  .object({
+    status: z.enum(['open', 'negotiation', 'resolved', 'closed']).optional(),
+    outcome: z.string().trim().min(1).max(500).nullable().optional(),
+    settledAmount: z.number().min(0).max(1e13).nullable().optional(),
+    pieceIds: z.array(z.string().uuid()).max(30).optional(),
+    note: z.string().trim().max(500).optional(),
+  })
+  .strict();
+
+// SRV-0005 / SRV-0145 / SRV-0166 (24/12): the event feed after a cursor, and an organisation's webhook.
+export const eventFeedQuerySchema = z.object({ apres: z.coerce.number().int().min(0).optional(), taille: z.coerce.number().int().min(1).max(500).optional() }).strict();
+export const businessWebhookSchema = z
+  .object({ url: z.string().trim().url().max(500), actions: z.array(z.string().trim().regex(/^[a-zA-Z][\w.]{1,59}$/)).max(30).optional() })
   .strict();

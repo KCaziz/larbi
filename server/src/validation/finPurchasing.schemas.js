@@ -85,6 +85,19 @@ export const inventorySchema = z
   .strict()
   .refine((b) => new Set(b.lines.map((l) => l.itemId)).size === b.lines.length, { message: 'An item is counted once', path: ['lines'] });
 
+// TST-00149: the import of an opening stock into one depot (by item id or by its exact name).
+export const stockImportSchema = z
+  .object({
+    depotId: optionalId,
+    movedAt: isoDate,
+    note: optionalText(300),
+    lines: z
+      .array(z.object({ itemId: z.string().uuid().optional(), name: optionalText(160), quantity, totalCost: amount.optional().nullable(), lotRef: optionalText(60) }).strict().refine((l) => Boolean(l.itemId || l.name), { message: 'An item id or name' }))
+      .min(1)
+      .max(500),
+  })
+  .strict();
+
 export const createSalesOrderSchema = z
   .object({
     contactId: z.string().uuid(),

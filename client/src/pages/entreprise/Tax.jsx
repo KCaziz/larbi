@@ -226,6 +226,31 @@ export function TaxSection({ can, run, currency = 'DZD' }) {
           </p>
         )}
         {c.enRetard > 0 && <p className="form-error">{t('tax.late', { count: c.enRetard })}</p>}
+        {c.obligationsOrdinales?.length > 0 && (
+          <div className="fin-hint" data-tax="ordinal">
+            <p>
+              <strong>{t('tax.ordinal.title')}</strong> {t('tax.ordinal.intro')}
+            </p>
+            <ul>
+              {c.obligationsOrdinales.map((o) => (
+                <li key={o.cle}>{t(`tax.ordinal.items.${o.cle}`)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {c.sourcesOfficielles?.length > 0 && (
+          <p className="fin-hint" data-tax="sources">
+            {t('tax.sourcesIntro')}{' '}
+            {c.sourcesOfficielles.map((src, i) => (
+              <span key={src.organisme}>
+                {i > 0 && ' · '}
+                <a href={src.url} target="_blank" rel="noopener noreferrer">
+                  {t(`tax.sources.${src.organisme}`)}
+                </a>
+              </span>
+            ))}
+          </p>
+        )}
       </div>
       {!c.regime ? (
         <p className="business-empty">{t('tax.chooseRegime')}</p>
@@ -246,7 +271,15 @@ export function TaxSection({ can, run, currency = 'DZD' }) {
               {c.echeances.map((row) => (
                 <tr key={`${row.obligation}-${row.period}`} className={`tax-row is-${row.status}`}>
                   <td>{t(`tax.obligations.${row.obligation}`)}</td>
-                  <td dir="ltr">{row.form}</td>
+                  <td dir="ltr">
+                    {row.source?.url ? (
+                      <a href={row.source.url} target="_blank" rel="noopener noreferrer" title={t('tax.sourceTitle', { body: t(`tax.sources.${row.source.organisme}`) })}>
+                        {row.form}
+                      </a>
+                    ) : (
+                      row.form
+                    )}
+                  </td>
                   <td>{row.period}</td>
                   <td>{formatDate(i18n.language, row.dueAt)}</td>
                   <td>

@@ -50,6 +50,8 @@ export const PERMISSIONS = {
   'stock.read': [...FINANCE_READERS, 'storekeeper'],
   'stock.write': ['owner', 'finance_manager', 'accountant_internal', 'storekeeper'],
   'budget.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // Point 18 (24/12): approving or refusing the revision of a budget line, by someone other than its author.
+  'budget.approve': ['owner', 'finance_manager'],
   // R22-03: ticking the steps of the public's start guide.
   'journey.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator'],
   // The opening cash balance of the 13-week plan: a fact about the bank, set by those who handle payments.
@@ -90,6 +92,8 @@ export const PERMISSIONS = {
   // R26: the start-up's validation workshop — read by every member, written by those who carry the project.
   'validation.read': ORGANIZATION_ROLES,
   'validation.write': ['owner', 'finance_manager', 'project_manager', 'collaborator'],
+  // TST-00120 (2026-12-24): validating a forecast is the manager's act, not the author's by right.
+  'validation.approve': ['owner', 'finance_manager'],
   // Lot P (2026-12-06): the PMI's production. The référentiel names no production role: those who read
   // the stock read it, those who move it record it, with the collaborator (default, modifiable). Costs and
   // values only for those who read the figures (finance.read), as for the stock (DRT-007).

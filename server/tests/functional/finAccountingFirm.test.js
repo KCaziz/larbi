@@ -254,3 +254,63 @@ describe('MES-0209 / MES-0210 — the firm reads the contribution share and the 
     assert.equal(refused.body.error.details.reason, 'scopeMissing');
   });
 });
+
+describe('IND-0822 / IND-0844 — the firm reads the progress of the client’s steering', () => {
+  test('the share of the steps done, a cancelled one not counted; refused without the finance scope', async () => {
+    const f = await firm();
+    const c = await company();
+    const granted = (await mandate(c, f)).body.mandat;
+    const path = `/clients/${granted.id}/progression-pilotage`;
+    const empty = await t.request('GET', firmPath(f.space, path), { user: f.manager });
+    assert.equal(empty.status, 200, JSON.stringify(empty.body).slice(0, 200));
+    assert.equal(empty.body.progressionPilotage.taux, null, 'no step: not computed, never 0');
+    const businessId = c.as['X-Organisation'];
+    for (const status of ['done', 'done', 'open', 'cancelled']) {
+      await t.prisma.finBusinessAction.create({ data: { businessId, title: `Étape ${status}`, status, createdById: c.owner.id } });
+    }
+    const some = await t.request('GET', firmPath(f.space, path), { user: f.manager });
+    assert.deepEqual([some.body.progressionPilotage.terminees, some.body.progressionPilotage.total], [2, 3]);
+    assert.equal(Math.round(some.body.progressionPilotage.taux * 10000) / 10000, 0.6667);
+    const noScope = await firm('Sans finance');
+    const other = (await mandate(c, noScope, { finance: false })).body.mandat;
+    assert.equal((await t.request('GET', firmPath(noScope.space, `/clients/${other.id}/progression-pilotage`), { user: noScope.manager })).body.error.details.reason, 'scopeMissing');
+  });
+});
+
+describe('TST-00130 — a verified snapshot of the firm portfolio', () => {
+  test('it freezes what the member sees, is verified by its fingerprint, and a collaborator reads only his own', async () => {
+    const f = await firm();
+    const a = await company('Atelier A');
+    const b = await company('Atelier B');
+    assert.equal((await mandate(a, f)).status, 201);
+    assert.equal((await mandate(b, f)).status, 201);
+    const members = (await t.request('GET', firmPath(f.space), { user: f.manager })).body.membres;
+    const collaborator = members.find((m) => m.userId === f.member.id);
+    const mine = (await t.request('GET', firmPath(f.space), { user: f.manager })).body.clients.find((c) => c.entreprise.name === 'Atelier A');
+    assert.equal((await t.request('PUT', firmPath(f.space, `/clients/${mine.mandateId}`), { user: f.manager, json: { assignedMemberId: collaborator.id } })).status, 200);
+
+    const snap = await t.request('POST', firmPath(f.space, '/instantanes'), { user: f.manager, json: {} });
+    assert.equal(snap.status, 201, JSON.stringify(snap.body).slice(0, 200));
+    assert.match(snap.body.instantane.fingerprint, /^[0-9a-f]{64}$/);
+    assert.equal(snap.body.instantane.figures.perimetre, 'cabinet');
+    assert.equal(snap.body.instantane.figures.totaux.clients, 2);
+    assert.deepEqual(snap.body.instantane.figures.clients.map((c) => c.nom).sort(), ['Atelier A', 'Atelier B']);
+
+    // The collaborator covers his own client only, and reads only his own snapshots.
+    const own = await t.request('POST', firmPath(f.space, '/instantanes'), { user: f.member, json: {} });
+    assert.equal(own.status, 201);
+    assert.equal(own.body.instantane.figures.perimetre, 'collaborateur');
+    assert.deepEqual(own.body.instantane.figures.clients.map((c) => c.nom), ['Atelier A']);
+    assert.equal((await t.request('GET', firmPath(f.space, '/instantanes'), { user: f.member })).body.instantanes.length, 1);
+    const all = (await t.request('GET', firmPath(f.space, '/instantanes'), { user: f.manager })).body.instantanes;
+    assert.equal(all.length, 2);
+    assert.ok(all.every((s) => s.verified));
+
+    // An altered snapshot is no longer verified; a stranger sees nothing.
+    await t.prisma.finFirmPortfolioSnapshot.update({ where: { id: snap.body.instantane.id }, data: { figures: { ...snap.body.instantane.figures, asOf: '2000-01-01' } } });
+    const after = (await t.request('GET', firmPath(f.space, '/instantanes'), { user: f.manager })).body.instantanes;
+    assert.equal(after.find((s) => s.id === snap.body.instantane.id).verified, false);
+    const stranger = await t.adult();
+    assert.ok([403, 404].includes((await t.request('GET', firmPath(f.space, '/instantanes'), { user: stranger })).status));
+  });
+});

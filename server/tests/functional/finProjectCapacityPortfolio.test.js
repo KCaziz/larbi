@@ -200,3 +200,42 @@ describe('the move from the creation to the operation (TR02)', () => {
     assert.deepEqual(transitionMissing('GP05', 'GP06', {}, null, null), [], 'another move has no such prerequisite');
   });
 });
+
+describe('MOD11: the consolidated 13-week cash of the portfolio', () => {
+  test('the plans of open projects in the same currency are summed week by week; another currency and a closed project stay out', async () => {
+    const { consolidatedCash } = await import('../../src/services/finPortfolio.service.js');
+    const now = new Date('2026-12-24T09:00:00Z');
+    const inDays = (n) => new Date(now.getTime() + n * 86_400_000);
+    const projects = [
+      { id: 'A', currency: 'DZD', phase: 'running', fundings: [{ label: 'Prêt', amount: 500_000, currency: 'DZD', kind: 'loan', status: 'confirmed', expectedAt: inDays(8) }], expenses: [{ label: 'Machine', amount: 300_000, currency: 'DZD', status: 'approved', spentAt: inDays(1) }], milestones: [] },
+      { id: 'B', currency: 'DZD', phase: 'running', fundings: [], expenses: [{ label: 'Loyer', amount: 100_000, currency: 'DZD', status: 'approved', spentAt: inDays(9) }, { label: 'Payé', amount: 50_000, currency: 'DZD', status: 'approved', paidAt: inDays(-3), spentAt: inDays(-3) }], milestones: [] },
+      { id: 'C', currency: 'EUR', phase: 'running', fundings: [], expenses: [], milestones: [] },
+      { id: 'D', currency: 'DZD', phase: 'closed', fundings: [], expenses: [{ label: 'X', amount: 999_999, currency: 'DZD', status: 'approved', spentAt: inDays(1) }], milestones: [] },
+    ];
+    const c = consolidatedCash(projects, 'DZD', now);
+    assert.equal(c.calcule, true);
+    assert.equal(c.projets, 2);
+    assert.deepEqual(c.autreDevise, ['C']);
+    assert.deepEqual([c.semaines[0].payments, c.semaines[0].cumul], [300_000, -300_000], 'week 1: the machine');
+    assert.deepEqual([c.semaines[1].receipts, c.semaines[1].payments, c.semaines[1].cumul], [500_000, 100_000, 100_000], 'week 2: the loan less the rent');
+    assert.equal(c.dejaPaye, 50_000, 'already paid stays out of the weeks');
+    assert.equal(c.pireSemaine.week, 1);
+    assert.equal(consolidatedCash([projects[2]], 'DZD', now).calcule, false);
+  });
+});
+
+describe('TST-00124: the need of a new team member', () => {
+  test('the hours above the capacities and the tasks without owner, over the average declared capacity; nothing guessed without capacity', async () => {
+    const { loadOf, teamNeed } = await import('../../src/utils/capacityRules.js');
+    const tasks = [
+      { ownerName: 'Karim', effortHours: 60, status: 'todo' },
+      { ownerName: 'Lina', effortHours: 30, status: 'todo' },
+      { ownerName: null, effortHours: 25, status: 'todo' },
+    ];
+    // Karim: 60 against 40 = 20 over; Lina: 30 against 40 = fine; unassigned 25: 45 h to cover, 40 h a person: 2 people.
+    const load = loadOf(tasks, [{ name: 'Karim', hours: 40 }, { name: 'Lina', hours: 40 }]);
+    assert.deepEqual(teamNeed(load), { heuresACouvrir: 45, heuresParPersonne: 40, personnesAAjouter: 2 });
+    assert.equal(teamNeed(loadOf([{ ownerName: 'Karim', effortHours: 10, status: 'todo' }], [{ name: 'Karim', hours: 40 }])).personnesAAjouter, 0);
+    assert.equal(teamNeed(loadOf([{ ownerName: null, effortHours: 25, status: 'todo' }], [])).personnesAAjouter, null, 'no declared capacity: not computed');
+  });
+});

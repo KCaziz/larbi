@@ -1,6 +1,7 @@
 import { businessCashPlan, businessDashboard, listCashPositions } from './finBusiness.service.js';
 import { validationBoard } from './finStartupValidation.service.js';
 import { depotsOverview } from './finErp.service.js';
+import { createNotification } from './finNotification.service.js';
 
 /**
  * R56-14 — ECR-0052 « Cockpit de la start-up », ECR-0264 « Tableau de pilotage ERP », ECR-0324 « Rapports et tendances ».
@@ -30,6 +31,14 @@ const round1 = (n) => Math.round(n * 10) / 10;
 const ratio = (n, base) => (n === null || base === null || !base ? null : Math.round(((n - base) / Math.abs(base)) * 10000) / 10000);
 const state = (variation) => (variation === null ? null : variation > 0.02 ? 'up' : variation < -0.02 ? 'down' : 'steady');
 
+async function notifyRunway(prisma, ctx, months, now) {
+  const month = now.toISOString().slice(0, 7);
+  const managers = await prisma.finOrganizationMember.findMany({ where: { businessId: ctx.business.id, status: 'active', revokedAt: null, role: { in: ['owner', 'finance_manager'] }, userId: { not: null } }, select: { userId: true } });
+  for (const { userId } of managers) {
+    await createNotification(prisma, userId, { type: 'runway_low', params: { organisation: ctx.business.name, months, target: TARGET_RUNWAY_MONTHS }, link: '/entreprise', referenceId: `${ctx.business.id}:${month}` }).catch(() => null);
+  }
+}
+
 async function startupCockpit(prisma, ctx, dashboard, now) {
   const [board, plan, positions, experiments, since] = await Promise.all([
     validationBoard(prisma, ctx),
@@ -51,6 +60,8 @@ async function startupCockpit(prisma, ctx, dashboard, now) {
   const tested = board.hypotheses.filter((h) => ['validee', 'invalidee'].includes(h.status));
   const noRevenue = dashboard.encaissements?.resultat === null || dashboard.encaissements?.resultat === 0 || dashboard.encaissements?.resultat === undefined;
   const next = board.milestones.filter((m) => !m.doneAt).sort((a, b) => String(a.dueDate ?? '9').localeCompare(String(b.dueDate ?? '9')))[0] ?? null;
+  // ECR-0052 (24/12): « autonomie sous objectif » is also sent — once a month, to the owner and the finance managers.
+  if (runway !== null && runway < TARGET_RUNWAY_MONTHS) await notifyRunway(prisma, ctx, round1(runway), now);
   return {
     tresorerie: figure(pilot.tresorerieDisponible),
     consommationMensuelle: burn,

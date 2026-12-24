@@ -19,6 +19,8 @@ import { countryAlerts, countryName } from '../../lib/countries.js';
 import { useReferenceBase } from '../../lib/useToolsBase.js';
 import { PostEntryButton } from './PostEntryButton.jsx';
 import OperationPartners from './OperationPartners.jsx';
+import OperationDispute from './OperationDispute.jsx';
+import OperationBank from './OperationBank.jsx';
 import { proposalOfImportCost } from './entryProposal.js';
 
 // P13-05, lot D (2026-11-24): micro-import and international trade — the
@@ -69,6 +71,7 @@ export function TradeSection({ business, can, run }) {
         <p className="business-blocked-intro">{t('business.trade.intro')}</p>
 
         {hasMicro && refs.data && <MicroImportRules rules={refs.data.reglesMicroImport} />}
+        {business.publicKey === 'PUB-08' && <MicroImportStatus />}
         {refs.data?.regleChange && <ExchangeRule rule={refs.data.regleChange} />}
 
         {write && <NewOperation business={business} contacts={contacts.data?.tiers ?? []} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} countries={register.data ? countries : null} run={reload} />}
@@ -88,6 +91,8 @@ export function TradeSection({ business, can, run }) {
 
       {/* Lot D bis: the register of country, counterparty and transport risks (ECR-0370). */}
       <RiskRegister business={business} operations={list} write={write} run={run} />
+
+      <ExposureMatrix operationCount={list.length} />
 
       {refs.data && <IncotermsMatrix incoterms={refs.data.incoterms} version={refs.data.versionIncoterms} />}
     </>
@@ -444,6 +449,8 @@ function OperationCard({ op, business, can, write, items, incoterms, country, or
 
           {write && op.kind !== 'export' && ['draft', 'ordered', 'shipped'].includes(op.status) && <Reception op={op} items={items} run={run} />}
           <OperationPartners op={op} write={write} />
+          <OperationBank op={op} write={write} />
+          <OperationDispute op={op} write={write} />
           <Scenario op={op} business={business} />
         </div>
       )}
@@ -651,6 +658,48 @@ function Scenario({ op, business }) {
 }
 
 // DEC-017, CNV-15: an indicative matrix, with its version; the contract governs.
+// CAL-0620 (2026-12-24): country × bank instrument × delay of the open operations, the worst risk first. Read only.
+function ExposureMatrix({ operationCount }) {
+  const { t } = useTranslation();
+  const k = (key, options) => t(`business.trade.exposure.${key}`, options);
+  const view = useApi('/fin/entreprise/commerce/matrice');
+  const data = view.data;
+  if (operationCount === 0 || !data || data.matrix.length === 0) return null;
+  return (
+    <section aria-labelledby="business-exposure">
+      <h2 id="business-exposure">{k('title')}</h2>
+      <p className="business-blocked-intro">{k('intro')}</p>
+      <div className="pilot-table-wrap">
+        <table className="pilot-table">
+          <thead>
+            <tr>
+              <th scope="col">{k('country')}</th>
+              <th scope="col">{k('instrument')}</th>
+              <th scope="col">{k('risk')}</th>
+              <th scope="col">{k('operations')}</th>
+              <th scope="col">{k('delay')}</th>
+              <th scope="col">{k('counterparties')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.matrix.map((c) => (
+              <tr key={`${c.country}-${c.instrument}`}>
+                <th scope="row">{c.country}</th>
+                <td>{k(`instruments.${c.instrument}`)}</td>
+                <td>{k(`risks.${c.risk}`)}</td>
+                <td>{c.operations}</td>
+                <td>{c.maxDelayDays > 0 ? k('days', { count: c.maxDelayDays }) : '—'}</td>
+                <td>{c.counterparties.join(', ') || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {data.watch.length > 0 && <p className="business-document-warning">{k('watch', { count: data.watch.length, names: data.watch.map((w) => w.label).join(', ') })}</p>}
+    </section>
+  );
+}
+
 function IncotermsMatrix({ incoterms, version }) {
   const { t } = useTranslation();
   const who = (value) => t(`business.trade.parties.${value}`);
@@ -691,6 +740,29 @@ function IncotermsMatrix({ incoterms, version }) {
           </table>
         </div>
       </details>
+    </section>
+  );
+}
+
+// RGL-0132 (24/12): the micro-importer's preparatory file and its verdict (never « conforme »: no official registry).
+function MicroImportStatus() {
+  const { t } = useTranslation();
+  const status = useApi('/fin/entreprise/commerce/statut-micro-importateur');
+  const d = status.data;
+  if (!d) return null;
+  return (
+    <section aria-label={t('business.trade.microStatus.title')}>
+      <h3>{t('business.trade.microStatus.title')}</h3>
+      <p className={d.verdict === 'incomplet' ? 'business-blocked-intro' : 'inv-muted'}>{t(`business.trade.microStatus.verdicts.${d.verdict}`)}</p>
+      <ul className="business-late">
+        {d.pieces.map((p) => (
+          <li key={p.cle}>
+            <span className="business-late-label">{t(`business.trade.microStatus.pieces.${p.cle}`)}</span>
+            <span className="business-late-due">{p.present ? t('business.trade.microStatus.present') : t('business.trade.microStatus.missing')}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="inv-muted">{t('business.trade.microStatus.ceiling', { count: d.plafondDeplacementsMois })}</p>
     </section>
   );
 }

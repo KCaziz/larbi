@@ -2,6 +2,7 @@ import '../helpers/setup-env.js';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boot } from '../helpers/server.js';
+import { mainIndicator } from '../../src/services/finStartupLab.service.js';
 
 // R56-11 — ECR-0054 « Segments et profils clients », ECR-0056 « Entretiens et expériences », ECR-0065 « Acquisition et rétention »,
 // ECR-0071 « Décisions et expériences ».
@@ -193,5 +194,32 @@ describe('ECR-0071 — jalon non atteint : notification', () => {
     assert.equal(got.length, 1);
     assert.equal(got[0].params.date, '2020-01-31');
     assert.equal(await t.prisma.finNotification.count({ where: { userId: owner.id, type: 'milestone_missed' } }), 0, 'the person who records it is not told');
+  });
+});
+
+
+// TST-00103 — the main indicator follows the business model: a start-up that does not sell a subscription is not judged on retention.
+describe('TST-00103 — main indicator by business model', () => {
+  const lab = {
+    acquisition: { total: { cac: 100, retention: 0.8 }, lignes: [{ margeClient: 300 }, { margeClient: 500 }] },
+    experiences: { atteintes: 3, nonAtteintes: 1 },
+  };
+  test('a sale model is read on the margin per customer over the acquisition cost, not on retention', () => {
+    const got = mainIndicator('vente', undefined, lab);
+    assert.equal(got.cle, 'cacMarge');
+    assert.equal(got.valeur, 4, '(300 + 500) / 2 = 400 of margin for a cost of 100');
+    assert.equal(got.regle, 'default');
+    assert.deepEqual(got.possibles, ['cacMarge', 'validation']);
+  });
+  test('a subscription model keeps retention; an indicator outside the model falls back to its own', () => {
+    assert.equal(mainIndicator('saas', undefined, lab).valeur, 0.8);
+    assert.equal(mainIndicator('saas', 'cacMarge', lab).cle, 'retention');
+    assert.equal(mainIndicator('service', 'validation', lab).valeur, 0.75, '3 hypotheses reached out of 4 tested');
+  });
+  test('without data the value is not computed, and an unknown model has no indicator', () => {
+    const empty = { acquisition: { total: null, lignes: [] }, experiences: { atteintes: 0, nonAtteintes: 0 } };
+    assert.equal(mainIndicator('vente', undefined, empty).valeur, null);
+    assert.equal(mainIndicator('marketplace', 'validation', empty).valeur, null);
+    assert.equal(mainIndicator('autre', undefined, lab), null);
   });
 });

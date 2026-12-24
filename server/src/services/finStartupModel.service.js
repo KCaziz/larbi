@@ -181,6 +181,8 @@ const scenarioView = (row, override) => ({
   persona: row.persona,
   tailleMarche: row.marketSize,
   modifieLe: row.updatedAt,
+  // TST-00120: validated by the manager at a version; any later change makes it stale (« à revalider »).
+  validation: { versionValidee: row.validatedVersion ?? null, le: row.validatedAt ?? null, par: row.validatedById ?? null, valide: row.validatedVersion !== null && row.validatedVersion !== undefined && row.validatedVersion === row.version, aRevalider: row.validatedVersion !== null && row.validatedVersion !== undefined && row.validatedVersion !== row.version },
   resultats: modelFigures(row, override),
 });
 
@@ -230,6 +232,18 @@ export async function updateScenario(prisma, ctx, id, body) {
     if (count === 0) throw new HttpError(409, 'Changed meanwhile', { reason: 'versionConflict' });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'startup.model.updated', objectType: 'modelScenario', objectId: id, details: { fields: Object.keys(fields) } });
     return scenarioView(await tx.finBusinessModelScenario.findUnique({ where: { id } }));
+  });
+}
+
+/** TST-00120: the manager validates the forecast as it stands; an empty forecast has nothing to validate. */
+export async function validateScenario(prisma, ctx, id, now = new Date()) {
+  const current = await ownScenario(prisma, ctx.business.id, id);
+  if (!Array.isArray(current.revenues) || current.revenues.length === 0) throw new HttpError(422, 'A forecast without revenue lines is not validated', { reason: 'scenarioEmpty' });
+  if (current.validatedVersion === current.version) throw new HttpError(409, 'This version is already validated', { reason: 'alreadyValidated' });
+  return prisma.$transaction(async (tx) => {
+    const row = await tx.finBusinessModelScenario.update({ where: { id }, data: { validatedAt: now, validatedById: ctx.member.userId, validatedVersion: current.version } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'startup.model.validated', objectType: 'modelScenario', objectId: id, details: { version: current.version } });
+    return scenarioView(row);
   });
 }
 

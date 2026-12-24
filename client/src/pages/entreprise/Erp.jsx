@@ -522,8 +522,10 @@ export function DepotsPart({ currency, can, showValues, run }) {
           <DepotForm after={after} />
           {data.articles.length > 0 && <TransferForm data={data} after={after} placeName={placeName} />}
           {data.articles.length > 0 && <InventoryForm data={data} after={after} placeName={placeName} />}
+          {data.articles.length > 0 && <StockImportForm data={data} after={after} placeName={placeName} currency={currency} />}
         </>
       )}
+      <StockControlPanel placeName={placeName} canWrite={canWrite} run={run} />
       {data.inventaires.length > 0 && (
         <details className="trade-details">
           <summary>
@@ -547,6 +549,153 @@ export function DepotsPart({ currency, can, showValues, run }) {
         </details>
       )}
     </section>
+  );
+}
+
+// TST-00149 (24/12): import an opening stock into a depot, control the outputs, verified snapshots.
+// Default rules, to be confirmed.
+function parseStockLines(text, currency) {
+  const rows = [];
+  const errors = [];
+  String(text)
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .forEach((line, index) => {
+      const [name, qty, cost, lotRef] = line.split(';').map((c) => (c ?? '').trim());
+      const quantity = num(qty);
+      const totalCost = cost ? toMinorUnits(cost, currency, { allowZero: true }) : null;
+      if (!name || !(quantity > 0) || (cost && totalCost === null)) errors.push(index + 1);
+      else rows.push({ name, quantity, ...(totalCost !== null ? { totalCost } : {}), ...(lotRef ? { lotRef } : {}) });
+    });
+  return { rows, errors };
+}
+
+function StockImportForm({ data, after, placeName, currency }) {
+  const { t } = useTranslation();
+  const [depotId, setDepotId] = useState('');
+  const [movedAt, setMovedAt] = useState('');
+  const [text, setText] = useState('');
+  const [problem, setProblem] = useState(null);
+  return (
+    <details className="trade-details">
+      <summary>
+        <Plus size={14} aria-hidden="true" /> {t('business.erp.depots.import.title')}
+      </summary>
+      <p className="fin-hint">{t('business.erp.depots.import.hint')}</p>
+      <form
+        className="business-form"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const { rows, errors } = parseStockLines(text, currency);
+          if (errors.length > 0 || rows.length === 0) {
+            setProblem(t('business.erp.depots.import.badLines', { lines: errors.join(', ') || '—' }));
+            return;
+          }
+          setProblem(null);
+          const body = { depotId: depotId || null, movedAt: new Date(`${movedAt}T08:00:00.000Z`).toISOString(), lines: rows };
+          if (await after(() => api.post('/fin/entreprise/depots/import', body, { idempotencyKey: newIdempotencyKey() }), 'business.erp.depots.import.done')) setText('');
+        }}
+      >
+        <div className="business-form-row">
+          <label>
+            {fieldLabel(t('business.erp.depots.depot'))}
+            <select value={depotId} onChange={(e) => setDepotId(e.target.value)}>
+              {data.depots.map((d) => (
+                <option key={d.id ?? 'main'} value={d.id ?? ''}>
+                  {placeName(d.id)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {fieldLabel(t('business.erp.depots.import.date'))}
+            <DateInput required value={movedAt} onChange={(e) => setMovedAt(e.target.value)} />
+          </label>
+        </div>
+        <label>
+          {fieldLabel(t('business.erp.depots.import.lines'))}
+          <textarea required rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('business.erp.depots.import.placeholder')} />
+        </label>
+        {problem && <p className="form-error">{problem}</p>}
+        <Button type="submit">{t('business.erp.depots.import.submit')}</Button>
+      </form>
+    </details>
+  );
+}
+
+function StockControlPanel({ placeName, canWrite, run }) {
+  const { t, i18n } = useTranslation();
+  const controls = useApi('/fin/entreprise/depots/controle');
+  const snaps = useApi('/fin/entreprise/depots/instantanes');
+  const c = controls.data;
+  const issues = c ? [...c.sortiesNonJustifiees.map((m) => ({ ...m, why: 'unjustified' })), ...c.sortiesAvantEntree.map((m) => ({ ...m, why: 'beforeLot' }))] : [];
+  return (
+    <details className="trade-details" data-stock-control>
+      <summary>
+        <ClipboardCheck size={14} aria-hidden="true" /> {t('business.erp.depots.control.title')}
+      </summary>
+      {!c ? (
+        controls.status === 'loading' ? <LoadingState /> : null
+      ) : (
+        <>
+          <p className={c.conforme ? 'fin-hint' : 'form-error'}>
+            {c.conforme ? t('business.erp.depots.control.ok', { count: c.sortiesControlees, days: c.periodeJours }) : t('business.erp.depots.control.issues', { count: issues.length + c.lotsEnDecouvert.length, days: c.periodeJours })}
+          </p>
+          {issues.length > 0 && (
+            <ul className="inv-line-list">
+              {issues.map((m) => (
+                <li key={`${m.why}-${m.id}`}>
+                  <span>
+                    {m.article} · {m.quantity} · {formatDate(i18n.language, m.movedAt)}
+                  </span>
+                  <span className="inv-muted">{t(`business.erp.depots.control.${m.why}`)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {c.lotsEnDecouvert.length > 0 && (
+            <ul className="inv-line-list">
+              {c.lotsEnDecouvert.map((l) => (
+                <li key={l.lotId}>
+                  <span>
+                    {l.article} · {placeName(l.depotId)}
+                  </span>
+                  <span className="form-error">{t('business.erp.depots.control.overdrawn', { left: l.reste })}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      {canWrite && (
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={async () => {
+            if (await run(() => api.post('/fin/entreprise/depots/instantanes', {}, { idempotencyKey: newIdempotencyKey() }), 'business.erp.depots.control.snapshotTaken')) {
+              snaps.reload();
+              controls.reload();
+            }
+          }}
+        >
+          {t('business.erp.depots.control.snapshot')}
+        </Button>
+      )}
+      {snaps.data?.instantanes?.length > 0 && (
+        <ul className="inv-line-list">
+          {snaps.data.instantanes.map((sn) => (
+            <li key={sn.id}>
+              <span>{t('business.erp.depots.control.snapshotLine', { date: formatDate(i18n.language, sn.takenAt), count: sn.figures.depots.length })}</span>
+              <span className={sn.verified ? 'inv-muted' : 'form-error'}>
+                {sn.verified ? t('business.erp.depots.control.verified') : t('business.erp.depots.control.altered')} <code>{sn.fingerprint.slice(0, 12)}</code>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="fin-hint">{t('business.erp.depots.control.defaultRule')}</p>
+    </details>
   );
 }
 

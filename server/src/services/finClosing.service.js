@@ -4,6 +4,9 @@ import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { entryTotals, isValidAccount, ledgerAnomalies } from './finLedgerView.js';
 import { regimeOf } from './finTax.service.js';
+import { formulaVersions } from '../constants/finBusiness.js';
+
+export { formulaVersions };
 import { firmMember, mandateFor } from './finAccountingFirm.service.js';
 
 /**
@@ -120,7 +123,8 @@ export async function precontrol(prisma, business, year) {
   if (unchecked.length) warnings.push({ kind: 'bankNotReconciled', accounts: unchecked });
   const open = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`).filter((p) => !closed.includes(p));
   if (open.length) warnings.push({ kind: 'monthsOpen', n: open.length });
-  return { checkedAt: new Date().toISOString(), blocking, warnings, fingerprint: fingerprintOf(entries), entries: validated.length, regime };
+  // SRV-0031, SRV-0146 (2026-12-24): the snapshot keeps the version of each formula it was computed with, so a later change of a formula never rewrites a closed year.
+  return { checkedAt: new Date().toISOString(), blocking, warnings, fingerprint: fingerprintOf(entries), entries: validated.length, regime, formulas: formulaVersions() };
 }
 
 async function fileOf(prisma, business, year, { create = false } = {}) {

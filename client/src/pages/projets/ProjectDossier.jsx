@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import SpaceLink from '../../components/ui/SpaceLink.jsx';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Download, Plus, Trash2 } from 'lucide-react';
 import { downloadCsv } from '../../lib/downloadCsv.js';
@@ -11,8 +11,13 @@ import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
-import { BMC_BLOCKS, CHRONO_STATUSES, CHRONO_UNITS, CHRONO_WINDOW_MAX, MODELS_OF_PUBLIC, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, STEP_STATUSES, STEP_TABS, EXTENSION_STEPS, PROJECT_EXTENSIONS, chronoSchedule, wouldCycle, DEFAULT_FORECAST, FORECAST_SCENARIOS, forecastScenario, financingPlan, rollingCash, combineModel, toggleExtension, uncombineModel, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
+import { BMC_BLOCKS, BMC_LIGHT_BLOCKS, CHRONO_STATUSES, CHRONO_UNITS, CHRONO_WINDOW_MAX, MODELS_OF_PUBLIC, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, STEP_STATUSES, STEP_TABS, EXTENSION_STEPS, PROJECT_EXTENSIONS, chronoSchedule, wouldCycle, DEFAULT_FORECAST, FORECAST_SCENARIOS, forecastScenario, financingPlan, rollingCash, combineModel, toggleExtension, uncombineModel, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
 import { TAB_SLUGS, tabGroupsOf, tabLabelKey } from '../entreprise/businessTabs.js';
+import ProjectWork from '../entreprise/ProjectWork.jsx';
+import ProjectReviews from '../entreprise/ProjectReviews.jsx';
+import ProjectChanges from '../entreprise/ProjectChanges.jsx';
+import ProjectLifecycle from '../entreprise/ProjectLifecycle.jsx';
+import ProjectFollowOn from '../entreprise/ProjectFollowOn.jsx';
 import { spaceByKey, spaceOfPublicKey } from '../../config/spaces.js';
 import '../outils/FiscalSocial.css';
 import './Projects.css';
@@ -238,6 +243,7 @@ function DossierEditor({ project, frame, models, canWrite, run, publicKey }) {
               </button>
             ))}
           </div>
+          <MoreTools d={d} set={set} canWrite={canWrite} onAdded={setTab} />
           <div role="tabpanel" aria-labelledby={`dossier-tab-${active}`} className="dossier-panel">
             {active === 'swot' && <Swot d={d} set={set} canWrite={canWrite} projectId={project.id} />}
             {active === 'smart' && <Smart d={d} set={set} canWrite={canWrite} />}
@@ -247,10 +253,25 @@ function DossierEditor({ project, frame, models, canWrite, run, publicKey }) {
             {active === 'checklist' && <Checklist d={d} set={set} canWrite={canWrite} />}
             {active === 'indicateurs' && <Indicators d={d} set={set} canWrite={canWrite} model={model} />}
             {active === 'previsionnel' && <Forecast d={d} set={set} canWrite={canWrite} currency={project.currency} real={project.tresorerieReelle} />}
+            {/* GP-F08 (2026-12-24): tasks, documents, decisions and closing open in the file, with the same screens as the space. */}
+            {active === 'taches' && <ProjectWork key={`taches-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} part="taches" />}
+            {active === 'documents' && <ProjectWork key={`documents-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} part="documents" />}
+            {active === 'decisions' && (
+              <>
+                <ProjectReviews key={`reviews-${project.id}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+                <ProjectChanges key={`changes-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+              </>
+            )}
+            {active === 'cloture' && (
+              <>
+                <ProjectLifecycle key={`cycle-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
+                <ProjectFollowOn key={`suite-${project.id}-${project.version}`} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+              </>
+            )}
             {SPACE_TOOLS[active] && (
               <p>
                 {t(`projectsSpace.dossier.spaceTool.${active}`)}{' '}
-                <Link to={`/projets/${SPACE_TOOLS[active]}?projet=${project.id}`}>{t('projectsSpace.dossier.open', { tool: t(`projectsSpace.dossier.tools.${active}`) })}</Link>
+                <SpaceLink to={`/projets/${SPACE_TOOLS[active]}?projet=${project.id}`}>{t('projectsSpace.dossier.open', { tool: t(`projectsSpace.dossier.tools.${active}`) })}</SpaceLink>
               </p>
             )}
           </div>
@@ -374,6 +395,35 @@ function ChangeModel({ d, models, onChange }) {
         </Button>
       </div>
     </details>
+  );
+}
+
+/**
+ * The tools not kept yet, within sight of the tabs and one click from being added: the SWOT, the Business Model
+ * Canvas, the milestones, the risks or the dashboard are not lost because the mode did not propose them (the client
+ * could not find them, 2026-12-24).
+ */
+function MoreTools({ d, set, canWrite, onAdded }) {
+  const { t } = useTranslation();
+  const others = PROJECT_TOOLS.filter((k) => !d.tools.includes(k));
+  if (!canWrite || others.length === 0) return null;
+  return (
+    <div className="dossier-tool-add" role="group" aria-label={t('projectsSpace.dossier.moreTools')}>
+      <span className="inv-muted">{t('projectsSpace.dossier.moreTools')}</span>
+      {others.map((key) => (
+        <Button
+          key={key}
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            set('tools', (list) => [...list, key]);
+            onAdded(key);
+          }}
+        >
+          <Plus size={14} aria-hidden="true" /> {t(`projectsSpace.dossier.tools.${key}`)}
+        </Button>
+      ))}
+    </div>
   );
 }
 
@@ -732,6 +782,7 @@ function Bmc({ d, set, canWrite, publicKey }) {
   const { t } = useTranslation();
   const proposition = useApi(VALIDATION_PUBLICS.includes(publicKey) ? '/fin/entreprise/proposition-valeur' : null);
   const current = proposition.data?.actuelle ?? null;
+  const light = d.mode === 'essentiel';
   const takeUp = () =>
     set('bmc', (b) => ({
       ...b,
@@ -741,6 +792,8 @@ function Bmc({ d, set, canWrite, publicKey }) {
   return (
     <>
       <p className="inv-muted">{t('projectsSpace.dossier.bmcIntro')}</p>
+      {/* MOD05 (2026-12-24): a short operation (essential mode) keeps a light sheet — the four blocks that matter; the others keep their content. */}
+      {light && <p className="inv-muted">{t('projectsSpace.dossier.bmcLight')}</p>}
       {current && (
         <aside className="schema-links bmc-proposition" aria-labelledby="bmc-proposition-title">
           <h4 id="bmc-proposition-title" className="pilot-subtitle">
@@ -761,7 +814,7 @@ function Bmc({ d, set, canWrite, publicKey }) {
         </aside>
       )}
       <div className="bmc-grid">
-        {BMC_BLOCKS.map((key) => (
+        {BMC_BLOCKS.filter((key) => !light || BMC_LIGHT_BLOCKS.includes(key)).map((key) => (
           <label key={key} className={`bmc-${key}`}>
             <span className="bmc-title">{t(`projectsSpace.dossier.bmc.${key}`)}</span>
             <span className="inv-muted">{t(`projectsSpace.dossier.bmcHints.${key}`)}</span>
@@ -1039,9 +1092,9 @@ function Steps({ d, set, canWrite, models, publicKey }) {
                   </select>
                 </label>
                 {tab && home && (
-                  <Link className="dossier-step-open" to={`${home}/${TAB_SLUGS[tab]}`}>
+                  <SpaceLink className="dossier-step-open" to={`${home}/${TAB_SLUGS[tab]}`}>
                     {t('projectsSpace.dossier.steps.open', { tab: t(tabLabelKey(tab, publicKey)) })}
-                  </Link>
+                  </SpaceLink>
                 )}
               </div>
               {actions && (
@@ -1065,7 +1118,7 @@ function Steps({ d, set, canWrite, models, publicKey }) {
           {t('projectsSpace.dossier.steps.obligationsTitle')}
         </h3>
         <p>{t('projectsSpace.dossier.steps.obligationsRule')}</p>
-        {home && tabs.has('accounting') && <Link to={`${home}/${TAB_SLUGS.accounting}`}>{t('projectsSpace.dossier.steps.obligationsOpen')}</Link>}
+        {home && tabs.has('accounting') && <SpaceLink to={`${home}/${TAB_SLUGS.accounting}`}>{t('projectsSpace.dossier.steps.obligationsOpen')}</SpaceLink>}
       </section>
     </>
   );

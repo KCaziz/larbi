@@ -15,13 +15,16 @@ import { journal } from './finOrganization.service.js';
 import { slipSeal } from './finPayrollRun.service.js';
 import { fingerprint as reportFingerprint } from './finReports.service.js';
 
-export const SIGNABLE = ['document', 'bulletin', 'rapport'];
+export const SIGNABLE = ['document', 'bulletin', 'rapport', 'periode'];
 // What may be read and what may be signed, by kind of object.
 export const SIGNATURE_ACTIONS = {
   document: { read: 'finance.read', sign: 'documents.write' },
   bulletin: { read: 'payroll.read', sign: 'payroll.manage' },
   // R60-25 (ECR-0349 « fichier signé »): an archived report, as the centre of exports keeps it.
   rapport: { read: 'reports.read', sign: 'reports.write' },
+  // ECR-0348 (24/12): a closed month — its snapshot (figures, hash, version) is what is signed; reopened, the month is no
+  // longer signable and a signature given on a former version reads « modifié depuis ».
+  periode: { read: 'ledger.read', sign: 'ledger.write' },
 };
 const MAX_IMAGE = 200_000;
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
@@ -50,6 +53,11 @@ async function current(prisma, businessId, objectType, objectId) {
       lines: d.lines.map((l) => [l.label, l.quantity, l.unitPrice, l.amount]),
     };
     return { fingerprint: sha256(JSON.stringify(content)), signable, label: [d.number, d.label].filter(Boolean).join(' · ') };
+  }
+  if (objectType === 'periode') {
+    const p = await prisma.finLedgerPeriod.findFirst({ where: { id: objectId, businessId } });
+    if (!p) return null;
+    return { fingerprint: p.snapshotHash ? sha256(`${p.period}|v${p.snapshotVersion}|${p.snapshotHash}`) : sha256(`${p.period}|open`), signable: p.status === 'closed' && Boolean(p.snapshotHash), label: `${p.period} · v${p.snapshotVersion ?? 0}` };
   }
   if (objectType === 'rapport') {
     const report = await prisma.finBusinessReport.findFirst({ where: { id: objectId, businessId } });

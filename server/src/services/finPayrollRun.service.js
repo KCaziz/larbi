@@ -125,6 +125,9 @@ function runView(run, ctx, previous = null) {
     slips: run.slips.map((s) => ({ ...s, nom: s.employee?.fullName, matricule: s.employee?.employeeNumber ?? null, poste: s.employee?.position, employee: undefined, sceau: slipSeal(run, s) })),
     totaux: totals,
     reconciliation: SEALED.includes(run.status) ? reconcileRun(run.frozenTotals, totals) : null,
+    // MES-0551 (24/12): the totals of the validated bulletins stay as they were; the corrections are shown apart, by
+    // version, with the totals once they are applied.
+    regularisations: correctionsOf(run),
     masse: computed('E043', run.slips.length ? totals.employerCost : null, { inputs, currency, warnings }),
     declarations: declarations(run.period, run.slips, headcount, run.rules),
     // complement 3: the control by another person than the preparer, then the approval (never by the preparer).
@@ -135,7 +138,7 @@ function runView(run, ctx, previous = null) {
   };
 }
 
-const runInclude = { slips: { include: { employee: { select: { fullName: true, employeeNumber: true, position: true } } }, orderBy: { createdAt: 'asc' } } };
+const runInclude = { slips: { include: { employee: { select: { fullName: true, employeeNumber: true, position: true } }, corrections: { orderBy: { version: 'asc' } } }, orderBy: { createdAt: 'asc' } } };
 
 /** The payroll screen: the rules in force, the runs, the payroll mass of the last 12 months (ECR-0271). */
 export async function payrollOverview(prisma, ctx) {
@@ -200,6 +203,42 @@ export async function createRun(prisma, ctx, { period }) {
     }
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.prepared', objectType: 'payrollRun', objectId: run.id, details: { period, slips: employees.length } });
     return run;
+  });
+}
+
+const CORRECTED = ['gross', 'employeeContrib', 'irg', 'irgIrregular', 'net', 'netDeductions', 'employerContrib', 'socialWorks', 'employerCost'];
+
+function correctionsOf(run) {
+  const rows = run.slips.flatMap((s) => (s.corrections ?? []).map((c) => ({ id: c.id, bulletin: s.id, nom: s.employee?.fullName, version: c.version, motif: c.reason, ecarts: c.deltas, le: c.createdAt })));
+  if (rows.length === 0) return { lignes: [], ecarts: null, totauxApres: null };
+  const ecarts = Object.fromEntries(CORRECTED.map((k) => [k, rows.reduce((sum, r) => sum + (r.ecarts?.[k] ?? 0), 0)]));
+  const totals = sumSlips(run.slips);
+  return { lignes: rows, ecarts, totauxApres: Object.fromEntries(CORRECTED.map((k) => [k, (totals[k] ?? 0) + ecarts[k]])) };
+}
+
+/**
+ * MES-0551 (24/12) — the correction of a validated or closed bulletin (« bulletin rectificatif »). The bulletin itself is
+ * never rewritten (its seal stays true); the correction carries the new variables, the figures recomputed with the
+ * run's own rules, and the differences with the version before (the bulletin, or the last correction). A reason is
+ * required; each correction is a new version, kept for good, and journaled.
+ */
+export async function correctSlip(prisma, ctx, runId, slipId, { reason, ...body }) {
+  const run = await findRun(prisma, ctx, runId);
+  if (!SEALED.includes(run.status)) throw new HttpError(409, 'A draft bulletin is changed, not corrected', { reason: 'runNotValidated' });
+  const slip = run.slips.find((s) => s.id === slipId);
+  if (!slip) throw new HttpError(404, 'Bulletin not found', { reason: 'slipNotFound' });
+  const last = slip.corrections?.at(-1) ?? null;
+  const before = last ? { ...last.variables, ...last.figures } : slip;
+  const employee = await prisma.finBusinessEmployee.findUnique({ where: { id: slip.employeeId } });
+  const variables = Object.fromEntries(VARIABLES.map((k) => [k, body[k] ?? before[k] ?? 0]));
+  const { anomalies, ...figures } = slipData(variables, run.rules, employee.partTime);
+  const deltas = Object.fromEntries(CORRECTED.map((k) => [k, Math.round(((figures[k] ?? 0) - (before[k] ?? 0)) * 100) / 100]));
+  if (CORRECTED.every((k) => deltas[k] === 0)) throw new HttpError(422, 'The correction changes nothing', { reason: 'nothingCorrected' });
+  return prisma.$transaction(async (tx) => {
+    const version = (last?.version ?? 0) + 1;
+    const row = await tx.finPayrollCorrection.create({ data: { slipId, version, reason, variables, figures: { ...figures, anomalies }, deltas, createdById: ctx.member.userId } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.slipCorrected', objectType: 'payrollRun', objectId: runId, details: { slip: slipId, version, reason, deltas } });
+    return { id: row.id, version, motif: reason, ecarts: deltas, chiffres: figures };
   });
 }
 

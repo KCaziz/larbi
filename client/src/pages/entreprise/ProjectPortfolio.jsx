@@ -11,6 +11,43 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // test.txt V2-U (2026-12-23) — consolidating projects. Read only: nothing is stored. A project in another currency enters
 // only with a rate, its source and its date; a cost shared by several projects is added once.
 
+// MOD03 (2026-12-24): the SWOT of the portfolio — read only, what comes back in several projects.
+function PortfolioSwot() {
+  const { t } = useTranslation();
+  const k = (key, options) => t(`business.projectPortfolio.swot.${key}`, options);
+  const swot = useApi('/fin/entreprise/portefeuille/swot');
+  const view = swot.data;
+  if (!view || view.projectCount < 2) return null;
+  const total = Object.values(view.byCategory).reduce((n, c) => n + c.total, 0);
+  return (
+    <section aria-labelledby="portfolio-swot-title">
+      <h4 id="portfolio-swot-title">{k('title')}</h4>
+      {total === 0 ? (
+        <p className="business-empty">{k('empty')}</p>
+      ) : (
+        <>
+          <ul className="trade-pieces">
+            {Object.entries(view.byCategory).map(([cat, c]) => (
+              <li key={cat}>{k(`category.${cat}`)} · {k('counts', { total: c.total, confirmed: c.confirmed, proposed: c.proposed })}</li>
+            ))}
+          </ul>
+          <h5>{k('recurring')}</h5>
+          {view.recurring.length === 0 ? (
+            <p className="inv-muted">{k('noRecurring')}</p>
+          ) : (
+            <ul className="trade-pieces">
+              {view.recurring.map((r) => (
+                <li key={`${r.category}-${r.label}`}>{k(`category.${r.category}`)} · {r.label} · {k('inProjects', { count: r.projectCount, names: r.projects.map((p) => p.name).join(', ') })}</li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      {view.withoutSwot.length > 0 && <p className="inv-muted">{k('without', { count: view.withoutSwot.length, names: view.withoutSwot.map((p) => p.name).join(', ') })}</p>}
+    </section>
+  );
+}
+
 export default function ProjectPortfolio({ currency }) {
   const { t, i18n } = useTranslation();
   const k = (key, options) => t(`business.projectPortfolio.${key}`, options);
@@ -43,6 +80,7 @@ export default function ProjectPortfolio({ currency }) {
         <Layers size={16} aria-hidden="true" /> {k('title')}
       </h3>
       <p className="inv-muted">{k('intro')}</p>
+      <PortfolioSwot />
       <form onSubmit={run} className="business-form">
         <h4>{k('ratesTitle')}</h4>
         {rates.map((r, i) => (
@@ -116,6 +154,28 @@ export default function ProjectPortfolio({ currency }) {
                 ))}
               </ul>
             </>
+          )}
+          {result.tresorerie && (
+            <div data-portfolio-cash={result.tresorerie.calcule ? 'yes' : 'no'}>
+              <h4>{k('cashTitle')}</h4>
+              {!result.tresorerie.calcule ? (
+                <p className="inv-muted">{k('cashNone')}</p>
+              ) : (
+                <>
+                  <p className="inv-muted">{k('cashSummary', { count: result.tresorerie.projets, received: money(result.tresorerie.dejaEncaisse), paid: money(result.tresorerie.dejaPaye) })}</p>
+                  {result.tresorerie.pireSemaine && <p>{k('cashWorst', { week: result.tresorerie.pireSemaine.week, amount: money(result.tresorerie.pireSemaine.cumul) })}</p>}
+                  <table className="inv-table">
+                    <thead><tr><th>{k('cashWeek')}</th><th>{k('cashIn')}</th><th>{k('cashOut')}</th><th>{k('cashCumul')}</th></tr></thead>
+                    <tbody>
+                      {result.tresorerie.semaines.map((w) => (
+                        <tr key={w.week}><td>{w.from}</td><td>{money(w.receipts)}</td><td>{money(w.payments)}</td><td>{money(w.cumul)}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
+              )}
+              {result.tresorerie.autreDevise.length > 0 && <p className="inv-muted">{k('cashOtherCurrency', { count: result.tresorerie.autreDevise.length })}</p>}
+            </div>
           )}
           {result.risques && (
             <div data-portfolio-risks={result.risques.ouverts}>

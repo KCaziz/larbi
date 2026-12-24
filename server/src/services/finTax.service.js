@@ -1,5 +1,5 @@
 import { HttpError } from '../utils/httpError.js';
-import { IBS_INSTALMENT_SHARE, IBS_RATES, DEFAULT_REGIME_OF_PUBLIC, FISCAL_CODE_OF_REGIME, RETURN_OF_REGIME, STARTUP_LABEL, TAX_OBLIGATIONS, TAX_REGIMES, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
+import { IBS_INSTALMENT_SHARE, IBS_RATES, DEFAULT_REGIME_OF_PUBLIC, FISCAL_CODE_OF_REGIME, RETURN_OF_REGIME, STARTUP_LABEL, TAX_OBLIGATIONS, TAX_REGIMES, TAX_RULE_KEYS, OFFICIAL_SOURCES, ORDINAL_OBLIGATIONS, sourceOf } from '../constants/finTaxRules.js';
 import { confirmedValue } from './regulatoryParams.service.js';
 import { journal } from './finOrganization.service.js';
 import { afterCut, cutDate } from './finLedger.service.js';
@@ -144,6 +144,8 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
           return {
             obligation: o.key,
             form: o.form,
+            // TST-00073: where it is filed or read.
+            source: { organisme: sourceOf(o.key), url: OFFICIAL_SOURCES[sourceOf(o.key)] },
             // R45: an instalment chosen by the person (IFU in three payments), a tax due only if liable (training).
             optionnel: Boolean(o.optional),
             siAssujetti: Boolean(o.conditional),
@@ -179,6 +181,15 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
     labelStartup: labelView(label),
     salaries: staff,
     echeances: rows,
+    // TST-00093: the official sites to prepare the declarations — the tax office, the social fund of the self-employed
+    // (CASNOS: IFU, BNC and the auto-entrepreneur), the employees' fund (CNAS) when there is staff.
+    // TST-00087: a liberal profession's obligations to its order — not taxes, never in the deadlines above.
+    obligationsOrdinales: ctx.business.publicKey === 'PUB-01' ? ORDINAL_OBLIGATIONS.map((cle) => ({ cle, nature: 'ordinale', regle: 'default' })) : [],
+    sourcesOfficielles: [
+      { organisme: 'dgi', url: OFFICIAL_SOURCES.dgi },
+      ...(['ifu', 'bnc'].includes(regime) ? [{ organisme: 'casnos', url: OFFICIAL_SOURCES.casnos }] : []),
+      ...(staff ? [{ organisme: 'cnas', url: OFFICIAL_SOURCES.cnas }] : []),
+    ],
     prochaine: rows.find((r) => r.status !== 'filed' && r.dueAt >= today) ?? null,
     enRetard: rows.filter((r) => r.status === 'late').length,
     // R61-4 (CAL-0079): declarations filed over declarations due by today. An instalment the person chose, a tax due

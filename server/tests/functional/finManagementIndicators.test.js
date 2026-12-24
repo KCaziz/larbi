@@ -79,3 +79,36 @@ describe('IND — commandes livrées, paie et coût à terminaison', () => {
     }
   });
 });
+
+describe('IND-0339: the S curve of the investments', () => {
+  test('month by month, the cumulative planned and paid; a rejected or foreign-currency expense is left out', async () => {
+    const { sCurve } = await import('../../src/services/finManagementIndicators.service.js');
+    const now = new Date('2026-12-24T09:00:00Z');
+    const projects = [
+      { currency: 'DZD', expenses: [
+        { amount: 300_000, currency: 'DZD', status: 'approved', spentAt: new Date('2026-10-05'), paidAt: new Date('2026-11-02') },
+        { amount: 200_000, currency: 'DZD', status: 'approved', spentAt: new Date('2026-12-01'), paidAt: null },
+        { amount: 999_000, currency: 'DZD', status: 'rejected', spentAt: new Date('2026-10-01') },
+        { amount: 50_000, currency: 'EUR', status: 'approved', spentAt: new Date('2026-10-01') },
+      ] },
+    ];
+    assert.deepEqual(sCurve(projects, now), [
+      { mois: '2026-10', prevu: 300_000, paye: 0 },
+      { mois: '2026-11', prevu: 300_000, paye: 300_000 },
+      { mois: '2026-12', prevu: 500_000, paye: 300_000 },
+    ]);
+    assert.deepEqual(sCurve([{ currency: 'DZD', expenses: [] }], now), []);
+  });
+});
+
+describe('IND-0739: the activity rate of a part-time employee', () => {
+  test('1 for a full-time employee, hours over 40 for a part-time one, never above 1, unknown without hours', async () => {
+    const { activityRate } = await import('../../src/services/finManagementIndicators.service.js');
+    assert.equal(activityRate({ partTime: false }), 1);
+    assert.equal(activityRate({ partTime: true, dossier: { weeklyHours: 20 } }), 0.5);
+    assert.equal(activityRate({ partTime: true, dossier: { weeklyHours: 30 } }), 0.75);
+    assert.equal(activityRate({ partTime: true, dossier: { weeklyHours: 48 } }), 1);
+    assert.equal(activityRate({ partTime: true, dossier: null }), null);
+    assert.equal(activityRate({ partTime: true, dossier: { weeklyHours: 0 } }), null);
+  });
+});

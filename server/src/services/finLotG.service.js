@@ -73,10 +73,19 @@ export async function withdrawRequest(prisma, ctx, id) {
 
 // Administration side: the offers, and the follow-up of requests.
 export const adminListOffers = (prisma) => prisma.finPartnerOffer.findMany({ orderBy: { createdAt: 'desc' }, include: { _count: { select: { requests: true } } } });
-export const adminCreateOffer = (prisma, body) => prisma.finPartnerOffer.create({ data: { ...body, wilayas: body.wilayas ?? [], publics: body.publics ?? [] } });
+// REC-007 (24/12): a declared range must be ordered and carry its currency.
+function checkRange(offer) {
+  if (offer.amountMin != null && offer.amountMax != null && offer.amountMin > offer.amountMax) throw new HttpError(422, 'The minimum exceeds the maximum', { reason: 'amountRange' });
+  if ((offer.amountMin != null || offer.amountMax != null) && !offer.currency) throw new HttpError(422, 'An amount needs its currency', { reason: 'currencyRequired' });
+}
+export const adminCreateOffer = (prisma, body) => {
+  checkRange(body);
+  return prisma.finPartnerOffer.create({ data: { ...body, wilayas: body.wilayas ?? [], publics: body.publics ?? [] } });
+};
 export async function adminUpdateOffer(prisma, id, body) {
   const offer = await prisma.finPartnerOffer.findUnique({ where: { id } });
   if (!offer) throw new HttpError(404, 'Offer not found', { reason: 'offerNotFound' });
+  checkRange({ ...offer, ...body });
   return prisma.finPartnerOffer.update({ where: { id }, data: body });
 }
 export const adminListRequests = (prisma) =>

@@ -65,6 +65,31 @@ describe('R26-04 — invoices, stock and margin', () => {
     assert.equal(final.body.document.amountExcl, 700_000);
     assert.equal(final.body.document.taxAmount, 133_000, 'the VAT deducted in proportion');
   });
+
+  test('RGL-0011 (24/12): a deposit received before the final invoice settles the deposit only, never the final invoice', async () => {
+    const { call } = await organisation('PUB-06');
+    const contact = await call('POST', '/tiers', { kind: 'client', name: 'Acheteur' });
+    const contactId = contact.body.tiers?.id ?? contact.body.contact?.id;
+    const pf = await call('POST', '/documents', { kind: 'sale', docType: 'proforma', contactId, label: 'Pro forma', issuedAt: day(), currency: 'DZD', taxAmount: 0, lines: [{ label: 'Prestation', quantity: 1, unitPrice: 1_000_000 }] });
+    const id = pf.body.document.id;
+    await call('POST', `/documents/${id}/accepter`, {});
+    const deposit = (await call('POST', `/documents/${id}/acompte`, { amountExcl: 300_000, taxAmount: 0 })).body.document;
+    assert.equal((await call('POST', `/documents/${deposit.id}/reglements`, { value: 300_000, currency: 'DZD', receivedAt: day() })).status, 201);
+    const final = (await call('POST', `/documents/${id}/facturer`, {})).body.document;
+    const list = (await call('GET', '/documents')).body.documents;
+    const finalRow = list.find((d) => d.id === final.id);
+    const depositRow = list.find((d) => d.id === deposit.id);
+    assert.equal(depositRow.settlement?.state ?? depositRow.reglement?.state ?? depositRow.paymentState, 'paid', JSON.stringify(depositRow).slice(0, 300));
+    // The final invoice owes the rest (1 000 000 − 300 000), and no payment is attached to it: the deposit was never
+    // turned into a settlement of the final invoice.
+    assert.equal(final.amountExcl, 700_000);
+    const finalState = finalRow.settlement?.state ?? finalRow.reglement?.state ?? finalRow.paymentState;
+    assert.ok(['unpaid', undefined].includes(finalState) || finalRow.state === 'draft', JSON.stringify(finalRow).slice(0, 300));
+    // Paying the deposit's amount again on the final invoice is a real payment of the rest, not refused as « already paid ».
+    if (finalRow.state === 'draft') await call('POST', `/documents/${final.id}/emettre`, {});
+    assert.equal((await call('POST', `/documents/${final.id}/reglements`, { value: 700_000, currency: 'DZD', receivedAt: day() })).status, 201);
+    assert.equal((await call('POST', `/documents/${final.id}/reglements`, { value: 1, currency: 'DZD', receivedAt: day() })).body.error?.details?.reason, 'overpayment');
+  });
 });
 
 describe('R26-10 / R27-02 — the startup: validation workshop and creation path', () => {

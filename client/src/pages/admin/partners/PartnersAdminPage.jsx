@@ -35,7 +35,7 @@ const PARTS = [
   // complement 3 (2026-12-19): the professional qualities declared in the firms, verified here.
   { key: 'qualities', icon: BadgeCheck },
 ];
-const empty = { partnerName: '', partnerType: 'bank', title: '', description: '', authorization: '', verifiedAt: '', wilayas: '', publics: [], conditions: '', fees: '', sourceUrl: '', contactEmail: '', validUntil: '' };
+const empty = { partnerName: '', partnerType: 'bank', title: '', description: '', authorization: '', verifiedAt: '', wilayas: '', publics: [], conditions: '', fees: '', sourceUrl: '', contactEmail: '', validUntil: '', amountMin: '', amountMax: '', durationMaxMonths: '' };
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 
 export default function PartnersAdminPage() {
@@ -207,6 +207,10 @@ function Offers({ offers, spaces, run }) {
             ...(opt(form.sourceUrl) ? { sourceUrl: opt(form.sourceUrl) } : {}),
             ...(opt(form.contactEmail) ? { contactEmail: opt(form.contactEmail) } : {}),
             ...(form.validUntil ? { validUntil: iso(form.validUntil) } : {}),
+            // REC-007: the declared range (in dinars, sent in centimes) and the longest duration.
+            ...(Number(form.amountMin) > 0 ? { amountMin: Math.round(Number(form.amountMin) * 100), currency: 'DZD' } : {}),
+            ...(Number(form.amountMax) > 0 ? { amountMax: Math.round(Number(form.amountMax) * 100), currency: 'DZD' } : {}),
+            ...(Number(form.durationMaxMonths) > 0 ? { durationMaxMonths: Math.round(Number(form.durationMaxMonths)) } : {}),
           };
           if (await run(() => api.post('/admin/partenaires/offres', body), 'adminPartners.created', offers.reload)) setForm(empty);
         }}
@@ -261,6 +265,18 @@ function Offers({ offers, spaces, run }) {
           <label>
             {fieldLabel(t('adminPartners.fees'))}
             <input value={form.fees} onChange={set('fees')} maxLength={300} />
+          </label>
+          <label>
+            {fieldLabel(t('adminPartners.amountMin'))}
+            <input type="number" min="0" value={form.amountMin} onChange={set('amountMin')} />
+          </label>
+          <label>
+            {fieldLabel(t('adminPartners.amountMax'))}
+            <input type="number" min="0" value={form.amountMax} onChange={set('amountMax')} />
+          </label>
+          <label>
+            {fieldLabel(t('adminPartners.durationMax'))}
+            <input type="number" min="1" max="600" value={form.durationMaxMonths} onChange={set('durationMaxMonths')} />
           </label>
           <label>
             {fieldLabel(t('adminPartners.source'))}

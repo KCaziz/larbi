@@ -111,6 +111,7 @@ const PUBLIC = new Set([
   'GET /api/investisseurs/dossiers/:secret/pieces/:docId',
   'GET /api/rapports-partages/:secret',
   'GET /api/rapports-partages/:secret/csv',
+  'GET /api/exports-partages/:token',
 ]);
 
 const UUID0 = '00000000-0000-4000-8000-000000000000';

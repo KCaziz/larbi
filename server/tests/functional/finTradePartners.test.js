@@ -184,3 +184,42 @@ describe('F3d — the official rates, with licence and age', () => {
     assert.equal((await listOf()).find((r) => r.currency === 'GBP')?.rate ?? null, gbpBefore, 'nothing of a refused import is kept');
   });
 });
+
+describe('TST-00250 — the dispute dossier of an operation', () => {
+  test('opened with its subject and claim, evidence of the operation only, followed, ended with its outcome and then frozen', async () => {
+    const { call, op, owner } = await setUp();
+    const base = `/operations/${op.id}/litiges`;
+    const empty = (await call('GET', base)).body;
+    assert.deepEqual([empty.litiges.length, empty.ouverts], [0, 0]);
+
+    assert.equal((await call('POST', base, { kind: 'quality', subject: 'Pièces non conformes', amountClaimed: C(1_200) })).body.error.details.reason, 'currencyRequired', 'a claim states its currency');
+    const foreign = '11111111-1111-4111-8111-111111111111';
+    assert.equal((await call('POST', base, { kind: 'quality', subject: 'Pièces non conformes', pieceIds: [foreign] })).body.error.details.reason, 'pieceNotOfOperation');
+
+    const opened = await call('POST', base, { kind: 'quality', subject: 'Pièces non conformes', amountClaimed: C(1_200), currency: 'EUR', note: 'Réclamation envoyée au fournisseur' });
+    assert.equal(opened.status, 201, JSON.stringify(opened.body).slice(0, 300));
+    const dispute = opened.body.litige;
+    assert.deepEqual([dispute.statut, dispute.termine, dispute.suivi.length], ['open', false, 1]);
+    assert.equal((await call('GET', base)).body.ouverts, 1);
+
+    const step = await call('PUT', `${base}/${dispute.id}`, { status: 'negotiation', note: 'Avoir de 40 % proposé' });
+    assert.equal(step.body.litige.statut, 'negotiation');
+    assert.equal(step.body.litige.suivi.length, 3, 'the opening, the note and the change of status are all kept');
+
+    assert.equal((await call('PUT', `${base}/${dispute.id}`, { status: 'resolved' })).body.error.details.reason, 'outcomeRequired', 'an end needs its outcome');
+    assert.equal((await call('PUT', `${base}/${dispute.id}`, { settledAmount: C(480) })).body.error.details.reason, 'settledNeedsResolved');
+
+    const ended = await call('PUT', `${base}/${dispute.id}`, { status: 'resolved', outcome: 'Avoir de 480 € accepté', settledAmount: C(480) });
+    assert.equal(ended.status, 200, JSON.stringify(ended.body).slice(0, 300));
+    assert.deepEqual([ended.body.litige.termine, ended.body.litige.montantRegle, Boolean(ended.body.litige.cloturéLe)], [true, C(480), true]);
+    assert.equal((await call('GET', base)).body.ouverts, 0);
+    assert.equal((await call('PUT', `${base}/${dispute.id}`, { note: 'Trop tard' })).body.error.details.reason, 'disputeEnded', 'a dispute that has ended is frozen');
+
+    // Another organisation does not see it.
+    const other = await t.adult();
+    const otherOrg = await t.request('POST', '/fin/entreprise', { user: other, json: { name: 'Autre', currency: 'DZD', publicKey: 'PUB-09' } });
+    const seen = await t.request('GET', `/fin/entreprise${base}`, { user: other, headers: { 'X-Organisation': otherOrg.body.entreprise.id } });
+    assert.equal(seen.status, 404);
+    assert.ok(owner);
+  });
+});

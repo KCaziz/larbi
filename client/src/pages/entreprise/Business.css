@@ -1864,6 +1864,17 @@ span.business-document-warning {
   gap: 6px;
   cursor: pointer;
 }
+/* R60-66 (24/12): the file input of an upload button stays inside it (a screen-reader-only input,
+   absolutely placed, spread over the whole width and made the documents tab scroll sideways). */
+.inv-upload {
+  position: relative;
+}
+.inv-upload > input.sr-only {
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  width: 1px;
+  max-width: 1px;
+}
 .inv-link-line code {
   word-break: break-all;
 }
@@ -2518,3 +2529,60 @@ span.business-document-warning {
 .funding-compare__list ul { margin: 0; padding-inline-start: 1.1rem; }
 .funding-compare__list li { margin-block: 0.15rem; }
 .funding-compare .label-tag { margin-inline-start: 0.4rem; }
+
+/* R60-67 (24/12, the client: « beaucoup de sections ont la même couleur que le fond… jalons de modèle est vraiment
+   moche en plus d'être en mono couleur »): the panels inside a card (a model to change, the composition, the
+   model's milestones, and every unnamed folding panel or group of fields) stand out from the card they sit in —
+   a tinted ground, a border and an accent edge; their title takes the accent colour. */
+.business-page .dossier-change-model,
+.business-page .dossier-composition,
+.business-page .project-model,
+.business-page details:not([class]),
+.business-page fieldset:not([class]) {
+  margin-block: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--accent-border);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent-bg);
+}
+.business-page .dossier-change-model > summary,
+.business-page .dossier-composition > summary,
+.business-page details:not([class]) > summary,
+.business-page .project-model > legend,
+.business-page fieldset:not([class]) > legend {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--accent);
+}
+.business-page .project-model > legend,
+.business-page fieldset:not([class]) > legend {
+  cursor: default;
+  padding-inline: 6px;
+}
+.business-page details[open]:not([class]) > summary,
+.business-page .dossier-change-model[open] > summary,
+.business-page .dossier-composition[open] > summary {
+  margin-block-end: 8px;
+}
+/* The model's milestones: numbered in the accent colour (the steps' own tone exists only in the academy). */
+.business-page .project-model .academy-steps {
+  --academy-tone: var(--accent);
+  margin-block-start: 8px;
+}
+.business-page .project-model .academy-steps li::before {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.business-page .project-model ol li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+.business-page .project-model ol li {
+  padding-block: 2px;
+}
+.business-page .project-model > label.pilot-inline {
+  justify-content: flex-start;
+  text-align: start;
+}

@@ -7,7 +7,7 @@ import { MODEL_OF_PUBLIC, loadProjectModels } from '../projets/projectModels.js'
 // 2026-12-15 (the client: « le référentiel de gestion de projet doit avoir des intégrations pour chaque public
 // cible, tout comme les schémas comptables »): in the organisation's space, the project model of its public — what
 // it is for, its mode and its first steps — with the way to the model and to a new project file.
-export function ProjectModelLinks({ publicKey }) {
+export function ProjectModelLinks({ publicKey, href = null }) {
   const { t, i18n } = useTranslation();
   const id = MODEL_OF_PUBLIC[publicKey] ?? null;
   const [model, setModel] = useState(null);
@@ -42,11 +42,13 @@ export function ProjectModelLinks({ publicKey }) {
           ))}
         </ol>
       )}
-      <p className="project-model-actions">
-        <Link to={{ pathname: '/projets/referentiel', hash: model.id }}>{t('projectModelLinks.open', { id: model.id })}</Link>
-        {' · '}
-        <Link to="/projets/nouveau">{t('projectModelLinks.create')}</Link>
-      </p>
+      {/* R60-67 (24/12): the spaces are closed to one another — no way out to the project space; only, from the
+          home, the space's own Projects tab. */}
+      {href && (
+        <p className="project-model-actions">
+          <Link to={href}>{t('projectModelLinks.create')}</Link>
+        </p>
+      )}
     </aside>
   );
 }

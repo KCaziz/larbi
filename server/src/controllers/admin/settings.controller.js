@@ -1,3 +1,4 @@
+import { prisma } from '../../config/prisma.js';
 import { CORE_KEYS, getAllSettings, upsertSetting } from '../../services/settings.service.js';
 
 export async function listSettings(req, res) {
@@ -10,4 +11,14 @@ export async function listSettings(req, res) {
 export async function upsertSettingRoute(req, res) {
   const setting = await upsertSetting(req.body.key, req.body.value);
   res.json({ setting: { key: setting.key, value: setting.value, updatedAt: setting.updatedAt } });
+}
+
+// SRV-0165 (24/12): the feature flags of the modules, by public, versioned.
+export async function getFeatureFlags(req, res) {
+  const { listFlags } = await import('../../services/featureFlags.service.js');
+  res.json(await listFlags(prisma));
+}
+export async function putFeatureFlag(req, res) {
+  const { setFlag } = await import('../../services/featureFlags.service.js');
+  res.json({ drapeau: await setFlag(prisma, req.user, req.body) });
 }

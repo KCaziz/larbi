@@ -85,6 +85,58 @@ describe('more kinds in the search of the organisation', () => {
     assert.ok((await find('acier setif')).some((r) => r.type === 'projectExpense'), 'by supplier for a manager');
     assert.ok((await find('BADR')).some((r) => r.type === 'projectFunding'));
   });
+  // R60-60 (REC-043, 045, 037, 038 and their twins): the forecast budget lines, the HSE register, the actions of a risk and
+  // the owner of a task are found.
+  test('budget lines, HSE items, risk actions and task owners of a project are found (R60-60)', async () => {
+    const owner = await t.adult();
+    const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Chantier', currency: 'DZD', publicKey: 'PUB-06' } });
+    const headers = { 'X-Organisation': created.body.entreprise.id };
+    const call = (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers, json });
+    const project = (await call('POST', '/projets', { name: 'Atelier neuf', nature: 'construction', budget: 1_000_000, currency: 'DZD' })).body.projet;
+    const plan = await call('PUT', `/projets/${project.id}/budget-suivi`, { lines: [{ id: 'l1', label: 'Pont roulant', lot: 'Gros œuvre', period: '2027-03', nature: 'capex', currency: 'DZD', amount: 350_000 }] });
+    assert.ok(plan.status < 400, JSON.stringify(plan.body).slice(0, 300));
+    const hse = await call('POST', `/projets/${project.id}/hse`, { kind: 'inspection', label: 'Contrôle extincteurs', category: 'incendie', heldAt: day(-1) });
+    assert.ok(hse.status < 400, JSON.stringify(hse.body).slice(0, 300));
+    const risk = await call('POST', '/risques-projets', { scope: 'Atelier neuf', projectId: project.id, title: 'Retard du fournisseur', category: 'delai', impact: 3, probability: 2, ownerName: 'Nadia' });
+    assert.ok(risk.status < 400, JSON.stringify(risk.body).slice(0, 300));
+    const riskId = risk.body.risque?.id ?? risk.body.risk?.id ?? risk.body.id;
+    const action = await call('POST', `/risques-projets/${riskId}/actions`, { label: 'Relancer le transitaire', ownerName: 'Karim Ouali' });
+    assert.ok(action.status < 400, JSON.stringify(action.body).slice(0, 300));
+    const find = async (q, module = 'projects') => (await call('GET', `/recherche?q=${encodeURIComponent(q)}&module=${module}`)).body.resultats;
+    const line = (await find('pont roulant')).find((r) => r.type === 'projectBudgetLine');
+    assert.ok(line, 'the budget line is found');
+    assert.equal(line.montant, 350_000);
+    assert.equal(line.statut, null, 'the nature is a context, not a status');
+    assert.ok((await find('gros oeuvre')).some((r) => r.type === 'projectBudgetLine'), 'by its lot, « œ » typed « oe »');
+    assert.ok((await find('extincteurs')).some((r) => r.type === 'projectHse' && r.statut === 'open'));
+    const act = (await find('transitaire')).find((r) => r.type === 'riskAction');
+    assert.ok(act, 'the action of the risk is found');
+    assert.equal(act.statut, 'a_faire');
+    assert.ok((await find('karim ouali')).some((r) => r.type === 'riskAction'), 'by its owner');
+  });
+
+  // R60-60 (REC-129, REC-008): the reminders sent, and the actions of the plan by the member they are given to.
+  test('reminders are found by client or note; actions by their owner (R60-60)', async () => {
+    const owner = await t.adult({ name: 'Leïla Bensaïd' });
+    const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Relances', currency: 'DZD', publicKey: 'PUB-06' } });
+    const headers = { 'X-Organisation': created.body.entreprise.id };
+    const call = (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers, json });
+    const client = (await call('POST', '/tiers', { kind: 'client', name: 'Sonelgaz Distribution' })).body.tiers;
+    const doc = await call('POST', '/documents', { kind: 'sale', label: 'Maintenance', issuedAt: day(-40), dueAt: day(-10), amountExcl: 100_000, taxAmount: 0, currency: 'DZD', number: 'F-77', contactId: client.id });
+    assert.ok(doc.status < 400, JSON.stringify(doc.body).slice(0, 200));
+    const sent = await call('POST', `/documents/${doc.body.document.id}/relances`, { channel: 'telephone', note: 'Promesse de virement vendredi' });
+    assert.ok(sent.status < 400, JSON.stringify(sent.body).slice(0, 200));
+    const find = async (q, module) => (await call('GET', `/recherche?q=${encodeURIComponent(q)}${module ? `&module=${module}` : ''}`)).body.resultats;
+    const reminder = (await find('virement', 'finance')).find((r) => r.type === 'reminder');
+    assert.ok(reminder, 'the reminder is found by its note');
+    assert.equal(reminder.title, 'F-77');
+    assert.equal(reminder.statut, 'telephone');
+    assert.ok((await find('sonelgaz', 'finance')).some((r) => r.type === 'reminder'), 'by its client');
+    const action = await call('POST', '/plan-actions', { title: 'Déposer la G50', ownerUserId: owner.id });
+    assert.ok(action.status < 400, JSON.stringify(action.body).slice(0, 200));
+    assert.ok((await find('bensaid', 'actions')).some((r) => r.type === 'action'), 'by the member it is given to');
+  });
+
   test('the HR search finds posts, trainings and open positions, never a name (REC-147 to 152)', async () => {
     const owner = await t.adult();
     const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Atelier RH', currency: 'DZD', publicKey: 'PUB-06' } });

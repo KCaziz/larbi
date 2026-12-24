@@ -8,7 +8,7 @@ import {
 } from '../constants/finOrganization.js';
 import { HttpError } from '../utils/httpError.js';
 import { BUSINESS_SPACES, PUBLICS_OF_SPACE, spaceOfPublic } from '../constants/userSpaces.js';
-import { openSolution, openSpace, reachesPublic, solutionsOf, spacesOf } from './userSpaces.service.js';
+import { needsPremium, openSolution, openSpace, reachesPublic, solutionsOf, spacesOf } from './userSpaces.service.js';
 import { INTERNATIONAL_SOLUTIONS } from '../constants/userSpaces.js';
 import { ACTION_MODULE, PUBLIC_OF_ACCOUNT_TYPE, actionOpenTo, actionOpenToRole, modulesOf } from '../constants/finPublicModules.js';
 
@@ -54,9 +54,22 @@ function mandateInForce(mandates, scopes, at = now()) {
   return mandates.some((mandate) => !mandate.revokedAt && mandate.startsAt <= at && (!mandate.endsAt || mandate.endsAt > at) && scopes.includes(mandate.scope));
 }
 
-/** The journal line of an action (ECR-0008). Never updated, never deleted. */
+/**
+ * The journal line of an action (ECR-0008). Never updated, never deleted. SRV-0005 / SRV-0030 (24/12): the same statement
+ * writes the durable event of the action (finOutbox.service.js) — never a journal line without its event, nor the reverse.
+ */
 export function journal(prisma, { businessId, actorId, action, objectType, objectId = null, details = null }) {
-  return prisma.finOrganizationJournal.create({ data: { businessId, actorId, action, objectType, objectId, details } });
+  return prisma.finOrganizationJournal.create({
+    data: {
+      businessId,
+      actorId,
+      action,
+      objectType,
+      objectId,
+      details,
+      outbox: { create: { businessId, action, aggregateType: objectType, aggregateId: objectId === null || objectId === undefined ? null : String(objectId).slice(0, 191), actorId: actorId ?? null } },
+    },
+  });
 }
 
 /** The organisations a person is an active member of, and the invitations waiting for them. */
@@ -103,11 +116,17 @@ export async function resolveOrganization(prisma, req, action, options = {}) {
   // AE correctifs T12 (2026-12-20): an organisation that evolved from the auto-entrepreneur keeps its AE register and
   // report (« rapport/passeport AE avant date de transition »), whatever its new public.
   const keepsRegister = !modulesOf(publicKey).includes('smallbooks') && Boolean(await prisma.finBusinessStatusChange.findFirst({ where: { businessId: ctx.business.id, fromPublic: 'PUB-02' }, select: { id: true } }));
-  const open = (name) => actionOpenToRole(name, publicKey, ctx.role) || (keepsRegister && ACTION_MODULE[name] === 'smallbooks' && ctx.permissions.includes(name));
-  if (!open(action)) {
+  // SRV-0165 (24/12): a module switched off by the platform (for this public or for all) is closed like a module of another public.
+  const { switchedOff } = await import('./featureFlags.service.js');
+  const off = new Set(await switchedOff(prisma, publicKey));
+  const reachable = (name) => actionOpenToRole(name, publicKey, ctx.role) || (keepsRegister && ACTION_MODULE[name] === 'smallbooks' && ctx.permissions.includes(name));
+  const open = (name) => reachable(name) && !off.has(ACTION_MODULE[name]);
+  if (!reachable(action)) {
     throw new HttpError(403, 'This module is not part of this public', { reason: 'moduleNotForPublic', module: ACTION_MODULE[action], publicKey });
   }
-  return { ...ctx, permissions: ctx.permissions.filter(open), modules: keepsRegister ? [...modulesOf(publicKey), 'smallbooks'] : modulesOf(publicKey) };
+  if (off.has(ACTION_MODULE[action])) throw new HttpError(403, 'This module is switched off for now', { reason: 'moduleSwitchedOff', module: ACTION_MODULE[action] });
+  const modules = (keepsRegister ? [...modulesOf(publicKey), 'smallbooks'] : modulesOf(publicKey)).filter((m) => !off.has(m));
+  return { ...ctx, permissions: ctx.permissions.filter(open), modules };
 }
 
 async function resolveMember(prisma, req, action, { optional = false } = {}) {
@@ -199,6 +218,8 @@ export async function createOrganization(prisma, user, input, space = null) {
   if (INTERNATIONAL_SOLUTIONS.includes(body.publicKey) && !(await solutionsOf(prisma, user, spaces)).includes(body.publicKey)) {
     throw new HttpError(403, 'This solution is not open for this account', { reason: 'solutionClosed', publicKey: body.publicKey });
   }
+  // R60-69: a space opened by an invitation, or with a premium that ended, gives no organisation of one's own.
+  if (needsPremium(user, body.publicKey)) throw new HttpError(403, 'Creating an organisation in this space is reserved to premium accounts', { reason: 'premiumRequired' });
   const known = await declaredOf(prisma, user, body.publicKey);
   // A field the form sends — even empty (null) — wins; only an absent one is taken from the declaration.
   const given = (key) => (body[key] !== undefined ? body[key] : known[key]) ?? null;

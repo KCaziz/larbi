@@ -44,3 +44,16 @@ export function loadOf(tasks, capacity) {
   rows.sort((a, b) => a.name.localeCompare(b.name));
   return { people: rows, unassigned: { ...unassigned, hours: round(unassigned.hours) }, overloaded: rows.filter((r) => r.status === 'overload').map((r) => r.name) };
 }
+
+/**
+ * TST-00124 (2026-12-24): the need of a new team member. The hours to cover are what the overloaded people carry above their capacity
+ * plus the hours of the tasks nobody owns; they are divided by the average capacity of the declared team. With no declared capacity,
+ * nothing is guessed: the number of people is « non calculé ».
+ */
+export function teamNeed(load) {
+  const over = load.people.filter((p) => p.status === 'overload').reduce((s, p) => s + (p.planned + p.done - p.capacity), 0);
+  const toCover = round(over + load.unassigned.hours);
+  const caps = load.people.map((p) => p.capacity).filter((c) => typeof c === 'number' && c > 0);
+  const perPerson = caps.length > 0 ? round(caps.reduce((a, b) => a + b, 0) / caps.length) : null;
+  return { heuresACouvrir: toCover, heuresParPersonne: perPerson, personnesAAjouter: toCover <= 0 ? 0 : perPerson === null ? null : Math.ceil(toCover / perPerson) };
+}

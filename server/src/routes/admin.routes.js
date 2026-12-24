@@ -72,6 +72,11 @@ import {
   exportSubscribers,
   listSubscribers,
   previewDigest,
+  getIssues,
+  postIssue,
+  postIssueApproval,
+  postIssueCancel,
+  postIssueSend,
 } from '../controllers/admin/newsletter.controller.js';
 import { validateQuery } from '../middleware/validate.js';
 import { digestQuerySchema, subscribersQuerySchema } from '../validation/newsletter.schemas.js';
@@ -108,8 +113,8 @@ import { createAccountTypeSchema, updateAccountTypeSchema } from '../validation/
 import { getUser, listUsers, resetUserMfa, updateUser } from '../controllers/admin/users.controller.js';
 import { emptyBodySchema } from '../validation/finNotification.schemas.js';
 import { updateUserSchema, usersQuerySchema } from '../validation/users.schemas.js';
-import { listSettings, upsertSettingRoute } from '../controllers/admin/settings.controller.js';
-import { upsertSettingSchema } from '../validation/settings.schemas.js';
+import { getFeatureFlags, listSettings, putFeatureFlag, upsertSettingRoute } from '../controllers/admin/settings.controller.js';
+import { featureFlagSchema, upsertSettingSchema } from '../validation/settings.schemas.js';
 import { confirmRegulatory, getRegulatoryVersions, listRegulatory, postRegulatoryVersion, postRegulatoryVersionStep } from '../controllers/admin/regulatory.controller.js';
 import { confirmRegulatorySchema, regulatoryStepSchema, regulatoryVersionSchema } from '../validation/regulatoryParams.schemas.js';
 import {
@@ -313,6 +318,12 @@ router.get('/newsletter/subscribers', validateQuery(subscribersQuerySchema), asy
 router.get('/newsletter/subscribers.csv', validateQuery(subscribersQuerySchema), asyncRoute(exportSubscribers));
 router.delete('/newsletter/subscribers/:id', asyncRoute(deleteSubscriber));
 router.get('/newsletter/digest', validateQuery(digestQuerySchema), asyncRoute(previewDigest));
+// SRV-0016 / SRV-0038 / SRV-0150 (24/12): the editions, approved by a second administrator before sending.
+router.get('/newsletter/editions', asyncRoute(getIssues));
+router.post('/newsletter/editions', validateBody(digestQuerySchema), asyncRoute(postIssue));
+router.post('/newsletter/editions/:id/approuver', asyncRoute(postIssueApproval));
+router.post('/newsletter/editions/:id/annuler', asyncRoute(postIssueCancel));
+router.post('/newsletter/editions/:id/envoyer', asyncRoute(postIssueSend));
 
 // Account types (P3-15)
 router.get('/account-types', asyncRoute(listAccountTypes));
@@ -329,6 +340,8 @@ router.post('/users/:id/mfa/reinitialiser', validateBody(emptyBodySchema), async
 // Platform settings (P3-16)
 router.get('/settings', asyncRoute(listSettings));
 router.post('/settings', validateBody(upsertSettingSchema), asyncRoute(upsertSettingRoute));
+router.get('/fonctionnalites', asyncRoute(getFeatureFlags));
+router.put('/fonctionnalites', validateBody(featureFlagSchema), asyncRoute(putFeatureFlag));
 
 // P13-05: the regulatory values the client confirms (référentiel 25_PARAMETRES).
 router.get('/regulatory-params', asyncRoute(listRegulatory));

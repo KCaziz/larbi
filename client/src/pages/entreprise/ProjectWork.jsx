@@ -20,7 +20,10 @@ const PIECE_NEXT = { draft: ['submitted'], submitted: ['validated', 'rejected'],
 const OBLIGATION_NEXT = { to_check: ['open', 'not_applicable'], open: ['done', 'not_applicable'], done: [], not_applicable: [] };
 const REASONS = ['prerequisiteOpen', 'taskCycle', 'taskSelfDependency', 'taskUnknown', 'orderBreaksDependency', 'pieceFileLocked', 'reasonRequired', 'noProof', 'notStarted', 'lotCycle', 'sameAuthor', 'pieceMove', 'dueDateRequired', 'noPiece', 'projectOver', 'staleVersion'];
 
-export default function ProjectWork({ base }) {
+// GP-F08: `part` shows one tab of the project file — « taches » (packages and Kanban) or « documents » (versioned pieces and
+// obligations); without it, the whole screen of the project space.
+export default function ProjectWork({ base, part = null }) {
+  const show = (p) => !part || part === p;
   const { t, i18n } = useTranslation();
   const k = (key, options) => t(`business.work.${key}`, options);
   const lots = useApi(`${base}/lots`);
@@ -124,6 +127,8 @@ export default function ProjectWork({ base }) {
         <input className="input" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} />
       </label>
 
+      {show('taches') && (
+        <>
       <h4>{k('lots')}</h4>
       <ul className="trade-pieces">
         {(lots.data?.lots ?? []).map((l) => (
@@ -227,7 +232,10 @@ export default function ProjectWork({ base }) {
         )}
         <Button type="submit">{k('addTask')}</Button>
       </form>
-
+        </>
+      )}
+      {show('documents') && (
+        <>
       <h4>{k('pieces')}</h4>
       <ul className="trade-pieces">
         {(pieces.data?.pieces ?? []).map((p) => (
@@ -307,6 +315,8 @@ export default function ProjectWork({ base }) {
         ))}
         <Button type="submit">{k('addObligation')}</Button>
       </form>
+        </>
+      )}
     </div>
   );
 }

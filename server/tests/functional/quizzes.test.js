@@ -336,6 +336,42 @@ describe('grading is done by the server', () => {
     assert.equal(res.body.quiz.attemptsUsed, 1);
   });
 
+  test('ECR-0154: the grading grid has a number; an attempt keeps the number it was graded under', async () => {
+    const x = await build({ title: 'Version de grille' });
+    const versionOf = async () => (await t.prisma.quiz.findUnique({ where: { id: x.quiz.id } })).gradingVersion;
+    const v0 = await versionOf();
+    assert.ok(v0 > 1, 'every question added or filled in raised the number');
+    const first = (await start(x)).body.attempt;
+    const res1 = await submit(x, first.id, perfect(x));
+    assert.equal(res1.body.result.gradingVersion, v0);
+
+    // Changing a question changes the grid: the number rises by one.
+    const edit = await api('PATCH', `/admin/questions/${x.q3.id}`, { json: { points: 2 } });
+    assert.equal(edit.status, 200);
+    assert.equal(await versionOf(), v0 + 1);
+
+    // A new attempt is graded under the new grid; the first one keeps its own number, also when read again.
+    const second = (await start(x)).body.attempt;
+    const res2 = await submit(x, second.id, perfect(x));
+    assert.equal(res2.body.result.gradingVersion, v0 + 1);
+    const saved = await t.prisma.quizAttempt.findUnique({ where: { id: first.id } });
+    assert.equal(saved.gradingVersion, v0);
+    const again = await as(learner, 'GET', url(x, '/result'));
+    assert.equal(again.status, 200);
+    assert.equal(again.body.result.gradingVersion, v0 + 1);
+
+    // Putting the questions in another order does not change the grid.
+    const order = [x.q4.id, x.q3.id, x.q2.id, x.q1.id];
+    const moved = await api('PUT', `/admin/quizzes/${x.quiz.id}/questions/order`, { json: { questionIds: order } });
+    assert.equal(moved.status, 200, JSON.stringify(moved.body).slice(0, 160));
+    assert.equal(await versionOf(), v0 + 1);
+
+    // Removing a question changes it again.
+    const gone = await api('DELETE', `/admin/questions/${x.q4.id}`);
+    assert.equal(gone.status, 204);
+    assert.equal(await versionOf(), v0 + 2);
+  });
+
   test('partial answers: points per question, all-or-nothing for a multiple choice, the pass mark decides', async () => {
     const x = await build({ title: 'Partiel', extra: { passingScore: 70 } });
     const attempt = (await start(x)).body.attempt;

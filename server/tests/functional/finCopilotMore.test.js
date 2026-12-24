@@ -18,6 +18,8 @@ const CLIENT_WORDING = [
   ['Quand mon cash devient-il négatif ?', 'cashNegative'],
   ['Quelle facture relancer ?', 'whoOwes'],
   ['Pourquoi ma marge baisse ?', 'margin'],
+  ['Pourquoi mon cash baisse ?', 'bfr'], // TST-00079
+  ['Pourquoi ma trésorerie baisse ?', 'bfr'],
   ['Suis-je proche d’un seuil ?', 'threshold'],
   ['Comment créer mon entreprise ?', 'goCreate'],
   ['Quel est mon seuil de rentabilité ?', 'breakEven'],
@@ -25,11 +27,16 @@ const CLIENT_WORDING = [
   ['Pourquoi mon BFR augmente ?', 'bfr'],
   ['Puis-je financer mes factures ?', 'factoringCheck'],
   ['Ma mission est-elle rentable ?', 'missionMargin'],
+  ['Facturation', 'goInvoice'],
+  ['Projet', 'goProject'],
+  ['Puis-je acheter un équipement ?', 'goEquipment'],
+  ['Puis-je acheter une machine ?', 'goEquipment'],
+  ['Je ne trouve pas cette fonction', 'lost'],
   ['Quels dossiers financeurs ai-je partagés ?', 'sharedFiles'],
   ['Quel est mon coût d’acquisition ?', 'cacQuestion'],
   ['Quel effet aurait cette levée ?', 'roundEffect'],
   ['Quand faut-il commander ?', 'goPurchasing'],
-  ['Comparer les financements', 'goFinancing'],
+  ['Comparer les financements', 'goCompareFunding'],
   ['Préparer mon passeport', 'goPassport'],
   ['Quel est mon solde ?', 'cashNow'],
   ['Je veux facturer', 'goInvoice'],
@@ -161,6 +168,30 @@ describe('the answers', () => {
     // Another public has no profitability screen: the part of the space only.
     const pme = await (await organisation('PUB-06')).ask('Ma mission est-elle rentable ?');
     assert.equal(pme.missions, undefined);
+  });
+
+  // BOT-026 … BOT-042, BOT-010, BOT-096 (24/12): a theme opens its part and carries the figures that measure it; « non calculé »
+  // when the data is missing, never 0; a theme without such a figure only opens its part.
+  test('a theme answers its part and the figures of the dashboards that measure it', async () => {
+    const { call, ask } = await organisation('PUB-06');
+    const made = await call('POST', '/documents', { kind: 'sale', label: 'Vente', issuedAt: day(-5), dueAt: day(25), amountExcl: DA(400_000), taxAmount: 0, currency: 'DZD', number: 'F-1' });
+    assert.ok(made.status < 400, JSON.stringify(made.body).slice(0, 200));
+    const invoicing = await ask('Facturation');
+    assert.equal(invoicing.intent, 'goInvoice');
+    assert.deepEqual(invoicing.go, { tab: 'sales' });
+    const invoiced = invoicing.indicators.find((i) => i.source === 'caFacture');
+    assert.ok(invoiced, 'the invoiced turnover comes with the answer');
+    assert.equal(invoiced.answer.resultat, DA(400_000));
+    const equipment = await ask('Puis-je acheter une machine ?');
+    assert.equal(equipment.intent, 'goEquipment');
+    assert.deepEqual(equipment.go, { tab: 'tools' });
+    assert.ok(Array.isArray(equipment.indicators) && equipment.indicators.length > 0);
+    // A theme whose figures the public does not follow: the part only, never an empty list of figures.
+    const leave = await ask('Congés');
+    assert.deepEqual(leave.go, { tab: 'hr' });
+    assert.equal(leave.indicators, undefined);
+    const lost = await ask('Je ne trouve pas cette fonction');
+    assert.ok(lost.goMany.length >= 5, 'the parts of the space, one click each');
   });
 
   // BOT-063 … BOT-086: the menu of a module, by its name — the parts of the space, or the page; never a figure.
@@ -387,6 +418,30 @@ describe('the answers', () => {
     assert.equal(a.passport.provisional, true);
     assert.equal((await ask('Quels documents pour financer ?')).passport.missing.length, a.passport.missing.length);
     assert.deepEqual((await call('GET', '/passeports')).body.passeports, [], 'asking prepares no passport');
+  });
+
+  // CAL-0493, BOT-033, BOT-040, BOT-041 (2026-12-24): each part opens only for the right it needs.
+  test('the HR manager is opened the payroll and the leave without reading the finances; the storekeeper is not, and is told which right', async () => {
+    const { call, id } = await organisation('PUB-06');
+    const invite = async (role) => {
+      const user = await t.adult();
+      const invited = await call('POST', '/membres', { email: user.email, role });
+      await t.request('POST', `/fin/entreprise/invitations/${invited.body.membre.id}/accepter`, { user });
+      return user;
+    };
+    const hr = await invite('hr_manager');
+    const keeper = await invite('storekeeper');
+    const ask = (user, question) => t.request('POST', '/fin/entreprise/copilote', { user, headers: { 'X-Organisation': id, 'Idempotency-Key': `r-${Math.random()}` }, json: { question } });
+    const pay = await ask(hr, 'Où est la paie ?');
+    assert.equal(pay.status, 200, JSON.stringify(pay.body).slice(0, 200));
+    assert.deepEqual(pay.body.go, { tab: 'payroll' });
+    assert.equal((await ask(hr, 'Qui est en congé ?')).status, 200);
+    const figures = await ask(hr, 'Quelle est ma trésorerie ?');
+    assert.equal(figures.status, 403, 'the HR manager does not read the finances');
+    const denied = await ask(keeper, 'Où est la paie ?');
+    assert.equal(denied.status, 403);
+    assert.equal(denied.body.error.details.need, 'payroll.read');
+    assert.equal((await ask(keeper, 'Combien de stock ?')).status, 403, 'a storekeeper reads quantities elsewhere, not the figures');
   });
 
   // BOT-049 (R60-56): who is available today — an approved absence covering today takes the person away, a request does not.

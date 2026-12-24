@@ -88,16 +88,16 @@ export default function ProjectHypotheses({ project, base, run }) {
               {level(h, 'confidence', `conf-${h.id}`)}
             </div>
             <div className="business-form-row">
-              {text(h, 'threshold')}
-              {text(h, 'method')}
+              {text(h, 'threshold', { required: h.decision === 'en_test' })}
+              {text(h, 'method', { required: h.decision === 'en_test' })}
               <label>
                 {fieldLabel(k('field.cost'))}
-                <input inputMode="decimal" disabled={!canWrite} value={h.cost === null || h.cost === undefined ? '' : h.cost / 100} onChange={(e) => set(h.id, { cost: toCents(e.target.value) ?? undefined })} />
+                <input inputMode="decimal" required={h.decision === 'en_test'} disabled={!canWrite} value={h.cost === null || h.cost === undefined ? '' : h.cost / 100} onChange={(e) => set(h.id, { cost: toCents(e.target.value) ?? undefined })} />
               </label>
-              {text(h, 'owner')}
+              {text(h, 'owner', { required: h.decision === 'en_test' })}
               <label>
                 {fieldLabel(k('field.dueAt'))}
-                <input type="date" disabled={!canWrite} value={h.dueAt ?? ''} onChange={(e) => set(h.id, { dueAt: e.target.value || undefined })} />
+                <input type="date" required={h.decision === 'en_test'} disabled={!canWrite} value={h.dueAt ?? ''} onChange={(e) => set(h.id, { dueAt: e.target.value || undefined })} />
               </label>
             </div>
             <div className="business-form-row">

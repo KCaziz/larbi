@@ -200,6 +200,17 @@ function NotificationText({ t, language, notification: n }) {
     // ECR-0056: the criterion of a test is reached or not.
     case 'experiment_result':
       return t(n.params.reached ? 'notifications.messages.experimentReached' : 'notifications.messages.experimentMissed', { organisation: n.params.organisation, criterion: n.params.criterion });
+    // GP-F11 / SOC-F035: an open alert of a project, a review that is late.
+    case 'project_alert':
+      return t('notifications.messages.projectAlert', { organisation: n.params.organisation, project: n.params.project });
+    case 'project_review_late':
+      return t('notifications.messages.projectReviewLate', { organisation: n.params.organisation, project: n.params.project, date: n.params.date ? formatDate(language, n.params.date) : '—' });
+    // ECR-0052: the runway of a startup is under its target.
+    case 'runway_low':
+      return t('notifications.messages.runwayLow', { organisation: n.params.organisation, months: n.params.months, target: n.params.target });
+    // SRV-0155: an export taken in the background is ready.
+    case 'export_ready':
+      return t('notifications.messages.exportReady', { organisation: n.params.organisation, module: t(`exportCenter.modules.${n.params.module}`), format: String(n.params.format ?? 'csv').toUpperCase() });
     // R25: a published regulatory rule that concerns one of the person's organisations.
     case 'reg_rule':
       return t('notifications.messages.regRule', { title: n.params.title, theme: t(`regWatch.themes.${n.params.theme}`), date: n.params.date ? formatDate(language, n.params.date) : '—' });

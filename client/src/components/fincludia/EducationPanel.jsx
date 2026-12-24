@@ -17,7 +17,7 @@ export default function EducationPanel({ mode = 'formation' }) {
   const learnBase = useLearnBase() || '/app';
   const view = useApi('/fin/formation/parcours');
   if (!view.data) return null;
-  const { profil, aChoisir, parcours, recommandees, missions } = view.data;
+  const { profil, aChoisir, parcours, recommandees, missions, aDebloquer = [] } = view.data;
 
   return (
     <section className="education-panel" aria-labelledby="education-title">
@@ -115,6 +115,17 @@ export default function EducationPanel({ mode = 'formation' }) {
               );
             })}
           </ul>
+          {/* CAL-0678: a formation of a higher level waits for one finished at the level below. */}
+          {aDebloquer.length > 0 && (
+            <>
+              <h4>{t('education.locked')}</h4>
+              <ul className="education-locked">
+                {aDebloquer.map((row) => (
+                  <li key={row.slug}>{t('education.lockedLine', { title: row.title, level: t(`education.levels.${row.requiresLevel}`) })}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       )}
     </section>

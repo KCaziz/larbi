@@ -13,12 +13,13 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // l'exercice, passage à un niveau supérieur » ; « le rapport doit être selon les écritures comptables et les besoins de
 // l'auto-entrepreneur »): the report is read from its register (receipts, expenses, invoices) and its tax calendar —
 // nothing is typed twice.
-export function AeReport({ business, onOpen }) {
+export function AeReport({ business, onOpen, can = () => true }) {
   const { t, i18n } = useTranslation();
   const thisYear = new Date().getUTCFullYear();
   const [year, setYear] = useState(thisYear);
   const reg = useApi(`/fin/entreprise/registre?year=${year}`);
-  const tax = useApi(`/fin/entreprise/fiscalite?year=${year}`);
+  // A member without the tax right (a reader) is not sent to the tax calendar: the server would refuse it (403).
+  const tax = useApi(can('tax.read') ? `/fin/entreprise/fiscalite?year=${year}` : null);
   // The real cash on 31 December: opening cash and the owner's money included (not the receipts − expenses balance).
   const owner = useApi(`/fin/entreprise/mouvements-titulaire?year=${year}`);
   const r = reg.data;

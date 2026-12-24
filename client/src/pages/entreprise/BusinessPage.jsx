@@ -25,6 +25,7 @@ import { Measure } from './SalesMeasures.jsx';
 import ProgressionMeasures, { DisciplineLine } from './ProgressionMeasures.jsx';
 import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
 import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
+import WebhooksSection from './WebhooksSection.jsx';
 import { CreateOrganisation, IdentitySection, LinkedAccountSection, ProAccountSection, JournalSection, MembersSection, OrganisationBar } from './Organisation.jsx';
 import { AgingSection, InvoicingSection, invoicingError } from './Invoicing.jsx';
 import { BudgetSection, CashPlanSection, SpecialisedHome, SteeringSection, StockSection } from './Pilot.jsx';
@@ -365,10 +366,19 @@ function BusinessSpace({ space }) {
                   />
                   {/* R30: the public's own dashboards (référentiel, 10_TABLEAUX), not a standard one. */}
                   {/* GP-F01 (2026-12-23): « Nouveau projet » from the public's dashboard. */}
-                  {can('project.manage') && (
+                  {/* R60-67 (24/12, the client: the spaces are closed to one another): « Nouveau projet » opens the
+                      space's own Projects tab, never the project space. */}
+                  {can('project.manage') && tabs.includes('projects') && (
                     <p className="business-dashboard-action">
-                      <Link to="/projets/nouveau" id="dashboard-new-project">{t('projectsSpace.nav.create')}</Link>
+                      <Link to={`${spaceByKey(space).home}/${TAB_SLUGS.projects}`} id="dashboard-new-project">{t('projectsSpace.nav.create')}</Link>
                     </p>
+                  )}
+                  {/* REC-063 / REC-079 (24/12): a search field on the home; it opens the organisation's search with the words typed. */}
+                  {tabs.includes('tools') && (
+                    <form className="business-home-search" role="search" onSubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get('q')?.toString().trim(); if (q && q.length >= 2) navigate(`${spaceByKey(space).home}/${TAB_SLUGS.tools}?q=${encodeURIComponent(q)}`); }}>
+                      <input name="q" id="business-home-search" maxLength={80} placeholder={t('business.homeSearch.placeholder')} aria-label={t('business.homeSearch.label')} />
+                      <button type="submit" className="btn btn-secondary">{t('business.homeSearch.submit')}</button>
+                    </form>
                   )}
                   {entreprise.publicKey ? <PublicDashboards canEnter={can('indicators.write')} /> : <SpecialisedHome publicKey={null} dashboard={dashboard.data} />}
                   {entreprise.publicKey && <ManagementIndicators />}
@@ -496,7 +506,7 @@ function BusinessSpace({ space }) {
               {t('business.statusToVerify')}
             </p>
           )}
-          {current === 'home' && <ProjectModelLinks publicKey={entreprise.publicKey} />}
+          {current === 'home' && <ProjectModelLinks publicKey={entreprise.publicKey} href={tabs.includes('projects') ? `${spaceByKey(space).home}/${TAB_SLUGS.projects}` : null} />}
 
           {current === 'tools' && <ToolsSection business={entreprise} can={can} onOpen={(key) => key && setTab(key)} />}
           {current === 'validation' && (
@@ -563,7 +573,7 @@ function BusinessSpace({ space }) {
 
           {/* ECR-0006 / ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07). */}
           {/* 2026-12-20 (the client): the auto-entrepreneur's own management report, from its register and its calendar. */}
-          {current === 'reports' && entreprise.publicKey === 'PUB-02' && <AeReport business={entreprise} onOpen={(key) => tabs.includes(key) && setTab(key)} />}
+          {current === 'reports' && entreprise.publicKey === 'PUB-02' && <AeReport business={entreprise} can={can} onOpen={(key) => tabs.includes(key) && setTab(key)} />}
           {current === 'reports' && entreprise.publicKey !== 'PUB-02' && <ReportsSection business={entreprise} can={can} run={run} />}
           {/* R56-13: ECR-0016, ECR-0189, ECR-0322, ECR-0349. */}
           {current === 'reports' && entreprise.publicKey !== 'PUB-02' && can('finance.read') && <TrendsSection currency={entreprise.currency} />}
@@ -610,6 +620,7 @@ function BusinessSpace({ space }) {
               {/* F2: the statutory auditor (CAC) — appointed for three financial years, read-only access. */}
               {entreprise.publicKey !== 'PUB-02' && <AuditAppointments canManage={can('mandates.manage')} />}
               {can('journal.read') && <JournalSection />}
+              {can('members.manage') && <WebhooksSection />}
             </>
           )}
           {/* R45-D: the accounting schemes of the compartment's operations, under everything else of the tab. */}

@@ -44,6 +44,7 @@ import finFundingRoutes from './finFunding.routes.js';
 import finNotificationRoutes from './finNotification.routes.js';
 import finBusinessRoutes from './finBusiness.routes.js';
 import finReportsPublicRoutes from './finReportsPublic.routes.js';
+import finExportsPublicRoutes from './finExportsPublic.routes.js';
 import signaturesPublicRoutes from './signaturesPublic.routes.js';
 import finTrustRoutes from './finTrust.routes.js';
 import finSearchRoutes from './finSearch.routes.js';
@@ -76,6 +77,7 @@ router.use('/investisseurs', finInvestorsPublicRoutes);
 router.use('/invites-projet', finProjectGuestsPublicRoutes);
 router.use('/invites-expedition', finOperationGuestsPublicRoutes);
 router.use('/rapports-partages', finReportsPublicRoutes);
+router.use('/exports-partages', finExportsPublicRoutes);
 // 2026-12-19: a simple electronic signature, checked by its identifier.
 router.use('/signatures', signaturesPublicRoutes);
 router.use('/certificates', certificatesRoutes);

@@ -87,7 +87,8 @@ export default function AccountingFirm({ spaceId, run, view = null }) {
 }
 
 // R61-7 (REC-164 to 166): the search of the firm — a client, a piece, an anomaly or a review opens its part, on that client.
-const OPENS = { client: 'portfolio', piece: 'pieces', anomalie: 'anomalies', revue: 'review' };
+// REC-165 / REC-166 (24/12): an import, an account mapping and a closing file open on the client's books.
+const OPENS = { client: 'portfolio', piece: 'pieces', anomalie: 'anomalies', revue: 'review', import: 'books', correspondance: 'books', cloture: 'books' };
 
 function FirmSearch({ base, onOpen }) {
   const { t } = useTranslation();
@@ -198,6 +199,42 @@ function ClientBooks({ spaceId, businessId, run }) {
 }
 
 // ---- ECR-0129 ----
+// TST-00130 (24/12): a verified snapshot of the portfolio, with its fingerprint. Default rules, to be confirmed.
+function PortfolioSnapshots({ base, readOnly, act }) {
+  const { t, i18n } = useTranslation();
+  const list = useApi(`${base}/instantanes`);
+  const rows = list.data?.instantanes ?? [];
+  return (
+    <details className="trade-details" data-firm-snapshots>
+      <summary>{t('firm.snapshots.title', { count: rows.length })}</summary>
+      <p className="fin-hint">{t('firm.snapshots.hint')}</p>
+      {!readOnly && (
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={async () => {
+            if (await act(() => api.post(`${base}/instantanes`, {}, { idempotencyKey: crypto.randomUUID() }), 'firm.snapshots.saved')) list.reload();
+          }}
+        >
+          {t('firm.snapshots.take')}
+        </Button>
+      )}
+      {rows.length > 0 && (
+        <ul className="inv-line-list">
+          {rows.map((sn) => (
+            <li key={sn.id}>
+              <span>{t('firm.snapshots.line', { date: formatDate(i18n.language, sn.takenAt), clients: sn.figures.totaux.clients, late: sn.figures.totaux.piecesEnRetard, anomalies: sn.figures.totaux.anomaliesOuvertes })}</span>
+              <span className={sn.verified ? 'inv-muted' : 'form-error'}>
+                {sn.verified ? t('firm.snapshots.verified') : t('firm.snapshots.altered')} <code>{sn.fingerprint.slice(0, 12)}</code>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
+  );
+}
+
 function Portfolio({ base, p, clients: all, act, lead }) {
   const { t, i18n } = useTranslation();
   const isManager = p.moi.role === 'manager';
@@ -271,6 +308,7 @@ function Portfolio({ base, p, clients: all, act, lead }) {
         </select>
       </label>
     </div>
+    <PortfolioSnapshots base={base} readOnly={p.moi.role === 'auditor'} act={act} />
     <ul className="business-documents">
       {clients.map((c) => (
         <li key={c.mandateId} className="business-document">
@@ -750,6 +788,7 @@ function Financing({ base, clients, client, setClient, act }) {
               {t('firm.preparePassport')}
             </Button>
           </form>
+          <ClientPilotProgress base={base} mandateId={chosen} />
           <ClientNeedMeasures base={base} mandateId={chosen} currency={usable.find((c) => c.mandateId === chosen)?.entreprise?.currency} />
           {(list.data?.passeports ?? []).length > 0 && (
             <ul className="business-documents">
@@ -769,6 +808,21 @@ function Financing({ base, clients, client, setClient, act }) {
         </>
       )}
     </>
+  );
+}
+
+// IND-0822, IND-0844 (2026-12-24): the progress of the client's action plan, read only.
+function ClientPilotProgress({ base, mandateId }) {
+  const { t, i18n } = useTranslation();
+  const state = useApi(`${base}/clients/${mandateId}/progression-pilotage`, { keep: true });
+  const p = state.data?.progressionPilotage;
+  if (!p) return null;
+  return (
+    <section data-pilot-progress={p.taux === null ? 'none' : 'some'}>
+      <h3>{t('firm.pilotProgress.title')}</h3>
+      <p><strong>{p.taux === null ? t('firm.pilotProgress.none') : formatRatio(i18n.language, p.taux)}</strong></p>
+      {p.taux !== null && <p className="inv-muted">{t('firm.pilotProgress.count', { done: p.terminees, total: p.total })}</p>}
+    </section>
   );
 }
 

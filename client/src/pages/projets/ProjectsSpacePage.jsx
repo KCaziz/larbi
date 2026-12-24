@@ -25,6 +25,7 @@ import { invoicingError } from '../entreprise/Invoicing.jsx';
 import { PROJECT_VIEWS, viewOfSlug } from './projectViews.js';
 import { ProjectDossier, ProjectExportButton } from './ProjectDossier.jsx';
 import { ProjectGuide } from './ProjectGuide.jsx';
+import { ProjectMission } from './ProjectMission.jsx';
 import '../entreprise/Business.css';
 
 // R42 (2026-12-09, the client: « Pour la gestion de projet il faut qu'il y ait un espace dédié spécialement avec
@@ -75,7 +76,7 @@ export default function ProjectsSpacePage() {
           <section className="business-solution-closed">
             <h2>{t('projectsSpace.noOrganisation.title')}</h2>
             <p>{t('projectsSpace.noOrganisation.text')}</p>
-            <Button to="/pro" arrow>{t('projectsSpace.noOrganisation.open')}</Button>
+            {/* R60-68 (24/12): the spaces are closed to one another — no button into the pro space; the space switcher of the top bar is the way. */}
           </section>
         </div>
       </>
@@ -337,14 +338,22 @@ function Portfolio({ projects, can, organisationId }) {
               </Link>
               <Link to={to('jalons', c.id)} className="project-card-figure">
                 <span>{t('projectsSpace.steering.milestones')}</span>
-                <strong>{t('projectsSpace.steering.milestonesCount', { done: c.jalons.acceptes, total: c.jalons.total })}</strong>
+                {/* SOC-F009: no milestone is « sans objet », not « 0 sur 0 ». */}
+                <strong data-empty-state={c.jalons.total === 0 ? 'none' : undefined}>{c.jalons.total === 0 ? t('projectsSpace.steering.noMilestone') : t('projectsSpace.steering.milestonesCount', { done: c.jalons.acceptes, total: c.jalons.total })}</strong>
                 {c.jalons.enRetard > 0 && <span className="business-document-warning">{t('projectsSpace.steering.lateCount', { count: c.jalons.enRetard })}</span>}
                 {c.jalons.prochain && <span className="inv-muted">{t('projectsSpace.steering.next', { label: c.jalons.prochain.libelle, date: formatDate(i18n.language, c.jalons.prochain.echeance) })}</span>}
               </Link>
               <Link to={to('couts', c.id)} className="project-card-figure">
                 <span>{t('projectsSpace.fields.budget')}</span>
-                <strong>{money(c.budget.realise, c.devise)} / {money(c.budget.reference, c.devise)}</strong>
-                <span className="inv-muted">{c.budget.approuve ? t('projectsSpace.approved') : t('projectsSpace.notApproved')} · {pct(c.budget.part)}</span>
+                {/* SOC-F009: a budget not entered is a missing datum; a spending of 0 against a budget is a confirmed 0. */}
+                {!c.budget.reference ? (
+                  <strong data-empty-state="missing">{t('projectsSpace.steering.noBudget')}</strong>
+                ) : (
+                  <>
+                    <strong>{money(c.budget.realise, c.devise)} / {money(c.budget.reference, c.devise)}</strong>
+                    <span className="inv-muted">{c.budget.approuve ? t('projectsSpace.approved') : t('projectsSpace.notApproved')} · {pct(c.budget.part)}</span>
+                  </>
+                )}
               </Link>
               <Link to={to('tableau-de-bord', c.id)} className="project-card-figure" data-alerts={c.alertes.actives}>
                 <span>{t('projectsSpace.steering.alerts')}</span>
@@ -353,7 +362,12 @@ function Portfolio({ projects, can, organisationId }) {
               </Link>
               <Link to={to('tableau-de-bord', c.id)} className="project-card-figure">
                 <span>{t('projectsSpace.steering.indicators')}</span>
-                <strong>{t('projectsSpace.steering.cpiSpi', { cpi: c.indicateurs.cpi ?? '—', spi: c.indicateurs.spi ?? '—' })}</strong>
+                {c.indicateurs.cpi === null && c.indicateurs.spi === null ? (
+                  <strong data-empty-state="missing">{t('projectsSpace.steering.notCalculated')}</strong>
+                ) : (
+                  <strong>{t('projectsSpace.steering.cpiSpi', { cpi: c.indicateurs.cpi ?? t('projectsSpace.steering.notCalculated'), spi: c.indicateurs.spi ?? t('projectsSpace.steering.notCalculated') })}</strong>
+                )}
+                {c.indicateurs.cpi === null && c.indicateurs.spi === null && <span className="inv-muted">{t('projectsSpace.steering.indicatorsMissing')}</span>}
               </Link>
             </li>
           ))}
@@ -580,6 +594,8 @@ function Dashboard({ project, org, has, run, members, lang }) {
         <FigureCard label={t('projectsSpace.figures.eac')} answer={view.eac} />
         <FigureCard label={t('projectsSpace.figures.progress')} answer={view.avancement} />
         <FigureCard label={t('business.dia.remaining')} answer={view.reste} />
+        <FigureCard label={t('projectsSpace.figures.milestonesOnTime')} answer={view.jalonsATemps} />
+        <FigureCard label={t('projectsSpace.figures.executionDelay')} answer={view.indiceRetard} />
       </div>
 
       {(has('client') || has('gain') || has('funding')) && (
@@ -622,6 +638,7 @@ function Dashboard({ project, org, has, run, members, lang }) {
       {printing && <ProjectReport project={project} business={org ?? {}} onDone={() => setPrinting(false)} />}
       <ProjectLinks links={project.rattachements} money={money} lang={lang} />
       {/* test.txt D2 (2026-12-20): the financing plan — sources, gap, mix, calendar. */}
+      {has('client') && <ProjectMission project={project} base={base} manage={manage} run={run} />}
       {has('funding') && <FundingPlan project={project} base={base} manage={manage} run={run} />}
       {has('fx') && <ProjectFx project={project} base={base} contribute={contribute} run={run} />}
       {manage && <Shares project={project} members={members} base={base} run={run} />}
@@ -719,6 +736,8 @@ function Costs({ project, has, run }) {
       <div className="fin-figure-grid trade-figures">
         <FigureCard label={t('projectsSpace.figures.remainingCommitted')} answer={view.resteEngage} />
         <FigureCard label={t('projectsSpace.figures.actualCost')} answer={view.realise} />
+        <FigureCard label={t('projectsSpace.figures.available')} answer={view.disponibleAEngager} />
+        <FigureCard label={t('projectsSpace.figures.budgetVariation')} answer={view.variationBudget} />
       </div>
       <p className="inv-muted inv-note">
         {t('projectsSpace.fourStates', { committed: money(view.engage), invoiced: money(view.facture), incurred: money(view.realise.resultat), paid: money(view.paye) })}
@@ -767,6 +786,7 @@ function FinalCost({ project, manage, run }) {
       <div className="fin-figure-grid trade-figures">
         <FigureCard label={t('projectsSpace.finalCost.figure')} answer={view.coutFinal} />
         <FigureCard label={t('projectsSpace.finalCost.variance')} answer={view.ecartBudget.taux} />
+        <FigureCard label={t('projectsSpace.figures.marginAtCompletion')} answer={view.margeATerminaison} />
       </div>
       {view.ecartBudget.montant !== null && <p id="project-final-variance">{t('projectsSpace.finalCost.varianceLine', { amount: money(view.ecartBudget.montant), budget: money(project.budget) })}</p>}
       {manage && (

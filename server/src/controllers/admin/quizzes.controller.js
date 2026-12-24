@@ -1,6 +1,6 @@
 import { prisma } from '../../config/prisma.js';
 import { toAdminQuiz, toAdminQuestion } from '../../serializers/cms.js';
-import { MAX_QUESTIONS, normaliseAnswer, refreshQuizCompleteness } from '../../services/quiz.service.js';
+import { MAX_QUESTIONS, bumpGradingVersion, normaliseAnswer, refreshQuizCompleteness } from '../../services/quiz.service.js';
 import { HttpError } from '../../utils/httpError.js';
 
 // Administration of quizzes (P3-13): attached to a lesson, a chapter or the end of a formation.
@@ -76,6 +76,7 @@ export async function createQuestion(req, res) {
       },
       include: { choices: { orderBy: { position: 'asc' } } },
     });
+    await bumpGradingVersion(tx, quizId);
     await refreshQuizCompleteness(tx, quizId);
     return created;
   });
@@ -133,6 +134,7 @@ export async function updateQuestion(req, res) {
     }
 
     if (Object.keys(data).length) await tx.quizQuestion.update({ where: { id: question.id }, data });
+    await bumpGradingVersion(tx, question.quizId);
     await refreshQuizCompleteness(tx, question.quizId);
     return tx.quizQuestion.findUnique({ where: { id: question.id }, include: { choices: { orderBy: { position: 'asc' } }, quiz: { select: { isComplete: true } } } });
   });
@@ -146,6 +148,7 @@ export async function deleteQuestion(req, res) {
     await tx.quizQuestion.delete({ where: { id: question.id } });
     const rest = await tx.quizQuestion.findMany({ where: { quizId: question.quizId }, orderBy: { position: 'asc' }, select: { id: true } });
     for (const [position, q] of rest.entries()) await tx.quizQuestion.update({ where: { id: q.id }, data: { position } });
+    await bumpGradingVersion(tx, question.quizId);
     await refreshQuizCompleteness(tx, question.quizId);
   });
   res.status(204).end();
