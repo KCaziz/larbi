@@ -226,7 +226,7 @@ describe('dependencies between tasks and the board order (GP-F09)', () => {
 });
 
 // SOC-F011 (2026-12-23): the obligations proposed by the reference rules, adopted once, the imperative ones never « sans objet ».
-describe('the obligations proposed by the rules (SOC-F011)', () => {
+describe('the obligations proposed by the rules (SOC-F011) (SOC-T011)', () => {
   test('the rule: by regime, the employer ones only for an employer, the domiciliation for an international operation', () => {
     const keys = (facts) => proposedObligations(facts).map((o) => o.ruleKey);
     assert.deepEqual(keys({ regime: null }), [], 'an unknown regime proposes nothing');
@@ -250,7 +250,7 @@ describe('the obligations proposed by the rules (SOC-F011)', () => {
 });
 
 // GP-F03, SOC-F004 (2026-12-23): the composition previewed before instantiation, checked against the profile.
-describe('the composition previewed and checked (GP-F03, SOC-F004)', () => {
+describe('the composition previewed and checked (GP-F03, SOC-F004) (SOC-T004)', () => {
   test('the preview writes nothing, says what each extension is worth and lists each obligation once', async () => {
     const { call, base, project } = await setUp();
     const preview = await call('POST', `${base}/dossier/apercu`, { model: 'GP06', models: ['GP12'], extensions: ['international', 'devises', 'employeur'], mode: 'structure' });

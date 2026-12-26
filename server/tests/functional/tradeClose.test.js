@@ -28,7 +28,7 @@ const day = (offset, from = new Date()) => new Date(from.getTime() + offset * 86
 const move = (s, axis, to, extra = {}) => s.call('POST', `${s.base}/axes`, { axis, to, ...extra });
 
 describe('APE — the five conditions of the closing', () => {
-  test('CAL-057, CAL-058, APE-F003', async () => {
+  test('CAL-057, CAL-058, APE-F003 (T-145)', async () => {
     const s = await ready();
     await tradeDomiciliate(t, s);
     const file = async () => (await s.call('GET', s.base)).body;
@@ -55,7 +55,7 @@ describe('APE — the five conditions of the closing', () => {
 });
 
 describe('INC — incidents opened by events, regularised, then closed by another person', () => {
-  test('INC-F004 suspends the orders; INC-F007; the overpayment; INC-F001', async () => {
+  test('INC-F004 suspends the orders; INC-F007; the overpayment; INC-F001 (T-165, T-168, T-171, T-172)', async () => {
     const s = await ready();
     await tradeDomiciliate(t, s);
     const file = async () => (await s.call('GET', s.base)).body;
@@ -87,7 +87,7 @@ describe('INC — incidents opened by events, regularised, then closed by anothe
     assert.equal(manual.body.incident.code, 'INC-F008');
   });
 
-  test('INC-F001: a refused domiciliation', async () => {
+  test('INC-F001: a refused domiciliation (T-165)', async () => {
     const s = await ready();
     await move(s, 'domiciliation', 'requested');
     await move(s, 'domiciliation', 'refused', { externalRef: 'REF-1', proofDocId: await s.proof(), reason: 'Pièce manquante' });
@@ -117,7 +117,7 @@ describe('Limits and alerts', () => {
     assert.equal(clock.close, true, 'the limit ends with its commitment');
   });
 
-  test('RBE-F010: each shipment of an export has its repatriation limit; passed, it opens INC-F009', async () => {
+  test('RBE-F010: each shipment of an export has its repatriation limit; passed, it opens INC-F009 (T-035, T-038, T-139, T-173, T-265)', async () => {
     const s = await ready('RBE', 'export');
     const rep = (json) => s.call('POST', `${s.base}/rapatriement`, { reference: 'EXP-1', realisedAt: day(-130), contractDays: 150, ...json });
     assert.equal(reason(await rep({ insured: true })), 'proofRequired');

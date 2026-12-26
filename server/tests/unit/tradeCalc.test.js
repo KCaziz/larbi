@@ -68,13 +68,16 @@ const CASES = [
   ['CAL-061', c.ratio(7, 10), 0.7],
 ];
 
+// The number of the recette case (sheet « Recette ») that each line of the sheet « Calculs tests » answers.
+const CASE_NUMBER = {'CAL-001': 'T-200', 'CAL-002': 'T-201', 'CAL-003': 'T-202', 'CAL-004': 'T-203', 'CAL-005': 'T-204', 'CAL-006': 'T-205', 'CAL-007': 'T-206', 'CAL-008': 'T-207', 'CAL-009': 'T-208', 'CAL-010': 'T-209', 'CAL-011': 'T-210', 'CAL-012': 'T-211', 'CAL-013': 'T-212', 'CAL-014': 'T-213', 'CAL-015': 'T-214', 'CAL-016': 'T-215', 'CAL-017': 'T-216', 'CAL-018': 'T-217', 'CAL-019': 'T-218', 'CAL-020': 'T-219', 'CAL-021': 'T-220', 'CAL-022': 'T-221', 'CAL-023': 'T-222', 'CAL-024': 'T-223', 'CAL-025': 'T-224', 'CAL-026': 'T-225', 'CAL-027': 'T-226', 'CAL-028': 'T-227', 'CAL-029': 'T-228', 'CAL-030': 'T-229', 'CAL-031': 'T-230', 'CAL-032': 'T-231', 'CAL-033': 'T-232', 'CAL-034': 'T-233', 'CAL-035': 'T-234', 'CAL-036': 'T-235', 'CAL-037': 'T-236', 'CAL-038': 'T-237', 'CAL-039': 'T-238', 'CAL-040': 'T-239', 'CAL-041': 'T-240', 'CAL-042': 'T-241', 'CAL-043': 'T-242', 'CAL-044': 'T-243', 'CAL-045': 'T-244', 'CAL-046': 'T-245', 'CAL-047': 'T-246', 'CAL-048': 'T-247', 'CAL-049': 'T-248', 'CAL-050': 'T-249', 'CAL-051': 'T-250', 'CAL-052': 'T-251', 'CAL-053': 'T-252', 'CAL-054': 'T-253', 'CAL-055': 'T-254', 'CAL-056': 'T-255', 'CAL-057': 'T-256', 'CAL-058': 'T-257', 'CAL-059': 'T-258', 'CAL-060': 'T-259', 'CAL-061': 'T-260'};
+
 describe('the computations of the international-trade file (CAL-001 to CAL-061)', () => {
   test('all 61 sets of the sheet are here, once each', () => {
     const ids = CASES.map(([id]) => id);
     assert.equal(new Set(ids).size, 61);
     assert.deepEqual(ids, Array.from({ length: 61 }, (_, i) => `CAL-${String(i + 1).padStart(3, '0')}`));
   });
-  for (const [id, got, expected] of CASES) test(`${id} gives ${expected}`, () => assert.equal(got, expected));
+  for (const [id, got, expected] of CASES) test(`${id}${CASE_NUMBER[id] ? ` (${CASE_NUMBER[id]})` : ''} gives ${expected}`, () => assert.equal(got, expected));
 
   test('the edges: a nil base is « n.a. », a D/P paid in full is released, a cover with no demand and its proofs is released', () => {
     assert.equal(c.ratio(5, 0), null);

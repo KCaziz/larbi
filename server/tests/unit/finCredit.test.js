@@ -4,6 +4,7 @@ import { CONSUMER_DSR_HARD_MAX, CREDIT_MESSAGES, CREDIT_RULES } from '../../src/
 import { CREDIT_OFFERS, creditOffer, publishableOffers } from '../../src/constants/finCreditOffers.js';
 import {
   capitalFor,
+  borrowingCapacity,
   checkAgainstOffer,
   compareFinancing,
   debtServiceRatio,
@@ -200,5 +201,53 @@ describe('P4-15 — conventionnel et islamique ne sont jamais dans la même colo
     assert.equal(comparison.publiables, 0);
     assert.equal(comparison.total, 25);
     assert.match(comparison.avertissement, /ne constitue pas une offre de crédit/);
+  });
+});
+
+describe('Audit 26/12 — capacité d’emprunt (CR05 à CR08, CR10)', () => {
+  // Revenu 200 000 DA, consommation (30 %) : mensualité maximale 60 000 DA (CR05) ;
+  // à 6 % sur 60 mois, 60 000 DA par mois financent 3 103 5xx DA (CR06).
+  const base = { annualRate: 0.06, months: 60, income: 20_000_000, kind: 'Consommation', principal: 100_000_000 };
+
+  test('CR06 : le capital maximal que la mensualité maximale finance', () => {
+    const r = simulate({ ...base });
+    assert.equal(r.plafondMensualite.cap, 6_000_000);
+    assert.equal(r.capacite.capitalMaxRevenu, capitalFor(6_000_000, 0.06, 60));
+    assert.ok(Math.abs(r.capacite.capitalMaxRevenu - 310_353_400) < 200_000, `${r.capacite.capitalMaxRevenu}`);
+    assert.equal(r.capacite.creditMax, r.capacite.capitalMaxRevenu, 'seule limite connue');
+    assert.deepEqual(r.capacite.limitesInconnues, ['quotite', 'plafondBanque']);
+  });
+
+  test('CR07 et CR08 : la quotité de la banque et son plafond, le plus petit gagne', () => {
+    const c = borrowingCapacity({ cap: 6_000_000, annualRate: 0.06, months: 60, price: 400_000_000, financingShare: 0.7 });
+    assert.equal(c.capitalMaxQuotite, 280_000_000);
+    assert.equal(c.creditMax, 280_000_000);
+    const capped = borrowingCapacity({ cap: 6_000_000, annualRate: 0.06, months: 60, price: 400_000_000, financingShare: 0.7, bankCeiling: 250_000_000 });
+    assert.equal(capped.creditMax, 250_000_000);
+    assert.deepEqual(capped.limitesInconnues, []);
+  });
+
+  test('CR10 : apport = prix − crédit maximal, ou le minimum publié par la banque s’il est plus haut', () => {
+    const c = borrowingCapacity({ cap: 6_000_000, annualRate: 0.06, months: 60, price: 400_000_000, financingShare: 0.7, bankCeiling: 250_000_000 });
+    assert.equal(c.apportMin, 150_000_000);
+    const min = borrowingCapacity({ cap: 6_000_000, annualRate: 0.06, months: 60, price: 400_000_000, financingShare: 0.7, minDownShare: 0.35 });
+    assert.equal(min.apportMin, 140_000_000, '35 % de 4 000 000 > 4 000 000 − 2 800 000');
+  });
+
+  test('aucune limite connue : rien n’est calculé, jamais zéro ; revenu absent : pas de capital sur le revenu', () => {
+    const none = borrowingCapacity({ cap: null, annualRate: 0.06, months: 60, price: 400_000_000 });
+    assert.equal(none.creditMax, null);
+    assert.equal(none.apportMin, null);
+    assert.deepEqual(none.limitesInconnues, ['revenu', 'quotite', 'plafondBanque']);
+    const noIncome = simulate({ annualRate: 0.06, months: 60, principal: 100_000_000 });
+    assert.equal(noIncome.capacite.capitalMaxRevenu, null);
+  });
+
+  test('un montant demandé au-dessus du crédit maximal est signalé', () => {
+    const r = simulate({ ...base, principal: 300_000_000, price: 400_000_000, financingShare: 0.7, bankCeiling: 250_000_000 });
+    assert.equal(r.capacite.creditMax, 250_000_000);
+    assert.equal(r.capacite.depasse, true);
+    const ok = simulate({ ...base, principal: 200_000_000, price: 400_000_000, financingShare: 0.7, bankCeiling: 250_000_000 });
+    assert.equal(ok.capacite.depasse, false);
   });
 });

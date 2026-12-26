@@ -25,7 +25,7 @@ describe('the dashboard of each model', () => {
     }
   });
 
-  test('an empty GP05 project gives « non mesurable » with the missing data; a filled runway gives its value; a period without data stays empty', async () => {
+  test('an empty GP05 project gives « non mesurable » with the missing data; a filled runway gives its value; a period without data stays empty (GP05-T002)', async () => {
     const owner = await t.adult();
     const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Startup KPI', currency: 'DZD', publicKey: 'PUB-09' } });
     const as = { 'X-Organisation': created.body.entreprise.id };

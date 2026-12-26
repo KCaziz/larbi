@@ -109,7 +109,43 @@ export function instalmentCap({ income, existingInstalments = 0, bankRatio = nul
  * crédit ». Confronter le résultat aux critères d'une banque est une autre
  * opération, délibérément séparée (`checkAgainstOffer`).
  */
-export function simulate({ principal, annualRate, months, income = null, existingInstalments = 0, fees = 0, insurance = 0, kind = null }, { now = new Date() } = {}) {
+/**
+ * CR06 to CR08 and CR10 (audit 26/12) — the most a person can borrow, and the
+ * down payment it implies. Three limits: what the income allows (CR06, from
+ * the instalment cap CR05), the share of the price the bank finances (CR07) and
+ * the bank's ceiling. The credit maximum (CR08) is the smallest KNOWN limit; an
+ * unknown one is listed, never taken as zero. Without any limit, nothing is
+ * computed. The down payment (CR10) is the price minus that maximum, or the
+ * minimum share published by the bank, whichever asks more.
+ */
+export function borrowingCapacity({ cap = null, annualRate, months, price = null, financingShare = null, bankCeiling = null, minDownShare = null, principal = null }) {
+  const byIncome = Number.isFinite(cap) ? capitalFor(cap, annualRate, months) : cap === 0 ? 0 : null;
+  const byShare = Number.isFinite(price) && price > 0 && Number.isFinite(financingShare) ? round(price * financingShare) : null;
+  const ceiling = Number.isFinite(bankCeiling) && bankCeiling > 0 ? bankCeiling : null;
+  const limits = { revenu: byIncome, quotite: byShare, plafondBanque: ceiling };
+  const known = Object.values(limits).filter((v) => v !== null);
+  const creditMax = known.length ? Math.min(...known) : null;
+  const unknown = Object.entries(limits).filter(([, v]) => v === null).map(([k]) => k);
+  let downPayment = null;
+  if (Number.isFinite(price) && price > 0) {
+    const fromMax = creditMax === null ? null : Math.max(0, price - creditMax);
+    const fromShare = Number.isFinite(minDownShare) ? round(price * minDownShare) : null;
+    const both = [fromMax, fromShare].filter((v) => v !== null);
+    downPayment = both.length ? Math.max(...both) : null;
+  }
+  return {
+    capitalMaxRevenu: byIncome,
+    capitalMaxQuotite: byShare,
+    plafondBanque: ceiling,
+    creditMax,
+    limitesInconnues: unknown,
+    apportMin: downPayment,
+    depasse: creditMax !== null && Number.isFinite(principal) ? principal > creditMax : null,
+    formules: { CR06: CREDIT_FORMULAS.CR06, CR07: CREDIT_FORMULAS.CR07, CR08: CREDIT_FORMULAS.CR08, CR10: CREDIT_FORMULAS.CR10 },
+  };
+}
+
+export function simulate({ principal, annualRate, months, income = null, existingInstalments = 0, fees = 0, insurance = 0, kind = null, price = null, financingShare = null, bankCeiling = null, minDownShare = null }, { now = new Date() } = {}) {
   const payment = instalment(principal, annualRate, months);
   const cap = instalmentCap({ income, existingInstalments, bankRatio: null, kind });
 
@@ -149,6 +185,7 @@ export function simulate({ principal, annualRate, months, income = null, existin
     tauxEffortAvant: dsrBefore,
     tauxEffortApres: dsrAfter,
     plafondMensualite: cap,
+    capacite: borrowingCapacity({ cap: cap.cap, annualRate, months, price, financingShare, bankCeiling, minDownShare, principal }),
     bloquants: blocking,
     // Répété dans la réponse, pas seulement sur la page : une interface qui ne
     // lit que les chiffres doit quand même pouvoir dire ce qu'ils ne sont pas.

@@ -28,6 +28,8 @@ const DEFS = [
   { id: 'autonomy', family: 'solvency', kind: 'share', num: 'equity', den: 'totalLiabilities' },
   { id: 'gearing', family: 'solvency', kind: 'multiple', num: 'borrowings', den: 'equity' },
   { id: 'debtToEbitda', family: 'debt', kind: 'years', num: 'borrowings', den: 'ebitda' },
+  // R61-21 (CAL-0578): net financial debt ÷ EBITDA — borrowings minus cash; EBITDA ≤ 0 gives « non calculable ».
+  { id: 'netDebtToEbitda', family: 'debt', kind: 'multiple', num: 'netDebt', den: 'ebitda' },
   { id: 'grossMargin', family: 'margins', kind: 'share', num: 'margin', den: 'sales' },
   { id: 'ebitdaMargin', family: 'margins', kind: 'share', num: 'ebitda', den: 'sales' },
   { id: 'netMargin', family: 'margins', kind: 'share', num: 'result', den: 'sales' },
@@ -60,6 +62,7 @@ export function figuresOf(states) {
     totalLiabilities: passif.total,
     totalAssets: actif.total,
     borrowings: passif.emprunts,
+    netDebt: passif.emprunts - actif.tresorerie,
     sales: r.ventes,
     margin: states.gestion.marge,
     ebitda: r.ebe,

@@ -26,7 +26,7 @@ const reason = (res) => res.body?.error?.details?.reason;
 const axis = async (s, key) => (await s.call('GET', s.base)).body.axes.find((a) => a.axe === key).etat;
 
 describe('CDI — a documentary credit of an import', () => {
-  test('T-053 to T-062', async () => {
+  test('T-053 to T-062 (T-150, T-151)', async () => {
     const s = await ready('CDI');
     const add = (json) => s.call('POST', `${s.base}/instruments`, { bank: 'BEA Oran', amount: 1_000_000, currency: 'EUR', ...json });
     assert.equal(reason(await add({ mode: 'dp' })), 'modeNotForType');
@@ -84,7 +84,7 @@ describe('RDI — a D/A collection', () => {
     await tradeDomiciliate(t, s);
     const at = (path, json = {}) => s.call('POST', `${s.base}/${path}`, json);
     assert.equal(reason(await at('instruments', { mode: 'sight', bank: 'BNA', amount: 1_000_000, currency: 'EUR' })), 'modeNotForType');
-    const da = (await at('instruments', { mode: 'da', bank: 'BNA', amount: 1_000_000, currency: 'EUR' })).body.instrument;
+    const da = (await at('instruments', { mode: 'da', bank: 'BNA', amount: 1_000_000, currency: 'EUR', refusalInstructions: 'Protêt à défaut d’acceptation ; marchandises en magasin à nos frais' })).body.instrument;
     assert.equal(da.type, 'collection');
     await at(`instruments/${da.id}/demande`);
     await at(`instruments/${da.id}/emission`, { externalRef: 'REM-2027-9', docId: await s.proof('Avis de présentation') });

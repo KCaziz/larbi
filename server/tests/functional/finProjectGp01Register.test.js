@@ -26,7 +26,7 @@ describe('the project reads the register', () => {
     assert.equal(registerOf({ annee: y, gestion: { caEncaisseNet: 0, marge: null }, cloture: null, vide: true }, []).tauxHoraireReel, null, 'no hours: « non calculé »');
   });
 
-  test('GP01-T003 and T005 through the API: invoice 120 000 paid 72 000, purchase 50 000 + VAT 9 500 paid 30 000', async () => {
+  test('GP01-T003 and T005 through the API: invoice 120 000 paid 72 000, purchase 50 000 + VAT 9 500 paid 30 000 (GP01-T009, GP01-T020)', async () => {
     const owner = await t.adult();
     const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'AE projet', currency: 'DZD', publicKey: 'PUB-02' } });
     let n = 0;

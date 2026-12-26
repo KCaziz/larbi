@@ -310,6 +310,9 @@ function Instrument({ item, base, k, run, write, docs, language }) {
     <li data-trade-instrument={item.statut}>
       <strong>{k(`commit.types.${item.type}`)} · {k(`commit.modes.${item.mode}`)}</strong> · {item.banque} · {m(item.montant)} · {k(`commit.statuses.${item.statut}`)}
       {item.reference && ` · ${item.reference}`}
+      {item.instructionsRefus && ` · ${k('commit.instructionsShown', { text: item.instructionsRefus })}`}
+      {item.assurance && ` · ${k('commit.insuranceRef')} : ${item.assurance}`}
+      {item.sansAssurance && <strong className="business-document-warning"> · {k('commit.noInsurance')}</strong>}
       {item.type === 'lc' && ` · ${k('commit.figures', { ceiling: m(item.plafond), drawn: m(item.utilise), left: m(item.disponible) })}`}
       {item.expiration && ` · ${k('commit.expiry', { date: formatDate(language, item.expiration) })}`}
       {item.confirme && ` · ${k('commit.confirmed')}`}
@@ -388,7 +391,7 @@ function Instruments({ file, base, k, run, write, docs, language }) {
   const c = file.engagements;
   const lc = c.instrumentType === 'lc';
   const currency = file.argent.soldes.devise;
-  const empty = { mode: lc ? 'sight' : 'dp', bank: file.qualification?.banque ?? '', amount: '', tolerance: '', expiresAt: '', presentationDays: '', partialAllowed: false };
+  const empty = { mode: lc ? 'sight' : 'dp', bank: file.qualification?.banque ?? '', amount: '', tolerance: '', expiresAt: '', presentationDays: '', partialAllowed: false, instructions: '', insurance: '' };
   const [form, setForm] = useState(empty);
   if (!c.instrumentType) return null;
   const submit = (e) => {
@@ -397,6 +400,8 @@ function Instruments({ file, base, k, run, write, docs, language }) {
     if (lc && form.tolerance) body.tolerancePct = Number(form.tolerance.replace(',', '.')) / 100;
     if (form.expiresAt) body.expiresAt = day(form.expiresAt);
     if (lc && form.presentationDays) body.presentationDays = Number(form.presentationDays);
+    if (!lc && form.instructions.trim()) body.refusalInstructions = form.instructions.trim();
+    if (!lc && form.insurance.trim()) body.insuranceRef = form.insurance.trim();
     return run(() => api.post(`${base}/instruments`, body), () => setForm(empty));
   };
   return (
@@ -414,6 +419,8 @@ function Instruments({ file, base, k, run, write, docs, language }) {
           {lc && <label>{fieldLabel(k('commit.tolerance'))}<input inputMode="decimal" value={form.tolerance} onChange={(e) => setForm((p) => ({ ...p, tolerance: e.target.value }))} /></label>}
           <label>{fieldLabel(k('commit.expiresAt'))}<DateInput value={form.expiresAt} onChange={(e) => setForm((p) => ({ ...p, expiresAt: e.target.value }))} /></label>
           {lc && <label>{fieldLabel(k('commit.presentationDays'))}<input inputMode="numeric" value={form.presentationDays} onChange={(e) => setForm((p) => ({ ...p, presentationDays: e.target.value }))} /></label>}
+          {!lc && <label>{fieldLabel(k('commit.refusalInstructions'))}<input required maxLength={300} value={form.instructions} onChange={(e) => setForm((p) => ({ ...p, instructions: e.target.value }))} /></label>}
+          {!lc && form.mode === 'da' && <label>{fieldLabel(k('commit.insuranceRef'))}<input maxLength={60} value={form.insurance} onChange={(e) => setForm((p) => ({ ...p, insurance: e.target.value }))} /></label>}
           <label><input type="checkbox" checked={form.partialAllowed} onChange={(e) => setForm((p) => ({ ...p, partialAllowed: e.target.checked }))} /> {k('commit.partial')}</label>
           <Button type="submit" variant="ghost">{k('commit.addInstrument')}</Button>
         </form>
@@ -426,7 +433,7 @@ function Instruments({ file, base, k, run, write, docs, language }) {
 function Guarantee({ g, base, k, run, write, docs, language }) {
   const m = (v) => formatMoney(language, v, g.devise);
   const [act, setAct] = useState({ kind: 'reduce', amount: '', newExpiry: '' });
-  const [call, setCall] = useState({ receivedAt: '', amount: '', docId: '' });
+  const [call, setCall] = useState({ receivedAt: '', amount: '', place: '', docId: '' });
   const [expiry, setExpiry] = useState('');
   const post = (path, body) => run(() => api.post(`${base}/${path}`, body));
   const live = ['issued', 'called'].includes(g.statut);
@@ -437,6 +444,8 @@ function Guarantee({ g, base, k, run, write, docs, language }) {
       {` · ${k('commit.exposure', { outstanding: m(g.encours), callable: m(g.appelable) })}`}
       {g.appelsEnCours > 0 && <strong> · {k('commit.callsPending', { amount: m(g.appelsEnCours) })}</strong>}
       {g.expiration && ` · ${k('commit.expiry', { date: formatDate(language, g.expiration) })}`}
+      {g.indirecte && ` · ${k('commit.indirectBadge')}`}
+      {g.lieuPresentation && ` · ${k('commit.presentationPlace')} : ${g.lieuPresentation}`}
       {write && g.statut === 'draft' && <Button type="button" variant="ghost" onClick={() => post(`garanties/${g.id}/demande`, {})}>{k('commit.request')}</Button>}
       {write && g.statut === 'requested' && <Decide k={k} docs={docs} actions={[[k('commit.issue'), (b) => post(`garanties/${g.id}/actes`, { ...b, kind: 'issue' })]]} />}
       {write && live && (
@@ -455,6 +464,8 @@ function Guarantee({ g, base, k, run, write, docs, language }) {
       {g.appels.length > 0 && (
         <ul>{g.appels.map((c) => (
           <li key={c.id} data-trade-call={c.decision}>{k('commit.call', { date: formatDate(language, c.recuLe), amount: m(c.montant) })} · {k(`commit.callDecisions.${c.decision}`)}
+            {c.lieu && ` · ${c.lieu}`}
+            {c.horsLieu && <strong className="business-document-warning"> · {k('commit.callOffPlace', { place: g.lieuPresentation })}</strong>}
             {write && c.decision === 'pending' && (
               <Decide k={k} docs={docs}
                 extra={<label>{fieldLabel(k('commit.newExpiry'))}<DateInput value={expiry} onChange={(e) => setExpiry(e.target.value)} /></label>}
@@ -468,9 +479,10 @@ function Guarantee({ g, base, k, run, write, docs, language }) {
         ))}</ul>
       )}
       {write && live && (
-        <form className="inv-line" onSubmit={(e) => { e.preventDefault(); return run(() => api.post(`${base}/garanties/${g.id}/appels`, { receivedAt: day(call.receivedAt), amount: toMinorUnits(call.amount, g.devise), docId: call.docId }), () => setCall({ receivedAt: '', amount: '', docId: '' })); }}>
+        <form className="inv-line" onSubmit={(e) => { e.preventDefault(); return run(() => api.post(`${base}/garanties/${g.id}/appels`, { receivedAt: day(call.receivedAt), amount: toMinorUnits(call.amount, g.devise), ...(call.place.trim() ? { place: call.place.trim() } : {}), docId: call.docId }), () => setCall({ receivedAt: '', amount: '', place: '', docId: '' })); }}>
           <label>{fieldLabel(k('commit.receivedAt'))}<DateInput required value={call.receivedAt} onChange={(e) => setCall((p) => ({ ...p, receivedAt: e.target.value }))} /></label>
           <label>{fieldLabel(k('base.amount', { currency: g.devise }))}<input required inputMode="decimal" value={call.amount} onChange={(e) => setCall((p) => ({ ...p, amount: e.target.value }))} /></label>
+          <label>{fieldLabel(k('commit.callPlace'))}<input required={Boolean(g.lieuPresentation)} maxLength={120} value={call.place} onChange={(e) => setCall((p) => ({ ...p, place: e.target.value }))} /></label>
           <Proof docs={docs} value={call.docId} onChange={(v) => setCall((p) => ({ ...p, docId: v }))} k={k} />
           <Button type="submit" variant="ghost" disabled={!call.docId}>{k('commit.addCall')}</Button>
         </form>
@@ -482,7 +494,7 @@ function Guarantee({ g, base, k, run, write, docs, language }) {
 function Guarantees({ file, base, k, run, write, docs, language }) {
   const c = file.engagements;
   const currency = file.argent.soldes.devise;
-  const empty = { direction: 'issued', type: 'performance', beneficiary: '', bank: file.qualification?.banque ?? '', amount: '', pct: '', expiresAt: '', rules: 'local', counterOfId: '' };
+  const empty = { direction: 'issued', type: 'performance', beneficiary: '', bank: file.qualification?.banque ?? '', amount: '', pct: '', expiresAt: '', rules: 'local', counterOfId: '', indirect: false, place: '' };
   const [form, setForm] = useState(empty);
   const submit = (e) => {
     e.preventDefault();
@@ -491,6 +503,8 @@ function Guarantees({ file, base, k, run, write, docs, language }) {
     else if (form.pct) body.contractPct = Number(form.pct.replace(',', '.')) / 100;
     if (form.expiresAt) body.expiresAt = day(form.expiresAt);
     if (form.type === 'counter' && form.counterOfId) body.counterOfId = form.counterOfId;
+    if (form.type !== 'counter' && form.indirect) body.indirect = true;
+    if (form.place.trim()) body.presentationPlace = form.place.trim();
     return run(() => api.post(`${base}/garanties`, body), () => setForm(empty));
   };
   return (
@@ -521,6 +535,10 @@ function Guarantees({ file, base, k, run, write, docs, language }) {
           <label>{fieldLabel(k('base.amount', { currency }))}<input inputMode="decimal" value={form.amount} onChange={(e) => setForm((p) => ({ ...p, amount: e.target.value }))} /></label>
           <label>{fieldLabel(k('commit.share'))}<input inputMode="decimal" value={form.pct} onChange={(e) => setForm((p) => ({ ...p, pct: e.target.value }))} /></label>
           <label>{fieldLabel(k('commit.expiresAt'))}<DateInput value={form.expiresAt} onChange={(e) => setForm((p) => ({ ...p, expiresAt: e.target.value }))} /></label>
+          <label>{fieldLabel(k('commit.presentationPlace'))}<input maxLength={120} value={form.place} onChange={(e) => setForm((p) => ({ ...p, place: e.target.value }))} /></label>
+          {form.type !== 'counter' && (
+            <label><input type="checkbox" checked={form.indirect} onChange={(e) => setForm((p) => ({ ...p, indirect: e.target.checked }))} /> {k('commit.indirect')}</label>
+          )}
           <label>{fieldLabel(k('commit.rules'))}
             <select value={form.rules} onChange={(e) => setForm((p) => ({ ...p, rules: e.target.value }))}>{['local', 'URDG758', 'ISP98'].map((x) => <option key={x} value={x}>{k(`commit.ruleSets.${x}`)}</option>)}</select>
           </label>

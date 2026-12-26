@@ -4,7 +4,8 @@ import * as base from '../services/tradeBase.service.js';
 import * as money from '../services/tradeMoney.service.js';
 import * as commit from '../services/tradeCommit.service.js';
 import * as closing from '../services/tradeClose.service.js';
-import { addClock, addMember, closeClock, getFile, moveAxis, qualifyFile, removeMember, updateTask } from '../services/tradeFile.service.js';
+import { addClock, addMember, closeClock, getFile, moveAxis, qualifiedOperation, qualifyFile, removeMember, updateTask } from '../services/tradeFile.service.js';
+import { setTimelineStep } from '../services/tradeTimeline.service.js';
 
 // plan.txt lot L0 (2026-12-24): the international-trade file of an operation.
 const org = (req, action) => resolveOrganization(prisma, req, action);
@@ -17,6 +18,12 @@ export const postMember = async (req, res) => res.status(201).json({ membre: awa
 export const deleteMember = async (req, res) => res.json(await removeMember(prisma, await org(req, 'trade.write'), req.params.id, req.params.sub));
 export const postClock = async (req, res) => res.status(201).json({ echeance: await addClock(prisma, await org(req, 'trade.write'), req.params.id, req.body) });
 export const postCloseClock = async (req, res) => res.json({ echeance: await closeClock(prisma, await org(req, 'trade.write'), req.params.id, req.params.sub) });
+// R61-22: one activity of the sheet « Chronogrammes ».
+export const putTimelineStep = async (req, res) => {
+  const ctx = await org(req, 'trade.write');
+  const operation = await qualifiedOperation(prisma, ctx, req.params.id);
+  res.json({ activite: await setTimelineStep(prisma, ctx, operation, req.params.activity, req.body) });
+};
 
 // plan.txt lot L1 (2026-12-24): the common base of the file.
 export const getSignatories = async (req, res) => res.json(await base.listSignatories(prisma, await org(req, 'trade.read')));

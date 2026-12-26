@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CalendarDays, Check, PiggyBank, Plus, Repeat, Trash2, Wand2 } from 'lucide-react';
 import { api, errorKey } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
@@ -55,7 +55,14 @@ export default function CalendarPage() {
   const accountsApi = useApi('/fin/comptes');
   const openAccounts = (accountsApi.data?.accounts ?? []).filter((account) => !account.archivedAt && !account.liability);
   const oneAccount = scope !== 'total' && openAccounts.some((account) => account.id === scope) ? scope : null;
-  const query = new URLSearchParams({ vue: view, ...(oneAccount ? { accountId: oneAccount } : {}) });
+  // ACC-15: opened from the home page, the calendar keeps its period (?du=…&au=…)
+  // until the person picks « Mois » or « Semaine ».
+  const [searchParams, setSearchParams] = useSearchParams();
+  const DAY = /^\d{4}-\d{2}-\d{2}$/;
+  const homeFrom = DAY.test(searchParams.get('du') ?? '') ? searchParams.get('du') : null;
+  const homeTo = DAY.test(searchParams.get('au') ?? '') ? searchParams.get('au') : null;
+  const homePeriod = homeFrom && homeTo && homeTo >= homeFrom ? { from: `${homeFrom}T00:00:00.000Z`, to: `${homeTo}T23:59:59.999Z` } : null;
+  const query = new URLSearchParams({ vue: view, ...(homePeriod ?? {}), ...(oneAccount ? { accountId: oneAccount } : {}) });
 
   const calendar = useApi(`/fin/calendrier?${query}`);
   const recurrences = useApi('/fin/recurrences');
@@ -108,6 +115,7 @@ export default function CalendarPage() {
             </span>
           </h2>
 
+          {homePeriod && <p className="fin-hint">{t('calendar.homePeriod')}</p>}
           <div className="calendar-controls">
             {openAccounts.length > 0 && (
               <label htmlFor="calendar-account" className="calendar-account">
@@ -132,9 +140,12 @@ export default function CalendarPage() {
                 <button
                   key={option}
                   type="button"
-                  className={option === view ? 'calendar-view calendar-view-on' : 'calendar-view'}
-                  aria-pressed={option === view}
-                  onClick={() => setView(option)}
+                  className={!homePeriod && option === view ? 'calendar-view calendar-view-on' : 'calendar-view'}
+                  aria-pressed={!homePeriod && option === view}
+                  onClick={() => {
+                    setView(option);
+                    if (homePeriod) setSearchParams({}, { replace: true });
+                  }}
                 >
                   {t(`calendar.views.${option}`)}
                 </button>

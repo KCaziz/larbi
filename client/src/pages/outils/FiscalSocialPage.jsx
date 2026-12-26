@@ -75,13 +75,13 @@ const FORMS = {
 
 function bodyOf(screen, v) {
   if (screen === 'ifu') {
-    const body = { regime: v.regime, year: toInt(v.year), firstYear: Boolean(v.firstYear), latePaymentMonths: toInt(v.latePaymentMonths), lateFilingMonths: toInt(v.lateFilingMonths) };
+    const body = { regime: v.regime, year: toInt(v.year), firstYear: Boolean(v.firstYear), latePaymentMonths: toInt(v.latePaymentMonths), lateFilingMonths: toInt(v.lateFilingMonths), g8Missing: Boolean(v.g8Missing), registerMissing: Boolean(v.registerMissing), g12bisUnpaidMonths: toInt(v.g12bisUnpaidMonths) };
     if (v.regime === 'general') Object.assign(body, { salesTurnover: toCentimes(v.salesTurnover), otherTurnover: toCentimes(v.otherTurnover) });
     else body.turnover = toCentimes(v.turnover);
     if (toCentimes(v.refunds) !== undefined) body.refunds = toCentimes(v.refunds);
     return body;
   }
-  if (screen === 'cnas') return { grossSalary: toCentimes(v.grossSalary), employees: toInt(v.employees) };
+  if (screen === 'cnas') return { grossSalary: toCentimes(v.grossSalary), employees: toInt(v.employees), activityLateMonths: toInt(v.activityLateMonths), unaffiliatedEmployees: toInt(v.unaffiliatedEmployees), dasLateMonths: toInt(v.dasLateMonths), dasErrorEmployees: toInt(v.dasErrorEmployees) };
   return { regime: v.regime, annualIncome: toCentimes(v.annualIncome), year: toInt(v.year), agriculture: Boolean(v.agriculture) };
 }
 
@@ -169,6 +169,9 @@ function Simulator({ screen }) {
       check('firstYear'),
       count('latePaymentMonths', { max: 120 }),
       count('lateFilingMonths', { max: 120 }),
+      check('g8Missing'),
+      check('registerMissing'),
+      count('g12bisUnpaidMonths', { max: 120 }),
       ceiling !== null ? (
         <p className="fin-hint fiscal-span" key="ceiling">
           {t('fiscalSocial.ifu.ceilingHint', { ceiling: amount(ceiling) })}
@@ -176,7 +179,7 @@ function Simulator({ screen }) {
       ) : null,
     ];
   } else if (screen === 'cnas') {
-    fields = [money('grossSalary', { required: true, hint: t('fiscalSocial.cnas.grossHint') }), count('employees', { required: true, min: 1, max: 100000 })];
+    fields = [money('grossSalary', { required: true, hint: t('fiscalSocial.cnas.grossHint') }), count('employees', { required: true, min: 1, max: 100000 }), count('activityLateMonths', { max: 120 }), count('unaffiliatedEmployees', { max: 100000 }), count('dasLateMonths', { max: 120 }), count('dasErrorEmployees', { max: 100000 })];
   } else {
     fields = [choice('regime', ['ordinaire', 'auto_entrepreneur']), money('annualIncome', { required: true, hint: t('fiscalSocial.casnos.incomeHint') }), count('year', { required: true, min: 2000, max: 2100 }), check('agriculture')];
   }

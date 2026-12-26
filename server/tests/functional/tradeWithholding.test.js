@@ -55,7 +55,7 @@ describe('TLS — withholding at source on an import of services', () => {
     assert.equal(file.argent.soldes.reste, 850_000, 'CAL-024: 10 000 − 1 500 = 8 500 left to transfer');
     assert.ok(!file.cloture.blocages.balanceJustified.includes('withholding'));
 
-    // TLS-F007: the order is checked against the net transferable; CAL-025 after a debit of 6 000.
+    // TLS-F007 (T-032): the order is checked against the net transferable; CAL-025 after a debit of 6 000.
     await tradeDomiciliate(t, s);
     const account = file.contrepartie.comptes.find((a) => a.statut === 'verified');
     assert.equal(reason(await s.call('POST', `${s.base}/ordres`, { accountId: account.id, amount: 900_000, currency: 'EUR', purpose: 'Prestation', fees: 'SHA' })), 'overTransferable');

@@ -17,7 +17,7 @@ after(() => t.close());
 const setUp = (kind = 'import', name = 'Import Oran') => tradeSetUp(t, { kind, name });
 
 describe('T-002 — the qualification routes the operation to its circuit', () => {
-  test('an import of goods takes TLI, CDI or RDI; its axes and its checklist follow the circuit', async () => {
+  test('an import of goods takes TLI, CDI or RDI; its axes and its checklist follow the circuit (T-121)', async () => {
     const { call, base } = await setUp();
     const before = (await call('GET', base)).body;
     assert.equal(before.qualification, null);
@@ -57,7 +57,7 @@ describe('T-002 — the qualification routes the operation to its circuit', () =
   });
 });
 
-describe('T-010, T-024 — the axes move along the cahier, a decision received comes with its proof', () => {
+describe('T-010, T-018, T-024 — the axes move along the cahier, a decision received comes with its proof', () => {
   test('no shipment of goods before the domiciliation is stamped; the stamp states its reference and its proof', async () => {
     const s = await setUp();
     const { call, base, proof } = s;
@@ -91,7 +91,7 @@ describe('T-010, T-024 — the axes move along the cahier, a decision received c
 });
 
 describe('T-013, T-020 — the checklist: done with a proof by one, checked by another', () => {
-  test('four eyes, a reason to set a conditional task aside, and progress over the applicable tasks only', async () => {
+  test('four eyes, a reason to set a conditional task aside, and progress over the applicable tasks only (T-001, T-002, T-003, T-078, T-264, T-267)', async () => {
     const { call, base, proof, colleague } = await setUp();
     await call('POST', `${base}/qualification`, { nature: 'goods', circuit: 'RDI' });
     const clerk = await colleague('collaborator');
@@ -135,7 +135,7 @@ describe('T-013, T-020 — the checklist: done with a proof by one, checked by a
     assert.equal(file.membres[0].fonction, 'controller');
   });
 
-  test('a file closes only on the bank’s clearance and with every applicable task checked', async () => {
+  test('a file closes only on the bank’s clearance and with every applicable task checked (T-001)', async () => {
     const { call, base, proof, op } = await setUp('export', 'Export Béjaïa');
     await call('POST', `${base}/qualification`, { nature: 'services', circuit: 'RSE' });
     await call('PUT', `${base}/taches/SOC-F001`, { action: 'done', proofRef: 'RC' });

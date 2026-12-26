@@ -511,7 +511,14 @@
       "siret": "SIRET",
       "address": "Adresse du siège",
       "publisher": "Directeur de la publication",
-      "contact": "Contact"
+      "contact": "Contact",
+      "g8Missing": "La déclaration G8 n’a pas été déposée",
+      "registerMissing": "Le registre des achats et des ventes n’est pas tenu",
+      "g12bisUnpaidMonths": "Retard de la G12 bis déposée sans paiement (mois commencés)",
+      "activityLateMonths": "Retard de la déclaration d’activité à la CNAS (mois commencés)",
+      "unaffiliatedEmployees": "Salariés non affiliés à la CNAS",
+      "dasLateMonths": "Retard de la déclaration annuelle des salaires (mois commencés)",
+      "dasErrorEmployees": "Salariés omis ou inexacts dans la déclaration annuelle"
     },
     "hostingTitle": "Hébergement",
     "hostingField": "Hébergeur",
@@ -2091,7 +2098,7 @@
       "create": "Nouvelle mission",
       "save": "Enregistrer",
       "cancel": "Annuler",
-      "rule": "Calcul (le même pour toutes) : argent final = somme de départ + effets de chaque choix ; épargne et résilience = somme de leurs effets ; badge = le plus haut dont le seuil de résilience est atteint.",
+      "rule": "Calcul, le même pour toutes : l’argent final part de la somme de départ et ajoute l’effet de chaque choix ; l’épargne et la résilience additionnent leurs effets ; le badge obtenu est le plus haut dont le seuil de résilience est atteint.",
       "none": "Aucune mission saisie.",
       "counts": "{{steps}} étape(s) · profils : {{profiles}}",
       "everybody": "tous",
@@ -2211,7 +2218,7 @@
       "required": "{{completed}} sur {{total}} leçons obligatoires terminées",
       "quizzes": "{{passed}} sur {{total}} quiz obligatoires réussis",
       "bonus": "leçons bonus : {{completed}} sur {{total}}",
-      "explain": "L'indice de complétion = (leçons requises terminées + quiz requis réussis) ÷ (leçons requises + quiz requis). Sans leçon requise, toutes les leçons comptent. Les leçons facultatives ne comptent pas autrement. Ce n'est ni une note ni un classement."
+      "explain": "L'indice de complétion compte les leçons requises terminées et les quiz requis réussis, puis les rapporte au nombre total de leçons et de quiz requis. Sans leçon requise, toutes les leçons comptent. Les leçons facultatives ne comptent pas autrement. Ce n'est ni une note ni un classement."
     },
     "detail": {
       "back": "Retour au catalogue",
@@ -2898,7 +2905,14 @@
       "bouleDeNeige": "Plus petit solde d'abord",
       "reserveApresApport": "Réserve après l'apport",
       "tauxPeriode": "Taux de la période",
-      "tauxAnnuelEffectif": "Taux annuel effectif équivalent"
+      "tauxAnnuelEffectif": "Taux annuel effectif équivalent",
+      "amendeG8": "Amende pour G8 non déposée",
+      "amendeRegistre": "Amende pour défaut de registre",
+      "amendeG12bis": "Amende pour G12 bis sans paiement",
+      "penaliteActivite": "Pénalité pour déclaration d’activité tardive",
+      "penaliteAffiliation": "Pénalité pour salariés non affiliés",
+      "majorationDas": "Majoration pour déclaration annuelle des salaires tardive",
+      "penaliteDas": "Pénalité pour déclaration annuelle omise ou inexacte"
     },
     "rowNumber": "Ligne {{number}}",
     "addRow": "Ajouter une ligne",
@@ -4283,12 +4297,12 @@
     "method": {
       "title": "Comment c’est calculé",
       "essential": "Dépenses essentielles par mois : la moyenne de vos dépenses rangées dans des catégories essentielles (logement, alimentation, énergie, transport, santé…) sur les 3 derniers mois complets. Avant un mois complet : votre estimation, sinon les enveloppes essentielles de votre budget, sinon ce qui est déjà enregistré.",
-      "target": "Montant visé = dépenses essentielles par mois × nombre de mois choisi.",
-      "months": "Mois couverts = argent de votre fonds d’urgence ÷ dépenses essentielles par mois.",
-      "gap": "Reste à mettre de côté = montant visé − argent de votre fonds d’urgence.",
-      "date": "Date estimée = aujourd’hui + (reste à mettre de côté ÷ épargne mensuelle prévue pour le fonds).",
+      "target": "Le montant visé correspond à vos dépenses essentielles d'un mois, multipliées par le nombre de mois choisi.",
+      "months": "Les mois couverts indiquent combien de mois de dépenses essentielles l'argent de votre fonds d'urgence peut payer.",
+      "gap": "Le reste à mettre de côté est le montant visé, moins l’argent déjà dans votre fonds d’urgence.",
+      "date": "La date estimée part d'aujourd'hui et ajoute le nombre de mois qu'il faut, avec l'épargne mensuelle prévue pour le fonds, pour mettre de côté ce qui reste.",
       "excluded": "Ne comptent pas : le portefeuille fictif, les biens difficiles à vendre (immobilier, véhicule…) et l’argent réservé à d’autres objectifs.",
-      "living": "Reste à vivre = revenus nets du mois − charges fixes − mensualités de vos dettes. Il ne fixe pas le montant visé : il dit ce que vous pouvez mettre de côté chaque mois pour l'atteindre."
+      "living": "Le reste à vivre, ce sont les revenus nets du mois, moins les charges fixes et les mensualités de vos dettes. Il ne fixe pas le montant visé : il dit ce que vous pouvez mettre de côté chaque mois pour l'atteindre."
     },
     "summary": "En bref : votre fonds d’urgence contient {{fund}}. Vos dépenses essentielles sont de {{essential}} par mois, donc il couvre {{months}} mois. Vous visez {{target}} mois, soit {{targetAmount}} : il manque {{gap}}. Pour le remplir, versez-y de l’argent depuis l’objectif « Fonds d’urgence ».",
     "living": {
@@ -4302,6 +4316,7 @@
     "tied": "Le compte est rattaché : le fonds suit maintenant son solde."
   },
   "calendar": {
+    "homePeriod": "Période reprise de l’accueil. Choisissez « Mois » ou « Semaine » pour revenir à la vue habituelle.",
     "title": "Calendrier financier",
     "intro": "Ce qui est prévu, jour par jour : paiements planifiés, abonnements et provisions. Rien n'est compté comme payé avant que vous le confirmiez.",
     "period": "Période",
@@ -4448,7 +4463,7 @@
     "realIn": "Revenus réels de la période",
     "plannedHint": "« Prévu » : ce qui était attendu sur la période — charges et revenus réguliers (déjà confirmés ou à venir) et paiements planifiés. « Réel » : les mouvements enregistrés. Pour qu’une dépense compte dans le prévu, déclarez-la comme charge régulière ou planifiez-la.",
     "provisionHow_one": "Calcul : il reste {{left}} à mettre de côté avant le {{date}} ; l’échéance tombe d’ici un mois, donc tout est à mettre de côté maintenant : {{monthly}}.",
-    "provisionHow_other": "Calcul : il reste {{left}} à mettre de côté avant le {{date}}, soit {{count}} mois d’ici l’échéance : {{left}} ÷ {{count}} = {{monthly}} par mois.",
+    "provisionHow_other": "Calcul : il reste {{left}} à mettre de côté avant le {{date}}, soit {{count}} mois d'ici l'échéance. Réparti sur ces {{count}} mois, cela fait {{monthly}} par mois.",
     "fundsNextMonth": "Ce revenu finance le mois suivant",
     "fundsNextMonthHelp": "versé en fin de mois, comme un salaire du 27 : il compte dans le budget du mois d’après",
     "fundsNextMonthSaved": "Enregistré : vos budgets en tiennent compte.",
@@ -4747,7 +4762,7 @@
       "onInterest": "Dont intérêts sur intérêts",
       "years_one": "{{count}} an",
       "years_other": "{{count}} ans",
-      "how": "Chaque mois, les intérêts (taux annuel ÷ 12) s’ajoutent à la somme et rapportent à leur tour. Intérêts simples : calculés sur la somme de départ seulement. Exemple pédagogique, à partir du taux écrit pour ce support, jamais un cours réel.",
+      "how": "Chaque mois, les intérêts, soit le douzième du taux annuel, s'ajoutent à la somme et rapportent à leur tour. Intérêts simples : calculés sur la somme de départ seulement. Exemple pédagogique, à partir du taux écrit pour ce support, jamais un cours réel.",
       "boughtThisMonth": "Acheté ce mois-ci : les premiers intérêts s’ajoutent à la fin du premier mois. Voici ce que donnerait la suite :"
     },
     "stalePrice": "Cours ancien : un cours plus récent existe ({{month}}). Aucun ordre n'est exécuté."
@@ -6387,13 +6402,13 @@
         "services": "Prestation de services (12 %)"
       },
       "paidPart": "Montant encaissé maintenant (laisser vide si la totalité)",
-      "marginDetail": "Ventes HT {{sales}} − coûts {{costs}} = marge {{margin}}. Calculée sur {{withCost}} facture(s) dont le coût est connu ; {{withoutCost}} facture(s) sans coût ne sont pas comptées.",
+      "marginDetail": "Les ventes hors taxe ({{sales}}), moins les coûts ({{costs}}), donnent une marge de {{margin}}. Calculée sur {{withCost}} facture(s) dont le coût est connu ; {{withoutCost}} facture(s) sans coût ne sont pas comptées.",
       "marginNoCost": "Marge non calculée : aucune des {{count}} facture(s) de vente n’a de coût saisi. Saisissez le coût d’achat sur vos factures pour obtenir la marge.",
       "collectRest": "Encaisser le reste ({{amount}}) aujourd’hui",
       "payRest": "Payer le reste ({{amount}}) aujourd’hui",
       "taxHintIfuPurchase": "Sous l’IFU, la TVA payée sur un achat n’est pas récupérable : elle fait partie de la dépense (montant TTC).",
       "minRate": {
-        "intro": "Tarif minimum d’équilibre des prestations de ce devis : (coût direct + frais indirects + contribution visée) ÷ unités prévues. Les trois valeurs sont à saisir.",
+        "intro": "Tarif minimum d'équilibre des prestations de ce devis : le coût direct, les frais indirects et la contribution visée, additionnés puis répartis sur les unités prévues. Les trois valeurs sont à saisir.",
         "indirect": "Frais indirects à couvrir",
         "contribution": "Contribution visée",
         "units": "Unités prévues",
@@ -7307,7 +7322,7 @@
           "steering": "Où en sont mes indicateurs de pilotage ?",
           "factoringCheck": "Les factures qui remplissent les critères préalables déclarés ; le partenaire décidera seul de leur recevabilité.",
           "sharedFiles": "Les dossiers partagés avec des financeurs, leur date et leur fin ; la révocation se fait dans la partie Financement.",
-          "cacQuestion": "Le coût d’acquisition : dépenses marketing ÷ nouveaux clients payants, par période saisie.",
+          "cacQuestion": "Le coût d'acquisition : ce que coûtent les dépenses marketing pour chaque nouveau client payant, par période saisie.",
           "roundEffect": "Les scénarios de levée saisis et la part que prendrait le capital nouveau, dans ce modèle simplifié.",
           "nextAction": "Votre prochaine action :",
           "goEquipment": "Acheter un équipement se simule d'abord : comptant, crédit ou location, avec votre trésorerie. Aucun accord de financement n'est présumé.",
@@ -7649,7 +7664,7 @@
         "pricing": "Le prix pour une marge sur prix de vente ou sur coût, et le prix plancher.",
         "payback": "En combien d’années l’investissement est récupéré, et sa valeur actuelle nette.",
         "stockTurnover": "Combien de fois le stock tourne, et combien de jours il dure.",
-        "oee": "Disponibilité × performance × qualité.",
+        "oee": "Le produit de la disponibilité, de la performance et de la qualité.",
         "capacity": "Ce qui reste de capacité, et le taux de charge.",
         "industrialCost": "Le coût d’une unité conforme, et la part de rebuts.",
         "inflation": "Ce que vaut une somme en pouvoir d’achat, et le prix à pratiquer pour le garder.",
@@ -7662,7 +7677,7 @@
         "invoiceBalance": "Facture − règlements − avoirs.",
         "dilution": "La valeur après levée, la part de l’investisseur et la vôtre après l’opération.",
         "completeness": "Pièces réunies sur pièces exigées.",
-        "regulatoryProvision": "Assiette × taux confirmé par l’administration. Sans taux confirmé, rien n’est calculé.",
+        "regulatoryProvision": "L'assiette multipliée par le taux confirmé par l'administration. Sans taux confirmé, rien n'est calculé.",
         "monteCarlo": "1 000 trajectoires de trésorerie autour de vos moyennes mensuelles : la probabilité de passer sous zéro et la fourchette du solde final. Un calcul statistique, sans intelligence artificielle.",
         "portfolioSensitivity": "Ce que change un choc sur la part exposée d’un portefeuille.",
         "trainingCohort": "Activation et complétion d’une cohorte.",
@@ -7675,7 +7690,7 @@
         "payrollGrossToNet": "Bulletin estimé avec les barèmes de paie par défaut.",
         "payrollBudget": "Coût employeur de l’effectif sur la période, avec les barèmes par défaut.",
         "hiringPlan": "Coût employeur des recrutements prévus.",
-        "machineDowntime": "Le coût des arrêts (heures perdues × marge d'une heure, plus la réparation de chaque arrêt), le gain si la machine en supprime une part, et le délai pour la rembourser. Justifiée si elle se rembourse dans la durée choisie (règle par défaut, à confirmer)."
+        "machineDowntime": "Le coût des arrêts (les heures perdues multipliées par la marge d'une heure, plus la réparation de chaque arrêt), le gain si la machine en supprime une part, et le délai pour la rembourser. Justifiée si elle se rembourse dans la durée choisie (règle par défaut, à confirmer)."
       },
       "in": {
         "cashIn": "Encaissements",
@@ -8389,7 +8404,7 @@
           "conditions": "Conditions",
           "documents": "Pièces",
           "warnings": "À vérifier",
-          "personalShare": "Apport relatif (apport ÷ coût du projet)",
+          "personalShare": "Apport relatif (part du coût du projet couverte par l'apport)",
           "leftToFinance": "Reste à financer après apport et plafond"
         },
         "best": {
@@ -8858,7 +8873,7 @@
       "employeeCreated": "Personne ajoutée au registre.",
       "leftOn": "Sortie le {{date}}",
       "since": "Depuis le {{date}}",
-      "leave": "Congés de l’année : acquis {{acquired}} + report {{carry}} − pris {{taken}} = solde {{balance}} jour(s).",
+      "leave": "Congés de l’année : {{acquired}} jour(s) acquis et {{carry}} reporté(s), moins {{taken}} pris, laissent un solde de {{balance}} jour(s).",
       "absences": "Absences ({{n}})",
       "recordExit": "Enregistrer la sortie",
       "exitDate": "Date de sortie (AAAA-MM-JJ)",
@@ -9378,7 +9393,7 @@
         "amountN": "N",
         "amountN1": "N−1",
         "checks": "Contrôles",
-        "balanced": "Bilan équilibré : actif = passif = {{amount}}.",
+        "balanced": "Bilan équilibré : l’actif et le passif valent tous deux {{amount}}.",
         "gap": "Écart entre l'actif et le passif : {{amount}}. Vérifiez les écritures non équilibrées ou les comptes non repris.",
         "resultOk": "Le résultat du compte de résultat ({{amount}}) est celui du bilan.",
         "resultGap": "Le résultat du compte de résultat ({{tcr}}) diffère de celui du bilan ({{bilan}}).",
@@ -9478,7 +9493,7 @@
         "cashGap": "Écart de {{amount}} entre la variation de la trésorerie et les flux : une opération sort des conventions ci-dessous (à analyser).",
         "equityOk": "Les capitaux propres de clôture de l’état de variation sont ceux du bilan.",
         "equityGap": "Écart de {{amount}} entre les capitaux propres de l’état de variation et ceux du bilan.",
-        "tftConvention": "Conventions retenues : trésorerie = comptes 50 (hors 509) à 54, découverts déduits ; acquisitions hors TVA déductible (la TVA reste dans les créances), corrigées des dettes sur immobilisations (404, 405) ; cessions = valeur brute sortie − amortissements repris + plus-value − moins-value ; dividendes payés = débits du 457 ; emprunts = mouvements des comptes 16 et 17 (le principal, pas les intérêts).",
+        "tftConvention": "Conventions retenues : la trésorerie regroupe les comptes 50 (hors 509) à 54, découverts déduits ; les acquisitions sont prises hors TVA déductible (la TVA reste dans les créances) et corrigées des dettes sur immobilisations (404, 405) ; une cession compte la valeur brute sortie, moins les amortissements repris, plus la plus-value ou moins la moins-value ; les dividendes payés sont les débits du 457 ; les emprunts sont les mouvements des comptes 16 et 17 (le principal, pas les intérêts).",
         "notAutomated": "Les informations écrites de l'annexe (règles et méthodes comptables, événements postérieurs à la clôture, engagements hors bilan) ne sont pas dans les livres : elles restent à rédiger. Les modèles sont sur la page « SCF officiel ».",
         "tft": {
           "operationnelles": "Flux de trésorerie provenant des activités opérationnelles",
@@ -9529,7 +9544,7 @@
         "functionGap": "Compte de résultat par fonction : écart de {{amount}} avec le compte de résultat par nature.",
         "directOk": "Flux de trésorerie (méthode directe) : ils expliquent toute la variation de la trésorerie.",
         "directGap": "Flux de trésorerie (méthode directe) : écart de {{amount}} avec la variation réelle de la trésorerie.",
-        "functionConvention": "Affectation par fonction retenue (le modèle précise qu'elle dépend de l'organisation de l'entité) : coût des ventes = achats consommés (60) moins la production stockée (72) et immobilisée (73) ; coûts commerciaux = publicité et relations publiques (623) ; charges administratives = autres services extérieurs (61, 62 hors 623), personnel (63), impôts et taxes (64), dotations (68) ; autres produits opérationnels = 74, 75, 78 ; autres charges opérationnelles = 65. À ajuster par le comptable si l'entité suit ses coûts par fonction.",
+        "functionConvention": "Affectation par fonction retenue (le modèle précise qu'elle dépend de l'organisation de l'entité) : le coût des ventes reprend les achats consommés (60), moins la production stockée (72) et immobilisée (73) ; les coûts commerciaux reprennent la publicité et les relations publiques (623) ; les charges administratives reprennent les autres services extérieurs (61, 62 hors 623), le personnel (63), les impôts et taxes (64) et les dotations (68) ; les autres produits opérationnels reprennent les comptes 74, 75 et 78 ; les autres charges opérationnelles, le compte 65. À ajuster par le comptable si l'entité suit ses coûts par fonction.",
         "directConvention": "Méthode directe : chaque mouvement de la trésorerie (comptes 50 hors 509, 51 à 54) est classé selon les autres comptes de son écriture ; la TVA suit la contrepartie principale (la TVA d'une machine payée comptant est dans l'acquisition). Un compte que cette règle ne classe pas reste visible dans « Autres flux opérationnels ».",
         "tcrf": {
           "chiffreAffaires": "Chiffre d'affaires",
@@ -9820,7 +9835,7 @@
     },
     "risk": {
       "title": "Registre des risques",
-      "intro": "Risques pays, contrepartie, transport, paiement et change de vos opérations. Le niveau vaut probabilité × impact (échelles de 1 à 5). Une cotation sans preuve reste un indice provisoire. Chaque réévaluation est conservée.",
+      "intro": "Risques pays, contrepartie, transport, paiement et change de vos opérations. Le niveau multiplie la probabilité par l'impact (échelles de 1 à 5). Une cotation sans preuve reste un indice provisoire. Chaque réévaluation est conservée.",
       "summary": "{{open}} risque(s) ouvert(s) · {{critical}} critique(s) · {{high}} élevé(s) · {{provisional}} provisoire(s) · {{late}} revue(s) en retard",
       "none": "Aucun risque enregistré : créez le premier pour suivre une contrepartie, un pays ou un transport.",
       "category": "Type de risque",
@@ -9861,7 +9876,7 @@
         "critical": "critique"
       },
       "statusClosed": "clos",
-      "ratingLine": "probabilité {{p}} × impact {{i}}",
+      "ratingLine": "probabilité {{p}}, impact {{i}}",
       "provisional": "indice provisoire : cotation sans preuve",
       "reviewLine": "revue le {{date}}",
       "reviewLate": "revue en retard",
@@ -9886,7 +9901,7 @@
       "close": "Clore le risque",
       "closed": "Risque clos.",
       "historyTitle": "Historique des cotations",
-      "historyLine": "probabilité {{p}} × impact {{i}} = {{level}}"
+      "historyLine": "probabilité {{p}}, impact {{i}} : niveau {{level}}"
     },
     "fx": {
       "title": "Effet de change sur le projet",
@@ -11298,7 +11313,7 @@
         },
         "noChargeLost": "Aucune charge perdue : les {{amount}} des centres sont entièrement imputés aux produits.",
         "chargeLost": "Charges non imputées : {{centres}} (clé de répartition ou unités d’œuvre manquantes).",
-        "accountsCheck": "Contrôle : {{revenue}} de ventes + {{stock}} de variation de stock − {{charges}} de charges incorporées = {{result}}.",
+        "accountsCheck": "Contrôle : les ventes ({{revenue}}), plus la variation de stock ({{stock}}), moins les charges incorporées ({{charges}}), donnent {{result}}.",
         "soldMore": "Un produit a plus d’unités vendues que d’unités disponibles : vérifiez le stock initial et la production.",
         "reconciliation": "Rapprochement avec le résultat des livres",
         "rec": {
@@ -11316,7 +11331,7 @@
         "convention": "Le stock final est valorisé au coût de production moyen (stock initial + production) ; les coûts de distribution n’entrent pas dans le stock. Le résultat des livres comprend aussi les opérations financières et exceptionnelles et l’impôt : l’écart se lit avec elles.",
         "abc": {
           "title": "Méthode ABC — coût par activité",
-          "hint": "Chaque activité indirecte (réglages, commandes, contrôles…) est répartie par son inducteur : coût unitaire = coût de l'activité / volume de l'inducteur. Calcul distinct de celui des centres, comparé avec lui.",
+          "hint": "Chaque activité indirecte (réglages, commandes, contrôles…) est répartie par son inducteur : son coût est divisé par le volume de l’inducteur pour donner un coût unitaire. Calcul distinct de celui des centres, comparé avec lui.",
           "fields": {
             "name": "Activité",
             "cost": "Coût de l'activité",
@@ -11339,7 +11354,7 @@
           "full": "Coût complet ABC",
           "perUnit": "{{amount}} par unité produite",
           "centres": "Pour comparaison : charges indirectes par la méthode des centres",
-          "control": "Contrôle : {{charged}} imputés + {{unused}} de capacité non utilisée = {{total}} de coûts d’activités.",
+          "control": "Contrôle : les coûts imputés ({{charged}}) et la capacité non utilisée ({{unused}}) font ensemble {{total}} de coûts d’activités.",
           "notUsed": "Activités sans inducteur consommé, non imputées : {{activities}}.",
           "convention": "Le choix de l'inducteur doit expliquer la consommation des ressources ; éviter une clé arbitraire par chiffre d'affaires lorsqu'un inducteur pertinent existe (manuel SCF, 9.3)."
         }
@@ -11347,7 +11362,7 @@
     },
     "prk": {
       "title": "Risques, incidents et arbitrages",
-      "intro": "Les risques de vos projets et de votre activité : probabilité × impact sur une échelle de 1 à 5, la mesure qui les réduit et qui en répond. Un incident est un risque survenu. Ce qui dépasse votre décision s'escalade ; le titulaire ou le gestionnaire financier arbitre.",
+      "intro": "Les risques de vos projets et de votre activité : la probabilité et l'impact, chacun sur une échelle de 1 à 5, la mesure qui les réduit et qui en répond. Un incident est un risque survenu. Ce qui dépasse votre décision s'escalade ; le titulaire ou le gestionnaire financier arbitre.",
       "kpi": {
         "open": "Risques ouverts",
         "incidents": "Incidents ouverts",
@@ -11357,7 +11372,7 @@
         "lateActions": "Actions en retard"
       },
       "matrix": {
-        "caption": "Matrice des risques ouverts : impact (lignes) × probabilité (colonnes)",
+        "caption": "Matrice des risques ouverts : l'impact en lignes, la probabilité en colonnes",
         "corner": "Impact \\ probabilité"
       },
       "listTitle": "Registre",
@@ -12198,8 +12213,8 @@
       "ifu": "IFU indicatif de l’année",
       "ifuNature": "Nature d’activité à préciser dans le profil",
       "casnos": "CASNOS : forfait annuel",
-      "ifuRate": "IFU : {{base}} × {{rate}} = {{computed}}.",
-      "ifuMinimum": "IFU : {{base}} × {{rate}} = {{computed}}, inférieur au minimum : le minimum de {{minimum}} s’applique.",
+      "ifuRate": "IFU : {{rate}} de {{base}}, soit {{computed}}.",
+      "ifuMinimum": "IFU : {{rate}} de {{base}}, soit {{computed}}, inférieur au minimum : le minimum de {{minimum}} s'applique.",
       "over": "Le chiffre d’affaires facturé dépasse le plafond du régime.",
       "indicative": "Montants indicatifs : l’impôt dû est celui de la déclaration. La CASNOS au forfait est une option ; au régime ordinaire, elle est de 15 % du revenu.",
       "receipts": "Recettes",
@@ -12221,7 +12236,7 @@
       "vatCollected": "TVA collectée encaissée",
       "vatDeductible": "TVA déductible payée",
       "vatNet": "TVA à reverser (collectée − déductible)",
-      "ifuBase": "Base de l’IFU : factures encaissées hors taxe {{encaisse}} − remboursements et avoirs {{remboursements}} = {{net}} (jamais en dessous de 0). Les dépenses ne sont pas déduites.",
+      "ifuBase": "Base de l’IFU : les factures encaissées hors taxe ({{encaisse}}), moins les remboursements et avoirs ({{remboursements}}), donnent {{net}} (jamais en dessous de 0). Les dépenses ne sont pas déduites.",
       "ifuMixed": "Activité mixte : {{parts}}, soit {{computed}}.",
       "ifuMixedMinimum": "Activité mixte : {{parts}}, soit {{computed}}, inférieur au minimum : le minimum de {{minimum}} s’applique.",
       "unpaidNotice": "{{count}} facture(s) de vente non encaissée(s) en totalité au 31 décembre ({{unpaid}} impayée(s), {{partial}} payée(s) en partie) : {{due}} restent dus. Ces montants ne sont pas dans la base de l’IFU de l’année ; ils y entreront l’année de leur encaissement.",
@@ -12540,7 +12555,7 @@
         "receipts": "Recettes nettes encaissées (remboursements déduits)",
         "expenses": "Dépenses d’activité payées, TVA comprise",
         "rate": "Taux de marge",
-        "explain": "Marge = recettes encaissées nettes − dépenses d’activité payées. Hors IFU, CASNOS, emprunts, investissements et argent personnel : ce n’est pas un bénéfice comptable.",
+        "explain": "La marge, ce sont les recettes encaissées nettes, moins les dépenses d’activité payées. Hors IFU, CASNOS, emprunts, investissements et argent personnel : ce n’est pas un bénéfice comptable.",
         "openRegister": "Ouvrir le registre"
       },
       "periodChoice": "Période",
@@ -12576,6 +12591,24 @@
       "paysResidence": "Pays de résidence",
       "forme": "Forme juridique envisagée",
       "avantages": "Je compte demander les avantages de l'investissement (enregistrement à l'AAPI)",
+      "secteurRestreint": "Secteur stratégique ou import-revente : le capital doit rester majoritairement détenu par des résidents nationaux",
+      "capitalNationalPct": "Part du capital détenue par des résidents nationaux (%)",
+      "garantieTransfert": "Je demande la garantie de transfert",
+      "financementExterieurPct": "Part du coût total financée depuis l’étranger (%)",
+      "controlesTitle": "Contrôles du capital et du financement",
+      "controles": {
+        "I01": {
+          "ok": "Capital national résident de {{value}} % : le minimum de {{seuil}} % est respecté.",
+          "avertissement": "Capital national résident de {{value}} % : sous le minimum de {{seuil}} % pour ce secteur. Vérifiez le code d’activité et les exceptions.",
+          "a_renseigner": "Indiquez la part du capital détenue par des résidents nationaux.",
+          "libre": "Hors secteur restreint, un capital entièrement étranger est possible. Vérifiez le code d’activité et les exceptions."
+        },
+        "I02": {
+          "ok": "Financement extérieur de {{value}} % du coût total : le minimum de {{seuil}} % est atteint. Ce n’est pas une autorisation automatique : preuves bancaires, origine des fonds et enregistrement à l’AAPI restent à fournir.",
+          "avertissement": "Financement extérieur de {{value}} % du coût total : sous le minimum de {{seuil}} % pour la garantie de transfert.",
+          "a_renseigner": "Indiquez la part du coût total financée depuis l’étranger."
+        }
+      },
       "see": "Voir les démarches",
       "saved": "Parcours mis à jour.",
       "pieceSaved": "Pièce mise à jour.",
@@ -12811,7 +12844,7 @@
         "high": "Impact fort"
       },
       "empty": "Aucun risque saisi. Voici les familles à évaluer :",
-      "line": "Probabilité {{probability}} % × impact {{impact}} = exposition {{exposure}}",
+      "line": "Probabilité {{probability}} %, impact {{impact}} : exposition {{exposure}}",
       "basis": "Base de la probabilité : {{basis}}",
       "owner": "Responsable : {{name}}",
       "alerts": {
@@ -12869,14 +12902,14 @@
         "courbeEnS": "Courbe en S des investissements"
       },
       "how": {
-        "actionsDecidees": "Actions terminées ÷ actions échues des plans de maîtrise des risques.",
-        "completudeConformite": "Obligations déposées ÷ obligations échues du calendrier fiscal.",
+        "actionsDecidees": "La part des actions échues des plans de maîtrise des risques qui sont terminées.",
+        "completudeConformite": "La part des obligations échues du calendrier fiscal qui sont déposées.",
         "fraicheurSources": "Données clés (solde, facture, écriture) saisies dans la limite de fraîcheur.",
         "qualiteDonnees": "Moyenne de la complétude du dossier, de la fraîcheur et de la conformité.",
-        "annuiteCredit": "Capital × taux ÷ [1 − (1 + taux)^−n], somme des emprunts actifs avec taux.",
+        "annuiteCredit": "La mensualité constante de chaque emprunt actif dont le taux est connu, calculée sur son capital, son taux et sa durée, puis additionnée.",
         "etp": "Somme des taux d'activité des salariés actifs.",
         "portefeuilleMissions": "Nombre de projets actifs ; l'avancement pondéré figure dans le détail.",
-        "commandesLivrees": "Commandes livrées ÷ commandes acceptées.",
+        "commandesLivrees": "La part des commandes acceptées qui sont livrées.",
         "assietteCotisable": "Somme des assiettes cotisables du dernier lot de paie validé.",
         "cotisationSalariale": "Somme des cotisations salariales du dernier lot de paie validé.",
         "cotisationPatronale": "Somme des cotisations patronales du dernier lot de paie validé.",
@@ -12916,6 +12949,7 @@
         "autonomy": "Autonomie financière",
         "gearing": "Endettement",
         "debtToEbitda": "Dette financière / EBE",
+        "netDebtToEbitda": "Dette financière nette / EBE",
         "grossMargin": "Marge commerciale",
         "ebitdaMargin": "Marge d'EBE",
         "netMargin": "Marge nette",
@@ -12926,20 +12960,21 @@
         "dio": "Durée de stockage"
       },
       "formulas": {
-        "currentRatio": "Actif circulant ÷ dettes à court terme",
-        "immediateLiquidity": "Trésorerie ÷ dettes à court terme",
-        "quickRatio": "(Créances + trésorerie) ÷ dettes à court terme",
-        "autonomy": "Capitaux propres ÷ total du passif",
-        "gearing": "Emprunts ÷ capitaux propres",
-        "debtToEbitda": "Emprunts ÷ excédent brut d'exploitation, en années",
-        "grossMargin": "Marge commerciale ÷ ventes",
-        "ebitdaMargin": "Excédent brut d'exploitation ÷ ventes",
-        "netMargin": "Résultat net ÷ ventes",
-        "roe": "Résultat net ÷ capitaux propres",
-        "roa": "Résultat net ÷ total de l'actif",
-        "dso": "Créances clients ÷ ventes × jours couverts",
-        "dpo": "Dettes fournisseurs ÷ consommations × jours couverts",
-        "dio": "Stocks ÷ consommations × jours couverts"
+        "currentRatio": "L'actif circulant rapporté aux dettes à court terme",
+        "immediateLiquidity": "La trésorerie rapportée aux dettes à court terme",
+        "quickRatio": "Les créances et la trésorerie, rapportées aux dettes à court terme",
+        "autonomy": "La part des capitaux propres dans le total du passif",
+        "gearing": "Les emprunts rapportés aux capitaux propres",
+        "debtToEbitda": "Le nombre d'années d'excédent brut d'exploitation qu'il faut pour couvrir les emprunts",
+        "netDebtToEbitda": "Les emprunts moins la trésorerie, rapportés à l'excédent brut d'exploitation. Une valeur négative veut dire que la trésorerie dépasse les emprunts",
+        "grossMargin": "La part des ventes qui reste en marge commerciale",
+        "ebitdaMargin": "La part des ventes qui reste en excédent brut d'exploitation",
+        "netMargin": "La part des ventes qui reste en résultat net",
+        "roe": "Le résultat net rapporté aux capitaux propres",
+        "roa": "Le résultat net rapporté au total de l'actif",
+        "dso": "Le nombre de jours de ventes que représentent les créances clients, sur la période couverte",
+        "dpo": "Le nombre de jours de consommations que représentent les dettes fournisseurs, sur la période couverte",
+        "dio": "Le nombre de jours de consommations que représentent les stocks, sur la période couverte"
       },
       "parts": "Numérateur {{numerator}} · dénominateur {{denominator}}",
       "history": "Au {{date}} : {{value}}",
@@ -14759,6 +14794,24 @@
     "existing": "Mensualités déjà en cours",
     "fees": "Frais de dossier",
     "insurance": "Assurance",
+    "price": "Prix du bien (facultatif)",
+    "financingShare": "Part financée par la banque, en % (facultatif)",
+    "bankCeiling": "Plafond de la banque (facultatif)",
+    "minDownShare": "Apport minimum de la banque, en % (facultatif)",
+    "capacityTitle": "Ce que vous pouvez emprunter",
+    "capacityHint": "Renseignez le prix du bien, la part financée ou le plafond de la banque pour obtenir le crédit maximal et l’apport minimal.",
+    "maxCredit": "Crédit maximal",
+    "byIncome": "Selon votre revenu",
+    "byShare": "Selon la part financée",
+    "ceilingFig": "Plafond de la banque",
+    "downPayment": "Apport minimal",
+    "exceeded": "Le montant demandé dépasse le crédit maximal : réduisez-le ou augmentez l’apport.",
+    "unknownLimits": "Limites non renseignées : {{list}}. Elles ne sont pas comptées comme zéro.",
+    "limitNames": {
+      "revenu": "revenu",
+      "quotite": "part financée",
+      "plafondBanque": "plafond de la banque"
+    },
     "compute": "Calculer",
     "resultTitle": "Résultat de la simulation",
     "instalment": "Mensualité",
@@ -14926,11 +14979,11 @@
     "monthFlow": "Flux net du mois",
     "explainTotal": "Solde total : l’argent disponible, c’est-à-dire la somme des comptes « comptés dans le total » (les comptes gardés à part n’y sont pas).",
     "explainNet": "Position nette : ce que vous possédez moins ce que vous devez. Ce que vous possédez : les comptes comptés dans le patrimoine (comptes courants, espèces, épargne, sommes prêtées à quelqu’un). Ce que vous devez : les emprunts et crédits suivis sur un compte.",
-    "explainNetFigures": "Aujourd’hui : {{assets}} possédés − {{liabilities}} dus = {{net}}.",
+    "explainNetFigures": "Aujourd’hui : vous possédez {{assets}} et devez {{liabilities}}, soit {{net}} en net.",
     "foreignHint": "Le compte reste en devise : ses mouvements se saisissent dans cette devise. Il compte dans votre patrimoine pour sa contre-valeur en dinars au cours officiel de la Banque d’Algérie (jamais au cours parallèle), mais pas dans votre solde en dinars.",
     "monthIn": "Entrées du mois",
     "monthOut": "Sorties du mois",
-    "flowHow": "Flux net du mois = entrées − sorties. Entrées : {{inTotal}} (revenu initial {{initial}} + revenus {{income}} + virements reçus {{transfersIn}}). Sorties : {{outTotal}} (dépenses {{spent}} + virements envoyés {{transfersOut}}). Flux net : {{net}}.",
+    "flowHow": "Le flux net du mois, ce sont les entrées moins les sorties. Entrées : {{inTotal}} (revenu initial {{initial}}, revenus {{income}} et virements reçus {{transfersIn}}). Sorties : {{outTotal}} (dépenses {{spent}} et virements envoyés {{transfersOut}}). Flux net : {{net}}.",
     "initialIncome": "Revenu initial : {{amount}} — le solde de départ de ce compte, compté comme un revenu de son premier mois. Les revenus déclarés ensuite s’y ajoutent.",
     "startPoint": "Départ",
     "budgetsTitle": "Budgets de ce compte",
@@ -15002,16 +15055,23 @@
       "savings": "la part de vos revenus mise de côté",
       "goals": "si vos objectifs avancent comme prévu",
       "budgets": "si vos dépenses restent dans vos budgets",
-      "dataQuality": "si vos données sont complètes et à jour"
+      "dataQuality": "si vos données sont complètes et à jour",
+      "FS-F17": "Forfait de 30 000 DA quand la déclaration G8 n’est pas déposée. Montant indicatif : la décision revient à l’administration.",
+      "FS-F18": "Forfait de 10 000 DA quand le registre des achats et des ventes, ou des recettes, n’est pas tenu.",
+      "FS-F19": "Déclaration définitive déposée sans payer : 2 500 DA jusqu’à un mois, 5 000 DA jusqu’à deux mois, 10 000 DA au-delà. Les seuils de délai restent à confirmer.",
+      "FS-F20": "Début d’activité déclaré tard : 5 000 DA, plus 20 % des cotisations mensuelles par mois de retard. L’assiette de cette majoration reste à confirmer.",
+      "FS-F21": "1 000 DA par salarié recruté et non affilié dans les 10 jours.",
+      "FS-F22": "Déclaration annuelle des salaires en retard : 15 % des cotisations annuelles dues, plus 5 % par mois de retard. Taux à confirmer.",
+      "FS-F23": "1 000 DA par salarié omis ou inexact dans la déclaration annuelle. Ne s’ajoute pas automatiquement à la majoration de retard."
     },
     "historyTitle": "L’indice mois par mois",
     "historyHint": "Chaque point est l’indice tel qu’il a été lu ce mois-là ; il n’est jamais recalculé après coup.",
     "dimensionsChart": "Les sept dimensions de l’indice",
     "measure": {
-      "balance": "(Revenus − dépenses) ÷ revenus : {{value}}",
+      "balance": "Part des revenus qui reste après les dépenses : {{value}}",
       "reserve": "Réserve : {{value}} mois de dépenses essentielles",
-      "debt": "Mensualités ÷ revenus : {{value}}",
-      "savings": "Épargne ÷ revenus : {{value}}"
+      "debt": "Part des revenus prise par les mensualités : {{value}}",
+      "savings": "Part des revenus mise en épargne : {{value}}"
     },
     "grid": {
       "balance": "Grille : 10 % ou plus → 100 ; de 5 à 10 % → 85 ; de 0 à 5 % → 65 ; de −5 à 0 % → 30 ; moins de −5 % → 0.",
@@ -15176,6 +15236,12 @@
     "upcoming": "Prochaines échéances",
     "calendar": "Calendrier",
     "seeWhy": "Voir pourquoi",
+    "budgetLine": "{{reel}} dépensés sur {{prevu}} prévus · reste {{reste}}",
+    "budgetTotals": "Prévu {{prevu}} · réel {{reel}} · reste {{reste}}",
+    "dailyAverage": "Moyenne dépensée par jour : {{amount}}",
+    "goalRing": "{{value}} du montant cible déjà mis de côté",
+    "healthVariation": "{{value}} points depuis {{month}}",
+    "healthNoVariation": "Pas encore de mois précédent à comparer.",
     "learningIntro": "Les contenus adaptés à votre profil.",
     "continueLearning": "Continuer ma formation",
     "expectedIncome": "Revenus prévus",
@@ -15320,15 +15386,15 @@
     "advanceOut": "{{amount}} reçus ce mois pour le mois suivant sont dans le solde à la fin, pas dans le flux de ce mois.",
     "fluxExplainTitle": "D’où vient le flux net de chaque mois",
     "fluxNothingYet": "aucun revenu ni dépense enregistré pour l’instant.",
-    "fluxExplain": "{{income}} de revenus − {{expenses}} de dépenses = {{flux}} de flux net.",
+    "fluxExplain": "Les revenus ({{income}}), moins les dépenses ({{expenses}}), donnent un flux net de {{flux}}.",
     "fluxPartInitial": "Dont {{amount}} de revenu initial (solde de départ d’un compte ouvert ce mois-là).",
     "fluxPartAdvance": "Dont {{label}} : {{amount}}, reçu le {{date}} pour financer ce mois.",
     "gapSavingsOut": "{{amount}} mis de côté ce mois (épargne) : ils ont quitté le solde sans être une dépense.",
     "gapSavingsIn": "{{amount}} repris de votre épargne ce mois : ils sont revenus au solde sans être un revenu.",
     "gapTransfersOut": "{{amount}} virés vers des comptes hors de ce solde : ils l'ont quitté sans être une dépense.",
     "gapTransfersIn": "{{amount}} reçus de comptes hors de ce solde : ils y sont entrés sans être un revenu.",
-    "fluxExplainMovesIn": "{{income}} de revenus − {{expenses}} de dépenses + {{moves}} de virements et d’épargne reçus = {{flux}} de flux net.",
-    "fluxExplainMovesOut": "{{income}} de revenus − {{expenses}} de dépenses − {{moves}} de virements et d’épargne sortis = {{flux}} de flux net."
+    "fluxExplainMovesIn": "Les revenus ({{income}}), moins les dépenses ({{expenses}}), plus les virements et l’épargne reçus ({{moves}}), donnent un flux net de {{flux}}.",
+    "fluxExplainMovesOut": "Les revenus ({{income}}), moins les dépenses ({{expenses}}), moins les virements et l’épargne sortis ({{moves}}), donnent un flux net de {{flux}}."
   },
   "education": {
     "yourParcours": "Votre parcours : {{name}}",
@@ -16778,8 +16844,8 @@
       },
       "issuedOn": "émise le {{date}}",
       "extension": "extension",
-      "line_one": "{{count}} place × {{price}} = {{total}}",
-      "line_other": "{{count}} places × {{price}} = {{total}}",
+      "line_one": "{{count}} place à {{price}}, soit {{total}}",
+      "line_other": "{{count}} places à {{price}} chacune, soit {{total}}",
       "period": "Droits du {{from}} au {{to}}",
       "contractOf": "contrat {{ref}}, responsable {{who}}",
       "paidOn": "payée le {{date}}",
@@ -16966,7 +17032,7 @@
       "silver": "Argent",
       "platinum": "Platine"
     },
-    "backtestRules": "Règles : unités fractionnées à des fins pédagogiques ; brut de frais et d’impôts ; dividendes encaissés, non réinvestis ; attributions gratuites appliquées aux quantités ; métaux en dinars = performance du métal × effet de change. Obligations, dépôts et comptes devises : voir les valeurs de référence ci-dessous.",
+    "backtestRules": "Règles : unités fractionnées à des fins pédagogiques ; brut de frais et d'impôts ; dividendes encaissés, non réinvestis ; attributions gratuites appliquées aux quantités ; les métaux en dinars combinent la performance du métal et l'effet de change. Obligations, dépôts et comptes devises : voir les valeurs de référence ci-dessous.",
     "annexAIntro": "La lecture des rendements des actions de la Bourse d’Alger, exercice 2025 et cours actuel : deux mesures différentes, à ne pas mélanger.",
     "sourcesLine": "Données arrêtées au {{date}}. Sources :"
   },
@@ -18218,7 +18284,7 @@
       "carried": "Crédit reporté",
       "due": "TVA à reverser",
       "credit": "Crédit à reporter",
-      "note": "TVA à reverser = TVA collectée sur vos factures de vente − TVA déductible sur vos factures d’achat − crédit du mois précédent (avoirs déduits). Indicatif : l’exigibilité des services à l’encaissement et les exclusions sont à vérifier par votre comptable."
+      "note": "La TVA à reverser est la TVA collectée sur vos factures de vente, moins la TVA déductible sur vos factures d’achat et le crédit du mois précédent (avoirs déduits). Indicatif : l’exigibilité des services à l’encaissement et les exclusions sont à vérifier par votre comptable."
     },
     "sourcesIntro": "Sites officiels pour préparer vos déclarations :",
     "sourceTitle": "Déposer ou consulter sur le site : {{body}}",
@@ -18728,11 +18794,11 @@
     "essentialHowTo": "Préciser vos dépenses essentielles",
     "method": {
       "savings": "Épargne disponible : le solde de vos comptes d’épargne.",
-      "months": "Mois couverts : ce qui est dans la réserve ÷ salaire mensuel.",
-      "gap": "Il manque : cible en mois × dépenses essentielles − épargne disponible.",
+      "months": "Mois couverts : combien de mois de salaire ce qui est dans la réserve peut remplacer.",
+      "gap": "Il manque : les dépenses essentielles du nombre de mois visé, moins l'épargne disponible.",
       "difference": "Le fonds d’urgence, lui, se calcule sur vos dépenses essentielles.",
       "salary": "Salaire mensuel : vos salaires déclarés (à défaut, vos revenus déclarés), ramenés au mois.",
-      "target": "Montant visé : salaire mensuel × le nombre de mois choisi, de 2 à 6.",
+      "target": "Montant visé : le salaire mensuel, multiplié par le nombre de mois choisi, de 2 à 6.",
       "capital": "Dans la réserve : l’argent mis dans cet objectif (ou le solde de son compte, s’il en a un). Vos autres épargnes ne sont pas comptées."
     },
     "goalName": "Réserve de sécurité",
@@ -18755,7 +18821,7 @@
     "noneYet": "Pas encore de réserve de sécurité : 2 à 6 mois de votre salaire, mis de côté.",
     "open": "Voir ma réserve de sécurité",
     "setUp": "La mettre en place",
-    "formHint": "{{months}} × {{amount}} de salaire mensuel. Le montant reste modifiable.",
+    "formHint": "{{months}} fois {{amount}} de salaire mensuel. Le montant reste modifiable.",
     "monthsOption_one": "{{count}} mois de salaire",
     "monthsOption_other": "{{count}} mois de salaire",
     "chooseMethod": "Comment mesurer votre réserve de sécurité ?",
@@ -18766,7 +18832,7 @@
       },
       "epargne": {
         "label": "Ratio épargne / dépenses essentielles",
-        "rule": "Toute votre épargne disponible ÷ vos dépenses essentielles d’un mois."
+        "rule": "Combien de mois de dépenses essentielles toute votre épargne disponible peut payer."
       },
       "result": "Aujourd’hui : {{months}} mois"
     },
@@ -18775,7 +18841,7 @@
       "notTheFund": "Avec ce ratio, la réserve compte toute votre épargne disponible. Le fonds d’urgence est un objectif à part, avec son propre montant.",
       "summary": "Votre épargne disponible est de {{savings}}. Vos dépenses essentielles sont de {{essential}} par mois : votre réserve couvre {{months}} mois, pour une cible de {{target}} mois. Il manque {{gap}}.",
       "gaugeCaption": "Mois couverts par votre épargne disponible, face à votre cible",
-      "monthsRule": "Mois de réserve : épargne disponible ÷ dépenses essentielles d’un mois."
+      "monthsRule": "Mois de réserve : combien de mois de dépenses essentielles l'épargne disponible peut payer."
     }
   },
   "flowDetail": {
@@ -19063,7 +19129,7 @@
   },
   "supply": {
     "title": "Plan de réapprovisionnement",
-    "intro": "Pour chaque article : la consommation par jour, vos offres fournisseurs (coût rendu = prix + transport + autres frais) et le stock de sécurité donnent le seuil de commande (consommation pendant le délai + stock de sécurité). Sous ce seuil, la quantité conseillée couvre le délai, la sécurité et {{days}} jours de plus.",
+    "intro": "Pour chaque article : la consommation par jour, vos offres fournisseurs (le coût rendu ajoute au prix le transport et les autres frais) et le stock de sécurité donnent le seuil de commande, c’est-à-dire la consommation pendant le délai plus le stock de sécurité. Sous ce seuil, la quantité conseillée couvre le délai, la sécurité et {{days}} jours de plus.",
     "kpis": {
       "toOrder": "Articles à commander",
       "cost": "Coût total à prévoir",
@@ -19314,7 +19380,7 @@
     "deleted": "Supprimé.",
     "rounds": {
       "title": "Valorisation et dilution",
-      "intro": "Simulez un tour de financement sur votre registre des associés : valorisation après = valorisation avant + apport ; part des nouveaux investisseurs = apport / valorisation après, hors clauses particulières.",
+      "intro": "Simulez un tour de financement sur votre registre des associés : la valorisation après le tour est la valorisation avant, plus l’apport ; la part des nouveaux investisseurs est l’apport rapporté à la valorisation après, hors clauses particulières.",
       "noCapTable": "Aucune part n’est encore inscrite au registre des associés : créez d’abord le registre des fondateurs. La simulation donne les pourcentages, sans nombre de parts.",
       "label": "Nom du scénario",
       "labelPlaceholder": "Amorçage, série A…",
@@ -20775,12 +20841,12 @@
       "spaceTool": {
         "jalons": "Les jalons pondérés du projet, déclarés puis acceptés.",
         "couts": "Les dépenses engagées, facturées et payées, et la valeur acquise.",
-        "risques": "Le registre des risques des projets (probabilité × impact, actions, arbitrages).",
+        "risques": "Le registre des risques des projets (probabilité et impact, actions, arbitrages).",
         "tableau": "La synthèse du projet : budget, avancement, coûts et délais."
       },
       "open": "Ouvrir : {{tool}}",
       "remove": "Supprimer",
-      "swotIntro": "Facteurs datés et prouvés : chacun reçoit un impact et une urgence de 1 à 5 ; score = impact × urgence. Les facteurs du modèle sont des hypothèses à confirmer.",
+      "swotIntro": "Facteurs datés et prouvés : chacun reçoit un impact et une urgence de 1 à 5 ; son score multiplie l'impact par l'urgence. Les facteurs du modèle sont des hypothèses à confirmer.",
       "swot": {
         "S": "S • Forces (interne)",
         "W": "W • Faiblesses (interne)",
@@ -20926,7 +20992,7 @@
         "reason": "Motif (obligatoire pour une étape sans objet)",
         "reasonMissing": "Indiquez le motif de chaque étape mise « sans objet » avant d’enregistrer.",
         "obligationsTitle": "Obligations réglementaires",
-        "obligationsRule": "Les déclarations, cotisations et échéances légales ne sont pas recréées dans le projet : ce sont celles du calendrier fiscal de l’organisation (une obligation = dossier + règle + période), partagées par tous ses projets. Déplacer une activité ou un jalon du chronogramme ne déplace jamais une échéance légale.",
+        "obligationsRule": "Les déclarations, cotisations et échéances légales ne sont pas recréées dans le projet : ce sont celles du calendrier fiscal de l’organisation (une obligation par dossier, règle et période), partagées par tous ses projets. Déplacer une activité ou un jalon du chronogramme ne déplace jamais une échéance légale.",
         "obligationsOpen": "Voir le calendrier fiscal de l’organisation"
       },
       "composition": {
@@ -21020,7 +21086,7 @@
         "noBurn": "pas de consommation nette",
         "runwayMonths_one": "{{value}} mois",
         "runwayMonths_other": "{{value}} mois",
-        "convention": "Seuil de rentabilité = charges fixes / taux de marge variable ; unités = charges fixes / marge unitaire. Trésorerie = solde initial + encaissements − décaissements, les ventes encaissées et les charges payées après leur délai. BFR = ventes non encore encaissées − charges non encore payées, hors trésorerie. Runway = trésorerie disponible (départ + apports − investissement) / consommation nette mensuelle moyenne. L’IFU, l’IBS et les cotisations ne sont pas inclus : ils sont calculés par la fiscalité de l’organisation.",
+        "convention": "Le seuil de rentabilité divise les charges fixes par le taux de marge variable ; en unités, il les divise par la marge unitaire. La trésorerie part du solde initial, ajoute les encaissements et retire les décaissements, les ventes étant encaissées et les charges payées après leur délai. Le BFR est ce qui reste à encaisser sur les ventes, moins ce qui reste à payer sur les charges, hors trésorerie. Le runway divise la trésorerie disponible (départ et apports, moins l’investissement) par la consommation nette mensuelle moyenne. L’IFU, l’IBS et les cotisations ne sont pas inclus : ils sont calculés par la fiscalité de l’organisation.",
         "monthly": "Détail mois par mois",
         "scenario": "Scénario affiché",
         "cols": {
@@ -21126,7 +21192,7 @@
     },
     "finalCost": {
       "title": "Coût final estimé et rattachement analytique",
-      "intro": "Coût final estimé = réalisé + engagé restant + reste à faire non engagé ; l’écart se mesure au budget de référence. Un engagement n’est ni une charge ni un paiement : rien n’est compté deux fois.",
+      "intro": "Le coût final estimé additionne le réalisé, l’engagé restant et le reste à faire non engagé ; l’écart se mesure au budget de référence. Un engagement n’est ni une charge ni un paiement : rien n’est compté deux fois.",
       "figure": "Coût final estimé",
       "variance": "Écart au budget de référence",
       "varianceLine": "Écart : {{amount}} par rapport au budget de référence de {{budget}}.",
@@ -22780,7 +22846,7 @@
     },
     "acquisition": {
       "title": "Acquisition et rétention",
-      "rule": "Coût d'acquisition = dépenses attribuées ÷ nouveaux clients payants. Attrition = clients perdus ÷ clients au début. Sans nouveau payant, le coût n'est pas calculable.",
+      "rule": "Le coût d'acquisition est ce que coûtent les dépenses attribuées pour chaque nouveau client payant. L'attrition est la part des clients du début de période qui sont perdus. Sans nouveau payant, le coût n'est pas calculable.",
       "alert": "Lignes où le coût d'acquisition dépasse la marge estimée par client : {{count}}. Alerte de prudence.",
       "empty": "Aucune donnée d'acquisition. Saisissez un mois et un canal pour calculer vos premiers chiffres.",
       "rows": "Par mois et par canal",
@@ -22855,7 +22921,7 @@
       },
       "indicators": {
         "retention": "Rétention des clients",
-        "cacMarge": "Marge par client ÷ coût d'acquisition",
+        "cacMarge": "Combien de fois la marge d'un client couvre son coût d'acquisition",
         "validation": "Taux d'expériences validées"
       }
     }
@@ -23119,6 +23185,7 @@
       "perHour": "CA par heure",
       "marginPerHour": "Marge par heure",
       "fixed": "Frais fixes",
+      "fullCost": "Coût complet",
       "afterFixed": "Résultat après frais fixes"
     },
     "total": "Total",
@@ -23443,7 +23510,7 @@
     "variationMonth": "Variation du budget de {{month}} (révisé − initial)",
     "variationYear": "Variation du budget de {{year}} (révisé − initial)",
     "landing": "Écart d’atterrissage {{year}} (prévision de fin d’année − budget initial)",
-    "landingNote": "Prévision = dépenses réelles des mois écoulés + budget révisé du mois en cours et des mois à venir.",
+    "landingNote": "La prévision reprend les dépenses réelles des mois écoulés, puis le budget révisé du mois en cours et des mois à venir.",
     "leftOut": "{{count}} ligne(s) sans montant initial connu laissée(s) de côté.",
     "reasons": {
       "noBudget": "Aucun budget saisi sur cette période.",
@@ -23451,13 +23518,15 @@
     }
   },
   "progressionMeasures": {
+    "closingDelay": "Délai moyen de clôture",
+    "closingDelayValue": "{{days}} jour(s) après la fin du mois, sur {{count}} clôture(s)",
     "title": "Progression des capacités de gestion",
     "period": "Sur les 12 derniers mois, du {{from}} au {{to}}.",
     "labels": {
-      "discipline": "Discipline (clôtures mensuelles faites ÷ dues)",
-      "actions": "Actions (terminées à temps ÷ échues)",
-      "projets": "Projets (jalons acceptés ÷ jalons prévus)",
-      "finance": "Finance (objectifs atteints ÷ exigibles)"
+      "discipline": "Discipline (part des clôtures mensuelles dues qui sont faites)",
+      "actions": "Actions (part des actions échues terminées à temps)",
+      "projets": "Projets (part des jalons prévus qui sont acceptés)",
+      "finance": "Finance (part des objectifs exigibles qui sont atteints)"
     },
     "counts": {
       "discipline": "{{done}} clôture(s) faite(s) sur {{due}} due(s)",
@@ -23468,7 +23537,8 @@
       "noClosingDue": "Aucun mois écoulé à clôturer depuis la création de l’organisation.",
       "noActionDue": "Aucune action arrivée à échéance sur la période.",
       "noMilestoneDue": "Aucun jalon de projet prévu sur la période.",
-      "noObjectiveSet": "Aucune limite n’est fixée sur un ratio, ou aucune écriture n’est validée : les objectifs financiers sont les limites que l’organisation fixe elle-même."
+      "noObjectiveSet": "Aucune limite n’est fixée sur un ratio, ou aucune écriture n’est validée : les objectifs financiers sont les limites que l’organisation fixe elle-même.",
+      "noDatedClosing": "Aucun mois clôturé sur la période."
     }
   },
   "margins": {
@@ -23611,6 +23681,87 @@
     }
   },
   "tradeFile": {
+    "timeline": {
+      "title": "Chronogramme (semaines J0 à S8)",
+      "intro": "Fenêtres indicatives à partir de la qualification du dossier, le {{date}}. Les dates légales et contractuelles restent celles des échéances du dossier.",
+      "activity": "Activité",
+      "window": "Fenêtre",
+      "status": "État",
+      "reason": "Motif du blocage",
+      "save": "Enregistrer",
+      "inWindow": "Dans la fenêtre",
+      "late": "Fenêtre dépassée",
+      "lateCount": "{{count}} activité(s) hors fenêtre",
+      "statuses": {
+        "planned": "À planifier",
+        "in_progress": "En cours",
+        "accepted": "Accepté",
+        "blocked": "Bloqué"
+      },
+      "parties": {
+        "client": "Entreprise",
+        "bank": "Banque",
+        "banks": "Banques",
+        "agency": "Agence",
+        "supplier": "Fournisseur",
+        "exporter": "Exportateur",
+        "beneficiary": "Bénéficiaire"
+      },
+      "activities": {
+        "PL-001": "Qualification et facture proforma",
+        "PL-002": "Agence et taxe de domiciliation",
+        "PL-003": "Domiciliation",
+        "PL-004": "Expédition et réception",
+        "PL-005": "Documents et ordre de paiement",
+        "PL-006": "Douane et règlement",
+        "PL-007": "Apurement",
+        "PL-008": "Contrat et qualification fiscale",
+        "PL-009": "Taxe et domiciliation",
+        "PL-010": "Service fait",
+        "PL-011": "Attestation et transfert",
+        "PL-012": "Apurement",
+        "PL-013": "Contrat et domiciliation",
+        "PL-014": "Expédition et facture",
+        "PL-015": "Rapatriement et rapprochement",
+        "PL-016": "Apurement",
+        "PL-017": "Qualification et déclaration",
+        "PL-018": "Réalisation et facture",
+        "PL-019": "Rapatriement",
+        "PL-020": "Clôture",
+        "PL-021": "Dossier agence et taxe",
+        "PL-022": "Ouverture du crédit documentaire",
+        "PL-023": "Expédition et présentation",
+        "PL-024": "Examen et réserves",
+        "PL-025": "Dédouanement et règlement",
+        "PL-026": "Apurement et clôture du crédit",
+        "PL-027": "Contrat et domiciliation",
+        "PL-028": "Notification et clauses",
+        "PL-029": "Expédition et présentation",
+        "PL-030": "Examen et avis de sort",
+        "PL-031": "Rapatriement et clôture",
+        "PL-032": "Contrat et domiciliation",
+        "PL-033": "Expédition et réception de la remise",
+        "PL-034": "Paiement ou acceptation contre documents",
+        "PL-035": "Douane et échéance de l’effet",
+        "PL-036": "Apurement et retour",
+        "PL-037": "Contrat et domiciliation",
+        "PL-038": "Expédition et bordereau",
+        "PL-039": "Transmission et avis de sort",
+        "PL-040": "Rapatriement ou incident",
+        "PL-041": "Apurement",
+        "PL-042": "Demande, crédit et texte de la garantie",
+        "PL-043": "Contre-garantie et émission",
+        "PL-044": "Suivi de validité et des échéances",
+        "PL-045": "Mainlevée ou appel",
+        "PL-046": "Contrat et contre-garantie",
+        "PL-047": "Contrôle et émission locale",
+        "PL-048": "Suivi et demande",
+        "PL-049": "Extinction des actes",
+        "PL-050": "Appel reçu et examen",
+        "PL-051": "Décision, prorogation ou paiement",
+        "PL-052": "Flux, recours et mainlevée"
+      }
+    },
     "title": "Dossier de commerce international",
     "notQualified": "Le dossier n’est pas encore qualifié.",
     "qualifyIntro": "Choisissez la nature de l’opération et son circuit de paiement. Chaque circuit est expliqué ; le choix revient à l’entreprise et à sa banque.",
@@ -23805,6 +23956,10 @@
     "history": "Historique du dossier",
     "footnote": "Rien n’est envoyé à la banque depuis cet écran : le dossier prépare, trace et rapproche ; les décisions sont reçues avec leurs preuves.",
     "errors": {
+      "domiciliationRefTaken": "Ce numéro de domiciliation est déjà enregistré pour cette banque sur un autre dossier.",
+      "timelineStatus": "État inconnu.",
+      "timelineActivity": "Cette activité ne fait pas partie du chronogramme de ce dossier.",
+      "timelineReason": "Indiquez le motif du blocage.",
       "generic": "L’action n’a pas abouti. Réessayez.",
       "operationNotFound": "Cette opération est introuvable.",
       "fileNotQualified": "Qualifiez d’abord le dossier.",
@@ -23928,6 +24083,12 @@
       "callNotFound": "Appel introuvable.",
       "callDecided": "Cet appel est déjà tranché.",
       "callExcess": "Le paiement dépasse ce qui reste appelable.",
+      "counterRequired": "Une garantie indirecte n’est émise qu’une fois sa contre-garantie émise.",
+      "instructionsRequired": "Une remise documentaire indique ses instructions en cas de refus.",
+      "outstandingDuplicate": "Le même encours bancaire est saisi deux fois : une ligne par encours.",
+      "counterNotReleased": "Une garantie indirecte n’est libérée qu’une fois sa contre-garantie libérée.",
+      "placeRequired": "L’acte prévoit un lieu de présentation : indiquez où l’appel a été présenté.",
+      "callOffPlace": "Un appel présenté hors du lieu prévu par l’acte n’est pas payé.",
       "unknownIncident": "Nature d’incident inconnue.",
       "incidentNotFound": "Incident introuvable.",
       "incidentNotOpen": "Cet incident est déjà régularisé.",
@@ -24451,6 +24612,15 @@
       },
       "receivedAt": "Date de réception",
       "addCall": "Enregistrer l’appel",
+      "refusalInstructions": "Instructions en cas de refus (protêt, marchandises, frais)",
+      "insuranceRef": "Référence de l’assurance-crédit",
+      "noInsurance": "paiement à terme sans assurance-crédit indiquée : à examiner",
+      "instructionsShown": "Instructions en cas de refus : {{text}}",
+      "indirect": "Garantie indirecte (émise sur contre-garantie)",
+      "indirectBadge": "indirecte : émise et libérée avec sa contre-garantie",
+      "presentationPlace": "Lieu de présentation",
+      "callPlace": "Lieu où l’appel a été présenté",
+      "callOffPlace": "présenté hors du lieu prévu ({{place}})",
       "concordance": "Contre-garantie : écart de montant {{gap}} · marge d’échéance {{days}} jours",
       "toReview": "à examiner",
       "guaranteeDirection": "Sens",

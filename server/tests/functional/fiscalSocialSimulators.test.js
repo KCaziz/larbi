@@ -135,7 +135,46 @@ describe('overview', () => {
     assert.equal(res.status, 200);
     assert.equal(res.body.ifu.general.salesRate, 0.05);
     assert.equal(res.body.casnos.rate, 0.15);
-    assert.equal(res.body.formules.length, 16);
+    assert.equal(res.body.formules.length, 23);
     assert.ok(res.body.formules.every((formula) => formula.rule && formula.label));
+  });
+});
+
+describe('Audit 26/12 — amendes fixes et pénalités CNAS (F16, F17, S17 à S19)', () => {
+  test('IFU: G8 non déposée 30 000 DA, défaut de registre 10 000 DA, G12 bis sans paiement 2 500 / 5 000 / 10 000 DA', async () => {
+    const res = await post('ifu', { regime: 'auto_entrepreneur', year: 2026, turnover: DA(4_000_000), g8Missing: true, registerMissing: true, g12bisUnpaidMonths: 2 });
+    assert.equal(res.status, 200);
+    assert.equal(value(res.body, 'amendeG8'), DA(30_000));
+    assert.equal(value(res.body, 'amendeRegistre'), DA(10_000));
+    assert.equal(value(res.body, 'amendeG12bis'), DA(5_000));
+    assert.equal(res.body.resultats.amendeG8.formule_id, 'FS-F17');
+    for (const [months, amount] of [[1, 2_500], [2, 5_000], [3, 10_000], [12, 10_000]]) {
+      const r = await post('ifu', { regime: 'auto_entrepreneur', year: 2026, turnover: DA(4_000_000), g12bisUnpaidMonths: months });
+      assert.equal(value(r.body, 'amendeG12bis'), DA(amount), `${months} mois`);
+    }
+  });
+
+  test('IFU: aucune amende quand rien n’est signalé', async () => {
+    const res = await post('ifu', { regime: 'auto_entrepreneur', year: 2026, turnover: DA(4_000_000) });
+    assert.equal(res.body.resultats.amendeG8, undefined);
+    assert.equal(res.body.resultats.amendeRegistre, undefined);
+    assert.equal(res.body.resultats.amendeG12bis, undefined);
+  });
+
+  test('CNAS: 60 000 DA brut, 10 salariés — cotisations 20 700 DA par salarié, 207 000 DA par mois', async () => {
+    const base = { grossSalary: DA(60_000), employees: 10 };
+    const plain = await post('cnas', base);
+    assert.equal(value(plain.body, 'totalCotisations'), DA(20_700));
+    const res = await post('cnas', { ...base, activityLateMonths: 2, unaffiliatedEmployees: 3, dasLateMonths: 4, dasErrorEmployees: 2 });
+    assert.equal(res.status, 200);
+    // S17: 5 000 + 20 % × 2 mois × 207 000 = 5 000 + 82 800.
+    assert.equal(value(res.body, 'penaliteActivite'), DA(87_800));
+    // S18: 1 000 DA × 3 salariés.
+    assert.equal(value(res.body, 'penaliteAffiliation'), DA(3_000));
+    // S19: (15 % + 5 % × 4 mois) × (207 000 × 12) = 35 % × 2 484 000.
+    assert.equal(value(res.body, 'majorationDas'), DA(869_400));
+    assert.equal(value(res.body, 'penaliteDas'), DA(2_000));
+    assert.deepEqual([res.body.resultats.penaliteActivite.formule_id, res.body.resultats.majorationDas.formule_id], ['FS-F20', 'FS-F22']);
+    assert.equal(plain.body.resultats.penaliteActivite, undefined, 'nothing entered: no penalty shown');
   });
 });

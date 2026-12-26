@@ -1742,6 +1742,11 @@ export const investEntriesSchema = z
     paysResidence: z.string().regex(/^[A-Z]{2}$/),
     forme: z.string().regex(/^J\d{2}$/).optional().nullable(),
     avantages: z.boolean().optional(),
+    // Audit 26/12 (I01, I02): the capital held by national residents and the outside financing, in %.
+    secteurRestreint: z.boolean().optional(),
+    capitalNationalPct: z.number().min(0).max(100).optional().nullable(),
+    garantieTransfert: z.boolean().optional(),
+    financementExterieurPct: z.number().min(0).max(100).optional().nullable(),
   })
   .strict();
 export const investPieceSchema = z.object({ obtenue: z.boolean() }).strict();

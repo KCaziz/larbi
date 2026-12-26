@@ -7,6 +7,9 @@ import { runFormula } from '../../src/services/finFormulas.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} ≠ ${b}`);
 
+// The number of the recette case (sheet « Recette ») each set answers.
+const CASE_NUMBER = {'001': 'TCAL-001', '002': 'TCAL-002', '003': 'TCAL-003', '004': 'TCAL-004', '005': 'TCAL-005', '006': 'TCAL-006', '007': 'TCAL-007', '008': 'TCAL-008', '009': 'TCAL-009', '010': 'TCAL-010', '011': 'TCAL-011', '012': 'TCAL-012', '013': 'TCAL-013', '014': 'TCAL-014', '015': 'TCAL-015', '016': 'TCAL-016', '017': 'TCAL-017', '018': 'TCAL-018', '019': 'TCAL-019', '020': 'TCAL-020', '021': 'TCAL-021', '022': 'TCAL-022', '023': 'TCAL-023', '024': 'TCAL-024', '025': 'TCAL-025', '026': 'TCAL-026', '027': 'TCAL-027', '028': 'TCAL-028', '029': 'TCAL-029', '030': 'TCAL-030', '031': 'TCAL-031', '032': 'TCAL-032', '033': 'TCAL-033', '034': 'TCAL-034', '035': 'TCAL-035', '036': 'TCAL-036', '037': 'TCAL-037', '038': 'TCAL-038', '039': 'TCAL-039', '040': 'TCAL-040', '041': 'TCAL-041', '042': 'TCAL-042', '043': 'TCAL-043', '044': 'TCAL-044', '045': 'TCAL-045', '046': 'TCAL-046', '047': 'TCAL-047', '048': 'TCAL-048', '049': 'TCAL-049', '050': 'TCAL-050', '051': 'TCAL-051', '052': 'TCAL-052', '053': 'TCAL-053', '054': 'TCAL-054', '055': 'TCAL-055', '056': 'TCAL-056', '057': 'TCAL-057'};
+
 // [id, inputs, expected] — straight from the « jeu / attendu » columns.
 const SETS = [
   ['002', { probabilite: 3, impact: 5 }, 15],
@@ -60,7 +63,7 @@ const SETS = [
 
 describe('the client’s sets of the project workbook', () => {
   for (const [id, inputs, expected] of SETS) {
-    test(`CAL-${id} gives ${expected}`, () => {
+    test(`CAL-${id}${CASE_NUMBER[id] ? ` (${CASE_NUMBER[id]})` : ''} gives ${expected}`, () => {
       const r = runFormula(`CAL-${id}`, inputs);
       assert.ok(r, `CAL-${id} is not in the engine`);
       assert.deepEqual(r.manquantes, []);

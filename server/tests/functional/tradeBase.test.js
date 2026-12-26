@@ -61,7 +61,7 @@ describe('T-003 — the bank details of a counterparty', () => {
 });
 
 describe('T-005 — the contract in versions', () => {
-  test('a validated version is frozen; an amendment is the next version and supersedes it; the lines add up', async () => {
+  test('a validated version is frozen; an amendment is the next version and supersedes it, the old one still readable (T-124); the lines add up', async () => {
     const s = await qualified();
     const wrong = await s.call('POST', `${s.base}/contrats`, { reference: 'PF-1', amount: 1_000_000, currency: 'EUR', lines: [{ label: 'Machine', quantity: 2, unitPrice: 400_000 }] });
     assert.equal(wrong.body.error.details.reason, 'linesMismatch');
@@ -152,7 +152,7 @@ describe('TDB — the domiciliation tax of an import', () => {
 });
 
 describe('RIS — the financial standing, and the board', () => {
-  test('CAL-013: over the own funds is a review, never an approval; within otherwise; a resale import waits for its check', async () => {
+  test('CAL-013, RIS-F003 (T-134): over the own funds is a review, never an approval; within otherwise; a resale import waits for its check', async () => {
     const s = await qualified({ resale: true });
     await tradeReady(t, s);
     assert.deepEqual((await s.call('GET', s.base)).body.prerequis, ['capacity']);

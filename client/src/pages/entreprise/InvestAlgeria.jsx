@@ -43,6 +43,10 @@ export function InvestAlgeriaSection({ business, canWrite, run, checklistHref })
     paysResidence: e0?.paysResidence ?? '',
     forme: e0?.forme ?? 'J01',
     avantages: Boolean(e0?.avantages),
+    secteurRestreint: Boolean(e0?.secteurRestreint),
+    capitalNationalPct: e0?.capitalNationalPct === undefined || e0?.capitalNationalPct === null ? '' : String(e0.capitalNationalPct),
+    garantieTransfert: Boolean(e0?.garantieTransfert),
+    financementExterieurPct: e0?.financementExterieurPct === undefined || e0?.financementExterieurPct === null ? '' : String(e0.financementExterieurPct),
   };
   const country = (code) => {
     try {
@@ -74,6 +78,11 @@ export function InvestAlgeriaSection({ business, canWrite, run, checklistHref })
           paysResidence: form.paysResidence,
           forme: form.forme,
           avantages: form.avantages,
+          // I01 and I02: the shares are sent only when the matching box is ticked and the share typed.
+          secteurRestreint: form.secteurRestreint,
+          ...(form.secteurRestreint && form.capitalNationalPct !== '' ? { capitalNationalPct: Number(form.capitalNationalPct) } : {}),
+          garantieTransfert: form.garantieTransfert,
+          ...(form.garantieTransfert && form.financementExterieurPct !== '' ? { financementExterieurPct: Number(form.financementExterieurPct) } : {}),
         }),
       'business.invest.saved',
     );
@@ -147,6 +156,24 @@ export function InvestAlgeriaSection({ business, canWrite, run, checklistHref })
           <label className="checkbox-row">
             <input id="invest-advantages" type="checkbox" checked={form.avantages} onChange={(e) => setForm(() => ({ ...form, avantages: e.target.checked }))} /> {t('business.invest.avantages')}
           </label>
+          <label className="checkbox-row">
+            <input id="invest-restricted" type="checkbox" checked={form.secteurRestreint} onChange={(e) => setForm(() => ({ ...form, secteurRestreint: e.target.checked }))} /> {t('business.invest.secteurRestreint')}
+          </label>
+          {form.secteurRestreint && (
+            <label>
+              {fieldLabel(t('business.invest.capitalNationalPct'))}
+              <input id="invest-national" type="number" step="0.1" min="0" max="100" value={form.capitalNationalPct} onChange={set('capitalNationalPct')} />
+            </label>
+          )}
+          <label className="checkbox-row">
+            <input id="invest-guarantee" type="checkbox" checked={form.garantieTransfert} onChange={(e) => setForm(() => ({ ...form, garantieTransfert: e.target.checked }))} /> {t('business.invest.garantieTransfert')}
+          </label>
+          {form.garantieTransfert && (
+            <label>
+              {fieldLabel(t('business.invest.financementExterieurPct'))}
+              <input id="invest-outside" type="number" step="0.1" min="0" max="100" value={form.financementExterieurPct} onChange={set('financementExterieurPct')} />
+            </label>
+          )}
           <Button type="submit" variant="primary" disabled={!ready}>
             {t('business.invest.see')}
           </Button>
@@ -223,6 +250,19 @@ function InvestPath({ view, path, canWrite, act, country, formName }) {
           </li>
         ))}
       </ol>
+
+      {path.controles?.length > 0 && (
+        <>
+          <h3 className="pilot-subtitle">{t('business.invest.controlesTitle')}</h3>
+          <ul className="trade-pieces" id="invest-controls">
+            {path.controles.map((c) => (
+              <li key={c.ref} data-control={c.ref} data-state={c.etat}>
+                <span className="inv-badge">{c.ref}</span> {t(`business.invest.controles.${c.ref}.${c.etat}`, { value: c.valeur, seuil: c.seuil })}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       {path.circuits.length > 0 && (
         <>

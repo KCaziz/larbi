@@ -147,6 +147,8 @@ export const tradeInstrumentSchema = z
     latestShipment: dayText.optional(),
     expiresAt: dayText.optional(),
     presentationDays: z.number().int().min(1).max(180).optional(),
+    refusalInstructions: text(300).optional(),
+    insuranceRef: ref.optional(),
   })
   .strict();
 export const tradeDecidedSchema = z.object({ ...decided, expiresAt: dayText.optional(), latestShipment: dayText.optional() }).strict();
@@ -183,12 +185,14 @@ export const tradeGuaranteeSchema = z
     claimDeadline: dayText.optional(),
     rules: z.enum(['URDG758', 'ISP98', 'local']).optional(),
     counterOfId: id.optional(),
+    indirect: z.boolean().optional(),
+    presentationPlace: text(120).optional(),
   })
   .strict();
 export const tradeGuaranteeActSchema = z
   .object({ kind: z.enum(['issue', 'amend', 'reduce', 'extend', 'release']), amountDelta: amount.optional(), newExpiry: dayText.optional(), at: dayText.optional(), ...decided })
   .strict();
-export const tradeCallSchema = z.object({ receivedAt: dayText, amount, extendOrPay: z.boolean().optional(), docId: id }).strict();
+export const tradeCallSchema = z.object({ receivedAt: dayText, amount, extendOrPay: z.boolean().optional(), place: text(120).optional(), docId: id }).strict();
 export const tradeCallDecisionSchema = z.object({ decision: z.enum(['paid', 'extended', 'rejected']), newExpiry: dayText.optional(), flowId: id.optional(), ...decided }).strict();
 
 // plan.txt lot L3 (2026-12-24): incidents, the audit of the clearance, the repatriation limit of a shipment.

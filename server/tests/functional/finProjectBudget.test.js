@@ -88,7 +88,7 @@ describe('the rules of the budget plan', () => {
   });
 });
 
-describe('SOC-F028, SOC-F029, GP-F18 — cost types, VAT and the 36-month cash forecast', () => {
+describe('SOC-F028, SOC-F029, GP-F18 — cost types, VAT and the 36-month cash forecast (SOC-T028, SOC-T029)', () => {
   test('month by month for the base and each scenario; requested financing is not counted; computed by hand', () => {
     const v = planView({
       plan: {
@@ -141,7 +141,7 @@ describe('MOD10 — the cash horizon: 36 months for a creation, the real duratio
   });
 });
 
-describe('SOC-F031 — the owner flows against the real payments', () => {
+describe('SOC-F031 — the owner flows against the real payments (SOC-T031)', () => {
   test('matched, with a gap, or only declared; a payment is used once and in its currency', () => {
     const pay = [{ id: 'p1', value: C(500_000), currency: 'DZD', receivedAt: new Date('2027-01-12T09:00:00Z') }];
     const r = flowReconciliation([

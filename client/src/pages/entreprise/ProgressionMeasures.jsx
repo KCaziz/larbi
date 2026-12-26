@@ -31,6 +31,14 @@ export default function ProgressionMeasures({ measures }) {
           );
         })}
       </ul>
+      {measures.cloture && (
+        <p className="business-muted" data-measure="cloture">
+          {t('progressionMeasures.closingDelay')} :{' '}
+          {measures.cloture.resultat !== null
+            ? t('progressionMeasures.closingDelayValue', { days: measures.cloture.resultat, count: measures.cloture.entrees.clotures })
+            : `${t('fincludia.notComputed')} — ${t('progressionMeasures.reasons.noDatedClosing')}`}
+        </p>
+      )}
     </section>
   );
 }

@@ -2586,3 +2586,13 @@ span.business-document-warning {
   justify-content: flex-start;
   text-align: start;
 }
+
+/* R61-22: the « Chronogrammes » planning of a trade file, weeks J0 to S8. */
+.table-scroll { overflow-x: auto; }
+.trade-timeline { border-collapse: collapse; font-size: 0.9em; }
+.trade-timeline th, .trade-timeline td { border: 1px solid var(--border, #d0d7de); padding: 0.25rem 0.4rem; vertical-align: top; }
+.trade-timeline thead th { text-align: center; }
+.trade-timeline td.trade-timeline-on { background: var(--accent, #2563eb); min-width: 1.4rem; }
+.trade-timeline th.trade-timeline-now { outline: 2px solid var(--accent, #2563eb); }
+.trade-timeline tr[data-timeline-status='accepted'] td.trade-timeline-on { opacity: 0.45; }
+.trade-timeline tr[data-timeline-status='blocked'] td.trade-timeline-on { background: var(--danger, #b42318); }

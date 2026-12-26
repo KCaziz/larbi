@@ -56,7 +56,7 @@ describe('TLI — orders and confirmed flows of an import', () => {
     const replay = await s.call('POST', `${s.base}/flux`, { ...debit, docId: proof });
     assert.equal(replay.status, 200);
     assert.equal(replay.body.doublon, true);
-    assert.equal(reason(await s.call('POST', `${s.base}/flux`, { ...debit, amount: 250_000, docId: proof })), 'bankRefConflict');
+    assert.equal(reason(await s.call('POST', `${s.base}/flux`, { ...debit, amount: 250_000, docId: proof })), 'bankRefConflict', 'T-270: same key, another amount');
     assert.equal(reason(await s.call('POST', `${s.base}/ordres/${o.id}/annulation`, { reason: 'erreur' })), 'orderExecuted');
     assert.equal(reason(await s.call('POST', `${s.base}/flux`, { direction: 'credit', amount: 1, currency: 'EUR', valueDate: '2027-02-01', bankRef: 'X1', docId: proof })), 'directionNotForCircuit');
     assert.equal(reason(await s.call('POST', `${s.base}/flux`, { direction: 'debit', amount: 1, currency: 'EUR', valueDate: '2027-02-01', bankRef: 'X2', rate: 150, docId: proof })), 'rateIncomplete');
@@ -102,7 +102,7 @@ describe('RBE — an export is credited; the bank message imported once', () => 
     assert.equal(imported.body.message.format, 'pacs.008');
     assert.equal(imported.body.message.champs.amount, 1_000_000);
     const again = await s.call('POST', `${s.base}/messages`, { content: PACS008.replace(/\n/g, '\r\n') });
-    assert.equal(again.body.doublon, true, 'the same message is imported once');
+    assert.equal(again.body.doublon, true, 'APE-F006 (T-160): the same message is imported once');
     assert.equal(reason(await s.call('POST', `${s.base}/messages`, { content: 'texte libre' })), 'formatUnknown');
     assert.equal(reason(await s.call('POST', `${s.base}/flux`, { direction: 'debit', messageId: imported.body.message.id, docId: await s.proof() })), 'directionNotForCircuit');
     const credit = (await s.call('POST', `${s.base}/flux`, { direction: 'credit', messageId: imported.body.message.id, docId: await s.proof('Avis de crédit') })).body;

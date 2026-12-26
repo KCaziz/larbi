@@ -19,6 +19,7 @@ import { baseView, prerequisitesOf } from './tradeBase.service.js';
 import { moneyView } from './tradeMoney.service.js';
 import { commitView } from './tradeCommit.service.js';
 import { closeView, closingOf, incidentOnMove } from './tradeClose.service.js';
+import { timelineView } from './tradeTimeline.service.js';
 
 /**
  * plan.txt lot L0 (2026-12-24): the international-trade file of an operation (cahier « Paiements, Garanties et Commerce
@@ -170,6 +171,8 @@ export async function getFile(prisma, ctx, operationId, now = new Date()) {
     echeances: clocks.map((c) => ({ id: c.id, nature: c.kind, echeance: iso(c.dueAt), source: c.sourceRef, regle: c.ruleKey, close: Boolean(c.closedAt), ...(c.closedAt ? { left: null, tier: null } : alertTier(c.dueAt, now)) })),
     ...(await baseView(prisma, ctx, operation)),
     ...(operation.circuit ? { argent: await moneyView(prisma, ctx, operation), engagements: await commitView(prisma, ctx, operation), ...(await closeView(prisma, ctx, operation)) } : {}),
+    // R61-22: the sheet « Chronogrammes », weeks J0 to S8 from the qualification of the file.
+    chronogramme: await timelineView(prisma, operation, now),
     historique: transitions.map((h) => ({ axe: h.axis, de: h.fromState, vers: h.toState, par: h.actorId, motif: h.reason, reference: h.externalRef, preuve: h.proofDocId, le: h.createdAt })),
   };
 }
@@ -188,6 +191,10 @@ async function guard(tx, operation, axis, to) {
     throw new HttpError(409, 'No shipment before the domiciliation is stamped or dispensed', { reason: 'domiciliationRequired' });
   }
   if (axis === 'realisation' && to === 'shipped' && SERVICE_CIRCUITS.includes(operation.circuit)) throw new HttpError(422, 'A service is done, not shipped', { reason: 'serviceNotShipped' });
+  // CDE-F006 (T-068): no shipment while an amendment of the credit still awaits its answer.
+  if (axis === 'realisation' && to === 'shipped' && (await tx.finTradeInstrumentVersion.count({ where: { status: 'proposed', instrument: { operationId: operation.id } } })) > 0) {
+    throw new HttpError(409, 'An amendment of the credit awaits its answer', { reason: 'amendmentPending' });
+  }
   if (axis === 'realisation' && to === 'service_done' && !SERVICE_CIRCUITS.includes(operation.circuit)) throw new HttpError(422, 'Goods are shipped', { reason: 'goodsAreShipped' });
   // APE-F003: the closing of a waiver is not a clearance of a domiciliated file, and the reverse.
   if (axis === 'clearance' && to === 'dispensed' && states.domiciliation !== 'dispensed') throw new HttpError(409, 'Only a waived file closes on its waiver', { reason: 'dispenseNotDomiciliation' });
@@ -221,6 +228,12 @@ export async function applyMove(tx, ctx, operation, { axis, to, reason = null, e
   }
   if (['dispensed', 'refused', 'cancelled', 'to_regularise', 'gap', 'exempt'].includes(to) && !reason) throw new HttpError(422, 'This move states its reason', { reason: 'reasonRequired' });
   await checkProof(tx, ctx, proofDocId);
+  // SOC-F009 (T-009, R61-23): a domiciliation number is unique for its bank — the same number already stamped on another file
+  // of this organisation with the same bank is refused (it is never generated here, only received).
+  if (axis === 'domiciliation' && to === 'visaed') {
+    const taken = await tx.finBusinessOperation.count({ where: { businessId: operation.businessId, id: { not: operationId }, bankName: operation.bankName ?? null, domiciliationRef: externalRef } });
+    if (taken > 0) throw new HttpError(409, 'This domiciliation number is already recorded for this bank', { reason: 'domiciliationRefTaken' });
+  }
   await guard(tx, operation, axis, to);
   const moved = await tx.finTradeAxisState.updateMany({ where: { id: row.id, version: row.version }, data: { state: to, since: new Date(), version: { increment: 1 } } });
   if (moved.count !== 1) throw new HttpError(409, 'The file changed meanwhile', { reason: 'staleVersion' });

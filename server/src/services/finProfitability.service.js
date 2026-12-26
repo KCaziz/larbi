@@ -117,6 +117,8 @@ export async function profitability(prisma, { business }, { from, to, availableH
   services.forEach((s, i) => {
     s.fraisFixes = sharing.parts ? sharing.parts[i] : null;
     s.resultatApresFraisFixes = sharing.parts && s.marge !== null ? s.marge - sharing.parts[i] : null;
+    // « Coût total chargé » (workbook case): direct cost plus the share of fixed costs.
+    s.coutComplet = sharing.parts && s.coutDirect !== null ? s.coutDirect + sharing.parts[i] : null;
   });
 
   const withHours = services.filter((s) => s.heures);

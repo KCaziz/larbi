@@ -352,7 +352,7 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* ACC-04 / ACC-06: the tools square, then the ring of the active tab;
+        {/* ACC-04 / ACC-06; the movements below it and their link are ACC-10 (budget personnel) = moteur consolidé ACC-19. The tools square, then the ring of the active tab;
             a slice filters the movements under it (ACC-07 / ACC-08). */}
         <MiniFlow
           targetId="home-ring-section"
@@ -451,7 +451,7 @@ export default function HomePage() {
         )}
 
         <div className="home-grid">
-          {/* « Nos budgets » and its « + », which opens budget management —
+          {/* Moteur consolidé ACC-10. « Nos budgets » and its « + », which opens budget management —
               never an implicit entry. */}
           <section className="home-card" aria-labelledby="home-budgets">
             <div className="home-card-head">
@@ -472,7 +472,17 @@ export default function HomePage() {
                 <ul className="home-budget-lines">
                   {budget.enveloppes.slice(0, 5).map((line) => (
                     <li key={line.id}>
-                      <span>{line.label ?? t('budget.noCategory')}</span>
+                      <span>
+                        {line.label ?? t('budget.noCategory')}
+                        {/* ACC-10: « prévu, réel, reste » of each envelope. */}
+                        <span className="home-budget-detail">
+                          {t('appHome.budgetLine', {
+                            reel: formatAmount(i18n.language, line.reel ?? 0, budget.currency ?? currency),
+                            prevu: formatAmount(i18n.language, line.prevu ?? 0, budget.currency ?? currency),
+                            reste: line.reste?.resultat === null || line.reste?.resultat === undefined ? '—' : formatAmount(i18n.language, line.reste.resultat, budget.currency ?? currency),
+                          })}
+                        </span>
+                      </span>
                       <span className="home-meter" aria-hidden="true">
                         <span style={{ inlineSize: `${Math.min(100, Math.round((line.taux.resultat ?? 0) * 100))}%` }} className={line.alerte === 'exceeded' ? 'over' : ''} />
                       </span>
@@ -480,11 +490,24 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
+                {/* ACC-10: the budget's own totals and its average per day. */}
+                {budget.totalPrevu?.resultat !== null && budget.totalPrevu?.resultat !== undefined && (
+                  <p className="fin-hint home-budget-totals">
+                    {t('appHome.budgetTotals', {
+                      prevu: formatAmount(i18n.language, budget.totalPrevu.resultat, budget.currency ?? currency),
+                      reel: budget.totalReel?.resultat === null || budget.totalReel?.resultat === undefined ? '—' : formatAmount(i18n.language, budget.totalReel.resultat, budget.currency ?? currency),
+                      reste: budget.restant?.resultat === null || budget.restant?.resultat === undefined ? '—' : formatAmount(i18n.language, budget.restant.resultat, budget.currency ?? currency),
+                    })}
+                  </p>
+                )}
+                {budget.moyenneJournaliere?.resultat !== null && budget.moyenneJournaliere?.resultat !== undefined && (
+                  <p className="fin-hint">{t('appHome.dailyAverage', { amount: formatAmount(i18n.language, budget.moyenneJournaliere.resultat, budget.currency ?? currency) })}</p>
+                )}
               </>
             )}
           </section>
 
-          {/* At most three priority goals, and the emergency fund. */}
+          {/* Moteur consolidé ACC-11 and ACC-13: at most three priority goals, and the emergency fund. */}
           <section className="home-card" aria-labelledby="home-goals">
             <div className="home-card-head">
               <h2 id="home-goals">
@@ -501,9 +524,8 @@ export default function HomePage() {
                 {objectifs.map((goal) => (
                   <li key={goal.id}>
                     <Link to="/app/objectifs">{goal.label}</Link>
-                    <span className="home-meter" aria-hidden="true">
-                      <span style={{ inlineSize: `${Math.min(100, Math.round((goal.view.progres.resultat ?? 0) * 100))}%` }} />
-                    </span>
+                    {/* ACC-11: a circular progress, the capital set aside over the target. */}
+                    <ProgressRing value={goal.view.progres.resultat} label={goal.view.progres.resultat === null ? t('fincludia.notComputed') : t('appHome.goalRing', { value: `${Math.round(goal.view.progres.resultat * 100)} %` })} />
                     <span className="home-budget-rate">{goal.view.progres.resultat === null ? '—' : `${Math.round(goal.view.progres.resultat * 100)} %`}</span>
                   </li>
                 ))}
@@ -511,7 +533,7 @@ export default function HomePage() {
             )}
           </section>
 
-          {/* The safety reserve, a card of its own (R14): months covered, target,
+          {/* Moteur consolidé ACC-12. The safety reserve, a card of its own (R14): months covered, target,
               what is missing, and the way to its screen. */}
           <section className="home-card" aria-labelledby="home-reserve">
             <div className="home-card-head">
@@ -541,13 +563,14 @@ export default function HomePage() {
             )}
           </section>
 
-          {/* The next due dates, and the way to the calendar. */}
+          {/* Moteur consolidé ACC-14 and ACC-15: the next due dates, and the way to the calendar. */}
           <section className="home-card" aria-labelledby="home-due">
             <div className="home-card-head">
               <h2 id="home-due">
                 <CalendarDays size={16} aria-hidden="true" /> {t('appHome.upcoming')}
               </h2>
-              <Link to="/app/calendrier">{t('appHome.calendar')}</Link>
+              {/* ACC-15: the calendar opens on the period chosen here. */}
+              <Link to={range ? `/app/calendrier?du=${range.from}&au=${range.to}` : '/app/calendrier'}>{t('appHome.calendar')}</Link>
             </div>
             {echeances.length === 0 ? (
               <p className="fin-hint">{t('calendar.nothingPlanned')}</p>
@@ -564,7 +587,7 @@ export default function HomePage() {
             )}
           </section>
 
-          {/* Financial health with « Voir pourquoi », and the learning block —
+          {/* Moteur consolidé ACC-17 and ACC-16. Financial health with « Voir pourquoi », and the learning block —
               the only part of the page the profile changes. */}
           <section className="home-card" aria-labelledby="home-health">
             <div className="home-card-head">
@@ -578,6 +601,17 @@ export default function HomePage() {
                   {view.santeFinanciere.answer.resultat === null ? t('fincludia.notComputed') : outOf100(view.santeFinanciere.answer.resultat)}
                 </p>
                 {view.santeFinanciere.answer.resultat === null && <HowToCompute hint={{ key: 'health', to: '/app/sante' }} />}
+                {/* ACC-17: the change since the last month kept with the same version of the score. */}
+                {view.santeFinanciere.answer.resultat !== null && (
+                  <p className="fin-hint">
+                    {view.santeFinanciere.variation
+                      ? t('appHome.healthVariation', {
+                          value: `${view.santeFinanciere.variation.valeur > 0 ? '+' : ''}${Math.round(view.santeFinanciere.variation.valeur)}`,
+                          month: monthName(i18n.language, view.santeFinanciere.variation.depuis),
+                        })
+                      : t('appHome.healthNoVariation')}
+                  </p>
+                )}
               </>
             ) : (
               <p className="fin-hint">{t('health.notForYouth')}</p>
@@ -596,7 +630,7 @@ export default function HomePage() {
           </section>
         </div>
 
-        {/* ACC-09: planned, real and the trend of the period. */}
+        {/* ACC-09 (budget personnel) = moteur consolidé ACC-18: planned, real and the trend of the period. */}
         <dl className="money-extras">
           <dt>{t('myMoney.plannedVsReal')}</dt>
           <dd>
@@ -624,4 +658,26 @@ function movementsLink(tab, slice) {
   if (!slice || tab === 'flow') return '';
   if (tab === 'accounts') return `?compte=${slice}`;
   return slice === 'none' ? '?sansCategorie=1' : `?categorie=${slice}`;
+}
+
+// ACC-11: a small ring for a progress between 0 and 1. No value: an empty ring.
+function ProgressRing({ value, label }) {
+  const radius = 14;
+  const length = 2 * Math.PI * radius;
+  const share = value === null || value === undefined ? 0 : Math.max(0, Math.min(1, value));
+  return (
+    <svg className="home-ring" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label={label}>
+      <circle cx="18" cy="18" r={radius} className="home-ring-track" />
+      <circle cx="18" cy="18" r={radius} className="home-ring-value" strokeDasharray={`${share * length} ${length}`} transform="rotate(-90 18 18)" />
+    </svg>
+  );
+}
+
+// « novembre 2026 » from « 2026-11 ».
+function monthName(language, month) {
+  try {
+    return new Intl.DateTimeFormat(language === 'tzm' ? 'fr' : language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00.000Z`));
+  } catch {
+    return month;
+  }
 }

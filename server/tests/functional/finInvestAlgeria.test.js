@@ -1,7 +1,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boot } from '../helpers/server.js';
-import { investPath } from '../../src/constants/finInvestAlgeria.js';
+import { investControls, investPath } from '../../src/constants/finInvestAlgeria.js';
 
 // test.txt D1 (2026-12-20) — ECR-0379 « Investir en Algérie » (09_FINCLUDIA_Diaspora): entries → path, pieces,
 // contacts; « Constituer checklist » follows the référentiel public P14 (P15 for a foreign form); the completeness
@@ -86,5 +86,42 @@ describe('the screen « Investir en Algérie »', () => {
     await call('PUT', '/investir', { typeProjet: 'agriculture', statut: 'idee', region: 'Biskra', apport: 0, devise: 'DZD', paysResidence: 'DZ' });
     const stranger = await t.adult();
     assert.equal((await call('GET', '/investir', undefined, stranger)).status, 404);
+  });
+});
+
+describe('Audit 26/12 — I01 capital national résident et I02 financement extérieur', () => {
+  const base = { typeProjet: 'industrie', statut: 'idee', region: 'Oran', apport: 0, devise: 'EUR', paysResidence: 'FR' };
+
+  test('I01 : un secteur restreint demande 51 % de capital national résident, sans autorisation automatique', () => {
+    const find = (input) => investControls({ forme: 'J18', ...input }).find((c) => c.ref === 'I01');
+    assert.equal(find({ secteurRestreint: true, capitalNationalPct: 51 }).etat, 'ok');
+    assert.equal(find({ secteurRestreint: true, capitalNationalPct: 50.9 }).etat, 'avertissement');
+    assert.equal(find({ secteurRestreint: true }).etat, 'a_renseigner');
+    assert.equal(find({ secteurRestreint: true, capitalNationalPct: 0 }).etat, 'avertissement', '0 % est une valeur saisie, pas une absence');
+    assert.equal(find({}).etat, 'libre', 'hors secteur restreint, 100 % étranger est possible');
+    assert.equal(find({ secteurRestreint: true, capitalNationalPct: 60 }).seuil, 51);
+  });
+
+  test('I01 ne s’affiche pas pour une forme nationale hors secteur restreint', () => {
+    assert.deepEqual(investControls({ forme: 'J01' }), []);
+    assert.equal(investControls({ forme: 'J01', secteurRestreint: true, capitalNationalPct: 70 })[0].etat, 'ok');
+  });
+
+  test('I02 : la garantie de transfert demande 25 % de financement extérieur au moins', () => {
+    const find = (input) => investControls({ forme: 'J18', ...input }).find((c) => c.ref === 'I02');
+    assert.equal(find({}), undefined, 'garantie non demandée : rien');
+    assert.equal(find({ garantieTransfert: true, financementExterieurPct: 25 }).etat, 'ok');
+    assert.equal(find({ garantieTransfert: true, financementExterieurPct: 24.99 }).etat, 'avertissement');
+    assert.equal(find({ garantieTransfert: true }).etat, 'a_renseigner');
+  });
+
+  test('les entrées sont enregistrées et le parcours porte les contrôles', async () => {
+    const { call } = await setUp();
+    const res = await call('PUT', '/investir', { ...base, forme: 'J18', secteurRestreint: true, capitalNationalPct: 40, garantieTransfert: true, financementExterieurPct: 30 });
+    assert.equal(res.status, 200);
+    const controls = res.body.parcours.controles;
+    assert.deepEqual(controls.map((c) => [c.ref, c.etat]), [['I01', 'avertissement'], ['I02', 'ok']]);
+    const bad = await call('PUT', '/investir', { ...base, capitalNationalPct: 120 });
+    assert.equal(bad.status, 400, 'une part au-dessus de 100 % est refusée');
   });
 });

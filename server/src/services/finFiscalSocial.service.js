@@ -5,8 +5,11 @@ import {
   FISCAL_SOCIAL_FORMULAS,
   IFU_AE,
   IFU_CALENDAR,
+  CNAS_PENALTIES,
+  FIXED_PENALTIES,
   IFU_GENERAL,
   SIMULATOR_RULE_KEYS,
+  g12bisUnpaidPenalty,
   lateFilingRate,
   latePaymentRate,
 } from '../constants/finFiscalSocialRules.js';
@@ -68,7 +71,7 @@ const ctx = { currency: 'DZD' };
 
 /** IFU (F01, F02, F09, F16, F17). */
 export function simulateIfu(input, rules) {
-  const { regime, year, firstYear = false, latePaymentMonths = 0, lateFilingMonths = 0 } = input;
+  const { regime, year, firstYear = false, latePaymentMonths = 0, lateFilingMonths = 0, g8Missing = false, registerMissing = false, g12bisUnpaidMonths = 0 } = input;
   const general = regime === 'general';
   const sales = general ? (input.salesTurnover ?? 0) : 0;
   const other = general ? (input.otherTurnover ?? 0) : 0;
@@ -122,6 +125,10 @@ export function simulateIfu(input, rules) {
     const rate = lateFilingRate(lateFilingMonths);
     resultats.majorationDepot = computed('FS-F05', round(tax * rate), { inputs: { impot: tax, mois: lateFilingMonths, taux: rate }, ...ctx });
   }
+  // Audit 26/12: fixed fines, which do not depend on the tax.
+  if (g8Missing) resultats.amendeG8 = computed('FS-F17', FIXED_PENALTIES.g8Missing, { inputs: { g8Missing: true }, ...ctx });
+  if (registerMissing) resultats.amendeRegistre = computed('FS-F18', FIXED_PENALTIES.registerMissing, { inputs: { registerMissing: true }, ...ctx });
+  if (g12bisUnpaidMonths > 0) resultats.amendeG12bis = computed('FS-F19', g12bisUnpaidPenalty(g12bisUnpaidMonths), { inputs: { mois: g12bisUnpaidMonths }, ...ctx });
 
   return {
     simulateur: 'ifu',
@@ -144,7 +151,7 @@ export function simulateIfu(input, rules) {
 
 /** CNAS (S03 to S08), with the payroll engine's own rates and IRG scale. */
 export function simulateCnas(input, rules) {
-  const { grossSalary, employees = 1 } = input;
+  const { grossSalary, employees = 1, activityLateMonths = 0, unaffiliatedEmployees = 0, dasLateMonths = 0, dasErrorEmployees = 0 } = input;
   const r = rules.payroll;
   const slip = payslip({ baseSalary: grossSalary }, r);
   const irg = slip.irg;
@@ -159,6 +166,23 @@ export function simulateCnas(input, rules) {
     salaireNet: computed('FS-F11', slip.net, { inputs: { grossSalary, salariale: slip.employeeContrib, irg }, ...ctx }),
     coutEmployeur: computed('FS-F10', slip.employerCost, { inputs: { grossSalary, patronale: slip.employerContrib, oeuvresSocialesSuiviesAPart: slip.socialWorks }, ...ctx }),
   };
+  // Audit 26/12 (S17 to S19): indicative penalties, computed only when a delay or a count is entered.
+  const monthlyDue = total * employees;
+  if (activityLateMonths > 0) {
+    const p = CNAS_PENALTIES.activityDeclaration;
+    resultats.penaliteActivite = computed('FS-F20', round(p.fixed + p.perMonthShare * activityLateMonths * monthlyDue), { inputs: { mois: activityLateMonths, cotisationsMensuelles: monthlyDue }, ...ctx });
+  }
+  if (unaffiliatedEmployees > 0) {
+    resultats.penaliteAffiliation = computed('FS-F21', CNAS_PENALTIES.affiliationPerEmployee * unaffiliatedEmployees, { inputs: { salaries: unaffiliatedEmployees }, ...ctx });
+  }
+  if (dasLateMonths > 0) {
+    const p = CNAS_PENALTIES.das;
+    const rate = round((p.share + p.perMonthShare * dasLateMonths) * 10_000) / 10_000;
+    resultats.majorationDas = computed('FS-F22', round(monthlyDue * 12 * rate), { inputs: { mois: dasLateMonths, cotisationsAnnuelles: monthlyDue * 12, taux: rate }, ...ctx });
+  }
+  if (dasErrorEmployees > 0) {
+    resultats.penaliteDas = computed('FS-F23', CNAS_PENALTIES.dasErrorPerEmployee * dasErrorEmployees, { inputs: { salaries: dasErrorEmployees }, ...ctx });
+  }
   const ordinary = r.employerRate === CNAS_TOTALS.employer && r.employeeRate === CNAS_TOTALS.employee && r.socialWorksRate === CNAS_TOTALS.socialWorks;
   const quarterly = employees < r.calendar.quarterlyBelow;
   return {

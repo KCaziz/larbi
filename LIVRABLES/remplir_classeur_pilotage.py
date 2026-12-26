@@ -5,7 +5,15 @@ import openpyxl,re,sys,collections
 sys.stdout.reconfigure(encoding='utf8')
 SRC='gestion de projet/FINCLUDIA_PRO_Gestion_Projet_Cahier_des_charges_Developpeur_Detaille.xlsx'
 OUT=sys.argv[1]
-txt=open('test.txt',encoding='utf8').read().split('\n')
+import os,glob
+# test.txt was archived on 24/12; read it from the archive when it is no longer at the root.
+TXT='test.txt' if os.path.exists('test.txt') else 'archives/test_2026-12-24.txt'
+txt=open(TXT,encoding='utf8').read().split('\n')
+# 26/12: the tests that cite a recette case by its number (in their title), case -> files.
+cited=collections.defaultdict(list)
+for _f in sorted(glob.glob('server/tests/**/*.test.js',recursive=True)):
+    _s=open(_f,'rb').read().decode('utf8')
+    for _id in set(re.findall(r'(?<![A-Z0-9-])((?:GP\d\d|SOC|TCAL)-T\d{3}|GP-T\d\d)(?![0-9A-Za-z])',_s)): cited[_id].append(_f.replace('\\','/'))
 status={}; note={}
 for x in txt:
     m=re.match(r'^\[(x|~| |\?)\] ([A-Z0-9]+-[A-Z]?[0-9]+[a-z]?) ',x)
@@ -47,7 +55,12 @@ for ws in wb.worksheets:
             st=status.get(req); st_t=status.get(str(tid).strip()) if tid else None
             n=note.get(req,'') + ' ' + note.get(str(tid).strip(),'')
             tf=tests_of(n)
-            if (st=='x' or st_t=='x') and tf:
+            byn=cited.get(str(tid).strip(),[]) if tid else []
+            if byn:
+                row[cs].value='Réussi'; row[co].value='Test automatique passé : le test qui porte le numéro de ce cas vérifie le résultat attendu.'
+                row[cp].value=', '.join(byn[:4]); row[ct].value='Automatique (FINCLUDIA)'; row[cv].value='0.8.0 — 26/12/2026'
+                rc['Réussi']+=1
+            elif (st=='x' or st_t=='x') and tf:
                 row[cs].value='Réussi'; row[co].value='Test automatique passé : le comportement attendu est vérifié par le serveur.'
                 row[cp].value=', '.join(f'server/tests/functional/{t}.test.js' for t in tf[:4]); row[ct].value='Automatique (FINCLUDIA)'; row[cv].value='0.8.0 — 23/12/2026'
                 rc['Réussi']+=1

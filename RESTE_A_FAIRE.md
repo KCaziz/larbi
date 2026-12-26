@@ -17,7 +17,7 @@ Ce fichier remplace test.txt au quotidien. test.txt est archivé tel quel dans `
 - Tests légers : les fichiers touchés, `tests/consistency/*.test.js` et, si une route change, `tests/security/authorization.test.js` et `tests/security/p5-01-audit.test.js`. Suite complète et tests navigateur seulement sur demande.
 - Ne pas arrêter le serveur du port 4000. Ne jamais lire le `.env`. La base est le conteneur Docker `larbi_mariadb_dev`.
 - Pas de zip, de commit ni de mise en ligne sans demande.
-- Une ligne faite est retirée de ce fichier et notée dans SUIVI_RECETTE.md (dernière ligne : **R58-114**, la suivante est R58-115).
+- Une ligne faite est retirée de ce fichier et notée dans SUIVI_RECETTE.md (dernière ligne : **R58-119**, la suivante est R58-120).
 - Migrations : la dernière est **20270524130000_whole_centimes** (une autre session utilise les heures en 183000, ex. 20270523183000_trade_pro_l1) ; la suivante est 20270525120000. Chaque migration est appliquée à la base de dev (`npm run reprise`), aux 12 bases de test (`node --env-file=.env tests/setup.js`) et ajoutée à la fin de `larbi-en-ligne/mise-a-jour-base.sql`.
 - Textes de l'écran : jamais « client », « classeur », « onglet », « formule(s) », ni de texte vide.
 - Toute nouvelle raison d'erreur côté serveur va dans `REASONS` de `client/src/pages/entreprise/Invoicing.jsx`, avec son texte dans `business.inv.errors` (fr, en, ar).

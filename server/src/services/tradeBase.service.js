@@ -393,6 +393,9 @@ export async function payTax(prisma, ctx, operationId, body) {
 export async function checkCapacity(prisma, ctx, operationId, body) {
   const operation = await qualifiedOperation(prisma, ctx, operationId);
   await checkProof(prisma, ctx, body.proofDocId);
+  // RIS-F004 (T-135): one line per external commitment — the same bank, amount and date twice is a duplicate.
+  const lineKey = (o) => `${String(o.bank).trim().toLowerCase().replace(/\s+/g, ' ')}|${o.amountDa}|${o.at}`;
+  if (new Set(body.outstanding.map(lineKey)).size !== body.outstanding.length) throw new HttpError(422, 'The same external commitment is listed twice', { reason: 'outstandingDuplicate' });
   const outstanding = body.outstanding.reduce((acc, o) => acc + o.amountDa, 0);
   const after = outstandingAfter(outstanding, body.requestDa);
   const findings = {

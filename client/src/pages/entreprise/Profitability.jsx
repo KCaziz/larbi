@@ -170,7 +170,7 @@ export function ProfitabilitySection({ currency, can, run }) {
           <table className="pilot-table">
             <thead>
               <tr>
-                {['service', 'volume', 'revenue', 'cost', 'margin', 'ratio', 'hours', 'perHour', 'marginPerHour', ...(shared ? ['fixed', 'afterFixed'] : [])].map((c) => (
+                {['service', 'volume', 'revenue', 'cost', 'margin', 'ratio', 'hours', 'perHour', 'marginPerHour', ...(shared ? ['fixed', 'fullCost', 'afterFixed'] : [])].map((c) => (
                   <th key={c}>{t(`profitability.cols.${c}`)}</th>
                 ))}
                 <th />
@@ -207,6 +207,7 @@ export function ProfitabilitySection({ currency, can, run }) {
                   <td>{money(r.caParHeure)}</td>
                   <td>{money(r.margeParHeure)}</td>
                   {shared && <td>{money(r.fraisFixes)}</td>}
+                  {shared && <td>{money(r.coutComplet)}</td>}
                   {shared && <td>{money(r.resultatApresFraisFixes)}</td>}
                   <td>
                     {can('reports.write') && (
@@ -230,6 +231,7 @@ export function ProfitabilitySection({ currency, can, run }) {
                 <td>{money(total.caParHeure)}</td>
                 <td />
                 {shared && <td>{money(d.repartition.fraisFixes)}</td>}
+                {shared && <td />}
                 {shared && <td />}
                 <td />
               </tr>

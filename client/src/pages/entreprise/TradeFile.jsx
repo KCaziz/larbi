@@ -9,6 +9,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import TradeFileBase from './TradeFileBase.jsx';
 import TradeFileMoney from './TradeFileMoney.jsx';
 import TradeFileClose from './TradeFileClose.jsx';
+import TradeTimeline from './TradeTimeline.jsx';
 
 // plan.txt lot L0 (2026-12-24): the international-trade file of an operation (cahier « Paiements, Garanties et Commerce
 // International »). A decision of the bank, the tax office or the customs is recorded with its reference and its proof
@@ -267,6 +268,7 @@ export default function TradeFile({ op, write }) {
 
           {write && <Members file={data} base={base} k={k} run={run} />}
           <Clocks file={data} base={base} k={k} run={run} write={write} language={i18n.language} />
+          <TradeTimeline plan={data.chronogramme} base={base} k={k} run={run} write={write} language={i18n.language} />
 
           {data.historique.length > 0 && (
             <details>

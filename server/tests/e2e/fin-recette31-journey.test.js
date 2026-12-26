@@ -98,8 +98,8 @@ describe('R31, the client’s captures replayed', { skip: findChrome() ? false :
 
   test('5 — the health index shows each ratio and the grid it is read on', async () => {
     await b.goto(`${site.url}/app/sante`);
-    assert.ok(await b.waitText('(Revenus − dépenses) ÷ revenus', 20_000));
-    assert.ok(await b.waitText('Mensualités ÷ revenus'));
+    assert.ok(await b.waitText('Part des revenus qui reste après les dépenses', 20_000));
+    assert.ok(await b.waitText('Part des revenus prise par les mensualités'));
     await b.ev("document.querySelector('.fin-health-dimensions').scrollIntoView({ block: 'start' })");
     await b.shot('recette31-health');
   });

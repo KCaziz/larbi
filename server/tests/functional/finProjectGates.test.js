@@ -53,7 +53,7 @@ async function toValidating(s) {
 }
 const withHypothesis = (s, h) => s.call('PUT', `/projets/${s.project.id}/dossier`, { ...DOSSIER, mode: 'structure', hypotheses: [h] });
 
-describe('the gates ask their imperative prerequisites (SOC-F037, R08)', () => {
+describe('the gates ask their imperative prerequisites (SOC-F037, R08) (SOC-T037)', () => {
   test('a mandatory control not lifted blocks J3; lifted, the gate opens', async () => {
     const s = await setUp();
     await toValidating(s);
@@ -83,7 +83,7 @@ describe('the gates ask their imperative prerequisites (SOC-F037, R08)', () => {
   });
 });
 
-describe('closing keeps the commitments (SOC-F039, R10)', () => {
+describe('closing keeps the commitments (SOC-F039, R10) (SOC-T039)', () => {
   test('an abandoned project lists its open obligation, which is still followed to its end', async () => {
     const s = await setUp();
     assert.equal((await s.dossier()).status, 200);

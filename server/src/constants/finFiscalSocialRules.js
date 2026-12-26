@@ -56,6 +56,34 @@ export const IFU_PENALTIES = {
   ],
 };
 
+// Audit 26/12 (référentiel juridique fiscal comptable du 15/12, F16 et F17 ;
+// référentiel formes-publics S17 à S19). Amendes fixes, en centimes. Le barème de
+// la G12 bis sans paiement (2 500 / 5 000 / 10 000 DA) dépend du délai : les
+// seuils ci-dessous reprennent ceux du dépôt tardif (≤ 1 mois, > 1 à 2, > 2) et
+// restent « à confirmer », comme le dit le référentiel.
+export const FIXED_PENALTIES = {
+  g8Missing: 3_000_000,
+  registerMissing: 1_000_000,
+  g12bisUnpaid: [
+    { upToMonths: 1, amount: 250_000 },
+    { upToMonths: 2, amount: 500_000 },
+    { upToMonths: Infinity, amount: 1_000_000 },
+  ],
+};
+
+export function g12bisUnpaidPenalty(months) {
+  if (!months) return 0;
+  return FIXED_PENALTIES.g12bisUnpaid.find((step) => months <= step.upToMonths).amount;
+}
+
+// CNAS : S17 déclaration d'activité tardive, S18 affiliation, S19 DAS.
+export const CNAS_PENALTIES = {
+  activityDeclaration: { fixed: 500_000, perMonthShare: 0.2 },
+  affiliationPerEmployee: 100_000,
+  das: { share: 0.15, perMonthShare: 0.05 },
+  dasErrorPerEmployee: 100_000,
+};
+
 export function latePaymentRate(months) {
   if (!months) return 0;
   const { first, perMonth, cap } = IFU_PENALTIES.latePayment;
@@ -121,6 +149,13 @@ export const FISCAL_SOCIAL_FORMULAS = [
   { id: 'FS-F13', unit: 'money', version: 1, label: 'Cotisation CASNOS', rule: 'assiette retenue × 15 % (7,5 % assurances + 7,5 % retraite)', condition: 'Taux ordinaire des non-salariés.' },
   { id: 'FS-F14', unit: 'money', version: 1, label: 'Forfait CASNOS auto-entrepreneur', rule: '24 000 DA par an', condition: 'Option, non obligatoire : le régime ordinaire à 15 % reste possible.' },
   { id: 'FS-F16', unit: 'money', version: 1, label: 'IFU micro-importation', rule: '(valeur en douane + droits de douane) × 1,30 × 0,5 %', condition: 'Valeur en douane = marchandise + transport + assurance convertis au cours daté ; droits déclarés depuis l’avis de la douane. Payé au dédouanement (art. 143 LF 2026).' },
+  { id: 'FS-F17', unit: 'money', version: 1, label: 'Amende : G8 non déposée', rule: 'forfait de 30 000 DA', condition: 'Référentiel juridique, fiscal et comptable 2026 ; montant indicatif, la décision revient à l’administration fiscale.' },
+  { id: 'FS-F18', unit: 'money', version: 1, label: 'Amende : défaut de registre IFU', rule: 'forfait de 10 000 DA', condition: 'Registre des achats et des ventes, ou des recettes, absent ou non tenu.' },
+  { id: 'FS-F19', unit: 'money', version: 1, label: 'Amende : G12 bis sans paiement', rule: '2 500 DA (≤ 1 mois), 5 000 DA (> 1 à 2 mois), 10 000 DA (> 2 mois)', condition: 'Déclaration définitive déposée sans les droits ; les seuils de délai sont à confirmer.' },
+  { id: 'FS-F20', unit: 'money', version: 1, label: 'Pénalité CNAS : déclaration d’activité tardive (S17)', rule: '5 000 DA + 20 % des cotisations mensuelles par mois de retard', condition: 'Début d’activité à déclarer sous 10 jours ; assiette de la majoration à confirmer.' },
+  { id: 'FS-F21', unit: 'money', version: 1, label: 'Pénalité CNAS : salarié non affilié (S18)', rule: '1 000 DA par salarié', condition: 'Affiliation à faire sous 10 jours après le recrutement ; les sanctions judiciaires sont distinctes.' },
+  { id: 'FS-F22', unit: 'money', version: 1, label: 'Majoration CNAS : DAS tardive (S19)', rule: '(15 % + 5 % par mois de retard) × cotisations annuelles dues', condition: 'DAS annuelle, au plus tard 30 jours après l’année civile ; taux selon l’article 16, à confirmer.' },
+  { id: 'FS-F23', unit: 'money', version: 1, label: 'Pénalité CNAS : DAS omise ou inexacte (S19)', rule: '1 000 DA par salarié concerné', condition: 'Omission ou inexactitude volontaire ; ne pas cumuler automatiquement avec la majoration de retard.' },
   { id: 'FS-F15', unit: 'money', version: 1, label: 'IRG retenu sur le salaire', rule: 'barème mensuel de l’IRG des salaires sur (brut − cotisations salariales)', condition: 'Barème PAIE-005, valeur provisoire tant qu’il n’est pas confirmé.' },
 ];
 

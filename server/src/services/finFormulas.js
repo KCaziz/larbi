@@ -365,6 +365,49 @@ def(['23'], 'Test de résistance du foyer', 'indices', ['revenus', 'depensesEsse
   return { nouveauFlux, deficit, couvert: deficit === 0, moisCouverture, objectifsTouches };
 }, { optionnels: ['objectifs'] });
 
+// -- the 14 formulas the audit of 2026-12-26 found missing (R61-21) ------------------------------------------------
+// Each follows the client's own column « Gestion absent/erreur »: a missing input or a zero denominator gives null.
+const allNum = (e, keys) => keys.every((k) => isNum(e[k]));
+def(['0076'], 'Complétude du profil initial', '%', ['champsValides', 'champsObligatoires'], (e) =>
+  allNum(e, ['champsValides', 'champsObligatoires']) && e.champsValides >= 0 && e.champsValides <= e.champsObligatoires ? pct(e.champsValides, e.champsObligatoires) : null);
+// The client's weights are « illustratifs, affichés et versionnés » — never a credit score. Each criterion is a ratio 0..1.
+export const PROGRESS_INDEX_WEIGHTS = { version: '2026-12-26', poids: { f74: 0.2, f75: 0.2, f76: 0.2, f77: 0.15, f78: 0.1, f79: 0.15 } };
+def(['0094'], 'Indice de progression accompagné (poids illustratifs)', 'ratio', Object.keys(PROGRESS_INDEX_WEIGHTS.poids), (e) => {
+  const keys = Object.keys(PROGRESS_INDEX_WEIGHTS.poids);
+  if (!keys.every((k) => isNum(e[k]) && e[k] >= 0 && e[k] <= 1)) return null;
+  return sum(keys, (k) => PROGRESS_INDEX_WEIGHTS.poids[k] * e[k]);
+});
+def(['0144'], 'Trésorerie après financement', 'montant', ['cashBase', 'decaissementFinancement', 'echeances', 'coutInitial'], (e) =>
+  allNum(e, ['cashBase', 'decaissementFinancement', 'echeances', 'coutInitial']) ? e.cashBase + e.decaissementFinancement - e.echeances - e.coutInitial : null);
+def(['0199'], 'Trésorerie libérée par une baisse du délai clients (scénario)', 'montant', ['caCredit', 'joursPeriode', 'joursGagnes'], (e) => {
+  const daily = div(e.caCredit, e.joursPeriode);
+  return daily === null || !isNum(e.joursGagnes) || e.joursPeriode <= 0 ? null : daily * e.joursGagnes;
+});
+def(['0217'], 'Délai moyen de clôture', 'jours', ['delaisJours'], (e) =>
+  Array.isArray(e.delaisJours) && e.delaisJours.length > 0 && e.delaisJours.every((d) => isNum(d) && d >= 0) ? sum(e.delaisJours) / e.delaisJours.length : null);
+def(['0250'], 'Provision indicative des congés', 'montant', ['joursNonPris', 'coutJournalier'], (e) =>
+  allNum(e, ['joursNonPris', 'coutJournalier']) && e.joursNonPris >= 0 && e.coutJournalier >= 0 ? e.joursNonPris * e.coutJournalier : null);
+ratio(['0306'], 'Ratio de financement (confirmé ÷ visé)', 'montantConfirme', 'cible');
+def(['0313'], 'Taux d’affectation', '%', ['affectes', 'eligibles'], (e) => (allNum(e, ['affectes', 'eligibles']) && e.affectes <= e.eligibles ? pct(e.affectes, e.eligibles) : null));
+def(['0332'], 'Couverture des charges fixes', 'mois', ['tresorerieLibre', 'chargesFixesMensuelles'], (e) =>
+  allNum(e, ['tresorerieLibre', 'chargesFixesMensuelles']) && e.chargesFixesMensuelles > 0 ? Math.max(0, e.tresorerieLibre) / e.chargesFixesMensuelles : null);
+def(['0334'], 'Trésorerie après provisions', 'montant', ['cashLibre', 'provisions'], (e) =>
+  isNum(e.cashLibre) && Array.isArray(e.provisions) && e.provisions.every((p) => isNum(p) && p >= 0) ? e.cashLibre - sum(e.provisions) : null);
+def(['0482'], 'Impact suivi (projets ayant atteint leur jalon)', '%', ['projetsAtteignantJalon', 'projetsSuivis'], (e) =>
+  allNum(e, ['projetsAtteignantJalon', 'projetsSuivis']) && e.projetsAtteignantJalon <= e.projetsSuivis ? pct(e.projetsAtteignantJalon, e.projetsSuivis) : null);
+// flux: [{ probabilite: 0..1, montant: signed (+ entrée, − sortie) }] — an expected value, never a guaranteed cash.
+def(['0519'], 'Trésorerie d’un scénario pondéré', 'montant', ['cashInitial', 'flux'], (e) => {
+  if (!isNum(e.cashInitial) || !Array.isArray(e.flux)) return null;
+  if (!e.flux.every((f) => f && isNum(f.probabilite) && f.probabilite >= 0 && f.probabilite <= 1 && isNum(f.montant))) return null;
+  return e.cashInitial + sum(e.flux, (f) => f.probabilite * f.montant);
+});
+def(['0578'], 'Dette financière nette ÷ EBITDA', 'fois', ['detteFinanciere', 'cash', 'ebitda'], (e) =>
+  allNum(e, ['detteFinanciere', 'cash', 'ebitda']) && e.ebitda > 0 ? (e.detteFinanciere - e.cash) / e.ebitda : null);
+def(['0684'], 'Rétention brute du revenu (GRR)', '%', ['mrrDebut', 'contraction', 'churn'], (e) => {
+  if (!allNum(e, ['mrrDebut', 'contraction', 'churn']) || e.mrrDebut <= 0 || e.contraction < 0 || e.churn < 0) return null;
+  return Math.max(0, Math.min(100, ((e.mrrDebut - e.contraction - e.churn) / e.mrrDebut) * 100));
+});
+
 // -- project management, annex CAL-002 to CAL-057 (V2-Y, 2026-12-23) ----------------------------------------------------
 // The client's own sets of the project workbook (sheet « Formules »): every formula below is checked against the expected
 // value of its set (tests/functional/finProjectCalculs.test.js). Rates are returned as ratios (0.6 is 60 %), as the

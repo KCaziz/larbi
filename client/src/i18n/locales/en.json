@@ -511,7 +511,14 @@
       "siret": "Company registration number",
       "address": "Registered address",
       "publisher": "Publication director",
-      "contact": "Contact"
+      "contact": "Contact",
+      "g8Missing": "The G8 return was not filed",
+      "registerMissing": "The purchases and sales register is not kept",
+      "g12bisUnpaidMonths": "Delay of the G12 bis filed without payment (started months)",
+      "activityLateMonths": "Delay of the activity declaration to the CNAS (started months)",
+      "unaffiliatedEmployees": "Employees not affiliated to the CNAS",
+      "dasLateMonths": "Delay of the annual salary declaration (started months)",
+      "dasErrorEmployees": "Employees omitted or wrong in the annual declaration"
     },
     "hostingTitle": "Hosting",
     "hostingField": "Host",
@@ -2091,7 +2098,7 @@
       "create": "New mission",
       "save": "Save",
       "cancel": "Cancel",
-      "rule": "Scoring (the same for all): final money = starting amount + effects of each choice; savings and resilience = the sum of their effects; badge = the highest whose resilience threshold is reached.",
+      "rule": "Scoring, the same for all: the final money starts from the starting amount and adds the effect of each choice; savings and resilience add up their effects; the badge earned is the highest whose resilience threshold is reached.",
       "none": "No mission entered.",
       "counts": "{{steps}} step(s) · profiles: {{profiles}}",
       "everybody": "everybody",
@@ -2211,7 +2218,7 @@
       "required": "{{completed}} of {{total}} required lessons done",
       "quizzes": "{{passed}} of {{total}} required quizzes passed",
       "bonus": "bonus lessons: {{completed}} of {{total}}",
-      "explain": "The completion index = (required lessons finished + required quizzes passed) ÷ (required lessons + required quizzes). With no required lesson, every lesson counts. Optional lessons count for nothing else. It is neither a grade nor a ranking."
+      "explain": "The completion index counts the required lessons finished and the required quizzes passed, then sets them against the total number of required lessons and quizzes. With no required lesson, every lesson counts. Optional lessons count for nothing else. It is neither a grade nor a ranking."
     },
     "detail": {
       "back": "Back to the catalogue",
@@ -2897,7 +2904,14 @@
       "bouleDeNeige": "Smallest balance first",
       "reserveApresApport": "Reserve left after the down payment",
       "tauxPeriode": "Rate of the period",
-      "tauxAnnuelEffectif": "Equivalent effective annual rate"
+      "tauxAnnuelEffectif": "Equivalent effective annual rate",
+      "amendeG8": "Fine for the G8 not filed",
+      "amendeRegistre": "Fine for the missing register",
+      "amendeG12bis": "Fine for the G12 bis without payment",
+      "penaliteActivite": "Penalty for the late activity declaration",
+      "penaliteAffiliation": "Penalty for unaffiliated employees",
+      "majorationDas": "Surcharge for the late annual salary declaration",
+      "penaliteDas": "Penalty for the omitted or wrong annual declaration"
     },
     "rowNumber": "Row {{number}}",
     "addRow": "Add a row",
@@ -4282,12 +4296,12 @@
     "method": {
       "title": "How it is calculated",
       "essential": "Essential spending per month: the average of your spending in essential categories (housing, food, energy, transport, health…) over the last 3 full months. Before a full month: your estimate, otherwise your budget’s essential envelopes, otherwise what is already recorded.",
-      "target": "Target amount = essential spending per month × number of months chosen.",
-      "months": "Months covered = money in your emergency fund ÷ essential spending per month.",
-      "gap": "Still to put aside = target amount − money in your emergency fund.",
-      "date": "Estimated date = today + (still to put aside ÷ monthly saving planned for the fund).",
+      "target": "The target amount is your essential spending for one month, multiplied by the number of months chosen.",
+      "months": "The months covered show how many months of essential spending the money in your emergency fund can pay for.",
+      "gap": "What is still to put aside is the target amount, less the money already in your emergency fund.",
+      "date": "The estimated date starts from today and adds the number of months needed, at the monthly saving planned for the fund, to put aside what is left.",
       "excluded": "Not counted: the paper portfolio, assets that are hard to sell (property, vehicle…) and money set aside for other goals.",
-      "living": "Money left to live on = net monthly income − fixed charges − debt instalments. It does not set the target: it says how much you can put aside each month to reach it."
+      "living": "Money left to live on is the net income of the month, less fixed charges and debt instalments. It does not set the target: it says how much you can put aside each month to reach it."
     },
     "summary": "In short: your emergency fund holds {{fund}}. Your essential spending is {{essential}} a month, so it covers {{months}} months. You aim for {{target}} months, that is {{targetAmount}}: {{gap}} is missing. To fill it, put money in from the “Emergency fund” goal.",
     "living": {
@@ -4301,6 +4315,7 @@
     "tied": "The account is tied: the fund now follows its balance."
   },
   "calendar": {
+    "homePeriod": "Period taken from the home page. Choose “Month” or “Week” to go back to the usual view.",
     "title": "Financial calendar",
     "intro": "What is expected, day by day: planned payments, subscriptions and provisions. Nothing counts as paid until you confirm it.",
     "period": "Period",
@@ -4447,7 +4462,7 @@
     "realIn": "Real income of the period",
     "plannedHint": "“Planned”: what was expected over the period — regular charges and income (already confirmed or still to come) and planned payments. “Real”: the movements recorded. For an expense to count as planned, declare it as a regular charge or plan it.",
     "provisionHow_one": "Calculation: {{left}} is left to set aside before {{date}}; the due date is within a month, so it all goes aside now: {{monthly}}.",
-    "provisionHow_other": "Calculation: {{left}} is left to set aside before {{date}}, that is {{count}} months until the due date: {{left}} ÷ {{count}} = {{monthly}} a month.",
+    "provisionHow_other": "Calculation: {{left}} is left to set aside before {{date}}, that is {{count}} months until the due date. Spread over these {{count}} months, that makes {{monthly}} a month.",
     "fundsNextMonth": "This income funds the next month",
     "fundsNextMonthHelp": "paid at the end of the month, like a salary on the 27th: it counts in the following month’s budget",
     "fundsNextMonthSaved": "Saved: your budgets take it into account.",
@@ -4746,7 +4761,7 @@
       "onInterest": "Of which interest on interest",
       "years_one": "{{count}} year",
       "years_other": "{{count}} years",
-      "how": "Each month, the interest (yearly rate ÷ 12) is added to the amount and earns in turn. Simple interest: computed on the starting amount only. A teaching example, from the rate written for this support, never a real quote.",
+      "how": "Each month, the interest, a twelfth of the yearly rate, is added to the amount and earns in turn. Simple interest: computed on the starting amount only. A teaching example, from the rate written for this support, never a real quote.",
       "boughtThisMonth": "Bought this month: the first interest is added at the end of the first month. Here is what would follow:"
     },
     "stalePrice": "Old price: a more recent price exists ({{month}}). No order is executed."
@@ -6386,13 +6401,13 @@
         "services": "Services (12 %)"
       },
       "paidPart": "Amount collected now (leave empty for the whole)",
-      "marginDetail": "Sales excl. tax {{sales}} − costs {{costs}} = margin {{margin}}. Computed on {{withCost}} invoice(s) with a known cost; {{withoutCost}} invoice(s) without a cost are left out.",
+      "marginDetail": "Sales excluding tax ({{sales}}), less costs ({{costs}}), give a margin of {{margin}}. Computed on {{withCost}} invoice(s) with a known cost; {{withoutCost}} invoice(s) without a cost are left out.",
       "marginNoCost": "Margin not computed: none of the {{count}} sales invoice(s) has a cost. Enter the purchase cost on your invoices to get the margin.",
       "collectRest": "Collect the rest ({{amount}}) today",
       "payRest": "Pay the rest ({{amount}}) today",
       "taxHintIfuPurchase": "Under the IFU, the VAT paid on a purchase is not recoverable: it is part of the expense (amount incl. tax).",
       "minRate": {
-        "intro": "Break-even minimum rate of the services in this quote: (direct cost + indirect costs + target contribution) ÷ expected units. The three values are yours to enter.",
+        "intro": "Break-even minimum rate of the services in this quote: the direct cost, the indirect costs and the target contribution, added up then spread over the expected units. The three values are yours to enter.",
         "indirect": "Indirect costs to cover",
         "contribution": "Target contribution",
         "units": "Expected units",
@@ -7306,7 +7321,7 @@
           "steering": "How are my steering indicators?",
           "factoringCheck": "The invoices that meet the declared preliminary criteria; the partner alone will decide whether they are acceptable.",
           "sharedFiles": "The files shared with financers, their date and end; revocation is in the Financing part.",
-          "cacQuestion": "The acquisition cost: marketing spend ÷ new paying clients, by period entered.",
+          "cacQuestion": "The acquisition cost: what the marketing spend costs for each new paying client, by period entered.",
           "roundEffect": "The round scenarios entered and the share the new capital would take, in this simplified model.",
           "nextAction": "Your next action:",
           "goEquipment": "Buying equipment is simulated first: cash, loan or lease, against your cash. No financing agreement is assumed.",
@@ -7648,7 +7663,7 @@
         "pricing": "The price for a margin on selling price or on cost, and the floor price.",
         "payback": "In how many years the investment is recovered, and its net present value.",
         "stockTurnover": "How many times the stock turns, and how many days it lasts.",
-        "oee": "Availability × performance × quality.",
+        "oee": "Availability, performance and quality, multiplied together.",
         "capacity": "Capacity left, and the load rate.",
         "industrialCost": "The cost of one good unit, and the share of scrap.",
         "inflation": "What an amount is worth in buying power, and the price that keeps it.",
@@ -7661,7 +7676,7 @@
         "invoiceBalance": "Invoice − payments − credit notes.",
         "dilution": "Post-money value, the investor’s share and yours after the round.",
         "completeness": "Documents gathered out of documents required.",
-        "regulatoryProvision": "Base × rate confirmed by the administration. Without a confirmed rate, nothing is computed.",
+        "regulatoryProvision": "The base multiplied by the rate confirmed by the administration. Without a confirmed rate, nothing is computed.",
         "monteCarlo": "1,000 cash paths around your monthly averages: the probability of going below zero and the range of the end balance. A statistical calculation, without artificial intelligence.",
         "portfolioSensitivity": "What a shock on the exposed part of a portfolio changes.",
         "trainingCohort": "Activation and completion of a cohort.",
@@ -7674,7 +7689,7 @@
         "payrollGrossToNet": "Estimated payslip with the default payroll rules.",
         "payrollBudget": "Employer cost of the staff over the period, with the default rules.",
         "hiringPlan": "Employer cost of the planned hires.",
-        "machineDowntime": "The cost of the stoppages (hours lost × the margin of an hour, plus each repair), the gain if the machine removes a share of them, and the time to pay it back. Justified if it pays back within the period chosen (default rule, to be confirmed)."
+        "machineDowntime": "The cost of the stoppages (the hours lost multiplied by the margin of an hour, plus each repair), the gain if the machine removes a share of them, and the time to pay it back. Justified if it pays back within the period chosen (default rule, to be confirmed)."
       },
       "in": {
         "cashIn": "Money in",
@@ -8388,7 +8403,7 @@
           "conditions": "Conditions",
           "documents": "Documents",
           "warnings": "To check",
-          "personalShare": "Relative contribution (contribution ÷ project cost)",
+          "personalShare": "Relative contribution (share of the project cost covered by the contribution)",
           "leftToFinance": "Left to finance after contribution and ceiling"
         },
         "best": {
@@ -8857,7 +8872,7 @@
       "employeeCreated": "Person added to the register.",
       "leftOn": "Left on {{date}}",
       "since": "Since {{date}}",
-      "leave": "Leave this year: acquired {{acquired}} + carried {{carry}} − taken {{taken}} = balance {{balance}} day(s).",
+      "leave": "Leave this year: {{acquired}} day(s) acquired and {{carry}} carried over, less {{taken}} taken, leave a balance of {{balance}} day(s).",
       "absences": "Absences ({{n}})",
       "recordExit": "Record the exit",
       "exitDate": "Exit date (YYYY-MM-DD)",
@@ -9377,7 +9392,7 @@
         "amountN": "N",
         "amountN1": "N−1",
         "checks": "Checks",
-        "balanced": "Balanced: assets = liabilities = {{amount}}.",
+        "balanced": "Balanced: assets and liabilities both come to {{amount}}.",
         "gap": "Gap between assets and liabilities: {{amount}}. Check unbalanced entries or accounts not taken up.",
         "resultOk": "The income statement result ({{amount}}) matches the balance sheet.",
         "resultGap": "The income statement result ({{tcr}}) differs from the balance sheet one ({{bilan}}).",
@@ -9477,7 +9492,7 @@
         "cashGap": "Gap of {{amount}} between the change of the treasury and the flows: an operation falls outside the conventions below (to analyse).",
         "equityOk": "The closing equity of the statement of changes in equity is the balance sheet’s.",
         "equityGap": "Gap of {{amount}} between the equity of the statement of changes and the balance sheet’s.",
-        "tftConvention": "Conventions used: treasury = accounts 50 (except 509) to 54, overdrafts deducted; acquisitions without deductible VAT (the VAT stays in the receivables), corrected by the debts on fixed assets (404, 405); disposals = gross value out − depreciation reversed + gain − loss; dividends paid = debits of 457; loans = movements of accounts 16 and 17 (the principal, not the interest).",
+        "tftConvention": "Conventions used: treasury covers accounts 50 (except 509) to 54, overdrafts deducted; acquisitions are taken without deductible VAT (the VAT stays in the receivables) and corrected by the debts on fixed assets (404, 405); a disposal counts the gross value out, less the depreciation reversed, plus the gain or less the loss; dividends paid are the debits of 457; loans are the movements of accounts 16 and 17 (the principal, not the interest).",
         "notAutomated": "The written notes (accounting rules and methods, events after the closing, off-balance-sheet commitments) are not in the books: they remain to be drafted. The models are on the « Official SCF » page.",
         "tft": {
           "operationnelles": "Cash flows from operating activities",
@@ -9528,7 +9543,7 @@
         "functionGap": "Income statement by function: a gap of {{amount}} with the income statement by nature.",
         "directOk": "Cash flows (direct method): they explain the whole change of the treasury.",
         "directGap": "Cash flows (direct method): a gap of {{amount}} with the actual change of the treasury.",
-        "functionConvention": "Allocation by function used (the model says it depends on how the entity is organised): cost of sales = purchases consumed (60) less production stored (72) and capitalised (73); commercial costs = advertising and public relations (623); administrative charges = other external services (61, 62 except 623), personnel (63), taxes (64), depreciation and provisions (68); other operating income = 74, 75, 78; other operating charges = 65. To be adjusted by the accountant if the entity tracks its costs by function.",
+        "functionConvention": "Allocation by function used (the model says it depends on how the entity is organised): cost of sales takes purchases consumed (60), less production stored (72) and capitalised (73); commercial costs take advertising and public relations (623); administrative charges take other external services (61, 62 except 623), personnel (63), taxes (64) and depreciation and provisions (68); other operating income takes accounts 74, 75 and 78; other operating charges, account 65. To be adjusted by the accountant if the entity tracks its costs by function.",
         "directConvention": "Direct method: each movement of the treasury (accounts 50 except 509, 51 to 54) is classified by the other accounts of its entry; the VAT follows the main counterpart (the VAT of a machine paid in cash is part of the acquisition). An account this rule does not place stays visible under “Other operating flows”.",
         "tcrf": {
           "chiffreAffaires": "Revenue",
@@ -9819,7 +9834,7 @@
     },
     "risk": {
       "title": "Risk register",
-      "intro": "Country, counterparty, transport, payment and currency risks of your operations. The level is probability × impact (scales from 1 to 5). A rating without proof stays a provisional index. Every reassessment is kept.",
+      "intro": "Country, counterparty, transport, payment and currency risks of your operations. The level multiplies the probability by the impact (scales from 1 to 5). A rating without proof stays a provisional index. Every reassessment is kept.",
       "summary": "{{open}} open risk(s) · {{critical}} critical · {{high}} high · {{provisional}} provisional · {{late}} review(s) overdue",
       "none": "No risk recorded: create the first one to follow a counterparty, a country or a shipment.",
       "category": "Risk type",
@@ -9860,7 +9875,7 @@
         "critical": "critical"
       },
       "statusClosed": "closed",
-      "ratingLine": "probability {{p}} × impact {{i}}",
+      "ratingLine": "probability {{p}}, impact {{i}}",
       "provisional": "provisional index: rating without proof",
       "reviewLine": "review on {{date}}",
       "reviewLate": "review overdue",
@@ -9885,7 +9900,7 @@
       "close": "Close the risk",
       "closed": "Risk closed.",
       "historyTitle": "Rating history",
-      "historyLine": "probability {{p}} × impact {{i}} = {{level}}"
+      "historyLine": "probability {{p}}, impact {{i}}: level {{level}}"
     },
     "fx": {
       "title": "Exchange effect on the project",
@@ -11297,7 +11312,7 @@
         },
         "noChargeLost": "No cost lost: the centres' {{amount}} is entirely charged to the products.",
         "chargeLost": "Costs not charged: {{centres}} (distribution key or units of work missing).",
-        "accountsCheck": "Check: {{revenue}} of sales + {{stock}} of stock variation − {{charges}} of incorporated costs = {{result}}.",
+        "accountsCheck": "Check: sales ({{revenue}}), plus the stock variation ({{stock}}), less the incorporated costs ({{charges}}), give {{result}}.",
         "soldMore": "A product has more units sold than available: check the opening stock and the production.",
         "reconciliation": "Reconciliation with the result of the books",
         "rec": {
@@ -11315,7 +11330,7 @@
         "convention": "The closing stock is valued at the average production cost (opening stock + production); distribution costs are not part of the stock. The result of the books also includes financial and extraordinary operations and tax: the difference is read with them.",
         "abc": {
           "title": "ABC method — cost per activity",
-          "hint": "Each indirect activity (set-ups, orders, inspections…) is charged by its cost driver: unit cost = activity cost / driver volume. A calculation distinct from the centres, compared with it.",
+          "hint": "Each indirect activity (set-ups, orders, inspections…) is charged by its cost driver: its cost is divided by the driver volume to give a unit cost. A calculation distinct from the centres, compared with it.",
           "fields": {
             "name": "Activity",
             "cost": "Activity cost",
@@ -11338,7 +11353,7 @@
           "full": "ABC full cost",
           "perUnit": "{{amount}} per unit produced",
           "centres": "For comparison: indirect costs by the centres method",
-          "control": "Check: {{charged}} charged + {{unused}} of unused capacity = {{total}} of activity costs.",
+          "control": "Check: the costs charged ({{charged}}) and the unused capacity ({{unused}}) together make {{total}} of activity costs.",
           "notUsed": "Activities with no driver used, not charged: {{activities}}.",
           "convention": "The cost driver must explain how resources are consumed; avoid an arbitrary revenue key when a relevant driver exists (SCF manual, 9.3)."
         }
@@ -11346,7 +11361,7 @@
     },
     "prk": {
       "title": "Risks, incidents and arbitrations",
-      "intro": "The risks of your projects and your activity: probability × impact on a 1 to 5 scale, the measure that reduces them and who answers for them. An incident is a risk that happened. What goes beyond your decision is escalated; the owner or the finance manager arbitrates.",
+      "intro": "The risks of your projects and your activity: the probability and the impact, each on a 1 to 5 scale, the measure that reduces them and who answers for them. An incident is a risk that happened. What goes beyond your decision is escalated; the owner or the finance manager arbitrates.",
       "kpi": {
         "open": "Open risks",
         "incidents": "Open incidents",
@@ -11356,7 +11371,7 @@
         "lateActions": "Late actions"
       },
       "matrix": {
-        "caption": "Matrix of the open risks: impact (rows) × probability (columns)",
+        "caption": "Matrix of the open risks: the impact in rows, the probability in columns",
         "corner": "Impact \\ probability"
       },
       "listTitle": "Register",
@@ -12197,8 +12212,8 @@
       "ifu": "Indicative IFU of the year",
       "ifuNature": "Activity nature to be set in the profile",
       "casnos": "CASNOS: annual flat amount",
-      "ifuRate": "IFU: {{base}} × {{rate}} = {{computed}}.",
-      "ifuMinimum": "IFU: {{base}} × {{rate}} = {{computed}}, below the minimum: the minimum of {{minimum}} applies.",
+      "ifuRate": "IFU: {{rate}} of {{base}}, that is {{computed}}.",
+      "ifuMinimum": "IFU: {{rate}} of {{base}}, that is {{computed}}, below the minimum: the minimum of {{minimum}} applies.",
       "over": "The invoiced turnover exceeds the regime's ceiling.",
       "indicative": "Indicative amounts: the tax due is the one in the return. The flat CASNOS is an option; under the ordinary scheme it is 15% of the income.",
       "receipts": "Receipts",
@@ -12220,7 +12235,7 @@
       "vatCollected": "Output VAT collected",
       "vatDeductible": "Input VAT paid",
       "vatNet": "VAT to pay (output − input)",
-      "ifuBase": "IFU base: invoices collected excluding tax {{encaisse}} − refunds and credit notes {{remboursements}} = {{net}} (never below 0). Expenses are not deducted.",
+      "ifuBase": "IFU base: invoices collected excluding tax ({{encaisse}}), less refunds and credit notes ({{remboursements}}), give {{net}} (never below 0). Expenses are not deducted.",
       "ifuMixed": "Mixed activity: {{parts}}, i.e. {{computed}}.",
       "ifuMixedMinimum": "Mixed activity: {{parts}}, i.e. {{computed}}, below the minimum: the minimum of {{minimum}} applies.",
       "unpaidNotice": "{{count}} sale invoice(s) not fully collected at 31 December ({{unpaid}} unpaid, {{partial}} partly paid): {{due}} still due. These amounts are not in the IFU base of the year; they will be in the year they are collected.",
@@ -12539,7 +12554,7 @@
         "receipts": "Net receipts collected (refunds deducted)",
         "expenses": "Activity expenses paid, VAT included",
         "rate": "Margin rate",
-        "explain": "Margin = net receipts collected − activity expenses paid. IFU, CASNOS, loans, investments and personal money excluded: it is not an accounting profit.",
+        "explain": "The margin is the net receipts collected, less the activity expenses paid. IFU, CASNOS, loans, investments and personal money excluded: it is not an accounting profit.",
         "openRegister": "Open the register"
       },
       "periodChoice": "Period",
@@ -12575,6 +12590,24 @@
       "paysResidence": "Country of residence",
       "forme": "Intended legal form",
       "avantages": "I intend to ask for the investment advantages (registration with the AAPI)",
+      "secteurRestreint": "Strategic sector or import-resale: the capital must stay mostly held by national residents",
+      "capitalNationalPct": "Share of the capital held by national residents (%)",
+      "garantieTransfert": "I ask for the transfer guarantee",
+      "financementExterieurPct": "Share of the total cost financed from abroad (%)",
+      "controlesTitle": "Capital and financing checks",
+      "controles": {
+        "I01": {
+          "ok": "National resident capital of {{value}}%: the {{seuil}}% minimum is met.",
+          "avertissement": "National resident capital of {{value}}%: below the {{seuil}}% minimum for this sector. Check the activity code and the exceptions.",
+          "a_renseigner": "Enter the share of the capital held by national residents.",
+          "libre": "Outside a restricted sector, a fully foreign capital is possible. Check the activity code and the exceptions."
+        },
+        "I02": {
+          "ok": "Outside financing of {{value}}% of the total cost: the {{seuil}}% minimum is reached. This is not an automatic authorisation: bank evidence, origin of funds and registration with the AAPI are still to be provided.",
+          "avertissement": "Outside financing of {{value}}% of the total cost: below the {{seuil}}% minimum for the transfer guarantee.",
+          "a_renseigner": "Enter the share of the total cost financed from abroad."
+        }
+      },
       "see": "See the steps",
       "saved": "Path updated.",
       "pieceSaved": "Document updated.",
@@ -12810,7 +12843,7 @@
         "high": "High impact"
       },
       "empty": "No risk entered. These are the families to assess:",
-      "line": "Probability {{probability}} % × impact {{impact}} = exposure {{exposure}}",
+      "line": "Probability {{probability}} %, impact {{impact}}: exposure {{exposure}}",
       "basis": "Basis of the probability: {{basis}}",
       "owner": "Owner: {{name}}",
       "alerts": {
@@ -12868,14 +12901,14 @@
         "courbeEnS": "S curve of the investments"
       },
       "how": {
-        "actionsDecidees": "Actions completed ÷ actions due in the risk-control plans.",
-        "completudeConformite": "Obligations filed ÷ obligations due in the tax calendar.",
+        "actionsDecidees": "The share of the actions due in the risk-control plans that are completed.",
+        "completudeConformite": "The share of the obligations due in the tax calendar that are filed.",
         "fraicheurSources": "Key data (balance, invoice, entry) entered within the freshness limit.",
         "qualiteDonnees": "Mean of file completeness, freshness and compliance.",
-        "annuiteCredit": "Capital × rate ÷ [1 − (1 + rate)^−n], sum of the active loans with a rate.",
+        "annuiteCredit": "The constant instalment of each active loan whose rate is known, computed from its capital, its rate and its term, then added up.",
         "etp": "Sum of the activity rates of active employees.",
         "portefeuilleMissions": "Number of active projects; the weighted progress is in the detail.",
-        "commandesLivrees": "Delivered orders ÷ accepted orders.",
+        "commandesLivrees": "The share of the accepted orders that are delivered.",
         "assietteCotisable": "Sum of the contribution bases of the latest validated payroll run.",
         "cotisationSalariale": "Sum of the employee contributions of the latest validated payroll run.",
         "cotisationPatronale": "Sum of the employer contributions of the latest validated payroll run.",
@@ -12915,6 +12948,7 @@
         "autonomy": "Financial autonomy",
         "gearing": "Gearing",
         "debtToEbitda": "Borrowings / EBITDA",
+        "netDebtToEbitda": "Net financial debt / EBITDA",
         "grossMargin": "Trading margin",
         "ebitdaMargin": "EBITDA margin",
         "netMargin": "Net margin",
@@ -12925,20 +12959,21 @@
         "dio": "Stock holding period"
       },
       "formulas": {
-        "currentRatio": "Current assets ÷ short-term debts",
-        "immediateLiquidity": "Cash ÷ short-term debts",
-        "quickRatio": "(Receivables + cash) ÷ short-term debts",
-        "autonomy": "Equity ÷ total liabilities",
-        "gearing": "Borrowings ÷ equity",
-        "debtToEbitda": "Borrowings ÷ EBITDA, in years",
-        "grossMargin": "Trading margin ÷ sales",
-        "ebitdaMargin": "EBITDA ÷ sales",
-        "netMargin": "Net result ÷ sales",
-        "roe": "Net result ÷ equity",
-        "roa": "Net result ÷ total assets",
-        "dso": "Receivables ÷ sales × days covered",
-        "dpo": "Payables ÷ consumption × days covered",
-        "dio": "Stocks ÷ consumption × days covered"
+        "currentRatio": "Current assets set against short-term debts",
+        "immediateLiquidity": "Cash set against short-term debts",
+        "quickRatio": "Receivables and cash, set against short-term debts",
+        "autonomy": "The share of equity in total liabilities",
+        "gearing": "Borrowings set against equity",
+        "debtToEbitda": "The number of years of EBITDA needed to cover the borrowings",
+        "netDebtToEbitda": "Borrowings minus cash, compared with EBITDA. A negative value means cash exceeds borrowings",
+        "grossMargin": "The share of sales left as trading margin",
+        "ebitdaMargin": "The share of sales left as EBITDA",
+        "netMargin": "The share of sales left as net result",
+        "roe": "Net result set against equity",
+        "roa": "Net result set against total assets",
+        "dso": "The number of days of sales that receivables represent, over the period covered",
+        "dpo": "The number of days of consumption that payables represent, over the period covered",
+        "dio": "The number of days of consumption that stocks represent, over the period covered"
       },
       "parts": "Numerator {{numerator}} · denominator {{denominator}}",
       "history": "At {{date}}: {{value}}",
@@ -14758,6 +14793,24 @@
     "existing": "Instalments already running",
     "fees": "Arrangement fees",
     "insurance": "Insurance",
+    "price": "Price of the good (optional)",
+    "financingShare": "Share financed by the bank, in % (optional)",
+    "bankCeiling": "Bank ceiling (optional)",
+    "minDownShare": "Bank minimum down payment, in % (optional)",
+    "capacityTitle": "What you can borrow",
+    "capacityHint": "Enter the price of the good, the financed share or the bank ceiling to get the maximum credit and the minimum down payment.",
+    "maxCredit": "Maximum credit",
+    "byIncome": "From your income",
+    "byShare": "From the financed share",
+    "ceilingFig": "Bank ceiling",
+    "downPayment": "Minimum down payment",
+    "exceeded": "The amount asked is above the maximum credit: lower it or raise the down payment.",
+    "unknownLimits": "Limits not entered: {{list}}. They are not counted as zero.",
+    "limitNames": {
+      "revenu": "income",
+      "quotite": "financed share",
+      "plafondBanque": "bank ceiling"
+    },
     "compute": "Compute",
     "resultTitle": "Simulation result",
     "instalment": "Instalment",
@@ -14925,11 +14978,11 @@
     "monthFlow": "Net flow this month",
     "explainTotal": "Total balance: the money available, i.e. the sum of the accounts “counted in the total” (accounts kept apart are not in it).",
     "explainNet": "Net position: what you own minus what you owe. What you own: the accounts counted in your net worth (current accounts, cash, savings, money lent to someone). What you owe: the loans and credits tracked on an account.",
-    "explainNetFigures": "Today: {{assets}} owned − {{liabilities}} owed = {{net}}.",
+    "explainNetFigures": "Today: you own {{assets}} and owe {{liabilities}}, which makes {{net}} net.",
     "foreignHint": "The account stays in its currency: its movements are entered in it. It counts in your net worth for its counter-value in dinars at the Bank of Algeria official rate (never the parallel rate), but not in your dinar balance.",
     "monthIn": "Money in this month",
     "monthOut": "Money out this month",
-    "flowHow": "Net flow of the month = money in − money out. In: {{inTotal}} (initial income {{initial}} + income {{income}} + transfers received {{transfersIn}}). Out: {{outTotal}} (spending {{spent}} + transfers sent {{transfersOut}}). Net flow: {{net}}.",
+    "flowHow": "The net flow of the month is money in less money out. In: {{inTotal}} (initial income {{initial}}, income {{income}} and transfers received {{transfersIn}}). Out: {{outTotal}} (spending {{spent}} and transfers sent {{transfersOut}}). Net flow: {{net}}.",
     "initialIncome": "Initial income: {{amount}} — this account’s starting balance, counted as income of its first month. Incomes declared later are added to it.",
     "startPoint": "Start",
     "budgetsTitle": "Budgets of this account",
@@ -15001,16 +15054,23 @@
       "savings": "the share of your income set aside",
       "goals": "whether your goals progress as planned",
       "budgets": "whether your spending stays within your budgets",
-      "dataQuality": "whether your data is complete and up to date"
+      "dataQuality": "whether your data is complete and up to date",
+      "FS-F17": "Flat 30,000 DA when the G8 return is not filed. Indicative amount: the tax administration decides.",
+      "FS-F18": "Flat 10,000 DA when the purchases and sales register, or the receipts register, is not kept.",
+      "FS-F19": "Final return filed without payment: 2,500 DA up to one month, 5,000 DA up to two months, 10,000 DA beyond. The delay thresholds are still to be confirmed.",
+      "FS-F20": "Activity declared late: 5,000 DA, plus 20% of the monthly contributions for each month of delay. The base of this surcharge is still to be confirmed.",
+      "FS-F21": "1,000 DA for each employee hired and not affiliated within 10 days.",
+      "FS-F22": "Annual salary declaration late: 15% of the annual contributions due, plus 5% for each month of delay. Rates to be confirmed.",
+      "FS-F23": "1,000 DA for each employee omitted or wrong in the annual declaration. It is not added automatically to the late surcharge."
     },
     "historyTitle": "The index, month by month",
     "historyHint": "Each point is the index as it was read that month; it is never recomputed afterwards.",
     "dimensionsChart": "The seven dimensions of the index",
     "measure": {
-      "balance": "(Income − spending) ÷ income: {{value}}",
+      "balance": "Share of income left after spending: {{value}}",
       "reserve": "Reserve: {{value}} months of essential expenses",
-      "debt": "Instalments ÷ income: {{value}}",
-      "savings": "Savings ÷ income: {{value}}"
+      "debt": "Share of income taken by instalments: {{value}}",
+      "savings": "Share of income put into savings: {{value}}"
     },
     "grid": {
       "balance": "Grid: 10% or more → 100; 5 to 10% → 85; 0 to 5% → 65; −5 to 0% → 30; below −5% → 0.",
@@ -15175,6 +15235,12 @@
     "upcoming": "Coming up",
     "calendar": "Calendar",
     "seeWhy": "See why",
+    "budgetLine": "{{reel}} spent of {{prevu}} planned · {{reste}} left",
+    "budgetTotals": "Planned {{prevu}} · real {{reel}} · left {{reste}}",
+    "dailyAverage": "Average spent per day: {{amount}}",
+    "goalRing": "{{value}} of the target amount already set aside",
+    "healthVariation": "{{value}} points since {{month}}",
+    "healthNoVariation": "No earlier month to compare yet.",
     "learningIntro": "Content suited to your profile.",
     "continueLearning": "Continue learning",
     "expectedIncome": "Expected income",
@@ -15319,15 +15385,15 @@
     "advanceOut": "{{amount}} received this month for the next one are in the end balance, not in this month’s flow.",
     "fluxExplainTitle": "Where each month’s net flow comes from",
     "fluxNothingYet": "no income or expense recorded yet.",
-    "fluxExplain": "{{income}} of income − {{expenses}} of expenses = {{flux}} of net flow.",
+    "fluxExplain": "Income ({{income}}), less expenses ({{expenses}}), gives a net flow of {{flux}}.",
     "fluxPartInitial": "Including {{amount}} of initial income (the starting balance of an account opened that month).",
     "fluxPartAdvance": "Including {{label}}: {{amount}}, received on {{date}} to fund this month.",
     "gapSavingsOut": "{{amount}} set aside this month (savings): it left the balance without being an expense.",
     "gapSavingsIn": "{{amount}} taken back from your savings this month: it came back to the balance without being income.",
     "gapTransfersOut": "{{amount}} transferred to accounts outside this balance: it left it without being an expense.",
     "gapTransfersIn": "{{amount}} received from accounts outside this balance: it came in without being income.",
-    "fluxExplainMovesIn": "{{income}} of income − {{expenses}} of spending + {{moves}} of transfers and savings in = {{flux}} of net flow.",
-    "fluxExplainMovesOut": "{{income}} of income − {{expenses}} of spending − {{moves}} of transfers and savings out = {{flux}} of net flow."
+    "fluxExplainMovesIn": "Income ({{income}}), less spending ({{expenses}}), plus the transfers and savings received ({{moves}}), gives a net flow of {{flux}}.",
+    "fluxExplainMovesOut": "Income ({{income}}), less spending ({{expenses}}), less the transfers and savings sent out ({{moves}}), gives a net flow of {{flux}}."
   },
   "education": {
     "yourParcours": "Your path: {{name}}",
@@ -16777,8 +16843,8 @@
       },
       "issuedOn": "issued on {{date}}",
       "extension": "extension",
-      "line_one": "{{count}} place × {{price}} = {{total}}",
-      "line_other": "{{count}} places × {{price}} = {{total}}",
+      "line_one": "{{count}} place at {{price}}, that is {{total}}",
+      "line_other": "{{count}} places at {{price}} each, that is {{total}}",
       "period": "Rights from {{from}} to {{to}}",
       "contractOf": "contract {{ref}}, in charge {{who}}",
       "paidOn": "paid on {{date}}",
@@ -16965,7 +17031,7 @@
       "silver": "Silver",
       "platinum": "Platinum"
     },
-    "backtestRules": "Rules: fractional units for learning; gross of fees and taxes; dividends cashed, not reinvested; free shares applied to quantities; metals in dinars = metal performance × exchange-rate effect. Bonds, deposits and foreign-currency accounts: see the reference values below.",
+    "backtestRules": "Rules: fractional units for learning; gross of fees and taxes; dividends cashed, not reinvested; free shares applied to quantities; metals in dinars combine the metal's performance and the exchange-rate effect. Bonds, deposits and foreign-currency accounts: see the reference values below.",
     "annexAIntro": "How to read the yields of the Algiers stock exchange shares, 2025 financial year and current price: two different measures, not to be mixed.",
     "sourcesLine": "Data as of {{date}}. Sources:"
   },
@@ -18217,7 +18283,7 @@
       "carried": "Credit carried in",
       "due": "VAT to pay",
       "credit": "Credit to carry",
-      "note": "VAT to pay = VAT collected on your sales invoices − VAT deductible on your purchase invoices − the previous month’s credit (credit notes deducted). Indicative: the exigibility of services on collection and the exclusions are to be checked by your accountant."
+      "note": "The VAT to pay is the VAT collected on your sales invoices, less the VAT deductible on your purchase invoices and the previous month’s credit (credit notes deducted). Indicative: the exigibility of services on collection and the exclusions are to be checked by your accountant."
     },
     "sourcesIntro": "Official sites to prepare your declarations:",
     "sourceTitle": "File or read on the site: {{body}}",
@@ -18727,11 +18793,11 @@
     "essentialHowTo": "Set your essential expenses",
     "method": {
       "savings": "Available savings: the balance of your savings accounts.",
-      "months": "Months covered: what is in the reserve ÷ monthly salary.",
-      "gap": "Missing: target in months × essential expenses − available savings.",
+      "months": "Months covered: how many months of salary what is in the reserve can replace.",
+      "gap": "Missing: the essential expenses for the target number of months, less the available savings.",
       "difference": "The emergency fund is computed on your essential spending.",
       "salary": "Monthly salary: your declared salaries (otherwise your declared income), per month.",
-      "target": "Target: monthly salary × the number of months chosen, 2 to 6.",
+      "target": "Target: the monthly salary, multiplied by the number of months chosen, 2 to 6.",
       "capital": "In the reserve: the money put in this goal (or its account’s balance, if it has one). Your other savings are not counted."
     },
     "goalName": "Safety reserve",
@@ -18754,7 +18820,7 @@
     "noneYet": "No safety reserve yet: 2 to 6 months of your salary, set aside.",
     "open": "See my safety reserve",
     "setUp": "Set it up",
-    "formHint": "{{months}} × {{amount}} of monthly salary. The amount can still be changed.",
+    "formHint": "{{months}} times {{amount}} of monthly salary. The amount can still be changed.",
     "monthsOption_one": "{{count}} months of salary",
     "monthsOption_other": "{{count}} months of salary",
     "chooseMethod": "How do you want to measure your safety reserve?",
@@ -18765,7 +18831,7 @@
       },
       "epargne": {
         "label": "Savings / essential spending ratio",
-        "rule": "All your available savings ÷ your essential spending of a month."
+        "rule": "How many months of essential spending all your available savings can pay for."
       },
       "result": "Today: {{months}} months"
     },
@@ -18774,7 +18840,7 @@
       "notTheFund": "With this ratio, the reserve counts all your available savings. The emergency fund is a separate goal, with its own amount.",
       "summary": "Your available savings are {{savings}}. Your essential spending is {{essential}} a month: your reserve covers {{months}} months, for a target of {{target}} months. {{gap}} is missing.",
       "gaugeCaption": "Months covered by your available savings, against your target",
-      "monthsRule": "Months of reserve: available savings ÷ essential spending of a month."
+      "monthsRule": "Months of reserve: how many months of essential spending the available savings can pay for."
     }
   },
   "flowDetail": {
@@ -19062,7 +19128,7 @@
   },
   "supply": {
     "title": "Replenishment plan",
-    "intro": "For each item: the daily demand, your supplier offers (landed cost = price + transport + other costs) and the safety stock give the reorder point (demand during the lead time + safety stock). Below it, the advised quantity covers the lead time, the safety stock and {{days}} more days.",
+    "intro": "For each item: the daily demand, your supplier offers (the landed cost adds transport and other costs to the price) and the safety stock give the reorder point, that is the demand during the lead time plus the safety stock. Below it, the advised quantity covers the lead time, the safety stock and {{days}} more days.",
     "kpis": {
       "toOrder": "Items to order",
       "cost": "Total cost to plan",
@@ -19313,7 +19379,7 @@
     "deleted": "Deleted.",
     "rounds": {
       "title": "Valuation and dilution",
-      "intro": "Simulate a funding round on your shareholders’ register: post-money = pre-money + investment; new investors’ share = investment / post-money, excluding special clauses.",
+      "intro": "Simulate a funding round on your shareholders’ register: the post-money valuation is the pre-money valuation plus the investment; the new investors’ share is the investment over the post-money valuation, excluding special clauses.",
       "noCapTable": "No share is recorded in the shareholders’ register yet: create the founders’ register first. The simulation gives percentages, without numbers of shares.",
       "label": "Scenario name",
       "labelPlaceholder": "Seed, Series A…",
@@ -20774,12 +20840,12 @@
       "spaceTool": {
         "jalons": "The weighted milestones of the project, declared then accepted.",
         "couts": "Expenses committed, invoiced and paid, and the earned value.",
-        "risques": "The project risk register (probability × impact, actions, decisions).",
+        "risques": "The project risk register (probability and impact, actions, decisions).",
         "tableau": "The project summary: budget, progress, costs and delays."
       },
       "open": "Open: {{tool}}",
       "remove": "Delete",
-      "swotIntro": "Dated, evidenced factors: each gets an impact and an urgency from 1 to 5; score = impact × urgency. The model's factors are hypotheses to confirm.",
+      "swotIntro": "Dated, evidenced factors: each gets an impact and an urgency from 1 to 5; its score multiplies the impact by the urgency. The model's factors are hypotheses to confirm.",
       "swot": {
         "S": "S • Strengths (internal)",
         "W": "W • Weaknesses (internal)",
@@ -20925,7 +20991,7 @@
         "reason": "Reason (required for a step not applicable)",
         "reasonMissing": "Give the reason of each step set “not applicable” before saving.",
         "obligationsTitle": "Regulatory obligations",
-        "obligationsRule": "Returns, contributions and legal deadlines are not recreated in the project: they are those of the organisation’s tax calendar (one obligation = file + rule + period), shared by all its projects. Moving an activity or a milestone of the chronogram never moves a legal deadline.",
+        "obligationsRule": "Returns, contributions and legal deadlines are not recreated in the project: they are those of the organisation’s tax calendar (one obligation per file, rule and period), shared by all its projects. Moving an activity or a milestone of the chronogram never moves a legal deadline.",
         "obligationsOpen": "See the organisation’s tax calendar"
       },
       "composition": {
@@ -21019,7 +21085,7 @@
         "noBurn": "no net consumption",
         "runwayMonths_one": "{{value}} month",
         "runwayMonths_other": "{{value}} months",
-        "convention": "Break-even = fixed costs / variable margin rate; units = fixed costs / unit margin. Cash = opening balance + receipts − payments, sales collected and costs paid after their delay. Working capital need = sales not yet collected − costs not yet paid, excluding cash. Runway = available cash (opening + contributions − investment) / average monthly net consumption. IFU, IBS and contributions are not included: they are computed by the organisation's taxation.",
+        "convention": "Break-even divides fixed costs by the variable margin rate; in units, it divides them by the unit margin. Cash starts from the opening balance, adds receipts and takes off payments, sales being collected and costs paid after their delay. The working capital need is what is still to collect on sales, less what is still to pay on costs, excluding cash. Runway divides the available cash (opening and contributions, less investment) by the average monthly net consumption. IFU, IBS and contributions are not included: they are computed by the organisation's taxation.",
         "monthly": "Month-by-month detail",
         "scenario": "Scenario shown",
         "cols": {
@@ -21125,7 +21191,7 @@
     },
     "finalCost": {
       "title": "Estimated final cost and analytic link",
-      "intro": "Estimated final cost = realised + remaining committed + rest to do not yet committed; the variance is measured against the reference budget. A commitment is neither an expense nor a payment: nothing is counted twice.",
+      "intro": "The estimated final cost adds the realised, the remaining committed and the rest to do not yet committed; the variance is measured against the reference budget. A commitment is neither an expense nor a payment: nothing is counted twice.",
       "figure": "Estimated final cost",
       "variance": "Variance to the reference budget",
       "varianceLine": "Variance: {{amount}} against the reference budget of {{budget}}.",
@@ -22779,7 +22845,7 @@
     },
     "acquisition": {
       "title": "Acquisition and retention",
-      "rule": "Acquisition cost = attributed spend ÷ new paying customers. Attrition = customers lost ÷ customers at the start. With no new paying customer, the cost cannot be computed.",
+      "rule": "The acquisition cost is what the attributed spend costs for each new paying customer. Attrition is the share of the customers at the start of the period who are lost. With no new paying customer, the cost cannot be computed.",
       "alert": "Rows where the acquisition cost is above the estimated margin per customer: {{count}}. Prudent alert.",
       "empty": "No acquisition data. Enter a month and a channel to compute your first figures.",
       "rows": "By month and channel",
@@ -22854,7 +22920,7 @@
       },
       "indicators": {
         "retention": "Customer retention",
-        "cacMarge": "Margin per customer ÷ acquisition cost",
+        "cacMarge": "How many times the margin of a customer covers its acquisition cost",
         "validation": "Rate of validated experiments"
       }
     }
@@ -23118,6 +23184,7 @@
       "perHour": "Revenue per hour",
       "marginPerHour": "Margin per hour",
       "fixed": "Fixed costs",
+      "fullCost": "Full cost",
       "afterFixed": "Result after fixed costs"
     },
     "total": "Total",
@@ -23442,7 +23509,7 @@
     "variationMonth": "Budget variation for {{month}} (revised − initial)",
     "variationYear": "Budget variation for {{year}} (revised − initial)",
     "landing": "Landing gap {{year}} (year-end forecast − initial budget)",
-    "landingNote": "Forecast = real spending of the months already over + revised budget of the current and coming months.",
+    "landingNote": "The forecast takes the real spending of the months gone by, then the revised budget of the current and coming months.",
     "leftOut": "{{count}} line(s) with no known initial amount left out.",
     "reasons": {
       "noBudget": "No budget entered for this period.",
@@ -23450,13 +23517,15 @@
     }
   },
   "progressionMeasures": {
+    "closingDelay": "Average closing delay",
+    "closingDelayValue": "{{days}} day(s) after month end, over {{count}} closing(s)",
     "title": "Progress of management capabilities",
     "period": "Over the last 12 months, from {{from}} to {{to}}.",
     "labels": {
-      "discipline": "Discipline (monthly closings done ÷ due)",
-      "actions": "Actions (finished on time ÷ due)",
-      "projets": "Projects (accepted milestones ÷ planned milestones)",
-      "finance": "Finance (objectives reached ÷ due)"
+      "discipline": "Discipline (share of the monthly closings due that are done)",
+      "actions": "Actions (share of the actions due finished on time)",
+      "projets": "Projects (share of the planned milestones that are accepted)",
+      "finance": "Finance (share of the objectives due that are reached)"
     },
     "counts": {
       "discipline": "{{done}} closing(s) done out of {{due}} due",
@@ -23467,7 +23536,8 @@
       "noClosingDue": "No month over to close since the organisation was created.",
       "noActionDue": "No action fell due in the period.",
       "noMilestoneDue": "No project milestone planned in the period.",
-      "noObjectiveSet": "No limit is set on a ratio, or no entry is validated: the financial objectives are the limits the organisation sets itself."
+      "noObjectiveSet": "No limit is set on a ratio, or no entry is validated: the financial objectives are the limits the organisation sets itself.",
+      "noDatedClosing": "No month closed in the period."
     }
   },
   "margins": {
@@ -23610,6 +23680,87 @@
     }
   },
   "tradeFile": {
+    "timeline": {
+      "title": "Timeline (weeks D0 to W8)",
+      "intro": "Indicative windows from the qualification of the file, on {{date}}. The legal and contractual dates remain the due dates of the file.",
+      "activity": "Activity",
+      "window": "Window",
+      "status": "Status",
+      "reason": "Reason for the block",
+      "save": "Save",
+      "inWindow": "In the window",
+      "late": "Window passed",
+      "lateCount": "{{count}} activity(ies) outside their window",
+      "statuses": {
+        "planned": "To plan",
+        "in_progress": "In progress",
+        "accepted": "Accepted",
+        "blocked": "Blocked"
+      },
+      "parties": {
+        "client": "Company",
+        "bank": "Bank",
+        "banks": "Banks",
+        "agency": "Branch",
+        "supplier": "Supplier",
+        "exporter": "Exporter",
+        "beneficiary": "Beneficiary"
+      },
+      "activities": {
+        "PL-001": "Qualification and proforma invoice",
+        "PL-002": "Branch and domiciliation tax",
+        "PL-003": "Domiciliation",
+        "PL-004": "Shipment and receipt",
+        "PL-005": "Documents and payment order",
+        "PL-006": "Customs and settlement",
+        "PL-007": "Clearance",
+        "PL-008": "Contract and tax qualification",
+        "PL-009": "Tax and domiciliation",
+        "PL-010": "Service performed",
+        "PL-011": "Certificate and transfer",
+        "PL-012": "Clearance",
+        "PL-013": "Contract and domiciliation",
+        "PL-014": "Shipment and invoice",
+        "PL-015": "Repatriation and matching",
+        "PL-016": "Clearance",
+        "PL-017": "Qualification and declaration",
+        "PL-018": "Performance and invoice",
+        "PL-019": "Repatriation",
+        "PL-020": "Closing",
+        "PL-021": "Branch file and tax",
+        "PL-022": "Opening of the letter of credit",
+        "PL-023": "Shipment and presentation",
+        "PL-024": "Examination and reservations",
+        "PL-025": "Customs clearance and settlement",
+        "PL-026": "Clearance and closing of the credit",
+        "PL-027": "Contract and domiciliation",
+        "PL-028": "Notification and clauses",
+        "PL-029": "Shipment and presentation",
+        "PL-030": "Examination and fate notice",
+        "PL-031": "Repatriation and closing",
+        "PL-032": "Contract and domiciliation",
+        "PL-033": "Shipment and receipt of the collection",
+        "PL-034": "Payment or acceptance against documents",
+        "PL-035": "Customs and bill due date",
+        "PL-036": "Clearance and return",
+        "PL-037": "Contract and domiciliation",
+        "PL-038": "Shipment and schedule",
+        "PL-039": "Transmission and fate notice",
+        "PL-040": "Repatriation or incident",
+        "PL-041": "Clearance",
+        "PL-042": "Request, credit and wording of the guarantee",
+        "PL-043": "Counter-guarantee and issue",
+        "PL-044": "Follow-up of validity and due dates",
+        "PL-045": "Release or call",
+        "PL-046": "Contract and counter-guarantee",
+        "PL-047": "Check and local issue",
+        "PL-048": "Follow-up and request",
+        "PL-049": "Extinction of the deeds",
+        "PL-050": "Call received and examination",
+        "PL-051": "Decision, extension or payment",
+        "PL-052": "Flows, recourse and release"
+      }
+    },
     "title": "International trade file",
     "notQualified": "The file is not qualified yet.",
     "qualifyIntro": "Choose the nature of the operation and its payment circuit. Each circuit is explained; the choice belongs to the company and its bank.",
@@ -23804,6 +23955,10 @@
     "history": "History of the file",
     "footnote": "Nothing is sent to the bank from this screen: the file prepares, traces and reconciles; the decisions are received with their proofs.",
     "errors": {
+      "domiciliationRefTaken": "This domiciliation number is already recorded for this bank on another file.",
+      "timelineStatus": "Unknown status.",
+      "timelineActivity": "This activity is not part of this file’s timeline.",
+      "timelineReason": "State the reason for the block.",
       "generic": "The action did not go through. Try again.",
       "operationNotFound": "This operation cannot be found.",
       "fileNotQualified": "Qualify the file first.",
@@ -23927,6 +24082,12 @@
       "callNotFound": "Call not found.",
       "callDecided": "This call is already decided.",
       "callExcess": "The payment exceeds what remains callable.",
+      "counterRequired": "An indirect guarantee is issued only once its counter-guarantee is issued.",
+      "instructionsRequired": "A documentary collection states its instructions in case of refusal.",
+      "outstandingDuplicate": "The same bank commitment is entered twice: one line per commitment.",
+      "counterNotReleased": "An indirect guarantee is released only once its counter-guarantee is released.",
+      "placeRequired": "The act prescribes a place of presentation: state where the call was presented.",
+      "callOffPlace": "A call presented outside the place prescribed by the act is not paid.",
       "unknownIncident": "Unknown kind of incident.",
       "incidentNotFound": "Incident not found.",
       "incidentNotOpen": "This incident is already regularised.",
@@ -24450,6 +24611,15 @@
       },
       "receivedAt": "Date received",
       "addCall": "Record the call",
+      "refusalInstructions": "Instructions in case of refusal (protest, goods, costs)",
+      "insuranceRef": "Credit insurance reference",
+      "noInsurance": "payment on term without a credit insurance stated: to examine",
+      "instructionsShown": "Instructions in case of refusal: {{text}}",
+      "indirect": "Indirect guarantee (issued on a counter-guarantee)",
+      "indirectBadge": "indirect: issued and released with its counter-guarantee",
+      "presentationPlace": "Place of presentation",
+      "callPlace": "Place where the call was presented",
+      "callOffPlace": "presented outside the prescribed place ({{place}})",
       "concordance": "Counter-guarantee: amount gap {{gap}} · expiry margin {{days}} days",
       "toReview": "to review",
       "guaranteeDirection": "Direction",

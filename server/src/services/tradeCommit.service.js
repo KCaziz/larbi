@@ -69,6 +69,8 @@ export function instrumentFigures(i) {
 const instrumentView = (i) => ({
   id: i.id, type: i.type, mode: i.mode, banque: i.bank, reference: i.externalRef, montant: i.amount, devise: i.currency, tolerance: i.tolerancePct, partiel: i.partialAllowed,
   confirme: i.confirmed, confirmation: i.confirmationRef, derniereExpedition: iso(i.latestShipment), expiration: iso(i.expiresAt), delaiPresentation: i.presentationDays, statut: i.status, version: i.version, preuve: i.proofDocId,
+  // RDE-F001 (T-082): a payment on term (D/A) without a credit insurance stated is to be examined, never blocked here.
+  instructionsRefus: i.refusalInstructions ?? null, assurance: i.insuranceRef ?? null, sansAssurance: i.type === 'collection' && i.mode === 'da' && !i.insuranceRef,
   ...instrumentFigures(i),
   versions: (i.versions ?? []).map((v) => ({ id: v.id, version: v.version, changements: v.changes, reference: v.externalRef, statut: v.status, decideLe: v.decidedAt })),
   presentations: (i.presentations ?? []).map((p) => ({
@@ -86,11 +88,16 @@ export function guaranteeFigures(g) {
   return { encours: Math.round(guaranteeResidual(g.amount, reductions, paid)), appelable: Math.round(callable(g.amount, reductions, paid, pending)), appelsEnCours: pending };
 }
 
+// GAP-F002 (T-110): a call presented elsewhere than the place the act prescribes is not compliant.
+const placeKey = (v) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export const offPlace = (g, c) => Boolean(g.presentationPlace && c.place && placeKey(g.presentationPlace) !== placeKey(c.place));
+
 const guaranteeView = (g) => ({
   id: g.id, sens: g.direction, type: g.type, beneficiaire: g.beneficiary, banque: g.bank, reference: g.externalRef, montant: g.amount, devise: g.currency, pourcentage: g.contractPct,
   emiseLe: iso(g.issuedAt), expiration: iso(g.expiresAt), limiteAppel: iso(g.claimDeadline), regles: g.rules, contreGarantieDe: g.counterOfId, statut: g.status, ...guaranteeFigures(g),
+  indirecte: g.indirect, lieuPresentation: g.presentationPlace ?? null,
   actes: (g.acts ?? []).map((a) => ({ id: a.id, nature: a.kind, montant: a.amountDelta, nouvelleExpiration: iso(a.newExpiry), reference: a.externalRef, le: iso(a.at) })),
-  appels: (g.calls ?? []).map((c) => ({ id: c.id, recuLe: iso(c.receivedAt), montant: c.amount, prorogerOuPayer: c.extendOrPay, decision: c.decision, reference: c.decisionRef, decideLe: c.decidedAt, excedent: c.excess ?? 0 })),
+  appels: (g.calls ?? []).map((c) => ({ id: c.id, recuLe: iso(c.receivedAt), montant: c.amount, prorogerOuPayer: c.extendOrPay, lieu: c.place ?? null, horsLieu: offPlace(g, c), decision: c.decision, reference: c.decisionRef, decideLe: c.decidedAt, excedent: c.excess ?? 0 })),
 });
 
 const securityView = (s) => ({ id: s.id, nature: s.kind, taux: s.rate, baseDa: s.baseDa, montantDa: s.amountDa, reference: s.externalRef, bloqueLe: iso(s.blockedAt), credit: s.instrumentId, garantie: s.guaranteeId, libereLe: s.releasedAt, mainlevee: s.releaseRef });
@@ -136,6 +143,7 @@ export async function addInstrument(prisma, ctx, operationId, body) {
     const row = await tx.finTradeInstrument.create({ data: {
       operationId, type, mode: body.mode, bank: body.bank, amount: body.amount, currency: body.currency, tolerancePct: type === 'lc' ? body.tolerancePct ?? 0 : 0, partialAllowed: Boolean(body.partialAllowed),
       latestShipment: dayOf(body.latestShipment), expiresAt: dayOf(body.expiresAt), presentationDays: body.presentationDays ?? null, createdById: userOf(ctx),
+      refusalInstructions: body.refusalInstructions ?? null, insuranceRef: body.insuranceRef ?? null,
     } });
     await journal(tx, { businessId: ctx.business.id, actorId: userOf(ctx), action: 'trade.instrumentCreated', objectType: 'operation', objectId: operationId, details: { instrumentId: row.id, type } });
     return instrumentView(row);
@@ -147,6 +155,9 @@ export async function requestInstrument(prisma, ctx, operationId, id) {
   const operation = await qualifiedOperation(prisma, ctx, operationId);
   const row = await instrumentOf(prisma, operationId, id);
   if (row.status !== 'draft') throw new HttpError(409, 'Only a draft is requested', { reason: 'instrumentNotDraft' });
+  // RDI-F003 (T-075), RDE-F004 (T-085): a collection goes with its instructions in case of refusal (protest, goods, costs),
+  // received from the bank on an import, given to it on an export.
+  if (row.type === 'collection' && !row.refusalInstructions) throw new HttpError(422, 'A collection states its instructions in case of refusal', { reason: 'instructionsRequired' });
   return prisma.$transaction(async (tx) => {
     if (IMPORT_CIRCUITS.includes(operation.circuit) && !(await domiciliated(tx, operation))) throw new HttpError(409, 'No request before the domiciliation is stamped or dispensed', { reason: 'domiciliationRequired' });
     await tx.finTradeInstrument.update({ where: { id }, data: { status: 'requested' } });
@@ -427,6 +438,7 @@ export async function addGuarantee(prisma, ctx, operationId, body) {
     const row = await tx.finTradeGuarantee.create({ data: {
       operationId, direction: body.direction, type: body.type, beneficiary: body.beneficiary, bank: body.bank, amount, currency: body.currency ?? contract.currency, contractPct: body.contractPct ?? null,
       expiresAt: dayOf(body.expiresAt), claimDeadline: dayOf(body.claimDeadline), rules: body.rules ?? 'local', counterOfId: body.counterOfId ?? null, createdById: userOf(ctx),
+      indirect: body.type !== 'counter' && Boolean(body.indirect), presentationPlace: body.presentationPlace ?? null,
     } });
     await journal(tx, { businessId: ctx.business.id, actorId: userOf(ctx), action: 'trade.guaranteeCreated', objectType: 'operation', objectId: operationId, details: { guaranteeId: row.id, type: row.type, direction: row.direction } });
     await syncCommitClocks(tx, ctx, operationId);
@@ -461,6 +473,13 @@ export async function addGuaranteeAct(prisma, ctx, operationId, id, body) {
   if (kind === 'reduce' && !(body.amountDelta > 0 && body.amountDelta <= figures.appelable)) throw new HttpError(422, 'A reduction stays within what may still be called', { reason: 'reductionTooLarge', appelable: figures.appelable });
   if (kind === 'extend' && !(body.newExpiry && (!row.expiresAt || dayOf(body.newExpiry) > row.expiresAt))) throw new HttpError(422, 'An extension moves the expiry later', { reason: 'extensionNotLater' });
   if (kind === 'release' && figures.appelsEnCours > 0) throw new HttpError(409, 'A call is pending', { reason: 'callPending' });
+  // GRE-F005 (T-104): an indirect guarantee is issued locally only once its counter-guarantee is issued; GRE-F009 (T-108):
+  // it is released only once every counter-guarantee is discharged too — two proofs, never one side alone.
+  if (row.indirect && ['issue', 'release'].includes(kind)) {
+    const counters = await prisma.finTradeGuarantee.findMany({ where: { operationId, counterOfId: id }, select: { status: true } });
+    if (kind === 'issue' && !counters.some((x) => ['issued', 'called'].includes(x.status))) throw new HttpError(409, 'An indirect guarantee is issued once its counter-guarantee is issued', { reason: 'counterRequired' });
+    if (kind === 'release' && !(counters.length && counters.every((x) => x.status === 'released'))) throw new HttpError(409, 'An indirect guarantee is released once its counter-guarantee is discharged', { reason: 'counterNotReleased' });
+  }
   await checkProof(prisma, ctx, body.docId);
   const at = dayOf(body.at ?? new Date().toISOString().slice(0, 10));
   return prisma.$transaction(async (tx) => {
@@ -486,10 +505,11 @@ export async function addCall(prisma, ctx, operationId, id, body) {
   const deadline = row.claimDeadline ?? row.expiresAt;
   if (deadline && dayOf(body.receivedAt) > deadline) throw new HttpError(409, 'The call arrives after the deadline for claims', { reason: 'callTooLate' });
   if (!body.docId) throw new HttpError(422, 'The call is attached', { reason: 'proofRequired' });
+  if (row.presentationPlace && !body.place) throw new HttpError(422, 'The act prescribes a place of presentation: state where the call was presented', { reason: 'placeRequired' });
   await checkProof(prisma, ctx, body.docId);
   const figures = guaranteeFigures(row);
   return prisma.$transaction(async (tx) => {
-    const created = await tx.finTradeGuaranteeCall.create({ data: { guaranteeId: id, receivedAt: dayOf(body.receivedAt), amount: body.amount, extendOrPay: Boolean(body.extendOrPay), docId: body.docId, createdById: userOf(ctx) } });
+    const created = await tx.finTradeGuaranteeCall.create({ data: { guaranteeId: id, receivedAt: dayOf(body.receivedAt), amount: body.amount, extendOrPay: Boolean(body.extendOrPay), place: body.place ?? null, docId: body.docId, createdById: userOf(ctx) } });
     await tx.finTradeGuarantee.update({ where: { id }, data: { status: 'called' } });
     await openIncident(tx, operationId, 'guarantee_called', `call:${created.id}`, { actorId: userOf(ctx), businessId: ctx.business.id, dueAt: created.receivedAt }); // INC-F010
     if (row.type !== 'counter') await follow(tx, ctx, operation, 'guarantee', 'called');
@@ -510,6 +530,7 @@ export async function decideCall(prisma, ctx, operationId, callId, body) {
   const g = call.guarantee;
   const figures = guaranteeFigures({ ...g, calls: g.calls.filter((c) => c.id !== callId) });
   if (body.decision === 'paid' && call.amount > figures.appelable) throw new HttpError(409, 'More is paid than may be called', { reason: 'callExcess', appelable: figures.appelable });
+  if (body.decision === 'paid' && offPlace(g, call)) throw new HttpError(409, 'A call presented elsewhere than the prescribed place is not paid', { reason: 'callOffPlace' });
   if (body.decision === 'extended' && !(body.newExpiry && (!g.expiresAt || dayOf(body.newExpiry) > g.expiresAt))) throw new HttpError(422, 'An extension moves the expiry later', { reason: 'extensionNotLater' });
   if (body.flowId && !(await prisma.finTradeFlow.count({ where: { id: body.flowId, operationId } }))) throw new HttpError(422, 'Unknown flow', { reason: 'flowNotFound' });
   await checkProof(prisma, ctx, body.docId);

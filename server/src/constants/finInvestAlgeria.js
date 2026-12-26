@@ -81,6 +81,31 @@ export const INVEST_CONTACTS = {
   commerce: { ref: 'I01' },
 };
 
+// Audit 26/12 (référentiel formes-publics, I01 and I02). Two checks, never an authorisation:
+//   I01 — a strategic sector, or import-resale, keeps 51 % of the capital with national residents;
+//         elsewhere a 100 % foreign capital is possible.
+//   I02 — the transfer guarantee needs an outside financing of at least 25 % of the total cost.
+export const NATIONAL_CAPITAL_MIN = 51;
+export const OUTSIDE_FINANCING_MIN = 25;
+
+export function investControls(input) {
+  const controls = [];
+  const state = (value, min) => (value === null || value === undefined ? 'a_renseigner' : value >= min ? 'ok' : 'avertissement');
+  if (FOREIGN.includes(input.forme) || input.secteurRestreint) {
+    if (input.secteurRestreint) {
+      const value = input.capitalNationalPct ?? null;
+      controls.push({ ref: 'I01', etat: state(value, NATIONAL_CAPITAL_MIN), valeur: value, seuil: NATIONAL_CAPITAL_MIN });
+    } else {
+      controls.push({ ref: 'I01', etat: 'libre', valeur: null, seuil: NATIONAL_CAPITAL_MIN });
+    }
+  }
+  if (input.garantieTransfert) {
+    const value = input.financementExterieurPct ?? null;
+    controls.push({ ref: 'I02', etat: state(value, OUTSIDE_FINANCING_MIN), valeur: value, seuil: OUTSIDE_FINANCING_MIN });
+  }
+  return controls;
+}
+
 /** The path for these entries: steps with their contacts, pieces with their state, and what is still missing. */
 export function investPath(input, obtained = {}) {
   const i = { ...input, forme: input.forme ?? 'J01', avantages: Boolean(input.avantages) };
@@ -93,6 +118,7 @@ export function investPath(input, obtained = {}) {
   // The pieces the client's rules require before the realisation (FLX-01980 « taux complétude des preuves exigées »).
   return {
     etapes: steps,
+    controles: investControls(i),
     pieces,
     interlocuteurs: contacts,
     completude: pieces.length ? Math.round((done / pieces.length) * 100) / 100 : null,

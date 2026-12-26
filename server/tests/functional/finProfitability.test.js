@@ -216,10 +216,14 @@ describe('Point 19 — fixed costs shared between the services', () => {
     assert.equal(by('Consultation').fraisFixes, DA(3_000));
     assert.equal(by('Expertise').fraisFixes, DA(4_000));
     assert.equal(by('Consultation').resultatApresFraisFixes, null, 'no direct cost: no result, not the share alone');
+    assert.equal(by('Consultation').coutComplet, null, 'no direct cost: no full cost');
 
     await call('PUT', '/rentabilite/prestations', { label: 'Consultation', directCost: DA(500) });
     board = (await call('GET', `/rentabilite?fixedCosts=${DA(7_000)}`)).body;
     assert.equal(by('Consultation').resultatApresFraisFixes, DA(30_000) - DA(5_000) - DA(3_000));
+    // « Coût total chargé »: the direct cost plus the share of fixed costs.
+    assert.equal(by('Consultation').coutComplet, DA(5_000) + DA(3_000));
+    assert.equal(by('Expertise').coutComplet ?? null, by('Expertise').coutDirect === null ? null : by('Expertise').coutDirect + DA(4_000));
 
     // By direct cost, a service without one cannot be a base: said with the reason, no share.
     board = (await call('GET', `/rentabilite?fixedCosts=${DA(7_000)}&allocationKey=coutDirect`)).body;

@@ -13,7 +13,7 @@ after(() => t.close());
 const reason = (r) => r.body?.error?.details?.reason;
 
 describe('the follow-on project', () => {
-  test('GP03 → GP04: refused before the costs are validated, then opened with the confirmed SWOT only; the old file names it', async () => {
+  test('GP03 → GP04: refused before the costs are validated, then opened with the confirmed SWOT only; the old file names it (GP03-T008)', async () => {
     const owner = await t.adult();
     const org = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Porteur idée', currency: 'DZD', publicKey: 'PUB-03' } });
     const as = { 'X-Organisation': org.body.entreprise.id };

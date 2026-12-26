@@ -37,7 +37,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 export default function CreditSimulatorPage() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
-  const [form, setForm] = useState({ principal: '', annualRate: '', ratePeriod: 'annuel', months: '60', income: '', existingInstalments: '', fees: '', insurance: '', kind: 'Consommation' });
+  const [form, setForm] = useState({ principal: '', annualRate: '', ratePeriod: 'annuel', months: '60', income: '', existingInstalments: '', fees: '', insurance: '', kind: 'Consommation', price: '', financingShare: '', bankCeiling: '', minDownShare: '' });
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const rules = useApi('/tools/credit/regles');
@@ -66,6 +66,11 @@ export default function CreditSimulatorPage() {
         ...(form.existingInstalments ? { existingInstalments: toMinorUnits(form.existingInstalments, currency, { allowZero: true }) } : {}),
         ...(form.fees ? { fees: toMinorUnits(form.fees, currency, { allowZero: true }) } : {}),
         ...(form.insurance ? { insurance: toMinorUnits(form.insurance, currency, { allowZero: true }) } : {}),
+        // CR07, CR08, CR10: what the bank finances and asks; shares typed in %, sent as decimals.
+        ...(form.price ? { price: toMinorUnits(form.price, currency) } : {}),
+        ...(form.bankCeiling ? { bankCeiling: toMinorUnits(form.bankCeiling, currency) } : {}),
+        ...(form.financingShare ? { financingShare: Number(form.financingShare) / 100 } : {}),
+        ...(form.minDownShare ? { minDownShare: Number(form.minDownShare) / 100 } : {}),
       };
       setResult(await api.post('/tools/credit/simuler', body));
     } catch (err) {
@@ -150,6 +155,31 @@ export default function CreditSimulatorPage() {
             />
           </div>
 
+          <div className="credit-form-row">
+            <AmountField
+              id="credit-price"
+              label={t('creditSim.price')}
+              currency={currency}
+              value={form.price}
+              onChange={(value) => setForm((previous) => ({ ...previous, price: value }))}
+            />
+            <label>
+              {fieldLabel(t('creditSim.financingShare'))}
+              <input type="number" step="0.1" min="0.1" max="100" value={form.financingShare} onChange={set('financingShare')} />
+            </label>
+            <AmountField
+              id="credit-ceiling"
+              label={t('creditSim.bankCeiling')}
+              currency={currency}
+              value={form.bankCeiling}
+              onChange={(value) => setForm((previous) => ({ ...previous, bankCeiling: value }))}
+            />
+            <label>
+              {fieldLabel(t('creditSim.minDownShare'))}
+              <input type="number" step="0.1" min="0" max="100" value={form.minDownShare} onChange={set('minDownShare')} />
+            </label>
+          </div>
+
           <Button type="submit" variant="primary">
             <Calculator size={16} aria-hidden="true" />
             {t('creditSim.compute')}
@@ -195,6 +225,41 @@ export default function CreditSimulatorPage() {
               </dd>
             </div>
           </dl>
+
+          {result.capacite && (
+            <div className="credit-capacity">
+              <h3>{t('creditSim.capacityTitle')}</h3>
+              <dl className="credit-ratios">
+                <div>
+                  <dt>{t('creditSim.maxCredit')}</dt>
+                  <dd>{result.capacite.creditMax === null ? t('creditSim.capUnknown') : formatAmount(i18n.language, result.capacite.creditMax, currency)}</dd>
+                </div>
+                <div>
+                  <dt>{t('creditSim.byIncome')}</dt>
+                  <dd>{result.capacite.capitalMaxRevenu === null ? t('creditSim.capUnknown') : formatAmount(i18n.language, result.capacite.capitalMaxRevenu, currency)}</dd>
+                </div>
+                <div>
+                  <dt>{t('creditSim.byShare')}</dt>
+                  <dd>{result.capacite.capitalMaxQuotite === null ? t('creditSim.capUnknown') : formatAmount(i18n.language, result.capacite.capitalMaxQuotite, currency)}</dd>
+                </div>
+                <div>
+                  <dt>{t('creditSim.ceilingFig')}</dt>
+                  <dd>{result.capacite.plafondBanque === null ? t('creditSim.capUnknown') : formatAmount(i18n.language, result.capacite.plafondBanque, currency)}</dd>
+                </div>
+                <div>
+                  <dt>{t('creditSim.downPayment')}</dt>
+                  <dd>{result.capacite.apportMin === null ? t('creditSim.capUnknown') : formatAmount(i18n.language, result.capacite.apportMin, currency)}</dd>
+                </div>
+              </dl>
+              {result.capacite.creditMax === null && <Notice variant="info">{t('creditSim.capacityHint')}</Notice>}
+              {result.capacite.depasse && <Notice variant="action-needed">{t('creditSim.exceeded')}</Notice>}
+              {result.capacite.creditMax !== null && result.capacite.limitesInconnues.length > 0 && (
+                <p className="credit-source">
+                  {t('creditSim.unknownLimits', { list: result.capacite.limitesInconnues.map((key) => t(`creditSim.limitNames.${key}`)).join(', ') })}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Pourquoi il n'y a pas de plafond, quand il n'y en a pas. Sans
               cette phrase, l'absence se lirait comme « pas de limite ». */}

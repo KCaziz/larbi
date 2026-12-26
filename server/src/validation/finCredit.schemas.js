@@ -25,6 +25,12 @@ export const simulateCreditSchema = z
     // choisie dans la liste du client, jamais libre : « Consommation » et
     // « consommation » ne doivent pas donner deux règles différentes.
     kind: z.enum([...new Set([...CREDIT_KINDS, ...CONSUMER_KINDS])]).optional().nullable(),
+    // CR07, CR08, CR10 (audit 26/12): the price of the good, the share the bank
+    // finances, its ceiling and its minimum down payment, all optional.
+    price: positiveAmount.optional().nullable(),
+    financingShare: z.number().gt(0).max(1).optional().nullable(),
+    bankCeiling: positiveAmount.optional().nullable(),
+    minDownShare: z.number().min(0).max(1).optional().nullable(),
   })
   .strict();
 

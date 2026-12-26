@@ -525,3 +525,29 @@
 .home-carry-question p {
   margin: 0 0 0.5rem;
 }
+
+/* ACC-10 / ACC-11: the figures of an envelope under its name, and the goal ring. */
+.home-budget-detail {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted, var(--text));
+  font-variant-numeric: tabular-nums;
+}
+.home-budget-totals {
+  margin-block-start: var(--space-xs);
+}
+.home-ring {
+  justify-self: center;
+}
+.home-ring-track,
+.home-ring-value {
+  fill: none;
+  stroke-width: 4;
+}
+.home-ring-track {
+  stroke: var(--bg-alt);
+}
+.home-ring-value {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}

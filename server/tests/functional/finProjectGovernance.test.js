@@ -21,7 +21,7 @@ after(() => t.close());
 
 const C = (n) => Math.round(n * 100);
 
-describe('the rules of the approval of a change (SOC-F036)', () => {
+describe('the rules of the approval of a change (SOC-F036) (SOC-T036)', () => {
   const baseline = { version: 1, budget: C(1_000_000), planning: { unit: 'semaine', items: [{ id: 'B', from: 3, to: 5 }] } };
 
   test('the impact is the rise of the budget and the most days an end moves later', () => {
@@ -81,7 +81,7 @@ describe('the rules of the Canvas taken, the planning gaps and the measure versi
     assert.deepEqual(taken[0], { id: 'H3', block: 'valeur', text: 'Livraison en 48 h', criticality: 'elevee', threshold: '80 %', method: 'Pilote', decision: 'a_tester', origine: { projectId: 'p-src', id: 'H4', decision: 'confirmee', resultat: '85 %' } });
   });
 
-  test('SOC-F023: gaps against the reference; an actual date counts only with its proof; beyond the firm horizon a window is indicative', () => {
+  test('SOC-F023: gaps against the reference; an actual date counts only with its proof; beyond the firm horizon a window is indicative (SOC-T023)', () => {
     const frozen = { startAt: '2027-01-04', unit: 'semaine', items: [{ id: 'A', from: 1, to: 2 }, { id: 'B', from: 3, to: 4 }, { id: 'C', from: 30, to: 31 }] };
     const chrono = { startAt: '2027-01-04', unit: 'semaine', items: [
       { id: 'A', label: 'Études', from: 1, to: 2, status: 'fait', actualStart: '2027-01-04', actualEnd: '2027-01-20', proofRef: 'PV-1' },
@@ -364,7 +364,7 @@ describe('the auto-entrepreneur holder decides alone (D01)', () => {
 
 // MOD08 to MOD22, R15, SOC-F005 (2026-12-23): the modules shown by mode, hidden never deleted; SOC-F024 / SOC-F026: the
 // overload against the declared capacity is an alert and shows on the Gantt.
-describe('the modules of a project by mode, and the overload (R15, MOD08, SOC-F026)', () => {
+describe('the modules of a project by mode, and the overload (R15, MOD08, SOC-F026) (SOC-T026)', () => {
   test('the table of the modules follows the mode and the file', async () => {
     const { modulesOf } = await import('../../src/utils/projectModuleRules.js');
     const state = (facts) => Object.fromEntries(modulesOf(facts).map((m) => [m.cle, m.etat]));
@@ -417,7 +417,7 @@ describe('the modules of a project by mode, and the overload (R15, MOD08, SOC-F0
 // DATA-14, DATA-15, DATA-16, DATA-17, DATA-29, SOC-F021, D02, D04 (2026-12-23): owners and validators are members; a task
 // serves one activity of the chronogram and may link to a SWOT factor; a task starts with its owner; only the named
 // validator accepts, never the owner; planning and assigning never validate an expense.
-describe('the owners and validators of the work are members (DATA-14, DATA-17, SOC-F021)', () => {
+describe('the owners and validators of the work are members (DATA-14, DATA-17, SOC-F021) (SOC-T021)', () => {
   test('members checked, one activity, SWOT link, owner to start, the validator decides, no implicit visa', async () => {
     const owner = await t.adult();
     const second = await t.adult();
@@ -521,7 +521,7 @@ describe('the administrator does not validate in the place of the holder (D06, G
 
 // SOC-F040, GP-F06, TR03 (2026-12-23): after the owner's change of status, each older project says it is to requalify;
 // nothing moves by itself, and the requalification takes effect from the change, never before.
-describe('a change of status asks the projects to requalify (SOC-F040, GP-F06, TR03)', () => {
+describe('a change of status asks the projects to requalify (SOC-F040, GP-F06, TR03) (SOC-T040)', () => {
   test('the rule: frozen projects go through a change request, a project born after the change has nothing to do', async () => {
     const { requalificationOf } = await import('../../src/services/finProjectCharter.service.js');
     const change = { id: 'c1', fromStatus: 'auto_entrepreneur', toStatus: 'sarl', effectiveAt: new Date('2027-02-01'), createdAt: new Date('2027-02-01T10:00:00Z'), reason: 'Plafond' };

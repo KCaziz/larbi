@@ -3303,6 +3303,7 @@ model FinBusinessOperation {
   tradeMembers       FinTradeMember[]
   tradeChecklist     FinTradeChecklistItem[]
   tradeClocks        FinTradeClock[]
+  tradeTimeline      FinTradeTimelineStep[]
   // plan.txt lot L1 (2026-12-24): the signatory, the domiciliation number received, the contract, screenings, tax, standing.
   signatoryId        String?
   domiciliationRef   String?                     @db.VarChar(60)
@@ -8447,6 +8448,23 @@ model FinTradeClock {
   @@map("fin_trade_clocks")
 }
 
+// R61-22 (2026-12-26): the status of one activity of the sheet « Chronogrammes » (PL-001 to PL-052) on one file. A row
+// exists only once the activity has moved from « à planifier »; a blocked activity states its reason.
+model FinTradeTimelineStep {
+  id          String               @id @default(uuid())
+  operationId String
+  operation   FinBusinessOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  activity    String               @db.VarChar(6)
+  status      String               @db.VarChar(12)
+  note        String?              @db.VarChar(300)
+  updatedById String
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@unique([operationId, activity])
+  @@map("fin_trade_timeline_steps")
+}
+
 // plan.txt lot L1 (2026-12-24): the bank details of a counterparty, never updated — a change is a new row and the former one
 // is « replaced »; a new row is checked by ANOTHER person, through an independent channel, with its proof (SOC-F003).
 model FinContactBankAccount {
@@ -8707,6 +8725,8 @@ model FinTradeInstrument {
   latestShipment   DateTime?                   @db.Date
   expiresAt        DateTime?                   @db.Date
   presentationDays Int?
+  refusalInstructions String?                 @db.VarChar(300)
+  insuranceRef     String?                     @db.VarChar(60)
   status           String                      @default("draft") @db.VarChar(10)
   version          Int                         @default(1)
   proofDocId       String?
@@ -8815,6 +8835,8 @@ model FinTradeGuarantee {
   rules         String                  @default("local") @db.VarChar(8)
   counterOfId   String?
   counterOf     FinTradeGuarantee?      @relation("CounterGuarantees", fields: [counterOfId], references: [id], onDelete: SetNull)
+  indirect          Boolean             @default(false)
+  presentationPlace String?             @db.VarChar(120)
   counters      FinTradeGuarantee[]     @relation("CounterGuarantees")
   status        String                  @default("draft") @db.VarChar(10)
   createdById   String
@@ -8851,6 +8873,7 @@ model FinTradeGuaranteeCall {
   receivedAt    DateTime          @db.Date
   amount        Float
   extendOrPay   Boolean           @default(false)
+  place         String?           @db.VarChar(120)
   docId         String
   decision      String            @default("pending") @db.VarChar(10)
   decisionRef   String?           @db.VarChar(60)

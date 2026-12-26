@@ -8,18 +8,18 @@ import { mandateExpired } from '../../src/services/finProjectWork.service.js';
 const base = { milestones: [], projectRisks: [], reviews: [], hseItems: [], obligations: [], dossier: {}, modelFile: {} };
 
 describe('the gates of the models', () => {
-  test('GP10: no closing without the decision of the exit; with it, that reason is gone', () => {
+  test('GP10: no closing without the decision of the exit; with it, that reason is gone (GP10-T008)', () => {
     const p = { ...base, dossier: { model: 'GP10' } };
     assert.ok(missingFor('closed', p, 'Clôture').includes('exitDecisionMissing'));
     assert.ok(!missingFor('closed', { ...p, modelFile: { 'GP10-F008': { decision: true } } }, 'Clôture').includes('exitDecisionMissing'));
     assert.ok(!missingFor('closed', { ...base, dossier: { model: 'GP08' } }, 'Clôture').includes('exitDecisionMissing'), 'another model is not concerned');
   });
-  test('GP09: critical reserves open block the reception and the closing', () => {
+  test('GP09: critical reserves open block the reception and the closing (GP09-T008)', () => {
     const p = { ...base, dossier: { model: 'GP09' }, modelFile: { 'GP09-F008': { criticalReserves: 2 } } };
     assert.ok(missingFor('acceptance', p).includes('criticalReservesOpen'));
     assert.ok(!missingFor('acceptance', { ...p, modelFile: { 'GP09-F008': { criticalReserves: 0 } } }).includes('criticalReservesOpen'));
   });
-  test('GP10-F002: an expired mandate cuts the pieces for a shared person, never for the managers', () => {
+  test('GP10-F002: an expired mandate cuts the pieces for a shared person, never for the managers (GP10-T002)', () => {
     const p = { dossier: { model: 'GP10' }, modelFile: { 'GP10-F002': { mandateEnd: '2026-06-30' } } };
     const now = new Date('2026-12-23');
     assert.equal(mandateExpired(p, 'read', now), true);
@@ -30,7 +30,7 @@ describe('the gates of the models', () => {
   });
 });
 
-describe('GP11-F005 / F008 — cost split, VAT and lot reception of the followed operations', async () => {
+describe('GP11-F005 / F008 — cost split, VAT and lot reception of the followed operations (GP11-T005)', async () => {
   const { costSplit, vatOf, lotReception } = await import('../../src/services/finProjectTrade.service.js');
   test('the landed cost is split by nature, a line without rate is left out, never counted as 0', () => {
     assert.deepEqual(costSplit([{ kind: 'goods', converted: 100000 }, { kind: 'duties', converted: 30000 }, { kind: 'goods', converted: 20000 }, { kind: 'transport', converted: null }]), { goods: 120000, duties: 30000 });
@@ -45,7 +45,7 @@ describe('GP11-F005 / F008 — cost split, VAT and lot reception of the followed
   });
 });
 
-describe('GP11-F002 — a cost already in the price of the Incoterm is not added twice', async () => {
+describe('GP11-F002 — a cost already in the price of the Incoterm is not added twice (GP11-T002)', async () => {
   const { includedByIncoterm } = await import('../../src/services/finTrade.service.js');
   test('CIF import: freight and insurance are in the price; FOB: they are not; an export is not checked', () => {
     assert.equal(includedByIncoterm({ kind: 'import', incoterm: 'CIF' }, 'transport'), 'freightInIncoterm');
@@ -58,7 +58,7 @@ describe('GP11-F002 — a cost already in the price of the Incoterm is not added
   });
 });
 
-describe('GP05-F007 — the scale-up is a separate project, no advantage presumed', async () => {
+describe('GP05-F007 — the scale-up is a separate project, no advantage presumed (GP05-T007)', async () => {
   const { FOLLOW_ON } = await import('../../src/services/finProjectFollowOn.service.js');
   const rule = FOLLOW_ON.GP05;
   const now = new Date('2026-12-23T00:00:00Z');
@@ -89,7 +89,7 @@ describe('DATA-40 — a risk whose review date has passed is an alert', async ()
   });
 });
 
-describe('SOC-F017 — the measure compared per period, the history kept by the server', async () => {
+describe('SOC-F017 — the measure compared per period, the history kept by the server (SOC-T017)', async () => {
   const { keepHistory, byPeriod } = await import('../../src/utils/smartRules.js');
   test('a new dated measure archives the old one; the screen cannot rewrite the history; each month gets its verdict', () => {
     const before = [{ id: 'O1', operator: '>=', target: 50, measure: 40, measuredAt: '2026-10-31', measureSource: 'Registre' }];

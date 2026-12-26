@@ -166,7 +166,7 @@ describe('the alerts and the risks of a project through the API', () => {
   });
 });
 
-describe('GP12-F006 — the repatriation reminders', () => {
+describe('GP12-F006 — the repatriation reminders (GP12-T006)', () => {
   test('J-30, J-7 and late, only on a sourced due date; nothing once repatriated or without a date', () => {
     const t0 = thresholdsOf(null);
     const now = new Date('2027-01-01T10:00:00Z');
@@ -180,7 +180,7 @@ describe('GP12-F006 — the repatriation reminders', () => {
   });
 });
 
-describe('GP-F11 / SOC-F035: the alerts and a late review are sent as notifications', () => {
+describe('GP-F11 / SOC-F035: the alerts and a late review are sent as notifications (SOC-T035)', () => {
   test('an open alert and a late weekly review reach the owner once; an acknowledged alert is not sent', async () => {
     const { prisma } = await import('../../src/config/prisma.js');
     const { notifyProjectAlerts } = await import('../../src/services/finProjectAlerts.service.js');

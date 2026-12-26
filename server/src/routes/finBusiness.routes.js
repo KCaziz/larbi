@@ -32,6 +32,7 @@ import {
 import * as audit from '../controllers/finAudit.controller.js';
 import * as partners from '../controllers/finTradePartners.controller.js';
 import * as tradeFile from '../controllers/tradeFile.controller.js';
+import { tradeTimelineSchema } from '../validation/tradeTimeline.schemas.js';
 import { tradeBankAccountSchema, tradeCapacitySchema, tradeClockSchema, tradeContractSchema, tradeContractUpdateSchema, tradeMemberSchema, tradeMoveSchema, tradeQualifySchema, tradeScreeningDecisionSchema, tradeScreeningSchema, tradeSetSignatorySchema, tradeSignatorySchema, tradeTaskSchema, tradeTaxDeclareSchema, tradeTaxPaySchema, tradeTaxSchema, tradeVerifyAccountSchema, tradeOrderSchema, tradeOrderSignSchema, tradeReasonSchema, tradeFlowSchema, tradeAllocationSchema, tradeMessageSchema, tradeInstrumentSchema, tradeDecidedSchema, tradeAmendmentSchema, tradeAmendmentDecisionSchema, tradePresentationSchema, tradePresentationDecisionSchema, tradeReserveDecisionSchema, tradeBillSchema, tradeBillFateSchema, tradeInstrumentCloseSchema, tradeSecuritySchema, tradeReleaseSchema, tradeGuaranteeSchema, tradeGuaranteeActSchema, tradeCallSchema, tradeCallDecisionSchema, tradeIncidentSchema, tradeIncidentRegulariseSchema, tradeAuditSchema, tradeRepatriationSchema, tradeWithholdingSchema, tradeWithholdingJustifySchema } from '../validation/tradeFile.schemas.js';
 import { firmInvitationAnswerSchema, firmInvitationSchema, firmMessageSchema, firmSearchQuerySchema } from '../validation/finBusiness.schemas.js';
 import { getCustomer, getCustomers, getCustomersCsv, patchCustomer, postCustomerReminder } from '../controllers/finCustomers.controller.js';
@@ -1521,6 +1522,7 @@ router.post('/entreprise/operations/:id/dossier/membres', validateBody(tradeMemb
 router.delete('/entreprise/operations/:id/dossier/membres/:sub', asyncRoute(tradeFile.deleteMember));
 router.post('/entreprise/operations/:id/dossier/echeances', validateBody(tradeClockSchema), asyncRoute(tradeFile.postClock));
 router.post('/entreprise/operations/:id/dossier/echeances/:sub/cloture', validateBody(actionBodySchema), asyncRoute(tradeFile.postCloseClock));
+router.put('/entreprise/operations/:id/dossier/chronogramme/:activity', validateBody(tradeTimelineSchema), asyncRoute(tradeFile.putTimelineStep));
 // plan.txt lot L1 (2026-12-24): the common base of the file — signatories, bank details, contract, screenings, tax, standing, board.
 router.get('/entreprise/dossiers-commerce', asyncRoute(tradeFile.getTradeBoard));
 router.get('/entreprise/signataires', asyncRoute(tradeFile.getSignatories));

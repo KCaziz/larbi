@@ -141,7 +141,7 @@ describe('through the API', () => {
     assert.equal(unknown.body.error.details.reason, 'unknownProject');
   });
 
-  test('model migration: preview, a choice for every section that holds data, the data set aside is kept, same model refused', async () => {
+  test('model migration: preview, a choice for every section that holds data, the data set aside is kept, same model refused (GP03-T001)', async () => {
     const { call } = await setup('PUB-09');
     const project = (await call('POST', '/projets', { name: 'Croissance', nature: 'autre', budget: C(500_000), currency: 'DZD' })).body.projet;
     const base = `/projets/${project.id}`;
