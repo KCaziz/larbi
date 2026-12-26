@@ -11,6 +11,10 @@
 // the short one in 6 stages. The Start-uppeur (PUB-03) is not listed: its home is
 // already its creation path (finStartupValidation.service.js); the Startup
 // (PUB-04) takes stages 07 to 13, those of the operating startup.
+//
+// 2026-12-26 (the client, looking for the import-export process: « j'ai consulté les différents parcours je ne l'ai
+// pas trouvé dedans »): the stages of the import-export file are added — four in the Commerce international guide,
+// beside the stages of 09_PARCOURS kept as they are, and one in the PME's and the PMI's (R27: they may import or export).
 export const PUBLIC_JOURNEYS = {
   // Profession libérale: PAR-0094 to PAR-0104.
   'PUB-01': [
@@ -71,6 +75,7 @@ export const PUBLIC_JOURNEYS = {
     { key: 'espace', tab: 'company' }, // PAR-0142 Espace et habilitations
     { key: 'import', tab: 'documents' }, // PAR-0143 Import des données comptables
     { key: 'ventes', tab: 'sales' }, // PAR-0144 Ventes et créances
+    { key: 'importexport', tab: 'trade' }, // 2026-12-26: the import-export file (R27: a PME may import or export)
     { key: 'resultat', tab: 'accounting' }, // PAR-0145 Situation et résultat
     { key: 'ratios', tab: 'analytics' }, // PAR-0146 Ratios et coûts
     { key: 'tresorerie', tab: 'steer' }, // PAR-0147 Position de trésorerie
@@ -93,6 +98,7 @@ export const PUBLIC_JOURNEYS = {
     { key: 'revient', tab: 'production' }, // PAR-0161 Coûts de revient
     { key: 'marge', tab: 'production' }, // PAR-0162 Marge par référence
     { key: 'appro', tab: 'purchasing' }, // PAR-0163 Approvisionnements
+    { key: 'importexport', tab: 'trade' }, // 2026-12-26: the import-export file (R27: a PMI may import or export)
     { key: 'bfr', tab: 'steer' }, // PAR-0164 BFR industriel
     { key: 'maintenance', tab: 'production' }, // PAR-0165 Maintenance et énergie
     { key: 'investissement', tab: 'projects' }, // PAR-0166 Investissement et arbitrage
@@ -114,16 +120,20 @@ export const PUBLIC_JOURNEYS = {
   // Commerce international: PAR-0178 to PAR-0189.
   'PUB-09': [
     { key: 'operation', tab: 'trade' }, // PAR-0178 Qualifier une opération
+    { key: 'dossier', tab: 'trade' }, // 2026-12-26: the file of the operation — its circuit, its tasks, its deadlines
     { key: 'partenaire', tab: 'trade' }, // PAR-0179 Vérifier le partenaire
+    { key: 'socle', tab: 'trade' }, // 2026-12-26: counterparty, contract, compliance, domiciliation and its tax
     { key: 'incoterms', tab: 'trade' }, // PAR-0180 Comparer les Incoterms
     { key: 'paiement', tab: 'trade' }, // PAR-0181 Moyens de paiement
     { key: 'exposition', tab: 'trade' }, // PAR-0182 Montants exposés au change
     { key: 'change', tab: 'trade' }, // PAR-0183 Simuler une variation de change
     { key: 'transport', tab: 'trade' }, // PAR-0184 Transport et expédition
     { key: 'banque', tab: 'trade' }, // PAR-0185 Étapes bancaires et documentaires
+    { key: 'reglements', tab: 'trade' }, // 2026-12-26: payments, documentary credits and collections, guarantees
     { key: 'douane', tab: 'trade' }, // PAR-0186 Documents douaniers
     { key: 'marge', tab: 'trade' }, // PAR-0187 Coût rendu et marge
     { key: 'risques', tab: 'trade' }, // PAR-0188 Risques pays, transport et partenaire
+    { key: 'cloture', tab: 'trade' }, // 2026-12-26: the bank's clearance, the internal review, the closing
     { key: 'pilotage', tab: 'home' }, // PAR-0189 Piloter les opérations
   ],
   // Diaspora: PAR-0190 to PAR-0199.

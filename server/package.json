@@ -17,6 +17,7 @@
     "mail:check": "node scripts/mail-check.js",
     "backup": "node scripts/backup-database.js",
     "secrets:reseal": "node scripts/reseal-secrets.js",
+    "secrets:reseal:apply": "node scripts/reseal-secrets.js --apply",
     "backup:verify": "node scripts/verify-backup.js",
     "pretest": "node tests/setup.js",
     "test": "node --test --test-reporter=spec --test-concurrency=12 \"tests/unit/**/*.test.js\" \"tests/functional/**/*.test.js\" \"tests/security/**/*.test.js\" \"tests/consistency/**/*.test.js\"",

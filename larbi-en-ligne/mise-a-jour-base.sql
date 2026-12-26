@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-25 (dernière migration : 20270530183000_trade_collection_instructions).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-26 (dernière migration : 20270530183000_trade_collection_instructions).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -13848,9 +13848,12 @@ CREATE TABLE IF NOT EXISTS `fin_cohort_employer_access` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- AddForeignKey
+-- 2026-12-26 (soir) : clé étrangère retirée puis reposée, comme dans le reste du fichier (au second import, l'ajout seul s'arrêtait sur « errno: 121 »).
+ALTER TABLE `fin_cohort_employer_access` DROP FOREIGN KEY IF EXISTS `fin_cohort_employer_access_cohortId_fkey`;
 ALTER TABLE `fin_cohort_employer_access` ADD CONSTRAINT `fin_cohort_employer_access_cohortId_fkey` FOREIGN KEY (`cohortId`) REFERENCES `fin_partner_cohorts`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `fin_cohort_employer_access` DROP FOREIGN KEY IF EXISTS `fin_cohort_employer_access_businessId_fkey`;
 ALTER TABLE `fin_cohort_employer_access` ADD CONSTRAINT `fin_cohort_employer_access_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '77e02a281d671901017eacdfcd8f09d238535df9f6e9b5930afde4f44a64eea8', NOW(3), '20270521120000_cohort_employer_access', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270521120000_cohort_employer_access');
 
@@ -14001,6 +14004,8 @@ CREATE TABLE IF NOT EXISTS `fin_payroll_rectify_requests` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- AddForeignKey
+-- 2026-12-26 (soir) : clé étrangère retirée puis reposée, comme dans le reste du fichier (au second import, l'ajout seul s'arrêtait sur « errno: 121 »).
+ALTER TABLE `fin_payroll_rectify_requests` DROP FOREIGN KEY IF EXISTS `fin_payroll_rectify_requests_slipId_fkey`;
 ALTER TABLE `fin_payroll_rectify_requests` ADD CONSTRAINT `fin_payroll_rectify_requests_slipId_fkey` FOREIGN KEY (`slipId`) REFERENCES `fin_payroll_slips`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '476b47e8073213830fbd39858aed60465a32102dee3e65dccc5165cd087f03c7', NOW(3), '20270524120000_payroll_rectify', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270524120000_payroll_rectify');
 
@@ -14622,7 +14627,7 @@ INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_na
 
 -- 20270528183000_trade_timeline
 -- R61-22 (2026-12-26): status of the activities of the sheet « Chronogrammes » on a trade file.
-CREATE TABLE `fin_trade_timeline_steps` (
+CREATE TABLE IF NOT EXISTS `fin_trade_timeline_steps` (
     `id` VARCHAR(191) NOT NULL,
     `operationId` VARCHAR(191) NOT NULL,
     `activity` VARCHAR(6) NOT NULL,
@@ -14636,17 +14641,20 @@ CREATE TABLE `fin_trade_timeline_steps` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+-- 2026-12-26 (soir) : bloc rendu rejouable comme le reste du fichier (contraintes retirées puis reposées).
+ALTER TABLE `fin_trade_timeline_steps` DROP FOREIGN KEY IF EXISTS `fin_trade_timeline_steps_operationId_fkey`;
 ALTER TABLE `fin_trade_timeline_steps` ADD CONSTRAINT `fin_trade_timeline_steps_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_trade_timeline_steps` DROP CONSTRAINT IF EXISTS `chk_trade_timeline_status`;
 ALTER TABLE `fin_trade_timeline_steps` ADD CONSTRAINT `chk_trade_timeline_status` CHECK (`status` IN ('planned', 'in_progress', 'accepted', 'blocked'));
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'cbab8cf7ec08cf860d6dcd25cce33285ae18eb8c80c2171e83c456b8b5dd57cf', NOW(3), '20270528183000_trade_timeline', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270528183000_trade_timeline');
 
 -- 20270529183000_trade_guarantee_controls
 -- R61-23 (2026-12-26): an indirect guarantee and the place of presentation of a guarantee and of its call (GRE-F005, GRE-F009, GAP-F002).
-ALTER TABLE `fin_trade_guarantees` ADD COLUMN `indirect` BOOLEAN NOT NULL DEFAULT false, ADD COLUMN `presentationPlace` VARCHAR(120) NULL;
-ALTER TABLE `fin_trade_guarantee_calls` ADD COLUMN `place` VARCHAR(120) NULL;
+ALTER TABLE `fin_trade_guarantees` ADD COLUMN IF NOT EXISTS `indirect` BOOLEAN NOT NULL DEFAULT false, ADD COLUMN IF NOT EXISTS `presentationPlace` VARCHAR(120) NULL;
+ALTER TABLE `fin_trade_guarantee_calls` ADD COLUMN IF NOT EXISTS `place` VARCHAR(120) NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '83262cfb2ad99f264e378623f2fd04d9065468123b210a63fb9f96374a61b074', NOW(3), '20270529183000_trade_guarantee_controls', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270529183000_trade_guarantee_controls');
 
 -- 20270530183000_trade_collection_instructions
 -- R61-25 (2026-12-26): the instructions in case of refusal of a documentary collection and the credit insurance of a term (RDI-F003, RDE-F001, RDE-F004).
-ALTER TABLE `fin_trade_instruments` ADD COLUMN `refusalInstructions` VARCHAR(300) NULL, ADD COLUMN `insuranceRef` VARCHAR(60) NULL;
+ALTER TABLE `fin_trade_instruments` ADD COLUMN IF NOT EXISTS `refusalInstructions` VARCHAR(300) NULL, ADD COLUMN IF NOT EXISTS `insuranceRef` VARCHAR(60) NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '83f869ce03fe4277a8abdfbca9f978f8fc6c4c36ba8376c069420a137603da89', NOW(3), '20270530183000_trade_collection_instructions', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270530183000_trade_collection_instructions');

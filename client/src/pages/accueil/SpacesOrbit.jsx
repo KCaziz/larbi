@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Briefcase, Globe2, Plane, UsersRound, Wallet } from 'lucide-react';
+import { BookOpenCheck, Briefcase, Globe2, Plane, UsersRound, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import { PUBLIC_OF_ACCOUNT_TYPE } from '../../config/spaces.js';
@@ -11,12 +11,15 @@ import './SpacesOrbit.css';
 // the visitor turns — one space at a time, its detail beside the ring (below
 // it on a phone). It turns by itself until the visitor picks a space, and
 // never when the system asks for reduced motion.
+// 2026-12-26 (the client looked for the accountants' space and did not find it): the sixth space, the accounting
+// firm, opened at registration by the « Comptable / expert-comptable » account type.
 const SPACES = [
   { key: 'individual', icon: Wallet, tone: 'budget', to: '/connexion', from: '/app/parametres/fincludia' },
   { key: 'shared', icon: UsersRound, tone: 'shared', to: '/connexion', from: '/partage' },
   { key: 'business', icon: Briefcase, tone: 'business', to: '/inscription?espace=professionnel', publics: ['PUB-01', 'PUB-02', 'PUB-03', 'PUB-04', 'PUB-05', 'PUB-06', 'PUB-07'] },
   { key: 'international', icon: Globe2, tone: 'trade', to: '/inscription?type=import-export', publics: ['PUB-08', 'PUB-09'] },
   { key: 'diaspora', icon: Plane, tone: 'diaspora', to: '/inscription?type=diaspora', publics: ['PUB-10'] },
+  { key: 'cabinet', icon: BookOpenCheck, tone: 'cabinet', to: '/inscription?type=comptable' },
 ];
 const TURN_MS = 4500;
 // R25-01: each professional public signs up to its own solution (its account type).

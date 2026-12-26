@@ -76,3 +76,10 @@ L'exécution tournait encore quand cette note a été écrite (processus node 14
    - vérifier le site en ligne.
 
 Rappels : ne jamais lire le `.env`, ne pas arrêter le serveur du port 4000, et ne pas lancer de tests en même temps que l'autre session.
+
+## 5. Reprise du 26/12 au soir (machine principale, session 1)
+
+- Les trois échecs du § 3, relancés seuls : `fin-charts2-journey` 12/12, `project-dossier-journey` 9/9, `s2-space-isolation-journey` 6/6 (deux fois ; « firm space » en 14 s). Rien à corriger dans le code : c'était la charge et la mémoire de la machine.
+- Fichiers du § 2 jamais lancés : `trade-pro-journey` 2/2, `site-sweep` 7/7. Les 10 autres, lancés un par un : `s2-sweep-a` 4/4, `s2-sweep-b` 4/4, `s2-sweep-c` 3/3, `s2-sweep-d` 3/3, `trade-partners` 1/1, `small-entity` 4/4, `simulators` 11/11, `ux-r40` 8/8, `workshop` 6/6, `seo-languages` 6/7 puis 7/7 seul. Ce dernier choisissait la langue avant que la page redirigée affiche le menu : le test attend désormais le menu.
+- Également relancés seuls : `admin-audit-journey` 20/20. `firm-dossier-journey` est instable : un échec sous charge (C16), un échec seul (étape 2), puis 4/4 sans aucun changement.
+- `csp.test.js` : inchangé (plantage de Node sous Windows avec `--test-force-exit`, rien à corriger).

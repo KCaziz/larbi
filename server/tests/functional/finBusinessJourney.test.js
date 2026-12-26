@@ -34,10 +34,11 @@ describe('R22-03 — the journey of each professional public', () => {
     const call = (method, path, json, user = owner) => t.request(method, `/fin/entreprise${path}`, { user, headers, json });
 
     const fresh = (await call('GET', '/parcours')).body;
-    // R41-05 (2026-12-09): the detailed journey, PAR-0142 to PAR-0154.
-    assert.deepEqual(fresh.etapes.map((s) => s.key), ['espace', 'import', 'ventes', 'resultat', 'ratios', 'tresorerie', 'bfr', 'budget', 'projets', 'risques', 'factures', 'financement', 'passeport']);
+    // R41-05 (2026-12-09): the detailed journey, PAR-0142 to PAR-0154; 2026-12-26: and the import-export file.
+    assert.deepEqual(fresh.etapes.map((s) => s.key), ['espace', 'import', 'ventes', 'importexport', 'resultat', 'ratios', 'tresorerie', 'bfr', 'budget', 'projets', 'risques', 'factures', 'financement', 'passeport']);
     assert.equal(fresh.etapes.find((s) => s.key === 'projets').tab, 'projects', 'the financial projects open the projects');
-    assert.deepEqual([fresh.faites, fresh.total, fresh.termine], [0, 13, false]);
+    assert.deepEqual([fresh.faites, fresh.total, fresh.termine], [0, 14, false]);
+    assert.equal(fresh.etapes.find((s) => s.key === 'importexport').tab, 'trade', 'the import-export file opens the operations');
 
     const ticked = await call('PUT', '/parcours/etapes/import', { done: true });
     assert.equal(ticked.status, 200);
@@ -54,6 +55,13 @@ describe('R22-03 — the journey of each professional public', () => {
     await t.prisma.finOrganizationMember.create({ data: { businessId, userId: reader.id, email: reader.email, role: 'reader', status: 'active', acceptedAt: new Date() } });
     assert.equal((await call('GET', '/parcours', undefined, reader)).status, 200);
     assert.equal((await call('PUT', '/parcours/etapes/espace', { done: false }, reader)).status, 403);
+  });
+
+  test('the Commerce international guide leads to the file of an operation (2026-12-26)', () => {
+    const keys = PUBLIC_JOURNEYS['PUB-09'].map((s) => s.key);
+    // The stages of 09_PARCOURS, in their order, and the four of the file among them.
+    assert.deepEqual(keys, ['operation', 'dossier', 'partenaire', 'socle', 'incoterms', 'paiement', 'exposition', 'change', 'transport', 'banque', 'reglements', 'douane', 'marge', 'risques', 'cloture', 'pilotage']);
+    for (const publicKey of ['PUB-06', 'PUB-07']) assert.ok(PUBLIC_JOURNEYS[publicKey].some((s) => s.key === 'importexport' && s.tab === 'trade'), publicKey);
   });
 
   test('a start-upper has no journey here (its creation path is its home)', async () => {

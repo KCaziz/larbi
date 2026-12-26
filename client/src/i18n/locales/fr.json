@@ -131,8 +131,8 @@
       }
     },
     "accounts": {
-      "title": "Cinq espaces FINCLUDIA",
-      "body": "Un espace pour chaque situation : votre budget personnel, le budget partagé avec vos proches, votre entreprise, vos opérations de commerce international, ou vos projets en Algérie depuis l’étranger. Chaque espace garde ses propres données.",
+      "title": "Six espaces FINCLUDIA",
+      "body": "Un espace pour chaque situation : votre budget personnel, le budget partagé avec vos proches, votre entreprise, vos opérations de commerce international, vos projets en Algérie depuis l’étranger, ou votre cabinet comptable. Chaque espace garde ses propres données.",
       "cta": "Voir le détail des accès par type de compte",
       "individual": {
         "title": "Gestion budgétaire",
@@ -146,7 +146,7 @@
       },
       "international": {
         "title": "Commerce international",
-        "body": "Micro-importation, importation et exportation : vos opérations, vos devises et vos documents.",
+        "body": "Micro-importation, importation et exportation : chaque opération avec son dossier, de la domiciliation à la clôture, ses paiements, ses devises et ses documents.",
         "cta": "Créer mon espace commerce international"
       },
       "shared": {
@@ -159,7 +159,12 @@
         "body": "Vos projets en Algérie depuis l’étranger et votre patrimoine en plusieurs devises.",
         "cta": "Créer mon espace diaspora"
       },
-      "core": "5 espaces"
+      "core": "6 espaces",
+      "cabinet": {
+        "title": "Cabinet comptable",
+        "body": "Pour les comptables et experts-comptables : les entreprises qui vous donnent mandat, leurs pièces, la revue, la comptabilité et la clôture, avec votre équipe.",
+        "cta": "Créer mon espace cabinet"
+      }
     },
     "featuresSectionSubtitle": "Trois domaines complémentaires, accessibles avec un seul compte.",
     "stats": {
@@ -235,7 +240,7 @@
         },
         "trade": {
           "title": "Commerce international",
-          "body": "Import-export et micro-importation : opérations, coût de revient, change et Incoterms."
+          "body": "Import-export et micro-importation : le dossier de chaque opération, de la domiciliation à la clôture, les paiements et garanties, le coût de revient et le change."
         }
       }
     },
@@ -17414,7 +17419,7 @@
       "PUB-09": {
         "name": "Commerce international",
         "title": "Espace Commerce international",
-        "intro": "Vos opérations d’import-export : partenaires, Incoterms, paiements, douane, change et créances en devises."
+        "intro": "Vos opérations d’import-export, chacune avec son dossier : partenaires, domiciliation, paiements, crédits documentaires, garanties, douane, change et clôture."
       },
       "PUB-10": {
         "name": "Diaspora",
@@ -20322,6 +20327,10 @@
         "passeport": {
           "title": "Passeport et clôture",
           "hint": "États, documents et consentement : le passeport exportable et les actions."
+        },
+        "importexport": {
+          "title": "Opérations d’import-export",
+          "hint": "Si vous importez ou exportez : chaque opération a son dossier, de la domiciliation à la clôture."
         }
       },
       "PUB-07": {
@@ -20376,6 +20385,10 @@
         "dossier": {
           "title": "Dossier de financement et clôture",
           "hint": "Investissements, carnet de commandes, ratios et preuves : le dossier pour un partenaire."
+        },
+        "importexport": {
+          "title": "Opérations d’import-export",
+          "hint": "Si vous importez ou exportez : chaque opération a son dossier, de la domiciliation à la clôture."
         }
       },
       "PUB-08": {
@@ -20468,6 +20481,22 @@
         "pilotage": {
           "title": "Piloter les opérations",
           "hint": "Exposition, marge, trésorerie, litiges et documents."
+        },
+        "dossier": {
+          "title": "Ouvrir le dossier de l’opération",
+          "hint": "Dans une opération : son circuit de paiement, les étapes à suivre avec leurs preuves, et ses échéances."
+        },
+        "socle": {
+          "title": "Socle et domiciliation",
+          "hint": "Contrepartie, contrat, conformité, domiciliation bancaire et taxe de domiciliation, avant toute expédition."
+        },
+        "reglements": {
+          "title": "Règlements et engagements",
+          "hint": "Transferts, crédits et remises documentaires, garanties : chaque étape sur la référence de la banque."
+        },
+        "cloture": {
+          "title": "Apurement et clôture",
+          "hint": "Les échéances, l’apurement de la banque, la revue interne, puis la clôture du dossier."
         }
       },
       "PUB-10": {

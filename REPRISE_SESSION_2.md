@@ -85,3 +85,18 @@ Les questions à poser au client sur ces points sont à ajouter à `QUESTIONS_AU
 
 - Avant la mise en ligne : `SECRETS_KEY` dans le `.env` du serveur, suite complète, zip à plat, import de `mise-a-jour-base.sql`. Seulement à la demande de l'utilisateur.
 - Ne jamais lancer de tests sur une base utilisée par l'autre session : les verrous sont dans le dossier temporaire `fincludia-test-slots`.
+
+## Mise à jour du 26/12 au soir (session 1, machine principale)
+
+Sur cette machine (`C:\Users\AZIZ`), les quatre points de « À faire en premier » sont faits :
+
+1. Les 16 bases de test ont reçu toutes les migrations (`tests/setup.js`).
+2. Le site est reconstruit (`npm run build`, sans erreur).
+3. `npm run reprise` a régénéré le client Prisma et appliqué les 3 migrations du commerce à `larbi_dev`. Le serveur du port 4000 a redémarré seul (`--watch`).
+4. Tests légers du commerce : `trade*` + `authorization` + `p5-01-audit` 145/145 ; `consistency/*` passés.
+
+Sur l'autre machine, ces étapes restent à faire pour ses propres bases.
+
+`mise-a-jour-base.sql` : les blocs 28 à 30 (vos trois migrations) n'étaient pas rejouables (`ALTER TABLE … ADD COLUMN` sans `IF NOT EXISTS`, contrainte et clé étrangère ajoutées sans `DROP … IF EXISTS`). Ils sont corrigés et ont passé deux fois de suite sans erreur sur une base de contrôle. Pour les prochains blocs, garder cette forme.
+
+Les 24 cas T restants sont inchangés : ils attendent les règles du client.

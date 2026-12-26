@@ -681,3 +681,6 @@ Total ≈ 42 jours. On peut livrer après chaque lot, flag désactivé tant que 
   accès au reste du menu). Il est remonté au-dessus de la barre (AppLayout.css), son panneau raccourci d'autant.
 - Paquet refait le 25/12 : larbi-en-ligne/larbi-app.zip (1 473 fichiers, sans .env) ; mise-a-jour-base.sql à jour jusqu'à
   20270527183000_trade_pro_withholding.
+- Après ces deux corrections : balayage complet du site 7/7 (4 langues en grand écran, fr et ar à 375 px, aucun problème) ;
+  parcours chatbot 6/6, navigation 7/7, fondations 6/6. En ligne le 25/12 : le paquet de 00 h 34 (sans ces deux corrections,
+  à mettre à la prochaine mise à jour : site seulement, sans SQL ni NPM install, puis Restart).

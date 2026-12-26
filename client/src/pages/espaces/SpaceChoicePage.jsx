@@ -111,6 +111,9 @@ export default function SpaceChoicePage() {
       .filter((key) => !mineIds.has(key))
       .map((key) => ({ ...publicWindow('professionnel', key), action: opened.includes('professionnel') ? 'start' : 'premium', spaceKey: 'professionnel' })),
     ...INTERNATIONAL_SOLUTIONS.filter((key) => !mineIds.has(key) && !solutions.includes(key)).map((key) => ({ ...publicWindow('international', key), action: 'premium', spaceKey: 'international', solution: key })),
+    // 2026-12-26 (the client: « ajoute-le aux espaces sélectionnables, avec la diaspora, la PME, la PMI ») — the
+    // accounting firm's space is one of them: Premium opens it (with the account's own firm), like another space.
+    ...(opened.includes('cabinet') ? [] : [{ id: 'cabinet', space: 'cabinet', to: spaceByKey('cabinet').home, icon: spaceByKey('cabinet').icon, name: t('workspaces.cabinet.name'), text: t('workspaces.cabinet.description'), action: 'premium', spaceKey: 'cabinet' }]),
   ];
 
   const card = (window, children, extra = '') => (

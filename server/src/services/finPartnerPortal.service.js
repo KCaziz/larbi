@@ -53,8 +53,10 @@ export async function adminAddMember(prisma, id, { email, role }) {
   // controller, member); adding the same person again changes it.
   const chosen = ['accounting', 'audit'].includes(space.kind) && MEMBER_ROLES.includes(role) ? role : space.kind === 'institution' && role === TRAINER_ROLE ? TRAINER_ROLE : 'member';
   const member = await prisma.finPartnerSpaceMember.upsert({ where: { spaceId_userId: { spaceId: id, userId: user.id } }, update: role ? { role: chosen } : {}, create: { spaceId: id, userId: user.id, role: chosen } });
-  // F2: a statutory auditor works from the « cabinet » space, beside the accounting firms.
-  if (space.kind === 'audit') {
+  // F2: a statutory auditor works from the « cabinet » space, beside the accounting firms. 2026-12-26: a member of an
+  // accounting firm added here too — as when its manager adds him (finAccountingFirm.service.js, addFirmMember): the
+  // firm space was missing from his spaces, the firm reached only by its address.
+  if (['accounting', 'audit'].includes(space.kind)) {
     const spaces = Array.isArray(user.spaces) ? user.spaces : [];
     if (!spaces.includes('cabinet')) await prisma.user.update({ where: { id: user.id }, data: { spaces: [...(spaces.length > 0 ? spaces : ['particulier']), 'cabinet'] } });
   }

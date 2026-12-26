@@ -35,6 +35,7 @@
   --t-business: #b26a00;
   --t-trade: #4a5fd0;
   --t-diaspora: #c23d68;
+  --t-cabinet: #5c7a12;
 
   position: relative;
   overflow: hidden;
@@ -77,6 +78,7 @@
     --t-business: #ffd27a;
     --t-trade: #9fb7ff;
     --t-diaspora: #ff9fb5;
+    --t-cabinet: #c5e47a;
   }
 }
 :root[data-theme='dark'] .spaces-band {
@@ -112,6 +114,7 @@
   --t-business: #ffd27a;
   --t-trade: #9fb7ff;
   --t-diaspora: #ff9fb5;
+  --t-cabinet: #c5e47a;
 }
 
 .spaces-glow {
@@ -337,6 +340,9 @@
 }
 .spaces-band .tone-diaspora {
   --tone: var(--t-diaspora);
+}
+.spaces-band .tone-cabinet {
+  --tone: var(--t-cabinet);
 }
 
 /* ---- the detail of the space ---- */

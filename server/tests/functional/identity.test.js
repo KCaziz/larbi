@@ -171,10 +171,36 @@ describe('accounting firms space', () => {
     assert.equal((await register({ firstName: 'Samir', lastName: 'Benali', accountType: 'comptable' })).status, 422);
   });
 
-  test('the cabinet space cannot be opened by another account on demand', async () => {
-    const user = await t.adult();
-    const res = await t.request('POST', '/auth/espaces', { user, json: { space: 'cabinet' } });
-    assert.ok([400, 404].includes(res.status), String(res.status));
+  // 2026-12-26 (the client: « ajoute-le aux espaces sélectionnables, avec la diaspora, la PME, la PMI ») — it opens on
+  // demand like another space: premium only, and with it the account's own firm, its manager, as at sign-up.
+  test('the cabinet space opens on demand like another space: premium only, with its own firm', async () => {
+    const standard = await t.adult();
+    const refused = await t.request('POST', '/auth/espaces', { user: standard, json: { space: 'cabinet' } });
+    assert.equal(refused.status, 403);
+    assert.equal(refused.body.error.details.reason, 'premiumRequired');
+    assert.equal(await t.prisma.finPartnerSpaceMember.count({ where: { userId: standard.id } }), 0, 'no firm without premium');
+
+    const premium = await t.adult({ name: 'Nadia Premium', accessLevel: 'premium' });
+    const opened = await t.request('POST', '/auth/espaces', { user: premium, json: { space: 'cabinet' } });
+    assert.equal(opened.status, 201, JSON.stringify(opened.body).slice(0, 200));
+    assert.ok(opened.body.user.spaces.includes('cabinet'));
+    const member = await t.prisma.finPartnerSpaceMember.findFirst({ where: { userId: premium.id }, include: { space: true } });
+    assert.equal(member.role, 'manager');
+    assert.equal(member.space.kind, 'accounting');
+    assert.equal(member.space.name, 'Cabinet Nadia Premium');
+    assert.equal((await t.request('GET', `/fin/partenaire/espaces/${member.spaceId}/cabinet`, { user: premium })).status, 200, 'the firm opens');
+
+    assert.equal((await t.request('POST', '/auth/espaces', { user: premium, json: { space: 'cabinet' } })).status, 201, 'asked again');
+    assert.equal(await t.prisma.finPartnerSpaceMember.count({ where: { userId: premium.id } }), 1, 'still one firm');
+  });
+
+  test('an accountant already in a firm opens the space without a second firm', async () => {
+    const res = await register({ firstName: 'Samir', lastName: 'Benali', accountType: 'comptable', identity: { companyCreated: false, profile: PROFILE } });
+    const id = res.body.user.id;
+    await t.prisma.user.update({ where: { id }, data: { accessLevel: 'premium' } });
+    const user = await t.prisma.user.findUnique({ where: { id } });
+    assert.equal((await t.request('POST', '/auth/espaces', { user, json: { space: 'cabinet' } })).status, 201);
+    assert.equal(await t.prisma.finPartnerSpaceMember.count({ where: { userId: id } }), 1);
   });
 
   test('the manager adds and removes team members; others cannot', async () => {

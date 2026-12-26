@@ -42,6 +42,18 @@ const mandate = (c, f, scope = {}) =>
     json: { spaceId: f.space.id, documents: true, finance: true, financing: true, purpose: 'Tenue et révision 2026', consent: true, ...scope },
   });
 
+describe('a firm made by the administrator', () => {
+  // 2026-12-26: its members, added from « Partenaires », find the firm space among their spaces (it was opened only
+  // for a statutory auditor, or when the firm's own manager added someone).
+  test('each member added by the administrator has the firm space', async () => {
+    const f = await firm();
+    for (const person of [f.manager, f.controller, f.member]) {
+      const account = await t.prisma.user.findUnique({ where: { id: person.id }, select: { spaces: true } });
+      assert.ok(account.spaces.includes('cabinet'), JSON.stringify(account.spaces));
+    }
+  });
+});
+
 describe('the organisation gives a mandate', () => {
   test('it finds the firm, gives a mandate with its consent, and only one in force per firm', async () => {
     const f = await firm();

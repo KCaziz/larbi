@@ -131,8 +131,8 @@
       }
     },
     "accounts": {
-      "title": "Five FINCLUDIA spaces",
-      "body": "One space for each situation: your personal budget, the budget you share with your family, your business, your international trade operations, or your projects in Algeria from abroad. Each space keeps its own data.",
+      "title": "Six FINCLUDIA spaces",
+      "body": "One space for each situation: your personal budget, the budget you share with your family, your business, your international trade operations, your projects in Algeria from abroad, or your accounting firm. Each space keeps its own data.",
       "cta": "See access details by account type",
       "individual": {
         "title": "Budget management",
@@ -146,7 +146,7 @@
       },
       "international": {
         "title": "International trade",
-        "body": "Micro-importing, importing and exporting: your operations, your currencies and your documents.",
+        "body": "Micro-importing, importing and exporting: each operation with its file, from domiciliation to closing, its payments, its currencies and its documents.",
         "cta": "Create my international trade space"
       },
       "shared": {
@@ -159,7 +159,12 @@
         "body": "Your projects in Algeria from abroad and your wealth in several currencies.",
         "cta": "Create my diaspora space"
       },
-      "core": "5 spaces"
+      "core": "6 spaces",
+      "cabinet": {
+        "title": "Accounting firm",
+        "body": "For accountants and chartered accountants: the businesses that give you a mandate, their documents, the review, the books and the closing, with your team.",
+        "cta": "Create my firm space"
+      }
     },
     "featuresSectionSubtitle": "Three complementary areas, all accessible with a single account.",
     "stats": {
@@ -235,7 +240,7 @@
         },
         "trade": {
           "title": "International trade",
-          "body": "Import-export and micro-importing: operations, cost price, exchange and Incoterms."
+          "body": "Import-export and micro-importing: the file of each operation, from domiciliation to closing, payments and guarantees, cost price and exchange."
         }
       }
     },
@@ -17413,7 +17418,7 @@
       "PUB-09": {
         "name": "International trade",
         "title": "International trade space",
-        "intro": "Your import-export operations: partners, Incoterms, payments, customs, exchange and foreign-currency receivables."
+        "intro": "Your import-export operations, each with its file: partners, domiciliation, payments, documentary credits, guarantees, customs, exchange and closing."
       },
       "PUB-10": {
         "name": "Diaspora",
@@ -20321,6 +20326,10 @@
         "passeport": {
           "title": "Passport and closing",
           "hint": "Statements, documents and consent: the exportable passport and actions."
+        },
+        "importexport": {
+          "title": "Import-export operations",
+          "hint": "If you import or export: each operation has its file, from domiciliation to closing."
         }
       },
       "PUB-07": {
@@ -20375,6 +20384,10 @@
         "dossier": {
           "title": "Financing file and closing",
           "hint": "Investments, order book, ratios and proof: the file for a partner."
+        },
+        "importexport": {
+          "title": "Import-export operations",
+          "hint": "If you import or export: each operation has its file, from domiciliation to closing."
         }
       },
       "PUB-08": {
@@ -20467,6 +20480,22 @@
         "pilotage": {
           "title": "Steer the operations",
           "hint": "Exposure, margin, cash, disputes and documents."
+        },
+        "dossier": {
+          "title": "Open the file of the operation",
+          "hint": "In an operation: its payment circuit, the steps to follow with their proof, and its deadlines."
+        },
+        "socle": {
+          "title": "Base and domiciliation",
+          "hint": "Counterparty, contract, compliance, bank domiciliation and domiciliation tax, before any shipment."
+        },
+        "reglements": {
+          "title": "Payments and commitments",
+          "hint": "Transfers, documentary credits and collections, guarantees: each step on the bank’s reference."
+        },
+        "cloture": {
+          "title": "Clearance and closing",
+          "hint": "The deadlines, the bank’s clearance, the internal review, then the closing of the file."
         }
       },
       "PUB-10": {

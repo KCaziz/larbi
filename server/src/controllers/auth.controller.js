@@ -252,7 +252,16 @@ export async function postSpace(req, res, next) {
     // R27: the international space opens one solution at a time.
     if (req.body.solution) await openSolution(prisma, req.user, req.body.solution);
     else if (req.body.space === 'international') throw new HttpError(422, 'Choose the solution to open', { reason: 'solutionRequired' });
-    else await openSpace(prisma, req.user, req.body.space);
+    else if (req.body.space === 'cabinet') {
+      // 2026-12-26 (the client: « ajoute-le aux espaces sélectionnables, avec la diaspora, la PME, la PMI ») — the
+      // accounting firm's space opens like the others (premium), and with it the account's own firm, its manager,
+      // as at sign-up with an account « Comptable / expert-comptable ». Already in a firm: no second one.
+      const had = (await spacesOf(prisma, req.user)).includes('cabinet');
+      await prisma.$transaction(async (tx) => {
+        await openSpace(tx, req.user, 'cabinet');
+        if (!had) await ensureOwnFirm(tx, req.user, `Cabinet ${req.user.name ?? ''}`.trim());
+      });
+    } else await openSpace(prisma, req.user, req.body.space);
     res.status(201).json({ user: await publicUser(req.user) });
   } catch (err) {
     next(err);

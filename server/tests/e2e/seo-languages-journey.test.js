@@ -27,8 +27,12 @@ describe('languages in the address and audience measurement', { skip: findChrome
         "JSON.stringify({ path: location.pathname, lang: document.documentElement.lang, dir: document.documentElement.dir, title: document.title, nav: [...document.querySelectorAll('.main-nav a')].map((a) => a.getAttribute('href')) })",
       ),
     );
-  const chooseLanguage = (code) =>
-    b.ev(`(() => { const s = document.querySelector('.language-switcher select'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, '${code}'); s.dispatchEvent(new Event('change', { bubbles: true })); return true })()`);
+  // 2026-12-26: waits for the menu first — right after a redirection (/outils → /ar/outils) the page may not have
+  // drawn it yet (one failure out of two runs, the select still missing).
+  const chooseLanguage = async (code) => {
+    assert.ok(await b.waitFor("!!document.querySelector('.language-switcher select')", 'the language menu', 15_000));
+    return b.ev(`(() => { const s = document.querySelector('.language-switcher select'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, '${code}'); s.dispatchEvent(new Event('change', { bubbles: true })); return true })()`);
+  };
 
   before(async () => {
     t = await boot();

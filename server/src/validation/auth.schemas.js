@@ -116,10 +116,10 @@ export const loginSchema = z.object({ email, password: z.string().min(1).max(72)
 export const mfaCodeSchema = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
 export const mfaDisableSchema = z.object({ password: z.string().min(1).max(72), code: z.string().regex(/^\d{6}$/) }).strict();
 
-// R22: opening another space.
+// R22: opening another space. 2026-12-26 (the client): the accounting firm's space too, like the others.
 export const openSpaceSchema = z
   .object({
-    space: z.enum(['particulier', 'professionnel', 'international']),
+    space: z.enum(['particulier', 'professionnel', 'international', 'cabinet']),
     // R27: in the international space, the solution to open.
     solution: z.enum(['PUB-08', 'PUB-09', 'PUB-10']).optional(),
   })
