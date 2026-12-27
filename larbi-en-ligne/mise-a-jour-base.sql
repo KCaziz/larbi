@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-26 (dernière migration : 20270530183000_trade_collection_instructions).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-27 (dernière migration : 20270603183000_tech_incident_db_time).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -14658,3 +14658,169 @@ INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_na
 -- R61-25 (2026-12-26): the instructions in case of refusal of a documentary collection and the credit insurance of a term (RDI-F003, RDE-F001, RDE-F004).
 ALTER TABLE `fin_trade_instruments` ADD COLUMN IF NOT EXISTS `refusalInstructions` VARCHAR(300) NULL, ADD COLUMN IF NOT EXISTS `insuranceRef` VARCHAR(60) NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '83f869ce03fe4277a8abdfbca9f978f8fc6c4c36ba8376c069420a137603da89', NOW(3), '20270530183000_trade_collection_instructions', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270530183000_trade_collection_instructions');
+
+-- 20270601120000_micro_import_holder
+-- MI-02 to MI-12 (le client, 2026-12-26, micro-importation): the holder's file, the authorisations, the trip of a micro-import operation, the BEA account and the yearly CASNOS.
+ALTER TABLE `fin_business_operations` ADD COLUMN IF NOT EXISTS `clearedAt` DATETIME(3) NULL,
+    ADD COLUMN IF NOT EXISTS `controlRate` DOUBLE NULL,
+    ADD COLUMN IF NOT EXISTS `controlRateDate` DATETIME(3) NULL,
+    ADD COLUMN IF NOT EXISTS `controlRateSource` VARCHAR(120) NULL,
+    ADD COLUMN IF NOT EXISTS `customsGapReason` VARCHAR(300) NULL,
+    ADD COLUMN IF NOT EXISTS `customsReceiptRef` VARCHAR(60) NULL,
+    ADD COLUMN IF NOT EXISTS `customsRef` VARCHAR(60) NULL,
+    ADD COLUMN IF NOT EXISTS `customsValueOfficial` DOUBLE NULL,
+    ADD COLUMN IF NOT EXISTS `declarationAt` DATETIME(3) NULL,
+    ADD COLUMN IF NOT EXISTS `declarationRef` VARCHAR(60) NULL,
+    ADD COLUMN IF NOT EXISTS `dutiesOfficial` DOUBLE NULL,
+    ADD COLUMN IF NOT EXISTS `ifuOfficial` DOUBLE NULL,
+    ADD COLUMN IF NOT EXISTS `tripChecks` JSON NULL,
+    ADD COLUMN IF NOT EXISTS `tripConfirmedAt` DATETIME(3) NULL,
+    ADD COLUMN IF NOT EXISTS `tripDepartAt` DATETIME(3) NULL,
+    ADD COLUMN IF NOT EXISTS `tripGoods` JSON NULL,
+    ADD COLUMN IF NOT EXISTS `tripMonth` CHAR(7) NULL,
+    ADD COLUMN IF NOT EXISTS `tripRank` INTEGER NULL,
+    ADD COLUMN IF NOT EXISTS `tripReturnAt` DATETIME(3) NULL;
+
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `microImportProfile` JSON NULL;
+
+CREATE TABLE IF NOT EXISTS `fin_micro_import_authorizations` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `status` VARCHAR(10) NOT NULL,
+    `depositedAt` DATETIME(3) NOT NULL,
+    `receiptRef` VARCHAR(60) NULL,
+    `decidedAt` DATETIME(3) NULL,
+    `titleRef` VARCHAR(60) NULL,
+    `validFrom` DATETIME(3) NULL,
+    `validUntil` DATETIME(3) NULL,
+    `proofDocId` VARCHAR(191) NULL,
+    `note` VARCHAR(300) NULL,
+    `createdById` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `fin_micro_import_authorizations_businessId_idx`(`businessId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_micro_import_account_moves` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `account` VARCHAR(6) NOT NULL,
+    `kind` VARCHAR(12) NOT NULL,
+    `currency` CHAR(3) NOT NULL,
+    `amount` DOUBLE NOT NULL,
+    `rate` DOUBLE NULL,
+    `rateKind` VARCHAR(8) NULL,
+    `rateDate` DATETIME(3) NULL,
+    `rateSource` VARCHAR(120) NULL,
+    `occurredAt` DATETIME(3) NOT NULL,
+    `operationId` VARCHAR(191) NULL,
+    `externalRef` VARCHAR(80) NOT NULL,
+    `proofDocId` VARCHAR(191) NULL,
+    `note` VARCHAR(300) NULL,
+    `createdById` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `fin_micro_import_account_moves_operationId_idx`(`operationId`),
+    UNIQUE INDEX `fin_micro_import_account_moves_businessId_externalRef_key`(`businessId`, `externalRef`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_micro_import_casnos` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `year` INTEGER NOT NULL,
+    `option` VARCHAR(8) NOT NULL,
+    `base` DOUBLE NULL,
+    `noticeRef` VARCHAR(60) NULL,
+    `noticeDue` DOUBLE NULL,
+    `payments` JSON NOT NULL,
+    `version` INTEGER NOT NULL DEFAULT 1,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `fin_micro_import_casnos_businessId_year_key`(`businessId`, `year`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE UNIQUE INDEX IF NOT EXISTS `fin_business_operations_businessId_tripMonth_tripRank_key` ON `fin_business_operations`(`businessId`, `tripMonth`, `tripRank`);
+
+ALTER TABLE `fin_micro_import_authorizations` DROP FOREIGN KEY IF EXISTS `fin_micro_import_authorizations_businessId_fkey`;
+ALTER TABLE `fin_micro_import_authorizations` ADD CONSTRAINT `fin_micro_import_authorizations_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `fin_micro_import_account_moves` DROP FOREIGN KEY IF EXISTS `fin_micro_import_account_moves_businessId_fkey`;
+ALTER TABLE `fin_micro_import_account_moves` ADD CONSTRAINT `fin_micro_import_account_moves_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `fin_micro_import_account_moves` DROP FOREIGN KEY IF EXISTS `fin_micro_import_account_moves_operationId_fkey`;
+ALTER TABLE `fin_micro_import_account_moves` ADD CONSTRAINT `fin_micro_import_account_moves_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `fin_micro_import_casnos` DROP FOREIGN KEY IF EXISTS `fin_micro_import_casnos_businessId_fkey`;
+ALTER TABLE `fin_micro_import_casnos` ADD CONSTRAINT `fin_micro_import_casnos_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '32e9756c7927972fd931cb87627a33d9d8e11922fa21c82729e3369014449246', NOW(3), '20270601120000_micro_import_holder', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270601120000_micro_import_holder');
+
+-- 20270601183000_micro_import_lots_and_third_parties
+-- R63 (2026-12-27): micro-import, session 2 — isolated quantities at reception, losses with cause and proof,
+-- the reason of a credit note, the costs of a lot, the advances of a third party, the due-date reminders.
+ALTER TABLE `fin_business_reception_lines` ADD COLUMN IF NOT EXISTS `held` DOUBLE NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS `releasedQty` DOUBLE NOT NULL DEFAULT 0;
+ALTER TABLE `fin_business_stock_moves` ADD COLUMN IF NOT EXISTS `lossCause` VARCHAR(20) NULL, ADD COLUMN IF NOT EXISTS `proofRef` VARCHAR(120) NULL, ADD COLUMN IF NOT EXISTS `confirmedById` VARCHAR(191) NULL, ADD COLUMN IF NOT EXISTS `confirmedAt` DATETIME(3) NULL;
+ALTER TABLE `fin_business_documents` ADD COLUMN IF NOT EXISTS `creditReason` VARCHAR(10) NULL;
+
+CREATE TABLE IF NOT EXISTS `fin_business_lot_costs` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `lotId` VARCHAR(191) NOT NULL,
+    `kind` VARCHAR(10) NOT NULL,
+    `label` VARCHAR(160) NOT NULL,
+    `amount` INTEGER NOT NULL,
+    `proofRef` VARCHAR(120) NULL,
+    `allocationId` VARCHAR(40) NULL,
+    `allocationKey` VARCHAR(20) NULL,
+    `weight` DOUBLE NULL,
+    `createdById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    INDEX `fin_business_lot_costs_businessId_idx`(`businessId`),
+    INDEX `fin_business_lot_costs_lotId_idx`(`lotId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_business_advances` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `contactId` VARCHAR(191) NOT NULL,
+    `kind` VARCHAR(10) NOT NULL,
+    `value` DOUBLE NOT NULL,
+    `currency` VARCHAR(3) NOT NULL,
+    `receivedAt` DATETIME(3) NOT NULL,
+    `sourceRef` VARCHAR(200) NOT NULL,
+    `method` VARCHAR(20) NULL,
+    `createdById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    INDEX `fin_business_advances_businessId_contactId_idx`(`businessId`, `contactId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_business_due_alerts` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `documentId` VARCHAR(191) NOT NULL,
+    `milestone` VARCHAR(6) NOT NULL,
+    `dueAt` DATETIME(3) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    UNIQUE INDEX `fin_business_due_alerts_documentId_milestone_key`(`documentId`, `milestone`),
+    INDEX `fin_business_due_alerts_businessId_idx`(`businessId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '1db234d662a3fb665e6026593cb37e794fa505ccf4e26057f06ca9c4f746a035', NOW(3), '20270601183000_micro_import_lots_and_third_parties', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270601183000_micro_import_lots_and_third_parties');
+
+-- 20270602183000_offers_i18n_and_premium_trial
+-- 27/12 (session 2): payment offers in three languages, and the free trial given at registration.
+ALTER TABLE `payment_offers` ADD COLUMN IF NOT EXISTS `nameEn` VARCHAR(120) NULL, ADD COLUMN IF NOT EXISTS `nameAr` VARCHAR(120) NULL, ADD COLUMN IF NOT EXISTS `descriptionEn` TEXT NULL, ADD COLUMN IF NOT EXISTS `descriptionAr` TEXT NULL;
+ALTER TABLE `users` ADD COLUMN IF NOT EXISTS `trialEndsAt` DATETIME(3) NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '7960f42efd87d616e621144702bca399461f75cc456df3c245985023f3395c6b', NOW(3), '20270602183000_offers_i18n_and_premium_trial', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270602183000_offers_i18n_and_premium_trial');
+
+-- 20270603183000_tech_incident_db_time
+-- 2026-12-27: the time a slow answer spent in the database (queries counted and summed).
+ALTER TABLE `tech_incidents` ADD COLUMN IF NOT EXISTS `dbMs` INTEGER NULL;
+ALTER TABLE `tech_incidents` ADD COLUMN IF NOT EXISTS `dbQueries` INTEGER NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '3d1f57f23f9cb94731ada154e848016a4c8616b4f7c887728e18adb0297df6b6', NOW(3), '20270603183000_tech_incident_db_time', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270603183000_tech_incident_db_time');

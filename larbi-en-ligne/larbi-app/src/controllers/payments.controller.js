@@ -9,7 +9,16 @@ import { logSecurityEvent } from '../utils/securityLog.js';
 // Payment API (P3-09). Offers are public; orders belong to their buyer only
 // (rule 6: another person's order is a 404, not a 403, so ids cannot be probed).
 
-const publicOffer = (o) => ({ id: o.id, name: o.name, description: o.description, amount: o.amount, currency: o.currency, accessLevel: o.accessLevel });
+// 27/12: with its English and Arabic texts; the page shows the one of its language, the French one otherwise.
+const publicOffer = (o) => ({
+  id: o.id,
+  name: o.name,
+  description: o.description,
+  traductions: { en: { name: o.nameEn ?? null, description: o.descriptionEn ?? null }, ar: { name: o.nameAr ?? null, description: o.descriptionAr ?? null } },
+  amount: o.amount,
+  currency: o.currency,
+  accessLevel: o.accessLevel,
+});
 
 const myOrder = (o) => ({
   id: o.id,

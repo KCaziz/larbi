@@ -1,0 +1,1 @@
+import{n as e,t}from"./useSharedApi-CN56E99_.js";var n=`/settings/public`;function r(){return e(n,{ttl:6e4})}function i(){t(n)}export{r as n,i as t};

@@ -22,6 +22,16 @@ export const createLoanSchema = z
   })
   .strict();
 
+// MES-0615 (23/12): an instalment paid; the part of capital is optional.
+export const loanPaymentSchema = z
+  .object({
+    paidAt: z.coerce.date(),
+    amount: amount.refine((v) => v > 0, 'A payment pays something'),
+    principalPart: amount.optional().nullable(),
+    note: z.string().trim().max(300).optional().nullable(),
+  })
+  .strict();
+
 export const updateLoanSchema = z
   .object({
     outstanding: amount.optional(),

@@ -1,4 +1,5 @@
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
+import { env } from '../config/env.js';
 import { HttpError } from '../utils/httpError.js';
 import { computed } from './finance/contract.js';
 import { refreshQuizCompleteness } from './quiz.service.js';
@@ -63,7 +64,7 @@ const formationView = (f) => ({
 /** Can this person open a course that belongs to an institution? */
 export async function canOpenOwnedFormation(prisma, userId, formation) {
   if (!formation.ownerSpaceId) return true;
-  const member = await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId: formation.ownerSpaceId, userId }, select: { id: true } });
+  const member = await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId: formation.ownerSpaceId, userId, role: { not: 'trainer' } }, select: { id: true } });
   if (member) return true;
   const learner = await prisma.finPartnerCohortMember.findFirst({
     where: { userId, status: 'active', cohort: { program: { spaceId: formation.ownerSpaceId }, formations: { some: { formationId: formation.id } } } },
@@ -172,11 +173,49 @@ export async function publishOwnFormation(prisma, user, spaceId, formationId, pu
 
 // ---- sessions ---------------------------------------------------------------------------
 
+// A trainer reaches only the sessions he runs: another one does not exist for him.
+const isTrainer = async (prisma, user, spaceId) => Boolean(await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId, userId: user.id, role: 'trainer' }, select: { id: true } }));
+
 async function sessionOf(prisma, user, spaceId, sessionId) {
-  const space = await spaceOf(prisma, user, spaceId, 'institution');
-  const session = await prisma.finInstitutionSession.findFirst({ where: { id: sessionId, spaceId }, include: { attendance: true, cohort: { include: { members: true } } } });
+  const space = await spaceOf(prisma, user, spaceId, 'institution', { trainer: true });
+  const mine = (await isTrainer(prisma, user, spaceId)) ? { trainerUserId: user.id } : {};
+  const session = await prisma.finInstitutionSession.findFirst({ where: { id: sessionId, spaceId, ...mine }, include: { attendance: true, cohort: { include: { members: true } } } });
   if (!session) throw new HttpError(404, 'Session not found', { reason: 'sessionNotFound' });
   return { space, session };
+}
+
+/**
+ * R60-18 (ECR-0337, « gain de compétences; taux de réussite »): of the learners who sat the course's quizzes, the share who passed
+ * one; and the average gain between the entry test and the best quiz score, only for the learners who have both. Aggregates, and
+ * only above the anonymity threshold: below it the figure is null with its reason, never a number drawn from two or three people.
+ */
+export async function evaluationsOf(prisma, session, enrollments, participants, threshold) {
+  const ids = enrollments.map((e) => e.id);
+  const attempts = ids.length ? await prisma.quizAttempt.findMany({ where: { enrollmentId: { in: ids }, submittedAt: { not: null } }, select: { enrollmentId: true, passed: true, score: true } }) : [];
+  const byLearner = new Map();
+  for (const a of attempts) {
+    const row = byLearner.get(a.enrollmentId) ?? { passed: false, best: null };
+    row.passed = row.passed || a.passed === true;
+    row.best = a.score === null ? row.best : Math.max(row.best ?? 0, a.score);
+    byLearner.set(a.enrollmentId, row);
+  }
+  const sat = byLearner.size;
+  const userOf = new Map(enrollments.map((e) => [e.id, e.userId]));
+  const pretests = await prisma.finPretest.findMany({
+    where: { formationId: session.formationId, userId: { in: participants.map((m) => m.userId).filter(Boolean) }, submittedAt: { not: null }, score: { not: null } },
+    orderBy: { startedAt: 'desc' },
+  });
+  const entryOf = new Map();
+  for (const p of pretests) if (!entryOf.has(p.userId)) entryOf.set(p.userId, p.score);
+  const paired = [...byLearner].filter(([enrollmentId, row]) => row.best !== null && entryOf.has(userOf.get(enrollmentId)));
+  const mean = (list) => list.reduce((s, v) => s + v, 0) / list.length;
+  const figure = (count, value) => (count === 0 ? { resultat: null, raison: 'aucune' } : count < threshold ? { resultat: null, raison: 'sousSeuil', seuil: threshold } : { resultat: value(), raison: null });
+  return {
+    apprenantsEvalues: sat,
+    tauxReussite: figure(sat, () => [...byLearner.values()].filter((r) => r.passed).length / sat),
+    gain: figure(paired.length, () => mean(paired.map(([id, row]) => row.best)) - mean(paired.map(([id]) => entryOf.get(userOf.get(id))))),
+    apprenantsAvecGain: paired.length,
+  };
 }
 
 async function sessionView(prisma, session, threshold) {
@@ -187,6 +226,7 @@ async function sessionView(prisma, session, threshold) {
     id: session.id,
     title: session.title,
     trainerName: session.trainerName,
+    trainerUserId: session.trainerUserId ?? null,
     startsAt: session.startsAt,
     endsAt: session.endsAt,
     location: session.location,
@@ -214,14 +254,52 @@ async function sessionView(prisma, session, threshold) {
   return {
     ...base,
     masque: false,
+    evaluations: await evaluationsOf(prisma, session, enrollments, participants, threshold),
     completion: computed('E049', enrollments.length ? completed / enrollments.length : null, { inputs: { demarres: enrollments.length, termines: completed } }),
     score: computed('E067', total ? earned / total : null, { inputs: { evaluations_validees: attempts.length } }),
   };
 }
 
+// R60-8 (SRV-0142, 0164): the follow-up leaves the institution without anyone's e-mail — each participant is a code, the same
+// in every export of the same session (so two exports can be compared) and impossible to turn back into a person without the
+// institution's own sheet. Below the anonymity threshold nothing is exported at all (a small group would be recognised).
+const pseudonymOf = (sessionId, memberId) => `P-${createHmac('sha256', env.secretsKey || env.jwtSecret).update(`${sessionId}:${memberId}`).digest('hex').slice(0, 8).toUpperCase()}`;
+const csvText = (v) => {
+  const text = v === null || v === undefined ? '' : String(v);
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return /[;"\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
+
+export async function sessionFollowUpCsv(prisma, user, spaceId, sessionId) {
+  const { space, session } = await sessionOf(prisma, user, spaceId, sessionId);
+  const participants = session.cohort.members.filter((m) => m.status === 'active');
+  if (participants.length < space.anonymityThreshold) throw new HttpError(422, 'The group is too small to be exported', { reason: 'groupTooSmall', threshold: space.anonymityThreshold });
+  const progress = new Map();
+  if (session.formationId) {
+    const enrollments = await prisma.enrollment.findMany({
+      where: { userId: { in: participants.map((m) => m.userId).filter(Boolean) }, formationId: session.formationId },
+      include: { quizAttempts: { where: { submittedAt: { not: null }, passed: true }, select: { earnedPoints: true, totalPoints: true } } },
+    });
+    for (const e of enrollments) {
+      const total = e.quizAttempts.reduce((s, a) => s + (a.totalPoints ?? 0), 0);
+      const earned = e.quizAttempts.reduce((s, a) => s + (a.earnedPoints ?? 0), 0);
+      progress.set(e.userId, { started: true, completed: Boolean(e.completedAt), score: total ? Math.round((earned / total) * 100) : null });
+    }
+  }
+  const yes = (v) => (v === null || v === undefined ? '' : v ? 'oui' : 'non');
+  const rows = [['Participant', 'Présence', 'Formation commencée', 'Formation terminée', 'Score du quiz (%)']];
+  for (const m of participants) {
+    const p = progress.get(m.userId);
+    rows.push([pseudonymOf(session.id, m.id), yes(session.attendance.find((a) => a.memberId === m.id)?.present), session.formationId ? yes(Boolean(p)) : '', p ? yes(p.completed) : '', p?.score ?? '']);
+  }
+  rows.sort((a, b) => (a[0] === 'Participant' ? -1 : b[0] === 'Participant' ? 1 : a[0].localeCompare(b[0])));
+  return '\uFEFF' + rows.map((r) => r.map(csvText).join(';')).join('\r\n') + '\r\n';
+}
+
 export async function listSessions(prisma, user, spaceId) {
-  const space = await spaceOf(prisma, user, spaceId, 'institution');
-  const sessions = await prisma.finInstitutionSession.findMany({ where: { spaceId }, include: { attendance: true, cohort: { include: { members: true } } }, orderBy: { startsAt: 'desc' } });
+  const space = await spaceOf(prisma, user, spaceId, 'institution', { trainer: true });
+  const mine = (await isTrainer(prisma, user, spaceId)) ? { trainerUserId: user.id } : {};
+  const sessions = await prisma.finInstitutionSession.findMany({ where: { spaceId, ...mine }, include: { attendance: true, cohort: { include: { members: true } } }, orderBy: { startsAt: 'desc' } });
   const out = [];
   for (const s of sessions) out.push(await sessionView(prisma, s, space.anonymityThreshold));
   return out;
@@ -236,13 +314,18 @@ export async function createSession(prisma, user, spaceId, body) {
     const assigned = await prisma.finPartnerCohortFormation.findFirst({ where: { cohortId: cohort.id, formationId: body.formationId } });
     if (!assigned) throw new HttpError(422, 'Assign the course to the cohort first', { reason: 'formationNotAssigned' });
   }
+  // The trainer who runs it must be a trainer of this institution.
+  if (body.trainerUserId && !(await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId, userId: body.trainerUserId, role: 'trainer' }, select: { id: true } }))) {
+    throw new HttpError(422, 'This person is not a trainer of the institution', { reason: 'notATrainer' });
+  }
   await prisma.finInstitutionSession.create({
-    data: { spaceId, cohortId: cohort.id, formationId: body.formationId ?? null, title: body.title, trainerName: body.trainerName, startsAt: new Date(body.startsAt), endsAt: new Date(body.endsAt), location: body.location ?? null, createdById: user.id },
+    data: { spaceId, cohortId: cohort.id, formationId: body.formationId ?? null, title: body.title, trainerName: body.trainerName, trainerUserId: body.trainerUserId ?? null, startsAt: new Date(body.startsAt), endsAt: new Date(body.endsAt), location: body.location ?? null, createdById: user.id },
   });
   return listSessions(prisma, user, spaceId);
 }
 
 export async function updateSession(prisma, user, spaceId, sessionId, { status }) {
+  await spaceOf(prisma, user, spaceId, 'institution');
   await sessionOf(prisma, user, spaceId, sessionId);
   await prisma.finInstitutionSession.update({ where: { id: sessionId }, data: { status } });
   return listSessions(prisma, user, spaceId);

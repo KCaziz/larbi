@@ -80,6 +80,10 @@ export const NOTIFICATION_TYPES = [
   // ECR-0004 (2026-12-07): « Import validé : vues recalculées » ; ECR-0313 : « Synchronisation échouée ».
   // R60-28 (ECR-0071): a decision tied to a milestone that is late and not reached.
   { key: 'milestone_missed', family: 'budgets', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // 27/12: an accounting firm invites the person's organisation to give it a mandate.
+  { key: 'firm_invitation', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // R63-08 (MI-23): an invoice reaches J-7, J or J+1 and still owes.
+  { key: 'due_reminder', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   // GP-F11 / SOC-F035 (2026-12-24): an open alert of a project, and a review of a project that is late.
   // plan.txt lot L3 (2026-12-24): a limit of an international-trade file reaches J-30, J-15, J-7, J-1, J0 or is late.
   { key: 'trade_clock', family: 'echeances', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },

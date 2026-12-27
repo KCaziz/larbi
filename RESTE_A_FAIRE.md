@@ -22,6 +22,13 @@ Ce fichier remplace test.txt au quotidien. test.txt est archivé tel quel dans `
 - Textes de l'écran : jamais « client », « classeur », « onglet », « formule(s) », ni de texte vide.
 - Toute nouvelle raison d'erreur côté serveur va dans `REASONS` de `client/src/pages/entreprise/Invoicing.jsx`, avec son texte dans `business.inv.errors` (fr, en, ar).
 
+## Micro-importation (correctifs du client du 26/12) — état au 27/12
+
+- **Session 1 (titulaire, voyages, douane, BEA, CASNOS, TVA, tableau, GP02) : codée et testée** (R62-01, `finMicroImportSession1.test.js`, T-01 à T-15). Migration `20270601120000_micro_import_holder`, déjà dans `mise-a-jour-base.sql`, pas encore en ligne.
+- **Session 2 (achats, lots, ventes, tiers, écritures simplifiées) : voir R63-01.**
+- À contrôler avant la mise en ligne, dans le navigateur : l'onglet « Fiche du micro-importateur », le tableau de bord (la marge et le coût unitaire ouvrent l'opération), le voyage avec ses conditions, le compte BEA et la CASNOS.
+- Non traité, volontairement : l'exemple chiffré de la feuille « Projet » dans le Canvas de GP02 (MI-30) ; les cas T-02 et T-16 à T-19 et T-43 à T-47 du classeur n'ont pas leur test de bout en bout propre (leurs règles sont testées dans T-01 à T-15).
+
 ## Avant la prochaine mise en ligne
 
 1. Lancer la suite complète, tests navigateur compris (dont `project-dossier-journey.test.js`, adapté au parcours « Voir l'aperçu » puis « Créer », jamais relancé) ; corriger l'échec connu « account types » de l'administration.

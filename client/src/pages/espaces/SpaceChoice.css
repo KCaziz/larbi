@@ -157,6 +157,8 @@ button.space-card:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  /* 27/12 (règle 6): the name of the space stays on one line beside its icon and its arrow. */
+  white-space: nowrap;
   padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: 999px;

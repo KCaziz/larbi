@@ -1,7 +1,9 @@
 import { HttpError } from '../utils/httpError.js';
+import { openSecret, sealSecret } from '../utils/secretBox.js';
 import { journal } from './finOrganization.service.js';
 import { hrIndicators, leaveBalance } from './finLotG.service.js';
 import { PAYROLL_CALENDAR } from '../constants/finEmployerRules.js';
+import { regimeOf } from './finTax.service.js';
 
 /**
  * Complement 3, « Paie et ressources humaines » (2026-12-19):
@@ -77,6 +79,24 @@ export async function saveEmployerFile(prisma, ctx, body) {
 
 // ---- 02 the individual file -----------------------------------------------------------------
 
+// R60-6 (SRV-0011, 0035, 0099, 0124, 0148): the bank details (RIB) and the social security number are stored encrypted
+// (AES-256-GCM, utils/secretBox.js) and read back only for those who read the payroll. A value stored before this change is
+// read as it is and encrypted at its next write.
+export const openRib = (employee) => openSecret(employee?.dossier?.rib ?? null) ?? null;
+export const sealSocialNumber = (data) => (typeof data.socialNumber === 'string' && data.socialNumber ? { ...data, socialNumber: sealSecret(data.socialNumber) } : data);
+export const openSocialNumber = (employee) => openSecret(employee?.socialNumber ?? null) ?? null;
+
+/** What leaves the API of an employee row: the salary, the social number and the bank details only for payroll readers. */
+export function employeeOut(employee, ctx) {
+  const pay = ctx.permissions.includes('payroll.read');
+  return {
+    ...employee,
+    baseSalary: pay ? employee.baseSalary : undefined,
+    socialNumber: pay ? openSocialNumber(employee) : undefined,
+    dossier: dossierView(employee, ctx),
+  };
+}
+
 /** The alerts of one employee's file (complement 3, 02 and 08). Never blocking. */
 export function dossierAlerts(employee, others = []) {
   const d = employee.dossier ?? {};
@@ -86,7 +106,8 @@ export function dossierAlerts(employee, others = []) {
   if (d.affiliatedAt && !d.affiliationProof) alerts.push('affiliationProof');
   if (!employee.endedAt && INTEGRATION.some((k) => !d[k])) alerts.push('integration');
   if (d.trialEndsAt && new Date(d.trialEndsAt) < new Date(employee.startedAt)) alerts.push('trialDates');
-  if (d.rib && others.some((o) => o.id !== employee.id && o.dossier?.rib === d.rib)) alerts.push('ribDuplicate');
+  const rib = openRib(employee);
+  if (rib && others.some((o) => o.id !== employee.id && openRib(o) === rib)) alerts.push('ribDuplicate');
   if (employee.endedAt && DEPARTURE.some((k) => !d[k])) alerts.push('departure');
   return alerts;
 }
@@ -95,7 +116,7 @@ export function dossierAlerts(employee, others = []) {
 export function dossierView(employee, ctx) {
   const d = employee.dossier ?? {};
   const pay = ctx.permissions.includes('payroll.read');
-  const rib = pay ? d.rib ?? null : undefined;
+  const rib = pay ? openRib(employee) : undefined;
   // The contract history: the salary's values stay with those who read the payroll.
   const historique = (d.historique ?? []).map((h) => ({ ...h, changes: h.changes.map((c) => (c.field === 'baseSalary' && !pay ? { field: c.field } : c)) }));
   return { ...Object.fromEntries(DOSSIER_FIELDS.map((k) => [k, d[k] ?? null])), rib, historique };
@@ -119,7 +140,7 @@ export function mergeDossier(employee, patch, ctx) {
   for (const [k, v] of Object.entries(patch)) {
     if (k === 'historique') continue;
     if (v === null || v === '') delete next[k];
-    else next[k] = v;
+    else next[k] = k === 'rib' ? sealSecret(v) : v;
   }
   return next;
 }
@@ -132,7 +153,11 @@ function balanceOf(lines, prefixes) {
 }
 
 /** The next legal deadlines of the employer, from the reference calendar (prepared, filed, paid apart). */
-export function payrollDeadlines(headcount, now = new Date()) {
+// 2026-12-21 (complement 3, « Paie et RH » § 07): the withholding return follows the employer's regime — G50 every month
+// (réel, IRG), G50 every quarter (BNC), G50 ter every quarter (IFU employer); the social declaration follows the headcount.
+export function payrollDeadlines(headcount, now = new Date(), regime = null) {
+  const irgQuarterly = regime === 'bnc' || regime === 'ifu';
+  const irgCode = regime === 'ifu' ? 'G50TER' : 'G50';
   const quarterly = headcount < PAYROLL_CALENDAR.quarterlyBelow;
   const out = [];
   const y = now.getUTCFullYear();
@@ -140,11 +165,12 @@ export function payrollDeadlines(headcount, now = new Date()) {
   for (let k = -1; k < 4; k += 1) {
     const end = new Date(Date.UTC(y, m + k + 1, 0));
     const period = ym(end);
-    out.push({ code: 'G50', periode: period, echeance: day(new Date(Date.UTC(y, m + k + 1, PAYROLL_CALENDAR.irgDay))) });
+    if (!irgQuarterly) out.push({ code: irgCode, periode: period, echeance: day(new Date(Date.UTC(y, m + k + 1, PAYROLL_CALENDAR.irgDay))) });
+    else if ([2, 5, 8, 11].includes(end.getUTCMonth())) out.push({ code: irgCode, periode: `${end.getUTCFullYear()}-T${Math.floor(end.getUTCMonth() / 3) + 1}`, echeance: day(new Date(Date.UTC(y, m + k + 1, PAYROLL_CALENDAR.irgDay))) });
     if (!quarterly || [2, 5, 8, 11].includes(end.getUTCMonth())) out.push({ code: 'DAC', periode: quarterly ? `${end.getUTCFullYear()}-T${Math.floor(end.getUTCMonth() / 3) + 1}` : period, echeance: day(new Date(end.getTime() + PAYROLL_CALENDAR.socialDays * 86400000)) });
   }
-  out.push({ code: 'DAS', periode: String(y - 1), echeance: `${y}-01-31` });
-  out.push({ code: 'DAS', periode: String(y), echeance: `${y + 1}-01-31` });
+  out.push({ code: 'DAS', periode: String(y - 1), echeance: `${y}-01-30` });
+  out.push({ code: 'DAS', periode: String(y), echeance: `${y + 1}-01-30` });
   const today = day(now);
   return out.filter((d) => d.echeance >= today).sort((a, b) => a.echeance.localeCompare(b.echeance)).slice(0, 6);
 }
@@ -204,7 +230,7 @@ export async function hrDashboard(prisma, ctx, { from, to, site } = {}) {
     paie: payroll,
     dettesSociales: debts,
     montantsVisibles: amounts,
-    echeances: payrollDeadlines(active.length, now),
+    echeances: payrollDeadlines(active.length, now, regimeOf(ctx.business)),
     alertesDossiers: alerts,
   };
 }

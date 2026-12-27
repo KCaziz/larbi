@@ -9,7 +9,9 @@
 
 :root[data-theme='light'] {
   --bg-alt: #e9f8f6;
-  --canvas: #eef8f7;
+  /* 27/12 (règle 5 du client) : le fond de l'application se distingue des formulaires (--bg-alt) et des
+     cartes blanches — #eef8f7 se confondait avec #e9f8f6. */
+  --canvas: #e2efef;
   --border: #d2e7e7;
   --border-strong: #a7d1d2;
   --accent-bg: rgba(16, 169, 182, 0.12);

@@ -147,6 +147,8 @@ export async function boot({ production = false, extra = {}, subscribers = false
       }
     }
     await prisma.platformSetting.upsert({ where: { key: 'regulatoryParams' }, update: { value: JSON.stringify(answered) }, create: { key: 'regulatoryParams', value: JSON.stringify(answered) } });
+    // 27/12: no free trial left over from a test (platform_settings is kept): every test starts without one.
+    await prisma.platformSetting.deleteMany({ where: { key: 'premiumTrialDays' } });
   }
 
   // Replays the INSERT statements a migration carries for ONE table. Used for

@@ -78,10 +78,31 @@ export const NOTIFICATION_TYPES = [
   // ECR-0006 (2026-12-07): « Document arrive à expiration : rappel. »
   { key: 'vault_expiry', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   // ECR-0004 (2026-12-07): « Import validé : vues recalculées » ; ECR-0313 : « Synchronisation échouée ».
+  // R60-28 (ECR-0071): a decision tied to a milestone that is late and not reached.
+  { key: 'milestone_missed', family: 'budgets', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // 27/12: an accounting firm invites the person's organisation to give it a mandate.
+  { key: 'firm_invitation', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // R63-08 (MI-23): an invoice reaches J-7, J or J+1 and still owes.
+  { key: 'due_reminder', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // GP-F11 / SOC-F035 (2026-12-24): an open alert of a project, and a review of a project that is late.
+  // plan.txt lot L3 (2026-12-24): a limit of an international-trade file reaches J-30, J-15, J-7, J-1, J0 or is late.
+  { key: 'trade_clock', family: 'echeances', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  { key: 'project_alert', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  { key: 'project_review_late', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // R60-27 (ECR-0348): a month of the books is closed, its snapshot frozen.
+  { key: 'period_closed', family: 'budgets', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   { key: 'import_done', family: 'budgets', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   { key: 'import_failed', family: 'budgets', alert: null, category: 'action', priority: 'securite', requiresOptIn: false, defaultEnabled: true },
   // ECR-0075 (2026-12-07): « Retard selon politique : rappel » — the next action planned with a client reminder.
   { key: 'client_followup', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // ECR-0056 (R60-2): a test of a startup has its result — the criterion written beforehand is reached or not.
+  { key: 'experiment_result', family: 'objectifs', alert: null, category: 'information', priority: 'apprentissage', requiresOptIn: false, defaultEnabled: true },
+  // SRV-0155 (2026-12-24): an export taken in the background is ready.
+  { key: 'export_ready', family: 'budgets', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // ECR-0052 (24/12): the runway of a startup is under its target — once a month.
+  { key: 'runway_low', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // SRV-0015 (2026-12-24): an official source of the watch changed since the server last read it — to read again.
+  { key: 'reg_source_changed', family: 'reglementaire', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   { key: 'reg_rule', family: 'reglementaire', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
 ];
 

@@ -1,6 +1,7 @@
 import { prisma } from '../config/prisma.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
 import { HttpError } from '../utils/httpError.js';
+import { importOpeningStock, listStockSnapshots, stockControls, takeStockSnapshot } from '../services/finStockDepot.service.js';
 import { getCostModel, saveCostModel } from '../services/finCostModel.service.js';
 import {
   analyticsOverview,
@@ -27,6 +28,12 @@ export const postDepot = async (req, res) => res.status(201).json({ depot: await
 export const putMinStock = async (req, res) => res.json({ article: await setMinStock(prisma, await resolve(req, 'depot.write'), req.params.id, req.body) });
 export const postTransfer = async (req, res) => res.status(201).json(await transferStock(prisma, await resolve(req, 'depot.write'), req.body));
 export const postInventory = async (req, res) => res.status(201).json({ inventaire: await recordInventory(prisma, await resolve(req, 'depot.write'), req.body) });
+
+// TST-00149: import, control of the outputs, verified snapshots of the stock per depot.
+export const postStockImport = async (req, res) => res.status(201).json(await importOpeningStock(prisma, await resolve(req, 'depot.write'), req.body));
+export const getStockControls = async (req, res) => res.json(await stockControls(prisma, await resolve(req, 'purchase.read')));
+export const getStockSnapshots = async (req, res) => res.json(await listStockSnapshots(prisma, await resolve(req, 'purchase.read')));
+export const postStockSnapshot = async (req, res) => res.status(201).json({ instantane: await takeStockSnapshot(prisma, await resolve(req, 'depot.write')) });
 
 export const getSalesOrders = async (req, res) => res.json(await salesOrdersOverview(prisma, await resolve(req, 'purchase.read')));
 export const postSalesOrder = async (req, res) => res.status(201).json({ commande: await createSalesOrder(prisma, await resolve(req, 'salesorder.write'), req.body) });

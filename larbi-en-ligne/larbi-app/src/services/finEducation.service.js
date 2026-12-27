@@ -1,6 +1,7 @@
 // The educational layer of a person (P8-17): their profile, their parcours,
 // what to learn next. Everything here only READS what the e-learning already
 // writes (Enrollment, CourseProgress, Certification) — no table of its own.
+import { recommendCourses } from '../utils/courseRecommendation.js';
 import { EDUCATION_PROFILES, EDUCATION_SOURCE, educationProfileByCode } from '../constants/finEducation.js';
 import { EDUCATION_PROFILE_CODES, finPublicByCode, isCollectivePublic } from '../constants/finPublics.js';
 import { listMissionsFor } from './finMission.service.js';
@@ -59,10 +60,14 @@ export async function educationView(prisma, user) {
   const forProfile = (row) => (row.educationProfiles ?? []).includes(profile.code);
   const forEveryone = (row) => (row.educationProfiles ?? []).length === 0;
   const ordered = profile.code === 'AUT' ? formations : [...formations.filter(forProfile), ...formations.filter((row) => !forProfile(row) && forEveryone(row))];
-  const recommended = [];
-  for (const row of ordered.filter((item) => item.slug !== parcours?.formation?.slug).slice(0, RECOMMENDED_MAX)) {
-    recommended.push({ slug: row.slug, title: row.title, subtitle: row.subtitle, level: row.level, pourVous: forProfile(row), ...(await standing(prisma, user.id, row.id)) });
+  // CAL-0678: the same person and the same catalogue always give the same list — the profile's own first, then by level; a
+  // formation of a higher level waits for one finished at the level below.
+  const standings = [];
+  for (const row of ordered.filter((item) => item.slug !== parcours?.formation?.slug)) {
+    standings.push({ row, ...(await standing(prisma, user.id, row.id)) });
   }
+  const { recommended: open, locked } = recommendCourses(standings.map((s) => ({ slug: s.row.slug, title: s.row.title, level: s.row.level, forProfile: forProfile(s.row), termine: s.termine, _s: s })));
+  const recommended = open.slice(0, RECOMMENDED_MAX).map((f) => ({ slug: f._s.row.slug, title: f._s.row.title, subtitle: f._s.row.subtitle, level: f._s.row.level, pourVous: f.forProfile, inscrit: f._s.inscrit, termine: f._s.termine, cours: f._s.cours, certificat: f._s.certificat }));
 
   const missionsCount = (await listMissionsFor(prisma, user)).length;
 
@@ -72,6 +77,8 @@ export async function educationView(prisma, user) {
     profils: EDUCATION_PROFILES.filter((row) => EDUCATION_PROFILE_CODES.includes(row.code)).map(withLabel),
     parcours,
     recommandees: recommended,
+    // The ones that open after a formation of the level below is finished.
+    aDebloquer: locked.slice(0, RECOMMENDED_MAX),
     // Missions (P2-10, taken up again): their scenarios are the client's to
     // write (answer E) and an administrator enters them. Until one is published
     // for this profile, the screen says they are being prepared.

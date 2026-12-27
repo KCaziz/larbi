@@ -1,6 +1,7 @@
 import { HttpError } from '../utils/httpError.js';
 import { AE_CARD_WARNING_DAYS, AE_STEPS } from '../constants/finAeFormalities.js';
 import { journal } from './finOrganization.service.js';
+import { administrativeProgress } from './finFreshnessMeasures.service.js';
 
 // R42-04 (2026-12-10): the formalities of an auto-entrepreneur (ECR-0036 registration and status, ECR-0037 the
 // activity, ECR-0201 the card). Kept on the organisation; every change is journaled.
@@ -41,6 +42,8 @@ function view(publicKey, data, now) {
     etapes,
     faites,
     total: etapes.length,
+    // R61-4 (MES-0216, CAL-0079): steps done over steps due — every step of the list is due.
+    progression: administrativeProgress(faites, etapes.length),
     seuilRappelJours: AE_CARD_WARNING_DAYS,
   };
 }

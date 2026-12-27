@@ -53,7 +53,8 @@ export const PUBLIC_MODULES = {
   // Lot P (2026-12-06, public_cible 07_PMI): production — sites, BOMs, orders, consumptions, quality.
   'PUB-07': ['sales', 'stock', 'purchasing', 'workingcap', 'analytics', 'production', 'trade', 'projects', 'funding', 'debt', 'hr', 'payroll', 'accounting', 'ledger'],
   // Micro-importateur: operations, landed cost, documents, stock and sale.
-  'PUB-08': ['trade', 'sales', 'stock', 'workingcap', 'projects', 'transition', 'smallbooks'],
+  // R63-02 (2026-12-27, MI-14 and MI-18): the micro-importer orders, receives, isolates and releases, reserves and delivers.
+  'PUB-08': ['trade', 'sales', 'stock', 'purchasing', 'workingcap', 'projects', 'transition', 'smallbooks'],
   // Importateur / exportateur: operations, partners, payments, customs, FX.
   'PUB-09': ['trade', 'sales', 'stock', 'workingcap', 'projects', 'funding', 'accounting', 'ledger'],
   // Diaspora entrepreneuriale: projects in Algeria, patrimony, budgets, proofs.
@@ -97,6 +98,7 @@ export const ACTION_MODULE = {
   'hr.manage': 'hr',
   'payroll.read': 'payroll',
   'payroll.manage': 'payroll',
+  'payroll.export': 'payroll',
   'ledger.read': 'ledger',
   'ledger.write': 'ledger',
   'tax.read': 'accounting',

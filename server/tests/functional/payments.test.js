@@ -52,7 +52,7 @@ describe('offers', () => {
     assert.equal(res.status, 200);
     assert.equal(res.body.available, true, 'a provider is configured (the simulated one, in tests)');
     assert.deepEqual(res.body.offers.map((o) => o.name), ['Annuel']);
-    assert.deepEqual(Object.keys(res.body.offers[0]).sort(), ['accessLevel', 'amount', 'currency', 'description', 'id', 'name']);
+    assert.deepEqual(Object.keys(res.body.offers[0]).sort(), ['accessLevel', 'amount', 'currency', 'description', 'id', 'name', 'traductions']);
   });
 
   test('amounts are positive integers in the smallest unit; anything else is refused', async () => {

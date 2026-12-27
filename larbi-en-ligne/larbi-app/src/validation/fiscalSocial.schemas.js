@@ -21,6 +21,10 @@ export const ifuSchema = z
     firstYear: z.boolean().optional(),
     latePaymentMonths: months.optional(),
     lateFilingMonths: months.optional(),
+    // Audit 26/12: the fixed fines of the referential.
+    g8Missing: z.boolean().optional(),
+    registerMissing: z.boolean().optional(),
+    g12bisUnpaidMonths: months.optional(),
   })
   .strict()
   .refine((v) => (v.regime === 'general' ? v.salesTurnover !== undefined || v.otherTurnover !== undefined : v.turnover !== undefined), {
@@ -32,6 +36,11 @@ export const cnasSchema = z
   .object({
     grossSalary: amount.min(1),
     employees: z.number().int().min(1).max(100_000).optional(),
+    // Audit 26/12 (S17 to S19): months late and numbers of employees concerned.
+    activityLateMonths: months.optional(),
+    unaffiliatedEmployees: z.number().int().min(0).max(100_000).optional(),
+    dasLateMonths: months.optional(),
+    dasErrorEmployees: z.number().int().min(0).max(100_000).optional(),
   })
   .strict();
 

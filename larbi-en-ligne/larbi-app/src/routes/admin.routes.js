@@ -72,6 +72,11 @@ import {
   exportSubscribers,
   listSubscribers,
   previewDigest,
+  getIssues,
+  postIssue,
+  postIssueApproval,
+  postIssueCancel,
+  postIssueSend,
 } from '../controllers/admin/newsletter.controller.js';
 import { validateQuery } from '../middleware/validate.js';
 import { digestQuerySchema, subscribersQuerySchema } from '../validation/newsletter.schemas.js';
@@ -108,10 +113,10 @@ import { createAccountTypeSchema, updateAccountTypeSchema } from '../validation/
 import { getUser, listUsers, resetUserMfa, updateUser } from '../controllers/admin/users.controller.js';
 import { emptyBodySchema } from '../validation/finNotification.schemas.js';
 import { updateUserSchema, usersQuerySchema } from '../validation/users.schemas.js';
-import { listSettings, upsertSettingRoute } from '../controllers/admin/settings.controller.js';
-import { upsertSettingSchema } from '../validation/settings.schemas.js';
-import { confirmRegulatory, listRegulatory } from '../controllers/admin/regulatory.controller.js';
-import { confirmRegulatorySchema } from '../validation/regulatoryParams.schemas.js';
+import { getFeatureFlags, listSettings, putFeatureFlag, upsertSettingRoute } from '../controllers/admin/settings.controller.js';
+import { featureFlagSchema, upsertSettingSchema } from '../validation/settings.schemas.js';
+import { confirmRegulatory, getRegulatoryVersions, listRegulatory, postRegulatoryVersion, postRegulatoryVersionStep } from '../controllers/admin/regulatory.controller.js';
+import { confirmRegulatorySchema, regulatoryStepSchema, regulatoryVersionSchema } from '../validation/regulatoryParams.schemas.js';
 import {
   getRegBulletin,
   getRegRule,
@@ -125,6 +130,7 @@ import {
   postRegRule,
   postRegSource,
   postRegSourceCheck,
+  postRegSourceCollect,
   postRegSubmit,
   postRegVersion,
   postRegWithdraw,
@@ -164,8 +170,8 @@ import {
   updateChatbotEntry,
 } from '../controllers/admin/chatbot.controller.js';
 import { createChatbotEntrySchema, reorderChatbotGroupsSchema, reorderChatbotSchema, updateChatbotEntrySchema } from '../validation/chatbot.schemas.js';
-import { createOffer, deleteOffer, listOffersAdmin, listOrdersAdmin, updateOffer } from '../controllers/admin/payments.controller.js';
-import { createOfferSchema, ordersQuerySchema, updateOfferSchema } from '../validation/payments.schemas.js';
+import { createOffer, deleteOffer, getTrialSetting, listOffersAdmin, listOrdersAdmin, putTrialSetting, updateOffer } from '../controllers/admin/payments.controller.js';
+import { createOfferSchema, ordersQuerySchema, trialSettingSchema, updateOfferSchema } from '../validation/payments.schemas.js';
 import {
   createGuide,
   createTerm,
@@ -208,14 +214,22 @@ import { createMissionSchema, updateMissionSchema } from '../validation/finMissi
 import { prisma as missionPrisma } from '../config/prisma.js';
 import { createFlowSchema, createIntentSchema, createStepSchema, updateIntentSchema, updateStepSchema } from '../validation/finAssistant.schemas.js';
 import { bankSchema, conditionsQuerySchema, createConditionSchema, updateConditionSchema } from '../validation/comparator.schemas.js';
-import { getCurrencies, postRate } from '../controllers/finExchange.controller.js';
-import { exchangeRateSchema } from '../validation/finAccount.schemas.js';
+import { getCurrencies, postRate, postRateImport } from '../controllers/finExchange.controller.js';
+import * as partners from '../controllers/finTradePartners.controller.js';
+import { insuranceCoverSchema } from '../validation/finBusiness.schemas.js';
+import { exchangeImportSchema, exchangeRateSchema } from '../validation/finAccount.schemas.js';
 import { listIncidents } from '../services/techIncidents.service.js';
+import { metricsBoard } from '../services/techMetrics.service.js';
+import { resetQueryStats, slowQueries } from '../services/techQueries.service.js';
+import { serverState } from '../services/techServerState.service.js';
+import { deleteProfile, getProfile, listProfiles, profileFile, startProfile } from '../services/techProfiler.service.js';
+import { profileStartSchema } from '../validation/techHealth.schemas.js';
 import { getCountries, getCountryHistory, putCountry, putLists, removeCountry } from '../controllers/tradeCountries.controller.js';
 import { tradeCountrySchema, tradeListsSchema } from '../validation/tradeCountries.schemas.js';
 import { prisma as adminPrisma } from '../config/prisma.js';
 import { pendingQualities, verifyQuality } from '../services/finFirmMission.service.js';
 import { firmQualityDecisionSchema } from '../validation/finBusiness.schemas.js';
+import { actionBodySchema } from '../validation/finNotification.schemas.js';
 
 // CMS administration API. EVERY route below requires an authenticated admin,
 // checked here on the server (the React admin area is only a convenience).
@@ -232,16 +246,16 @@ router.post('/formations', validateBody(createFormationSchema), asyncRoute(creat
 router.get('/formations/:id', asyncRoute(getFormation));
 router.patch('/formations/:id', validateBody(updateFormationSchema), asyncRoute(updateFormation));
 router.delete('/formations/:id', asyncRoute(deleteFormation));
-router.post('/formations/:id/publish', asyncRoute(publishFormation));
-router.post('/formations/:id/unpublish', asyncRoute(unpublishFormation));
+router.post('/formations/:id/publish', validateBody(actionBodySchema), asyncRoute(publishFormation));
+router.post('/formations/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishFormation));
 router.post('/formations/:id/cover', receiveFile, asyncRoute(uploadCover));
 
 // Courses of a formation
 router.get('/dashboard', asyncRoute(getDashboard));
 // Duplication (P3-14)
-router.post('/formations/:id/duplicate', asyncRoute(duplicateFormationRoute));
-router.post('/sections/:id/duplicate', asyncRoute(duplicateSectionRoute));
-router.post('/courses/:id/duplicate', asyncRoute(duplicateLessonRoute));
+router.post('/formations/:id/duplicate', validateBody(actionBodySchema), asyncRoute(duplicateFormationRoute));
+router.post('/sections/:id/duplicate', validateBody(actionBodySchema), asyncRoute(duplicateSectionRoute));
+router.post('/courses/:id/duplicate', validateBody(actionBodySchema), asyncRoute(duplicateLessonRoute));
 router.put('/formations/:id/status', validateBody(statusSchema), asyncRoute(setFormationStatus));
 router.post('/formations/:id/sections', validateBody(createSectionSchema), asyncRoute(createSection));
 router.put('/formations/:id/outline', validateBody(outlineSchema), asyncRoute(saveOutline));
@@ -266,11 +280,11 @@ router.post('/courses/:id/blocks', validateBody(createBlockSchema), asyncRoute(c
 router.post('/courses/:id/blocks/upload', receiveFile, asyncRoute(uploadBlockFile));
 router.put('/courses/:id/blocks/order', validateBody(reorderBlocksSchema), asyncRoute(reorderBlocks));
 router.patch('/blocks/:id', validateBody(updateBlockSchema), asyncRoute(updateBlock));
-router.post('/blocks/:id/duplicate', asyncRoute(duplicateBlock));
+router.post('/blocks/:id/duplicate', validateBody(actionBodySchema), asyncRoute(duplicateBlock));
 router.delete('/blocks/:id', asyncRoute(deleteBlock));
 router.get('/courses/:id/revisions', asyncRoute(listRevisions));
 router.post('/courses/:id/revisions', validateBody(createRevisionSchema), asyncRoute(createRevision));
-router.post('/courses/:id/revisions/:revisionId/restore', asyncRoute(restoreRevision));
+router.post('/courses/:id/revisions/:revisionId/restore', validateBody(actionBodySchema), asyncRoute(restoreRevision));
 router.post('/courses/:id/media', receiveFile, asyncRoute(uploadCourseMedia));
 
 // Blog articles (P3-02)
@@ -286,10 +300,10 @@ router.put('/articles/:id/translations/:lang', validateBody(translationSchema), 
 // Starts a translation from a copy of the article's own text, straight from the
 // articles list (no need to open the editor first): still one row per language,
 // just filled in already instead of blank.
-router.post('/articles/:id/translations/:lang/duplicate', asyncRoute(duplicateTranslation));
+router.post('/articles/:id/translations/:lang/duplicate', validateBody(actionBodySchema), asyncRoute(duplicateTranslation));
 router.delete('/articles/:id/translations/:lang', asyncRoute(deleteTranslation));
-router.post('/articles/:id/publish', asyncRoute(publishArticle));
-router.post('/articles/:id/unpublish', asyncRoute(unpublishArticle));
+router.post('/articles/:id/publish', validateBody(actionBodySchema), asyncRoute(publishArticle));
+router.post('/articles/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishArticle));
 router.post('/articles/:id/cover', receiveFile, asyncRoute(uploadArticleCover));
 router.post('/articles/:id/media', receiveFile, asyncRoute(uploadArticleMedia));
 router.get('/article-categories', asyncRoute(listArticleCategories));
@@ -310,6 +324,12 @@ router.get('/newsletter/subscribers', validateQuery(subscribersQuerySchema), asy
 router.get('/newsletter/subscribers.csv', validateQuery(subscribersQuerySchema), asyncRoute(exportSubscribers));
 router.delete('/newsletter/subscribers/:id', asyncRoute(deleteSubscriber));
 router.get('/newsletter/digest', validateQuery(digestQuerySchema), asyncRoute(previewDigest));
+// SRV-0016 / SRV-0038 / SRV-0150 (24/12): the editions, approved by a second administrator before sending.
+router.get('/newsletter/editions', asyncRoute(getIssues));
+router.post('/newsletter/editions', validateBody(digestQuerySchema), asyncRoute(postIssue));
+router.post('/newsletter/editions/:id/approuver', validateBody(actionBodySchema), asyncRoute(postIssueApproval));
+router.post('/newsletter/editions/:id/annuler', validateBody(actionBodySchema), asyncRoute(postIssueCancel));
+router.post('/newsletter/editions/:id/envoyer', validateBody(actionBodySchema), asyncRoute(postIssueSend));
 
 // Account types (P3-15)
 router.get('/account-types', asyncRoute(listAccountTypes));
@@ -326,39 +346,89 @@ router.post('/users/:id/mfa/reinitialiser', validateBody(emptyBodySchema), async
 // Platform settings (P3-16)
 router.get('/settings', asyncRoute(listSettings));
 router.post('/settings', validateBody(upsertSettingSchema), asyncRoute(upsertSettingRoute));
+router.get('/fonctionnalites', asyncRoute(getFeatureFlags));
+router.put('/fonctionnalites', validateBody(featureFlagSchema), asyncRoute(putFeatureFlag));
 
 // P13-05: the regulatory values the client confirms (référentiel 25_PARAMETRES).
 router.get('/regulatory-params', asyncRoute(listRegulatory));
+
+// SRV-0024 (2026-12-23): the description of the API (OpenAPI), built from the routes served.
+router.get(
+  '/openapi.json',
+  asyncRoute(async (req, res) => {
+    const [{ default: routes }, { buildOpenApi }] = await Promise.all([import('./index.js'), import('../services/openapi.service.js')]);
+    res.json(buildOpenApi(routes.stack));
+  }),
+);
 router.put('/regulatory-params/:key', validateBody(confirmRegulatorySchema), asyncRoute(confirmRegulatory));
+// R60-5: versioned values — project, legal review, approval, publication, rejection, rollback.
+router.get('/regulatory-params/:key/versions', asyncRoute(getRegulatoryVersions));
+router.post('/regulatory-params/:key/versions', validateBody(regulatoryVersionSchema), asyncRoute(postRegulatoryVersion));
+router.post('/regulatory-params/:key/versions/:id/:step(submit|review|approve|publish|reject|rollback)', validateBody(regulatoryStepSchema), asyncRoute(postRegulatoryVersionStep));
 
 // R25 (2026-12-01): la veille réglementaire — sources, rules reviewed by two
 // administrators who are not the author, publication, bulletin.
 // R25-06: les demandes sur ses données (loi 18-07).
 // 2026-12-10: the technical incidents of the last days (server errors, slow answers, errors met by browsers).
 router.get('/incidents', asyncRoute(async (req, res) => res.json(await listIncidents({ days: Number(req.query.jours) || 7, kind: req.query.type }))));
+// R60-7: the answers counted by hour and route — error rate, latency, alert thresholds.
+router.get('/metrics', asyncRoute(async (req, res) => res.json(await metricsBoard({ hours: Number(req.query.heures) || 24 }))));
+// 2026-12-27: the live state of this copy of the server, the slowest database queries and the processor measures (flame graph).
+router.get('/serveur', (req, res) => res.json(serverState()));
+router.get('/requetes-lentes', (req, res) => res.json(slowQueries({ sort: String(req.query.tri ?? 'total'), limit: Number(req.query.nombre) || 30 })));
+router.post('/requetes-lentes/reinitialiser', validateBody(emptyBodySchema), (req, res) => {
+  resetQueryStats();
+  res.json(slowQueries());
+});
+router.get('/profils', asyncRoute(async (req, res) => res.json(await listProfiles())));
+router.post(
+  '/profils',
+  validateBody(profileStartSchema),
+  asyncRoute(async (req, res) => {
+    const { done, ...started } = await startProfile(req.body.secondes, req.user.id);
+    done.catch(() => {});
+    res.status(202).json(started);
+  }),
+);
+router.get('/profils/:mesure', asyncRoute(async (req, res) => res.json(await getProfile(req.params.mesure))));
+router.get(
+  '/profils/:mesure/fichier',
+  asyncRoute(async (req, res) => {
+    const { file, name } = await profileFile(req.params.mesure);
+    res.download(file, name);
+  }),
+);
+router.delete(
+  '/profils/:mesure',
+  asyncRoute(async (req, res) => {
+    await deleteProfile(req.params.mesure);
+    res.status(204).end();
+  }),
+);
 router.get('/donnees/demandes', validateQuery(dataRequestsQuerySchema), asyncRoute(getDataRequests));
 router.patch('/donnees/demandes/:id', validateBody(dataRequestAnswerSchema), asyncRoute(patchDataRequest));
 router.get('/veille/sources', asyncRoute(getRegSources));
 router.post('/veille/sources', validateBody(regSourceSchema), asyncRoute(postRegSource));
 router.patch('/veille/sources/:id', validateBody(regSourceUpdateSchema), asyncRoute(patchRegSource));
-router.post('/veille/sources/:id/verification', asyncRoute(postRegSourceCheck));
+router.post('/veille/sources/:id/verification', validateBody(actionBodySchema), asyncRoute(postRegSourceCheck));
+router.post('/veille/sources/:id/collecte', validateBody(actionBodySchema), asyncRoute(postRegSourceCollect));
 router.get('/veille/regles', validateQuery(regRulesQuerySchema), asyncRoute(getRegRules));
 router.post('/veille/regles', validateBody(regRuleSchema), asyncRoute(postRegRule));
 router.get('/veille/regles/:id', asyncRoute(getRegRule));
 router.put('/veille/regles/:id', validateBody(regRuleSchema), asyncRoute(putRegRule));
-router.post('/veille/regles/:id/soumettre', asyncRoute(postRegSubmit));
+router.post('/veille/regles/:id/soumettre', validateBody(actionBodySchema), asyncRoute(postRegSubmit));
 router.post('/veille/regles/:id/approuver', validateBody(regCommentSchema), asyncRoute(postRegApprove));
 router.post('/veille/regles/:id/rejeter', validateBody(regReasonSchema), asyncRoute(postRegReject));
-router.post('/veille/regles/:id/publier', asyncRoute(postRegPublish));
+router.post('/veille/regles/:id/publier', validateBody(actionBodySchema), asyncRoute(postRegPublish));
 router.post('/veille/regles/:id/retirer', validateBody(regReasonSchema), asyncRoute(postRegWithdraw));
-router.post('/veille/regles/:id/version', asyncRoute(postRegVersion));
+router.post('/veille/regles/:id/version', validateBody(actionBodySchema), asyncRoute(postRegVersion));
 router.get('/veille/bulletin', asyncRoute(getRegBulletin));
 router.post('/veille/bulletin', validateBody(regBulletinSchema), asyncRoute(postRegBulletin));
 
 // Certificates (P3-16)
 router.get('/certificates', validateQuery(certificatesQuerySchema), asyncRoute(listCertificates));
 router.post('/certificates/:id/revoke', validateBody(revokeCertificateSchema), asyncRoute(revokeCertificate));
-router.post('/certificates/:id/restore', asyncRoute(restoreCertificate));
+router.post('/certificates/:id/restore', validateBody(actionBodySchema), asyncRoute(restoreCertificate));
 
 // Bank comparator (P4-08): banks and their conditions, rubric by rubric.
 router.get('/comparator/banks', asyncRoute(listBanks));
@@ -376,8 +446,8 @@ router.post('/chatbot', validateBody(createChatbotEntrySchema), asyncRoute(creat
 router.put('/chatbot/order', validateBody(reorderChatbotSchema), asyncRoute(reorderChatbotEntries));
 router.put('/chatbot/order-groups', validateBody(reorderChatbotGroupsSchema), asyncRoute(reorderChatbotGroups));
 router.patch('/chatbot/:id', validateBody(updateChatbotEntrySchema), asyncRoute(updateChatbotEntry));
-router.post('/chatbot/:id/publish', asyncRoute(publishChatbotEntry));
-router.post('/chatbot/:id/unpublish', asyncRoute(unpublishChatbotEntry));
+router.post('/chatbot/:id/publish', validateBody(actionBodySchema), asyncRoute(publishChatbotEntry));
+router.post('/chatbot/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishChatbotEntry));
 router.delete('/chatbot/:id', asyncRoute(deleteChatbotEntry));
 
 // Payment (P3-09): offers, and the orders in READ-ONLY (their status only
@@ -387,6 +457,8 @@ router.post('/payments/offers', validateBody(createOfferSchema), asyncRoute(crea
 router.patch('/payments/offers/:id', validateBody(updateOfferSchema), asyncRoute(updateOffer));
 router.delete('/payments/offers/:id', asyncRoute(deleteOffer));
 router.get('/payments/orders', validateQuery(ordersQuerySchema), asyncRoute(listOrdersAdmin));
+router.get('/payments/essai', asyncRoute(getTrialSetting));
+router.put('/payments/essai', validateBody(trialSettingSchema), asyncRoute(putTrialSetting));
 
 // "Apprendre" glossary and mini-guides (P2-08).
 router.get('/glossary/terms', asyncRoute(listTerms));
@@ -395,23 +467,23 @@ router.get('/glossary/terms/:id', asyncRoute(getTerm));
 router.patch('/glossary/terms/:id', validateBody(updateTermSchema), asyncRoute(updateTerm));
 router.delete('/glossary/terms/:id', asyncRoute(deleteTerm));
 router.get('/glossary/terms/:id/revisions', asyncRoute(listTermRevisions));
-router.post('/glossary/terms/:id/publish', asyncRoute(publishTerm));
-router.post('/glossary/terms/:id/unpublish', asyncRoute(unpublishTerm));
+router.post('/glossary/terms/:id/publish', validateBody(actionBodySchema), asyncRoute(publishTerm));
+router.post('/glossary/terms/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishTerm));
 router.get('/glossary/guides', asyncRoute(listGuides));
 router.post('/glossary/guides', validateBody(createGuideSchema), asyncRoute(createGuide));
 router.get('/glossary/guides/:id', asyncRoute(getGuide));
 router.patch('/glossary/guides/:id', validateBody(updateGuideSchema), asyncRoute(updateGuide));
 router.put('/glossary/guides/order', validateBody(reorderGuidesSchema), asyncRoute(reorderGuides));
-router.post('/glossary/guides/:id/publish', asyncRoute(publishGuide));
-router.post('/glossary/guides/:id/unpublish', asyncRoute(unpublishGuide));
+router.post('/glossary/guides/:id/publish', validateBody(actionBodySchema), asyncRoute(publishGuide));
+router.post('/glossary/guides/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishGuide));
 router.delete('/glossary/guides/:id', asyncRoute(deleteGuide));
 
 // Pedagogical missions (P8-17): entered by an administrator from the client's contents.
 router.get('/fin-missions', asyncRoute(async (req, res) => res.json({ missions: await listMissionsAdmin(missionPrisma) })));
 router.post('/fin-missions', validateBody(createMissionSchema), asyncRoute(async (req, res) => res.status(201).json({ mission: await createMission(missionPrisma, req.body) })));
 router.patch('/fin-missions/:id', validateBody(updateMissionSchema), asyncRoute(async (req, res) => res.json({ mission: await updateMission(missionPrisma, req.params.id, req.body) })));
-router.post('/fin-missions/:id/publish', asyncRoute(async (req, res) => res.json({ mission: await setMissionStatus(missionPrisma, req.params.id, 'published') })));
-router.post('/fin-missions/:id/unpublish', asyncRoute(async (req, res) => res.json({ mission: await setMissionStatus(missionPrisma, req.params.id, 'draft') })));
+router.post('/fin-missions/:id/publish', validateBody(actionBodySchema), asyncRoute(async (req, res) => res.json({ mission: await setMissionStatus(missionPrisma, req.params.id, 'published') })));
+router.post('/fin-missions/:id/unpublish', validateBody(actionBodySchema), asyncRoute(async (req, res) => res.json({ mission: await setMissionStatus(missionPrisma, req.params.id, 'draft') })));
 router.delete('/fin-missions/:id', asyncRoute(async (req, res) => res.json(await deleteMission(missionPrisma, req.params.id))));
 
 // FINCLUDIA deterministic assistant (P3-19).
@@ -419,13 +491,13 @@ router.get('/fin-assistant/intents', asyncRoute(listIntents));
 router.post('/fin-assistant/intents', validateBody(createIntentSchema), asyncRoute(createIntent));
 router.delete('/fin-assistant/intents/:id', asyncRoute(deleteIntent));
 router.patch('/fin-assistant/intents/:id', validateBody(updateIntentSchema), asyncRoute(updateIntent));
-router.post('/fin-assistant/intents/:id/publish', asyncRoute(publishIntent));
-router.post('/fin-assistant/intents/:id/unpublish', asyncRoute(unpublishIntent));
+router.post('/fin-assistant/intents/:id/publish', validateBody(actionBodySchema), asyncRoute(publishIntent));
+router.post('/fin-assistant/intents/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishIntent));
 router.get('/fin-assistant/flows', asyncRoute(listFlows));
 router.post('/fin-assistant/flows', validateBody(createFlowSchema), asyncRoute(createFlow));
 router.get('/fin-assistant/flows/:id', asyncRoute(getFlowAdmin));
-router.post('/fin-assistant/flows/:id/publish', asyncRoute(publishFlow));
-router.post('/fin-assistant/flows/:id/unpublish', asyncRoute(unpublishFlow));
+router.post('/fin-assistant/flows/:id/publish', validateBody(actionBodySchema), asyncRoute(publishFlow));
+router.post('/fin-assistant/flows/:id/unpublish', validateBody(actionBodySchema), asyncRoute(unpublishFlow));
 router.delete('/fin-assistant/flows/:id', asyncRoute(deleteFlow));
 router.post('/fin-assistant/flows/:id/steps', validateBody(createStepSchema), asyncRoute(createStep));
 router.patch('/fin-assistant/flows/:id/steps/:stepId', validateBody(updateStepSchema), asyncRoute(updateStep));
@@ -435,6 +507,14 @@ router.get('/fin-assistant/audit-log', asyncRoute(listAuditLog));
 // P10-05 — the official exchange rates (Banque d'Algérie), by reference date.
 router.get('/fin/cours', asyncRoute(getCurrencies));
 router.post('/fin/cours', validateBody(exchangeRateSchema), asyncRoute(postRate));
+// F3d (PRT-021): the administered import — source and licence named once; a stale rate is flagged wherever it is shown.
+router.post('/fin/cours/import', validateBody(exchangeImportSchema), asyncRoute(postRateImport));
+// F3c (PRT-008): the catalogue of the insurers' covers, with its source and date; the requests for a quote the organisations made.
+router.get('/assurances/couvertures', asyncRoute(partners.getAdminCovers));
+router.post('/assurances/couvertures', validateBody(insuranceCoverSchema), asyncRoute(partners.postAdminCover));
+router.put('/assurances/couvertures/:id', validateBody(insuranceCoverSchema), asyncRoute(partners.putAdminCover));
+router.get('/assurances/devis', asyncRoute(partners.getAdminQuotes));
+router.post('/assurances/devis/:id/traite', validateBody(actionBodySchema), asyncRoute(partners.postAdminQuoteHandled));
 
 // R45-A — the register of countries (FATF, EU, agreements of Algeria): every change is kept.
 router.get('/pays', asyncRoute(getCountries));

@@ -54,11 +54,14 @@ export const receptionSchema = z
     proof: text(120),
     note: optionalText(300),
     lines: z
-      .array(z.object({ orderLineId: z.string().uuid(), received: zeroOrQuantity, accepted: zeroOrQuantity, lotRef: optionalText(60), defect: optionalText(300) }).strict())
+      .array(z.object({ orderLineId: z.string().uuid(), received: zeroOrQuantity, accepted: zeroOrQuantity, held: zeroOrQuantity.optional(), lotRef: optionalText(60), defect: optionalText(300) }).strict())
       .min(1)
       .max(100),
   })
   .strict();
+
+// R63-02 (MI-14): releasing isolated units.
+export const releaseSchema = z.object({ quantity: z.number().positive().max(1e9), releasedAt: isoDate, proof: optionalText(120) }).strict();
 
 export const purchaseInvoiceSchema = z
   .object({
@@ -84,6 +87,19 @@ export const inventorySchema = z
   .object({ depotId: optionalId, countedAt: isoDate, note: optionalText(300), lines: z.array(z.object({ itemId: z.string().uuid(), counted: zeroOrQuantity }).strict()).min(1).max(500) })
   .strict()
   .refine((b) => new Set(b.lines.map((l) => l.itemId)).size === b.lines.length, { message: 'An item is counted once', path: ['lines'] });
+
+// TST-00149: the import of an opening stock into one depot (by item id or by its exact name).
+export const stockImportSchema = z
+  .object({
+    depotId: optionalId,
+    movedAt: isoDate,
+    note: optionalText(300),
+    lines: z
+      .array(z.object({ itemId: z.string().uuid().optional(), name: optionalText(160), quantity, totalCost: amount.optional().nullable(), lotRef: optionalText(60) }).strict().refine((l) => Boolean(l.itemId || l.name), { message: 'An item id or name' }))
+      .min(1)
+      .max(500),
+  })
+  .strict();
 
 export const createSalesOrderSchema = z
   .object({

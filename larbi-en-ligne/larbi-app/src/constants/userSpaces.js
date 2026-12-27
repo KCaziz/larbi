@@ -39,7 +39,8 @@ const COMMON_SEGMENTS = new Set(['notifications', 'formation', 'passeport', 'mis
 // Inside the business routes, what an account reaches before it has the
 // space: its organisations and the invitations it received (accepting one
 // opens the space of that organisation).
-const BUSINESS_OPEN_PATHS = [/^\/entreprise\/organisations\/?$/, /^\/entreprise\/invitations\//];
+// 27/12: and the accounting firms' invitations waiting for it (the list only; answering needs the organisation).
+const BUSINESS_OPEN_PATHS = [/^\/entreprise\/organisations\/?$/, /^\/entreprise\/invitations\//, /^\/entreprise\/cabinets\/invitations\/?$/];
 
 /** 'particulier' | 'business' | null (common) for a path relative to /api/fin. */
 export function spaceOfFinPath(path) {

@@ -550,7 +550,7 @@ export function FirmApi({ base, isManager, run }) {
           {v.portees.map((scope) => (
             <label key={scope} className="pilot-check">
               <input type="checkbox" data-scope={scope} checked={form.scopes.includes(scope)} onChange={() => setForm({ ...form, scopes: toggle(form.scopes, scope) })} />
-              {t(`firm.api.scope.${scope}`)}
+              {fieldLabel(t(`firm.api.scope.${scope}`))}
             </label>
           ))}
           </div>

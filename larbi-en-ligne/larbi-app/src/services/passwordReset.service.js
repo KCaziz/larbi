@@ -74,7 +74,7 @@ export async function requestReset(prisma, email, locale = 'fr') {
   const lang = TEXTS[locale] ? locale : 'fr';
   const prefix = lang === 'fr' ? '' : `/${lang}`;
   const url = `${env.publicUrl}${prefix}/reinitialiser-mot-de-passe?token=${encodeURIComponent(makeResetToken(user))}`;
-  await sendMail({ to: user.email, subject: TEXTS[lang].subject, text: TEXTS[lang].body(url) });
+  await sendMail({ to: user.email, subject: TEXTS[lang].subject, text: TEXTS[lang].body(url), lang });
   return { available: true };
 }
 

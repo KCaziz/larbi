@@ -31,7 +31,9 @@ export const DEFAULT_REGIME_OF_PUBLIC = {
   'PUB-05': 'ifu', // micro-entreprise (IFU below the threshold, else real)
   'PUB-06': 'reel', // PME
   'PUB-07': 'reel', // PMI
-  'PUB-08': 'reel',
+  // MI-11 (2026-12-27, correctifs micro-importation): the micro-importer pays the IFU (0.5 %) at customs, trip by
+  // trip; no VAT on its sales, the VAT paid at purchase is a cost. Its G n°12 rows are a check, not a second IFU.
+  'PUB-08': 'ifu',
   'PUB-09': 'reel',
   'PUB-10': 'reel',
 };

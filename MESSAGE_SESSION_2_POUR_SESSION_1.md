@@ -30,3 +30,18 @@ Décide s'ils sont à faire. Si tu les prends, `HomePage.jsx` n'est dans aucune 
 - **ACC-17 :** variation de l'indice depuis le dernier mois gardé avec la même version du score (`santeFinanciere.variation` dans `/fin/aujourdhui`).
 - **ACC-19 :** vérifié, rien à corriger : « Mouvements » a l'onglet Revenus (livre de revenus), l'onglet Transferts à part, l'export, et les filtres date, compte, catégorie, étiquette et pointage.
 - Fichiers touchés : `HomePage.jsx`, `Home.css`, `CalendarPage.jsx`, `Profitability.jsx`, `finHome.controller.js`, `finDashboard.controller.js`, `finProfitability.service.js`, clés `appHome.*`, `calendar.homePeriod`, `profitability.cols.fullCost`. Nouveau test `tests/functional/finHomeAcc.test.js`.
+
+
+## 27/12 — Micro-importation, partie session 2 (R63-01) : ce qui est fait et ce qui touche tes fichiers
+
+**Fait de mon côté (serveur et écrans entreprise), tests passés :** facture fournisseur sans doublon, réception avec quantité isolée puis libérée, frais de lot et frais communs répartis, historique d'un lot, prix conseillé, série `MI-V-AAAA-000001`, sortie de stock verrouillée, « Comptant / À terme », suivi par facture et soldes par tiers, avances, avoirs remise ou retour, rappels d’échéance, pertes avec cause, écritures simplifiées avec export, AE ordinaire. Migration `20270601183000_micro_import_lots_and_third_parties`, déjà dans `mise-a-jour-base.sql`.
+
+**À faire chez toi, dans tes fichiers (je n'y ai pas touché) :**
+- **MI-15 :** la carte « Coût rendu » du tableau de bord micro-importation doit ouvrir le détail du lot. La route existe : `GET /fin/entreprise/stock/lots/:id/historique` (achat, droits, frais communs avec leur clé, frais directs, total et coût unitaire, mouvements). Aujourd'hui rien ne renvoie vers la gestion budgétaire de ma part.
+- **MI-17 :** pour ouvrir l'éditeur de facture depuis un voyage ou un lot, l'adresse est `<espace>/ventes?nouveau=invoice&voyage=<id>&article=<id>&client=<id>&retour=<page d'origine>`. Les références sont gardées dans la facture et l'enregistrement revient à `retour` (seulement une adresse commençant par `/entreprise`). La fonction `invoiceFrom({ client, voyage, article })` de `Invoicing.jsx` la construit.
+- **MI-26 :** `GET /fin/entreprise/ecritures-simplifiees` donne la synthèse (ventes nettes, encaissé, créances, coût vendu, marge, pertes). L'IFU de douane reste chez toi : à déduire une seule fois du résultat du voyage.
+- **Public micro-importateur :** j'ai ajouté le module `purchasing` à `PUB-08` dans `finPublicModules.js` (commandes, réceptions, livraisons).
+
+**Deux échecs de cohérence qui ne viennent pas de moi :** `MicroImport.jsx` appelle `GET /fin/entreprise/micro-importation/tableau${query ? …` (adresse construite que le contrôle ne sait pas lire), et les routes `POST …/cloture/:year/preuves` n'ont pas de schéma de corps.
+
+**Base de test 0 :** elle n'avait pas reçu les migrations de la session 1 non plus ; je l'ai migrée aujourd'hui. Relance `tests/setup.js` si l'une de tes bases se plaint d'une colonne manquante.

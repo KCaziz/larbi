@@ -4,7 +4,8 @@ import { computed } from './finance/contract.js';
 import { journal } from './finOrganization.service.js';
 import { businessDashboard } from './finBusiness.service.js';
 import { ledgerOverview } from './finLedger.service.js';
-import { documentSettlement, isIssuedInvoice } from './finBusinessView.service.js';
+import { documentSettlement, isIssuedInvoice } from './finBusinessView.service.js';
+
 import { neutralise } from '../utils/csvSafe.js';
 
 import { registerFigures } from './finRegister.service.js';
@@ -139,6 +140,18 @@ async function snapshot(prisma, ctx, { from, to, items }) {
       casnos: reg.casnos?.forfait ?? null,
       partPlafond: reg.seuil?.part ?? null,
       nonEncaisse: reg.nonEncaissees?.reste ?? 0,
+      // AE correctifs §6 (2026-12-20): « CA encaissé, marge, flux nets, soldes, créances/dettes et retards » — the same
+      // figures as the home and the register.
+      caFacture: reg.gestion.caFactureNet,
+      marge: reg.gestion.marge.montant,
+      tauxMarge: reg.gestion.marge.taux,
+      fluxNets: reg.gestion.tresorerie.variation,
+      tresorerie: reg.gestion.tresorerie.fin.total,
+      creances: reg.gestion.creances.reste,
+      creancesEchues: reg.gestion.creances.echues,
+      dettes: reg.gestion.dettes.reste,
+      dettesEchues: reg.gestion.dettes.echues,
+      excedent: reg.gestion.excedent,
     };
   } else if (items.includes('books')) {
     content.comptes = validatedEntries > 0 ? { resultatNet: ledger.etats.resultatNet, bfr: ledger.etats.bfr, provisoire: ledger.provisoire } : null;
@@ -157,6 +170,27 @@ async function snapshot(prisma, ctx, { from, to, items }) {
 }
 
 const passportView = (p) => ({ ...p, partages: p.shares?.map(shareView) ?? [] });
+
+/**
+ * BOT-022, BOT-099 (R60-56): « Préparer mon passeport » / « Quels documents pour financer ? » — the checks of a passport
+ * of the last twelve months, computed now and saved nowhere: what is met, what is still missing, and the latest passport.
+ * The same checks as a prepared passport (E063); it is never a rating.
+ */
+export async function passportReadiness(prisma, ctx, { now = new Date() } = {}) {
+  const to = now;
+  const from = new Date(Date.UTC(now.getUTCFullYear() - 1, now.getUTCMonth(), now.getUTCDate()));
+  const { quality } = await snapshot(prisma, ctx, { from, to, items: [] });
+  const last = await prisma.finBusinessPassport.findFirst({ where: { businessId: ctx.business.id }, orderBy: { number: 'desc' }, select: { number: true, publishedAt: true, provisional: true, periodTo: true } });
+  return {
+    from,
+    to,
+    checks: quality.checks,
+    missing: quality.checks.filter((c) => !c.ok).map((c) => c.key),
+    index: quality.index,
+    provisional: quality.provisional,
+    last: last ? { number: last.number, published: Boolean(last.publishedAt), provisional: last.provisional, periodTo: last.periodTo } : null,
+  };
+}
 
 export async function listPassports(prisma, ctx) {
   const passports = await prisma.finBusinessPassport.findMany({
@@ -257,7 +291,7 @@ export function financingOf(eligible, advanceRate, feeRate) {
 export async function financingCandidates(prisma, ctx, { minAmount = 0, advanceRate = 0.8, feeRate = 0.01, now = new Date() } = {}) {
   const businessId = ctx.business.id;
   const [documents, payments, live] = await Promise.all([
-    prisma.finBusinessDocument.findMany({ where: { businessId, archivedAt: null, deletedAt: null }, include: { contact: { select: { id: true, name: true, taxId: true } } } }),
+    prisma.finBusinessDocument.findMany({ where: { businessId, archivedAt: null, deletedAt: null }, include: { contact: { select: { id: true, name: true, taxId: true, riskFlaggedAt: true } } } }),
     prisma.finBusinessPayment.findMany({ where: { businessId, archivedAt: null, deletedAt: null } }),
     prisma.finBusinessFinancingItem.findMany({ where: { batch: { businessId, status: { in: LIVE_BATCH } } }, select: { documentId: true, batch: { select: { label: true } } } }),
   ]);
@@ -273,6 +307,8 @@ export async function financingCandidates(prisma, ctx, { minAmount = 0, advanceR
     const reasons = [];
     if (assigned.has(d.id)) reasons.push('alreadyInBatch');
     if (d.disputedAt) reasons.push('disputed');
+    // RGL-0027 (24/12): a client flagged at risk by hand (« client interdit ») is not proposed to a financer.
+    if (d.contact?.riskFlaggedAt) reasons.push('clientFlagged');
     if (!d.contactId) reasons.push('noClient');
     else if (!d.contact?.taxId) reasons.push('payerUnidentified');
     if (!d.dueAt) reasons.push('noDueDate');

@@ -1,5 +1,6 @@
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
+import { bankGap, informationAge } from './finFreshnessMeasures.service.js';
 
 /**
  * ECR-0193 (2026-12-07) — « Sources de données et synchronisation ».
@@ -38,6 +39,7 @@ export async function sourcesView(prisma, ctx, now = Date.now()) {
       ? Promise.all([
           prisma.finLedgerBankLine.aggregate({ where: { businessId }, _count: { _all: true }, _max: { createdAt: true } }),
           prisma.finLedgerBankLine.count({ where: { businessId, matchedLineId: null } }),
+          prisma.finLedgerBankCheck.findFirst({ where: { businessId }, orderBy: { checkedAt: 'desc' } }),
         ])
       : null,
     prisma.finOrganizationMandate.findMany({ where: { businessId, revokedAt: null, OR: [{ endsAt: null }, { endsAt: { gt: new Date(now) } }] }, include: { member: { select: { email: true, role: true } } }, orderBy: { createdAt: 'desc' } }),
@@ -60,6 +62,8 @@ export async function sourcesView(prisma, ctx, now = Date.now()) {
       type,
       derniere: last ? last.createdAt : null,
       fraicheur: freshness(last?.createdAt, now),
+      // R61-4 (MES-0183, MES-0149, CAL-0078): whole days since the last collection.
+      age: informationAge(last?.createdAt, new Date(now)),
       statut: last ? last.status : null,
       lots: mine.length,
       incidents: recent.filter((r) => r.status !== 'applique').length,
@@ -68,13 +72,16 @@ export async function sourcesView(prisma, ctx, now = Date.now()) {
     };
   });
   if (bank) {
-    const [lines, unmatched] = bank;
+    const [lines, unmatched, lastCheck] = bank;
     sources.push({
       cle: 'releve_banque',
       origine: 'banque',
       type: null,
       derniere: lines._max.createdAt,
       fraicheur: freshness(lines._max.createdAt, now),
+      age: informationAge(lines._max.createdAt, new Date(now)),
+      // R61-4 (MES-0062, MES-0147, MES-0180, CAL-0111): the statement balance of the latest check against the platform's.
+      rapprochement: bankGap(lastCheck, ctx.business.currency),
       statut: lines._count._all ? 'applique' : null,
       lots: lines._count._all,
       incidents: unmatched,
@@ -94,6 +101,7 @@ export async function sourcesView(prisma, ctx, now = Date.now()) {
       pieces: typedDocs._count._all,
       tiers: typedContacts._count._all,
       derniere: [typedDocs._max.createdAt, typedContacts._max.createdAt].filter(Boolean).sort((a, b) => b - a)[0] ?? null,
+      age: informationAge([typedDocs._max.createdAt, typedContacts._max.createdAt].filter(Boolean).sort((a, b) => b - a)[0] ?? null, new Date(now)),
     },
     sources,
     // No partner connection exists: stated, never pretended.

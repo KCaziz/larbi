@@ -54,11 +54,14 @@ export const receptionSchema = z
     proof: text(120),
     note: optionalText(300),
     lines: z
-      .array(z.object({ orderLineId: z.string().uuid(), received: zeroOrQuantity, accepted: zeroOrQuantity, lotRef: optionalText(60), defect: optionalText(300) }).strict())
+      .array(z.object({ orderLineId: z.string().uuid(), received: zeroOrQuantity, accepted: zeroOrQuantity, held: zeroOrQuantity.optional(), lotRef: optionalText(60), defect: optionalText(300) }).strict())
       .min(1)
       .max(100),
   })
   .strict();
+
+// R63-02 (MI-14): releasing isolated units.
+export const releaseSchema = z.object({ quantity: z.number().positive().max(1e9), releasedAt: isoDate, proof: optionalText(120) }).strict();
 
 export const purchaseInvoiceSchema = z
   .object({

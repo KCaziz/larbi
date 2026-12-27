@@ -120,6 +120,9 @@ export function stockSheet(ticker) {
     series,
     dividends: INVESTLAB.dividends.filter((d) => d.ticker === ticker).map((d) => ({ ...d, yield: d.dps !== null && stock.prices[d.year] ? Math.round((d.dps / stock.prices[d.year]) * 10000) / 10000 : null })),
     actions: INVESTLAB.actions.filter((a) => a.ticker === ticker),
+    // PRT-017: the official source of the quotes and of the annual reports, and the date the data stop at.
+    sources: INVESTLAB.sources.filter((src) => ['S01', 'S02'].includes(src.id)).map(({ label, url }) => ({ label, url })),
+    arreteLe: '2026-11-17',
   };
 }
 

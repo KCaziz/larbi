@@ -7,6 +7,11 @@
 // from the customs notice) and implies no exchange rate (DEC-015).
 
 export const OPERATION_KINDS = ['micro_import', 'import', 'export'];
+// MI-01 (le client, 26/12 : « dans type d'opération il faut juste laisser la micro importation ») : the micro-importer
+// (PUB-08) has only micro-import operations — fixed by the server, an import or an export it sends is refused and none
+// is listed or opened, even by its address. Every other public keeps the three kinds.
+export const MICRO_IMPORT_PUBLIC = 'PUB-08';
+export const operationKindsFor = (publicKey) => (publicKey === MICRO_IMPORT_PUBLIC ? ['micro_import'] : OPERATION_KINDS);
 // R45 (2026-12-15, « Pays à risque, GAFI, UE, accords de libre-échange »): per operation, the country of origin of the
 // goods apart from the country of provenance (`country`), the agreement claimed — EU association, GZALE (Arab free
 // trade area), ZLECAf, a bilateral agreement, or none — and the tariff code (HS / SH, 4 to 10 digits).

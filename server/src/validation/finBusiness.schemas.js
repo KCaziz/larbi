@@ -180,6 +180,8 @@ export const createDocumentSchema = z
     contactId: z.string().uuid().optional().nullable(),
     issuedAt: dayDate,
     dueAt: dayDate.optional().nullable(),
+    // R63-04 (MI-19): « comptant », due the day of the invoice, or « à terme » with its due date.
+    modalite: z.enum(['comptant', 'a_terme']).optional(),
     validUntil: dayDate.optional().nullable(),
     // Hors taxe et taxe sont déclarés tous les deux. Aucun taux de TVA n'est
     // appliqué ici : le taux appartient au document réel, et le projet
@@ -256,9 +258,13 @@ export const createCreditNoteSchema = z
     amountExcl: amount,
     taxAmount: amount.optional(),
     note: optionalText(300),
+    // R63-06 (MI-22): a discount moves no goods; an accepted return brings the units named back into stock.
+    motif: z.enum(['remise', 'retour']).optional(),
+    retour: z.array(z.object({ itemId: z.string().uuid(), quantity: z.number().positive().max(1e9) }).strict()).min(1).max(50).optional(),
   })
   .strict()
-  .refine((body) => body.amountExcl + (body.taxAmount ?? 0) > 0, { message: 'A credit note is not zero', path: ['amountExcl'] });
+  .refine((body) => body.amountExcl + (body.taxAmount ?? 0) > 0, { message: 'A credit note is not zero', path: ['amountExcl'] })
+  .refine((body) => (body.motif === 'retour') === Boolean(body.retour), { message: 'A return names its units, a discount none', path: ['retour'] });
 
 // Une relance (FAC-008) : préparée par FINCLUDIA, envoyée par la personne.
 export const createReminderSchema = z
@@ -308,7 +314,7 @@ export const groupedPaymentSchema = z
   })
   .strict()
   .refine((b) => new Set(b.allocations.map((a) => a.documentId)).size === b.allocations.length, { message: 'One share per invoice', path: ['allocations'] })
-  .refine((b) => b.allocations.reduce((sum, a) => sum + a.value, 0) === b.value, { message: 'The shares add up to the payment', path: ['allocations'] });
+  .refine((b) => b.allocations.reduce((sum, a) => sum + a.value, 0) <= b.value, { message: 'The shares add up to the payment', path: ['allocations'] });
 
 // ECR-0197: hours available, fixed costs (minor units) and target contribution of the period, declared by the person.
 // R60-15 (ECR-0264): quantity, unit cost in centimes, and the days the supplier gives to pay (0: paid at once).
@@ -369,6 +375,10 @@ export const createStockMoveSchema = z
     lotId: z.string().uuid().optional().nullable(),
     documentId: z.string().uuid().optional().nullable(),
     note: optionalText(300),
+    // R63-07 (MI-24): why the goods are lost, the proof (report, photo), and the holder's confirmation.
+    lossCause: z.enum(['casse', 'manquant', 'retour_fournisseur']).optional(),
+    proofRef: optionalText(120),
+    confirme: z.boolean().optional(),
   })
   .strict();
 
@@ -2373,3 +2383,15 @@ export const eventFeedQuerySchema = z.object({ apres: z.coerce.number().int().mi
 export const businessWebhookSchema = z
   .object({ url: z.string().trim().url().max(500), actions: z.array(z.string().trim().regex(/^[a-zA-Z][\w.]{1,59}$/)).max(30).optional() })
   .strict();
+
+// R63 (2026-12-27, micro-import session 2): the costs of a lot, a common cost shared between lots, a price
+// simulation, the due-date reminders and the simplified entries.
+const centimes = z.number().int().min(0).max(1e13);
+export const lotCostSchema = z.object({ kind: z.enum(['duty', 'direct']), label: shortText(160), amount: centimes, proofRef: optionalText(120) }).strict();
+export const commonCostSchema = z
+  .object({ label: shortText(160), amount: centimes, proofRef: optionalText(120), cle: z.enum(['valeur', 'quantite']).optional(), lotIds: z.array(z.string().uuid()).min(1).max(50) })
+  .strict();
+export const priceSimulationSchema = z.object({ cout: z.number().min(0).max(1e13), taux: z.number().min(0).max(1), prix: z.number().min(0).max(1e13).optional().nullable() }).strict();
+export const dueRemindersSchema = z.object({ avant: z.number().int().min(1).max(60).optional(), apres: z.number().int().min(1).max(60).optional() }).strict();
+export const entriesQuerySchema = z.object({ from: dayDate.optional(), to: dayDate.optional() }).strict();
+

@@ -145,6 +145,10 @@ describe('C6 / C7 — the firm invites a client; one thread per mandate', () => 
 
     const mine = (await t.request('GET', '/fin/entreprise/cabinets/invitations', { user: c.owner, headers: c.as })).body.invitations;
     assert.deepEqual(mine.map((i) => [i.cabinet.name, i.mission]), [['Cabinet Benali', 'Tenue comptable 2027']]);
+    // 27/12: the invited account is told at once, and can read its invitations from any space it has.
+    const told = (await t.request('GET', '/fin/notifications', { user: c.owner })).body.notifications.filter((x) => x.type === 'firm_invitation');
+    assert.deepEqual(told.map((x) => [x.params.cabinet, x.params.entity, x.link]), [['Cabinet Benali', 'Atelier Kaci', '/mes-espaces']]);
+    assert.equal((await t.request('GET', '/fin/entreprise/cabinets/invitations', { user: f.member })).status, 200, 'an account of the firm space alone may read its list');
     const stranger = await t.adult();
     assert.equal((await t.request('POST', `/fin/entreprise/cabinets/invitations/${mine[0].id}/accepter`, { user: stranger, headers: c.as, json: { consent: true } })).status, 404, 'a stranger to the organisation does not even see it');
     const accepted = await t.request('POST', `/fin/entreprise/cabinets/invitations/${mine[0].id}/accepter`, { user: c.owner, headers: c.as, json: { documents: true, finance: true, consent: true } });

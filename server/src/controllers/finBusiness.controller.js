@@ -516,8 +516,8 @@ export async function postCashPosition(req, res) {
 // ---- lot D : micro-importation et commerce international ---------------------------
 
 export async function getTradeReferences(req, res) {
-  await resolve(req, 'finance.read');
-  res.json(await tradeReferences());
+  const ctx = await resolve(req, 'finance.read');
+  res.json(await tradeReferences(ctx.business));
 }
 
 export async function getOperations(req, res) {

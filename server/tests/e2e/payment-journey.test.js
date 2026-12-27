@@ -92,7 +92,7 @@ describe('payment, end to end (simulated provider)', { skip: findChrome() ? fals
     await b.shot('payment-return');
 
     await b.goto(`${site.url}/compte/premium`);
-    assert.ok(await b.waitText(fr.account.premium.activeTitle), 'the page shows the new access at once');
+    assert.ok(await b.waitText(fr.account.premium.statusPaid), 'the page shows the new access at once (27/12: the status card)');
     await b.goto(`${site.url}/compte/paiements`);
     assert.ok(await b.waitText(OFFER));
     assert.ok(await b.waitText(p.status.paid));

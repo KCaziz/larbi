@@ -108,7 +108,7 @@ export async function subscribe(email, locale) {
 
   await recordConsent(prisma, 'newsletter', subscriber.id, 'requested', subscriber.locale);
   const texts = textsFor(subscriber.locale);
-  await sendMail({ to: subscriber.email, subject: texts.subject, text: texts.body(confirmUrl(subscriber.id)) });
+  await sendMail({ to: subscriber.email, subject: texts.subject, text: texts.body(confirmUrl(subscriber.id)), lang: subscriber.locale });
   await prisma.newsletterSubscriber.update({ where: { id: subscriber.id }, data: { lastEmailAt: new Date() } });
   return { available: true };
 }

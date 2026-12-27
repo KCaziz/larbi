@@ -212,7 +212,7 @@ function VaultSection({ can, run }) {
           </div>
           {can('vault.confidential') && (
             <label className="pilot-check">
-              <input type="checkbox" checked={form.confidentiel} onChange={(e) => setForm({ ...form, confidentiel: e.target.checked })} /> {t('vault.confidentialHint')}
+              <input type="checkbox" checked={form.confidentiel} onChange={(e) => setForm({ ...form, confidentiel: e.target.checked })} /> {fieldLabel(t('vault.confidentialHint'))}
             </label>
           )}
           <p className="watch-ref">{t('vault.fileHint')}</p>

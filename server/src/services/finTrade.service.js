@@ -3,6 +3,7 @@ import {
   INCOTERMS,
   MICRO_IMPORT_RULES,
   OPEN_OPERATION_STATUSES,
+  operationKindsFor,
   REQUIRED_PIECES,
 } from '../constants/finTrade.js';
 import { HttpError } from '../utils/httpError.js';
@@ -23,7 +24,7 @@ import { bankState, tradeModelOf } from './finProjectTrade.service.js';
 const year = (date) => new Date(date).getUTCFullYear();
 
 /** What the screens need before anything else: the Incoterms, the expected documents, the micro-import rules. */
-export async function tradeReferences() {
+export async function tradeReferences(business = null) {
   const rules = await Promise.all(
     MICRO_IMPORT_RULES.map(async (key) => {
       const value = await confirmedValue(key);
@@ -33,11 +34,12 @@ export async function tradeReferences() {
   );
   // D10 (RGL-0117): the exchange regulation is shown as the administrator wrote it, or « not published » — never computed from.
   const exchange = await confirmedValue('RGL-0117');
-  return { incoterms: INCOTERMS, versionIncoterms: INCOTERM_VERSION, piecesAttendues: REQUIRED_PIECES, reglesMicroImport: rules, regleChange: { key: 'RGL-0117', confirmed: exchange !== null, value: exchange } };
+  return { typesOperation: operationKindsFor(business?.publicKey ?? null), incoterms: INCOTERMS, versionIncoterms: INCOTERM_VERSION, piecesAttendues: REQUIRED_PIECES, reglesMicroImport: rules, regleChange: { key: 'RGL-0117', confirmed: exchange !== null, value: exchange } };
 }
 
-async function findOperation(prisma, businessId, id) {
-  const operation = await prisma.finBusinessOperation.findFirst({ where: { id, businessId } });
+// MI-01: an operation of a kind the public does not have is « not found », whatever its address.
+async function findOperation(prisma, business, id) {
+  const operation = await prisma.finBusinessOperation.findFirst({ where: { id, businessId: business.id, kind: { in: operationKindsFor(business.publicKey) } } });
   if (!operation) throw new HttpError(404, 'Operation not found', { reason: 'operationNotFound' });
   return operation;
 }
@@ -62,7 +64,7 @@ function incotermFields(body) {
 
 export async function listOperations(prisma, { business }) {
   const operations = await prisma.finBusinessOperation.findMany({
-    where: { businessId: business.id },
+    where: { businessId: business.id, kind: { in: operationKindsFor(business.publicKey) } },
     orderBy: [{ createdAt: 'desc' }],
     include: {
       counterparty: { select: { id: true, name: true, kind: true } },
@@ -89,6 +91,9 @@ export async function listOperations(prisma, { business }) {
 
 export async function createOperation(prisma, ctx, body) {
   const { business } = ctx;
+  if (!operationKindsFor(business.publicKey).includes(body.kind)) {
+    throw new HttpError(422, 'This kind of operation is not open to this public', { reason: 'operationKindNotAllowed' });
+  }
   await assertBelongs(prisma, business.id, body);
   const incoterm = incotermFields(body);
   const numbered = !body.reference;
@@ -136,7 +141,7 @@ export async function createOperation(prisma, ctx, body) {
 
 export async function updateOperation(prisma, ctx, id, body, ifMatch) {
   const { business } = ctx;
-  const operation = await findOperation(prisma, business.id, id);
+  const operation = await findOperation(prisma, business, id);
   checkVersion(operation, ifMatch);
   if (!OPEN_OPERATION_STATUSES.includes(operation.status) && Object.keys(body).some((key) => key !== 'note')) {
     throw new HttpError(409, 'A closed or cancelled operation is not changed', { reason: 'operationClosed' });
@@ -148,6 +153,8 @@ export async function updateOperation(prisma, ctx, id, body, ifMatch) {
   await assertBelongs(prisma, business.id, body);
   const { incoterm: _i, incotermVersion: _v, namedPlace: _p, ...rest } = body;
   const data = { ...rest, ...('incoterm' in body ? incotermFields(body) : {}) };
+  // MI-05: a cancelled trip gives its rank of the month back; the trip stays, with its proofs.
+  if (body.status === 'cancelled') Object.assign(data, { tripRank: null, tripMonth: null, tripConfirmedAt: null });
   return prisma.$transaction(async (tx) => {
     const updated = await tx.finBusinessOperation.update({ where: { id: operation.id }, data: { ...data, version: { increment: 1 } } });
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'operation.updated', objectType: 'operation', objectId: operation.id, details: { reference: operation.reference, fields: Object.keys(body) } });
@@ -172,7 +179,7 @@ export function includedByIncoterm(operation, kind) {
 
 export async function addOperationCost(prisma, ctx, id, body) {
   const { business } = ctx;
-  const operation = await findOperation(prisma, business.id, id);
+  const operation = await findOperation(prisma, business, id);
   if (!OPEN_OPERATION_STATUSES.includes(operation.status)) throw new HttpError(409, 'A closed or cancelled operation is not changed', { reason: 'operationClosed' });
   // Once received, the lot is in stock at the landed cost of that day: a cost
   // added afterwards would change the operation without changing the stock.
@@ -218,7 +225,7 @@ export async function addOperationCost(prisma, ctx, id, body) {
 /** A document of the file: where it stands. Only the documents the kind expects. */
 export async function setOperationPiece(prisma, ctx, id, body) {
   const { business } = ctx;
-  const operation = await findOperation(prisma, business.id, id);
+  const operation = await findOperation(prisma, business, id);
   return prisma.$transaction(async (tx) => {
     const piece = await tx.finBusinessOperationPiece.upsert({
       where: { operationId_kind: { operationId: operation.id, kind: body.kind } },
@@ -238,7 +245,7 @@ export async function setOperationPiece(prisma, ctx, id, body) {
  */
 export async function receiveOperation(prisma, ctx, id, body) {
   const { business } = ctx;
-  const operation = await findOperation(prisma, business.id, id);
+  const operation = await findOperation(prisma, business, id);
   if (operation.kind === 'export') throw new HttpError(422, 'An export is shipped, not received', { reason: 'exportNotReceived' });
   if (!OPEN_OPERATION_STATUSES.includes(operation.status) || operation.status === 'received') {
     throw new HttpError(409, 'This operation is already received or closed', { reason: 'alreadyReceived' });
@@ -291,7 +298,7 @@ export async function receiveOperation(prisma, ctx, id, body) {
  * number of costs left out is given — never a total that quietly ignores them.
  */
 export async function importCashStart(prisma, { business }, id) {
-  const operation = await findOperation(prisma, business.id, id);
+  const operation = await findOperation(prisma, business, id);
   const costs = await prisma.finBusinessOperationCost.findMany({ where: { operationId: operation.id } });
   const lines = costs.map((c) => ({ kind: c.kind, converted: convert(c.amount, c.currency, business.currency, c.rate) }));
   const part = (rows) => (rows.length === 0 ? null : rows.some((r) => r.converted === null) ? null : rows.reduce((s, r) => s + r.converted, 0));
@@ -308,7 +315,7 @@ export async function importCashStart(prisma, { business }, id) {
 }
 
 export async function operationScenario(prisma, { business }, id, { variation, prixVente, fraisVente }) {
-  const operation = await findOperation(prisma, business.id, id);
+  const operation = await findOperation(prisma, business, id);
   const costs = await prisma.finBusinessOperationCost.findMany({ where: { operationId: operation.id } });
   const entries = await prisma.finBusinessStockMove.findMany({ where: { operationId: operation.id, kind: 'in' } });
   const losses = await prisma.finBusinessStockMove.findMany({ where: { lotId: { in: entries.map((m) => m.id) }, kind: 'loss' } });

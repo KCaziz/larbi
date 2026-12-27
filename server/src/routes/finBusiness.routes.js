@@ -32,6 +32,19 @@ import {
 import * as audit from '../controllers/finAudit.controller.js';
 import * as partners from '../controllers/finTradePartners.controller.js';
 import * as tradeFile from '../controllers/tradeFile.controller.js';
+import * as micro from '../controllers/finMicroImport.controller.js';
+import {
+  microImportAccountMoveSchema,
+  microImportAuthorizationSchema,
+  microImportBoardSchema,
+  microImportCasnosPaymentSchema,
+  microImportCasnosSchema,
+  microImportConfirmSchema,
+  microImportCustomsSchema,
+  microImportDecisionSchema,
+  microImportProfileSchema,
+  microImportTripSchema,
+} from '../validation/finMicroImport.schemas.js';
 import { tradeTimelineSchema } from '../validation/tradeTimeline.schemas.js';
 import { tradeBankAccountSchema, tradeCapacitySchema, tradeClockSchema, tradeContractSchema, tradeContractUpdateSchema, tradeMemberSchema, tradeMoveSchema, tradeQualifySchema, tradeScreeningDecisionSchema, tradeScreeningSchema, tradeSetSignatorySchema, tradeSignatorySchema, tradeTaskSchema, tradeTaxDeclareSchema, tradeTaxPaySchema, tradeTaxSchema, tradeVerifyAccountSchema, tradeOrderSchema, tradeOrderSignSchema, tradeReasonSchema, tradeFlowSchema, tradeAllocationSchema, tradeMessageSchema, tradeInstrumentSchema, tradeDecidedSchema, tradeAmendmentSchema, tradeAmendmentDecisionSchema, tradePresentationSchema, tradePresentationDecisionSchema, tradeReserveDecisionSchema, tradeBillSchema, tradeBillFateSchema, tradeInstrumentCloseSchema, tradeSecuritySchema, tradeReleaseSchema, tradeGuaranteeSchema, tradeGuaranteeActSchema, tradeCallSchema, tradeCallDecisionSchema, tradeIncidentSchema, tradeIncidentRegulariseSchema, tradeAuditSchema, tradeRepatriationSchema, tradeWithholdingSchema, tradeWithholdingJustifySchema } from '../validation/tradeFile.schemas.js';
 import { firmInvitationAnswerSchema, firmInvitationSchema, firmMessageSchema, firmSearchQuerySchema } from '../validation/finBusiness.schemas.js';
@@ -138,6 +151,10 @@ import { allocationKeysSchema, analyticsQuerySchema, assignmentSchema, costModel
 import { getPurchasing, postPurchaseInvoice, postPurchaseOrder, postPurchaseOrderStep, postReception, putSupplierRisk, putSupplierTerms } from '../controllers/finPurchasing.controller.js';
 import { getStockControls, getStockSnapshots, postStockImport, postStockSnapshot } from '../controllers/finErp.controller.js';
 import { stockImportSchema } from '../validation/finPurchasing.schemas.js';
+// R63 (2026-12-27): micro-import, session 2 — lots, common costs, price, third parties, reminders, simplified entries.
+import { releaseSchema } from '../validation/finPurchasing.schemas.js';
+import { commonCostSchema, dueRemindersSchema, entriesQuerySchema, lotCostSchema, priceSimulationSchema } from '../validation/finBusiness.schemas.js';
+import * as microStock from '../controllers/finMicroStock.controller.js';
 import { getPortfolioSnapshots, postPortfolioSnapshot } from '../controllers/finAccountingFirm.controller.js';
 import { createPurchaseOrderSchema, purchaseInvoiceSchema, purchaseOrderStepSchema, purchasingQuerySchema, receptionSchema, supplierRiskSchema, supplierTermsSchema } from '../validation/finPurchasing.schemas.js';
 import { getCapacityCsv, getProduction, getSimulation, getSteering, postBom, postBomValidation, postConsumption, postDowntime, postCapexProject, postQualityCheck, postSite, postWorkOrder, postWorkOrderStep, putCapacityPlan, putEnergyReading, putCapexProject, putQualityCost, putSite } from '../controllers/finProduction.controller.js';
@@ -473,7 +490,7 @@ import { idempotent } from '../middleware/idempotency.js';
 import { requireAdult, requireAuth } from '../middleware/auth.js';
 import { isAdultAgeRange } from '../constants/finPublics.js';
 import { validateBody, validateQuery } from '../middleware/validate.js';
-import { asyncRoute, uuidParam } from '../utils/asyncRoute.js';
+import { asyncRoute, uuidParam, yearParam } from '../utils/asyncRoute.js';
 import {
   contactQuerySchema,
   createBusinessSchema,
@@ -750,6 +767,7 @@ import { actionBodySchema } from '../validation/finNotification.schemas.js';
 const router = Router();
 router.use(requireAuth);
 router.param('id', uuidParam);
+router.param('year', yearParam);
 router.param('sub', uuidParam);
 router.param('lesson', uuidParam);
 router.param('doc', uuidParam);
@@ -761,6 +779,12 @@ router.get('/entreprise/organisations', (req, res, next) => {
   const adult = isAdultAgeRange(req.user?.finAgeRange);
   if (adult === true) return next();
   res.json({ organisations: [], invitations: [], reason: adult === null ? 'ageUnknown' : 'adultsOnly' });
+});
+// 27/12: « Mes espaces » also reads the accounting firms' invitations for every account — same rule.
+router.get('/entreprise/cabinets/invitations', (req, res, next) => {
+  const adult = isAdultAgeRange(req.user?.finAgeRange);
+  if (adult === true) return next();
+  res.json({ invitations: [], reason: adult === null ? 'ageUnknown' : 'adultsOnly' });
 });
 router.use('/entreprise', requireAdult);
 // P13-05, lot G: the forum of the professionals, adults only like the business space.
@@ -827,6 +851,15 @@ router.post('/entreprise/documents/:id/:step(envoyer|accepter|refuser|facturer|e
 router.get('/entreprise/stock', asyncRoute(getStock));
 router.post('/entreprise/stock/articles', validateBody(createItemSchema), once, asyncRoute(postItem));
 router.post('/entreprise/stock/mouvements', validateBody(createStockMoveSchema), once, asyncRoute(postStockMove));
+router.get('/entreprise/stock/lots/:id/historique', asyncRoute(microStock.getLotHistory));
+router.post('/entreprise/stock/lots/:id/couts', validateBody(lotCostSchema), once, asyncRoute(microStock.postLotCost));
+router.post('/entreprise/stock/frais-communs', validateBody(commonCostSchema), once, asyncRoute(microStock.postCommonCost));
+router.post('/entreprise/stock/prix-conseille', validateBody(priceSimulationSchema), asyncRoute(microStock.postPriceSimulation));
+router.get('/entreprise/tiers/soldes', asyncRoute(microStock.getThirdPartyBalances));
+router.post('/entreprise/relances/echeances', validateBody(dueRemindersSchema), once, asyncRoute(microStock.postDueReminders));
+router.get('/entreprise/ecritures-simplifiees', validateQuery(entriesQuerySchema), asyncRoute(microStock.getSimplifiedEntries));
+router.get('/entreprise/ecritures-simplifiees.csv', validateQuery(entriesQuerySchema), asyncRoute(microStock.getSimplifiedEntriesCsv));
+router.post('/entreprise/achats/receptions/lignes/:id/liberer', validateBody(releaseSchema), once, asyncRoute(microStock.postReleaseHeld));
 
 // Lot P (2026-12-06, public_cible 07_PMI): sites, bills of materials, manufacturing orders, consumptions, quality.
 router.get('/entreprise/production', asyncRoute(getProduction));
@@ -899,6 +932,23 @@ router.put('/entreprise/operations/:id/pieces', validateBody(operationPieceSchem
 router.post('/entreprise/operations/:id/reception', validateBody(operationReceptionSchema), once, asyncRoute(postOperationReception));
 router.get('/entreprise/operations/:id/simulation-tresorerie/depart', asyncRoute(getImportCashStart));
 router.get('/entreprise/operations/:id/scenario', validateQuery(operationScenarioSchema), asyncRoute(getOperationScenario));
+// MI-02 to MI-29 (le client, 26/12): the micro-importer's file, authorisations, trips, customs, BEA account, CASNOS, board.
+router.get('/entreprise/micro-importation/titulaire', asyncRoute(micro.getProfile));
+router.put('/entreprise/micro-importation/titulaire', validateBody(microImportProfileSchema), asyncRoute(micro.putProfile));
+router.get('/entreprise/micro-importation/autorisations', asyncRoute(micro.getAuthorizations));
+router.post('/entreprise/micro-importation/autorisations', validateBody(microImportAuthorizationSchema), once, asyncRoute(micro.postAuthorization));
+router.post('/entreprise/micro-importation/autorisations/:id/decision', validateBody(microImportDecisionSchema), asyncRoute(micro.postDecision));
+router.get('/entreprise/micro-importation/compte', asyncRoute(micro.getAccount));
+router.post('/entreprise/micro-importation/compte', validateBody(microImportAccountMoveSchema), once, asyncRoute(micro.postAccountMove));
+router.get('/entreprise/micro-importation/casnos', asyncRoute(micro.getCasnos));
+router.put('/entreprise/micro-importation/casnos/:year', validateBody(microImportCasnosSchema), asyncRoute(micro.putCasnos));
+router.post('/entreprise/micro-importation/casnos/:year/paiements', validateBody(microImportCasnosPaymentSchema), once, asyncRoute(micro.postCasnosPayment));
+router.get('/entreprise/micro-importation/tableau', validateQuery(microImportBoardSchema), asyncRoute(micro.getBoard));
+router.get('/entreprise/micro-importation/rapport/:year', asyncRoute(micro.getYear));
+router.get('/entreprise/operations/:id/voyage', asyncRoute(micro.getTrip));
+router.put('/entreprise/operations/:id/voyage', validateBody(microImportTripSchema), asyncRoute(micro.putTrip));
+router.post('/entreprise/operations/:id/voyage/confirmer', validateBody(microImportConfirmSchema), asyncRoute(micro.postConfirm));
+router.put('/entreprise/operations/:id/douane', validateBody(microImportCustomsSchema), asyncRoute(micro.putCustoms));
 
 // P13-05, lot E: the diaspora — projects followed from abroad, the patrimony.
 // Lot D bis: the trade risk register (ECR-0370).
@@ -1424,7 +1474,7 @@ router.post('/entreprise/fiscalite/declarations', validateBody(taxFilingSchema),
 router.delete('/entreprise/fiscalite/declarations/:id', asyncRoute(deleteTaxFiling));
 router.get('/entreprise/fiscalite/liasse', validateQuery(taxQuerySchema), asyncRoute(getAnnualReturn));
 router.get('/entreprise/registre', validateQuery(registerQuerySchema), asyncRoute(getRegister));
-router.post('/entreprise/registre/:year(\\d{4})/:step(cloturer|rouvrir)', validateBody(aeClosingSchema), once, asyncRoute(postAeClosing));
+router.post('/entreprise/registre/:year/:step(cloturer|rouvrir)', validateBody(aeClosingSchema), once, asyncRoute(postAeClosing));
 // 2026-12-20: the owner's own money (opening cash, money in, money out) — it moves the cash, never the turnover.
 router.get('/entreprise/mouvements-titulaire', validateQuery(ownerMoveQuerySchema), asyncRoute(getOwnerMoves));
 router.post('/entreprise/mouvements-titulaire', validateBody(ownerMoveSchema), once, asyncRoute(postOwnerMove));
@@ -1492,10 +1542,10 @@ router.get('/entreprise/cabinets/pieces/:id/fichier', asyncRoute(getOrgPieceFile
 router.post('/entreprise/cabinets/mandats/:id/pieces', validateBody(actionBodySchema), receiveFile, asyncRoute(postOrgDeposit));
 router.post('/entreprise/cabinets/mandats/:id/lettre-de-mission', validateBody(actionBodySchema), receiveFile, asyncRoute(postOrgEngagementLetter));
 router.get('/entreprise/cabinets/remises', asyncRoute(getOrgHandovers));
-router.post('/entreprise/cloture/:year(\\d{4})/preuves', receiveFile, asyncRoute(postOrgClosingProof));
-router.get('/entreprise/cloture/:year(\\d{4})/preuves/:proof', asyncRoute(getOrgClosingProof));
-router.post('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year(\\d{4})/preuves', receiveFile, asyncRoute(postFirmClosingProof));
-router.get('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year(\\d{4})/preuves/:proof', asyncRoute(getFirmClosingProof));
+router.post('/entreprise/cloture/:year/preuves', receiveFile, asyncRoute(postOrgClosingProof));
+router.get('/entreprise/cloture/:year/preuves/:proof', asyncRoute(getOrgClosingProof));
+router.post('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year/preuves', receiveFile, asyncRoute(postFirmClosingProof));
+router.get('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year/preuves/:proof', asyncRoute(getFirmClosingProof));
 
 // test.txt F2 (2026-12-22): the statutory auditors' space. The organisation appoints (three financial years, date of the general meeting,
 // revocable); the auditor reads and exports, never writes; its own file holds the programme, the points, the requests, the conclusions, the report.
@@ -1666,9 +1716,9 @@ router.delete('/partenaire/espaces/:id/cabinet/api/webhooks/:sub', asyncRoute(de
 router.post('/partenaire/espaces/:id/cabinet/api/envois/:sub/renvoyer', validateBody(emptyBodySchema), asyncRoute(postFirmWebhookRetry));
 router.post('/partenaire/espaces/:id/cabinet/missions/:sub/facturer', validateBody(emptyBodySchema), once, asyncRoute(postFirmInvoice));
 router.post('/partenaire/espaces/:id/cabinet/missions/:sub/temps/:entry/:step(valider|rejeter)', validateBody(actionBodySchema), asyncRoute(postFirmTimeStep));
-router.get('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year(\\d{4})', asyncRoute(getFirmClosing));
-router.post('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year(\\d{4})/:step(cycle|soumettre|visa1|visa2|retour|deposer)', validateBody(closingStepSchema), asyncRoute(postFirmClosingStep));
-router.get('/entreprise/cloture/:year(\\d{4})', asyncRoute(getOrgClosing));
-router.post('/entreprise/cloture/:year(\\d{4})/:step(cycle|preparer|soumettre|approuver|deposer|rejeter|reprendre|retour|payer|archiver)', validateBody(closingStepSchema), asyncRoute(postOrgClosingStep));
+router.get('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year', asyncRoute(getFirmClosing));
+router.post('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year/:step(cycle|soumettre|visa1|visa2|retour|deposer)', validateBody(closingStepSchema), asyncRoute(postFirmClosingStep));
+router.get('/entreprise/cloture/:year', asyncRoute(getOrgClosing));
+router.post('/entreprise/cloture/:year/:step(cycle|preparer|soumettre|approuver|deposer|rejeter|reprendre|retour|payer|archiver)', validateBody(closingStepSchema), asyncRoute(postOrgClosingStep));
 
 export default router;

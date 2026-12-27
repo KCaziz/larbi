@@ -1,0 +1,1 @@
+var e=e=>String(e??``).normalize(`NFD`).replace(/[\u0300-\u036f]/g,``).toLowerCase(),t=(t,...n)=>{let r=e(t).trim();return!r||n.some(t=>e(t).includes(r))};export{t};

@@ -50,6 +50,8 @@ export const PERMISSIONS = {
   'stock.read': [...FINANCE_READERS, 'storekeeper'],
   'stock.write': ['owner', 'finance_manager', 'accountant_internal', 'storekeeper'],
   'budget.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // Point 18 (24/12): approving or refusing the revision of a budget line, by someone other than its author.
+  'budget.approve': ['owner', 'finance_manager'],
   // R22-03: ticking the steps of the public's start guide.
   'journey.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator'],
   // The opening cash balance of the 13-week plan: a fact about the bank, set by those who handle payments.
@@ -81,6 +83,9 @@ export const PERMISSIONS = {
   // validated by another person than the one who prepared it.
   'payroll.read': ['owner', 'hr_manager', 'finance_manager', 'accountant_internal'],
   'payroll.manage': ['owner', 'hr_manager', 'finance_manager'],
+  // SRV-0011/SRV-0035 (24/12): taking payroll OUT of the platform (the annual statement, a printed bulletin) is its
+  // own sharing policy, narrower than reading it: the owner and the HR manager only (default, modifiable here).
+  'payroll.export': ['owner', 'hr_manager'],
   // Accounting: the accountants, the external one under a « finance » mandate.
   'ledger.read': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
   'ledger.write': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
@@ -90,6 +95,8 @@ export const PERMISSIONS = {
   // R26: the start-up's validation workshop — read by every member, written by those who carry the project.
   'validation.read': ORGANIZATION_ROLES,
   'validation.write': ['owner', 'finance_manager', 'project_manager', 'collaborator'],
+  // TST-00120 (2026-12-24): validating a forecast is the manager's act, not the author's by right.
+  'validation.approve': ['owner', 'finance_manager'],
   // Lot P (2026-12-06): the PMI's production. The référentiel names no production role: those who read
   // the stock read it, those who move it record it, with the collaborator (default, modifiable). Costs and
   // values only for those who read the figures (finance.read), as for the stock (DRT-007).
@@ -132,10 +139,14 @@ export const PERMISSIONS = {
   'vault.read': [...FINANCE_READERS, 'hr_manager'],
   'vault.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator', 'hr_manager'],
   'vault.confidential': ['owner', 'finance_manager', 'accountant_internal'],
+  // G1 (2026-12-21): the stamp is printed by everyone who prints a document, kept by the owner and the finance manager.
+  'stamp.read': [...FINANCE_READERS, 'hr_manager'],
+  'stamp.write': ['owner', 'finance_manager'],
   // ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07): imports of CSV / Excel files. Each type also needs
   // the right of what it creates (contacts.write, stock.write, documents.write, ledger.write).
-  'imports.read': ['owner', 'finance_manager', 'accountant_internal'],
-  'imports.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // ECR-0332: the firm reads the import assistant of its client; each type still needs the right of what it creates, so under mandate only the ledger entries can be imported.
+  'imports.read': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
+  'imports.write': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
   // ECR-0149 / ECR-0150 / ECR-0151 (2026-12-07): management reports — read with the figures; generated, saved
   // and shared by finance (DEFAULT).
   // ECR-0075 (2026-12-07): what clients owe; setting a credit limit or approving a sale beyond it.
@@ -146,6 +157,16 @@ export const PERMISSIONS = {
   // ECR-0103 (2026-12-09): the financial debts — read like the figures, kept by those who keep the books.
   'debt.read': FINANCE_READERS,
   'debt.write': ['owner', 'finance_manager', 'accountant_internal'],
+  'riskmap.read': FINANCE_READERS,
+  'riskmap.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // test.txt E4 / E6 (2026-12-22): the performance ratios and their limits; the plan of actions.
+  'ratios.read': FINANCE_READERS,
+  // ECR-0005 (2026-12-23): the centre where the data to correct is gathered — each group inside is read only with the role of its part.
+  'corrections.read': FINANCE_READERS,
+  'ratios.write': ['owner', 'finance_manager', 'accountant_internal'],
+  'actions.read': FINANCE_READERS,
+  'financingneed.read': FINANCE_READERS,
+  'actions.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator'],
   // R42-04 (2026-12-10): the auto-entrepreneur's formalities — read by its members, kept by those who run it.
   'formalities.read': FINANCE_READERS,
   'formalities.write': ['owner', 'finance_manager'],
@@ -182,6 +203,11 @@ export const MANDATE_SCOPE_OF = {
   'customers.read': ['finance'],
   'projectrisk.read': ['finance', 'documents'],
   'debt.read': ['finance'],
+  'riskmap.read': ['finance'],
+  'ratios.read': ['finance'],
+  'corrections.read': ['finance'],
+  'actions.read': ['finance'],
+  'financingneed.read': ['finance'],
   'formalities.read': ['documents'],
   'crowdfunding.read': ['finance', 'documents'],
   'factoring.read': ['finance', 'documents'],
@@ -193,6 +219,8 @@ export const MANDATE_SCOPE_OF = {
   'project.read': ['finance', 'documents'],
   'ledger.read': ['finance'],
   'ledger.write': ['finance'],
+  'imports.read': ['finance'],
+  'imports.write': ['finance'],
   'tax.read': ['finance'],
   'tax.write': ['finance'],
 };
@@ -204,7 +232,7 @@ export const MANDATE_SCOPE_OF = {
 export const FIRM_HEADER = 'x-cabinet';
 // test.txt C4 (2026-12-16): and the small entities' statements (PE01 to PE04)
 // of the publics without full books, which the firm usually prepares.
-export const FIRM_ACTIONS = ['org.read', 'finance.read', 'ledger.read', 'ledger.write', 'tax.read', 'tax.write', 'smallbooks.read', 'smallbooks.write'];
+export const FIRM_ACTIONS = ['org.read', 'finance.read', 'ledger.read', 'ledger.write', 'tax.read', 'tax.write', 'smallbooks.read', 'smallbooks.write', 'imports.read', 'imports.write'];
 
 export const permissionsOf = (role) => Object.keys(PERMISSIONS).filter((action) => PERMISSIONS[action].includes(role));
 

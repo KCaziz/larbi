@@ -4,8 +4,11 @@ import { prisma } from '../config/prisma.js';
 import { HttpError } from '../utils/httpError.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
-import { discardTemp, ingestUpload, pathForKey, removeStored } from '../services/storage.service.js';
+import { discardTemp, ingestUpload, readStored, removeStored } from '../services/storage.service.js';
+import { legalRetention } from '../services/finLegalRetention.service.js';
+import { purgeVaultDoc, retentionRules, setLegalHold, setRetentionRule } from '../services/finVaultRetention.service.js';
 import { createVaultDoc, ownVaultDoc, recordVaultVersion, revokeVaultDoc, updateVaultDoc, vault, vaultCsv } from '../services/finVault.service.js';
+import { removeStamp, setStamp, stampFile, stampsView } from '../services/finStamp.service.js';
 import { assertSourceActive, setSourceState, sourcesView } from '../services/finSources.service.js';
 import { applyImport, IMPORT_TYPES, importsView, importTemplate, MAX_IMPORT_BYTES, previewImport, readImportFile } from '../services/finImports.service.js';
 
@@ -22,6 +25,12 @@ export const getVaultCsv = async (req, res) => {
 };
 export const postVaultDoc = async (req, res) => res.status(201).json({ document: await createVaultDoc(prisma, await org(req, 'vault.write'), req.body) });
 export const patchVaultDoc = async (req, res) => res.json({ document: await updateVaultDoc(prisma, await org(req, 'vault.write'), req.params.id, req.body) });
+export const getVaultRetention = async (req, res) => res.json(await retentionRules(prisma, await org(req, 'vault.read')));
+// SRV-0039: what the organisation keeps by law (invoices, payslips), next to its own vault durations.
+export const getLegalRetention = async (req, res) => res.json({ conservationLegale: await legalRetention(prisma, await org(req, 'vault.read')) });
+export const putVaultRetention = async (req, res) => res.json(await setRetentionRule(prisma, await org(req, 'vault.write'), req.body));
+export const postVaultHold = async (req, res) => res.json(await setLegalHold(prisma, await org(req, 'vault.write'), req.params.id, req.body));
+export const deleteVaultDoc = async (req, res) => res.json(await purgeVaultDoc(prisma, await org(req, 'vault.write'), req.params.id));
 export const postVaultRevoke = async (req, res) => res.json({ document: await revokeVaultDoc(prisma, await org(req, 'vault.write'), req.params.id, req.body.motif) });
 
 // « Téléverser »: a new version; « Fichier infecté ou trop gros : refus » — the content is sniffed (PDF or image
@@ -36,7 +45,7 @@ export async function postVaultFile(req, res) {
     throw err;
   }
   const stored = await ingestUpload(req.file, ['image', 'document']);
-  const fingerprint = createHash('sha256').update(await readFile(pathForKey(stored.storageKey))).digest('hex');
+  const fingerprint = createHash('sha256').update(await readStored(stored.storageKey)).digest('hex');
   let previousKey;
   try {
     ({ previousKey } = await recordVaultVersion(prisma, ctx, req.params.id, stored, fingerprint));
@@ -55,6 +64,24 @@ export async function getVaultFile(req, res) {
   const media = await prisma.media.findUnique({ where: { vaultDocId: req.params.id }, select: { storageKey: true, mimeType: true, originalName: true, kind: true } });
   if (!media) throw new HttpError(404, 'No file');
   sendStoredMedia(res, media);
+}
+
+// G1 (2026-12-21): the organisation's stamp.
+export const getStamps = async (req, res) => res.json(await stampsView(prisma, await org(req, 'stamp.read')));
+export async function postStamp(req, res) {
+  let ctx;
+  try {
+    ctx = await org(req, 'stamp.write');
+  } catch (err) {
+    await discardTemp(req.file);
+    throw err;
+  }
+  res.status(201).json(await setStamp(prisma, ctx, req.file));
+}
+export const deleteStamp = async (req, res) => res.json(await removeStamp(prisma, await org(req, 'stamp.write')));
+export async function getStampImage(req, res) {
+  const ctx = await org(req, 'stamp.read');
+  sendStoredMedia(res, await stampFile(prisma, ctx, req.params.id));
 }
 
 export const getImports = async (req, res) => res.json(await importsView(prisma, await org(req, 'imports.read')));

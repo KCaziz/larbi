@@ -138,7 +138,7 @@ export default function ProjectsSpacePage() {
         ) : view.key === 'risks' ? (
           <ProjectRisksSection can={can} run={run} />
         ) : view.key === 'guide' ? (
-          <ProjectGuide />
+          <ProjectGuide publicKey={org?.publicKey ?? null} />
         ) : !project ? (
           <p className="business-empty">
             {t('projectsSpace.noProject')} {can('project.manage') && <Link to="/projets/nouveau">{t('projectsSpace.nav.create')}</Link>}
@@ -231,8 +231,8 @@ function Portfolio({ projects, can, organisationId }) {
   const to = (slug, id) => `/projets/${slug}?projet=${id}`;
   return (
     <section data-steering>
-      <div className="inv-actions">
-        <label className="pilot-inline">
+      <div className="portfolio-filters">
+        <label className="portfolio-field">
           {fieldLabel(t('projectsSpace.filter'))}
           <select value={status} onChange={(e) => setF({ statut: e.target.value === 'live' ? '' : e.target.value })}>
             {['live', ...STATUSES, 'all'].map((s) => (
@@ -241,7 +241,7 @@ function Portfolio({ projects, can, organisationId }) {
           </select>
         </label>
         {types.length > 1 && (
-          <label className="pilot-inline">
+          <label className="portfolio-field">
             {fieldLabel(t('projectsSpace.fields.kind'))}
             <select value={f.type} onChange={(e) => setF({ type: e.target.value })}>
               <option value="">{t('projectsSpace.all')}</option>
@@ -249,23 +249,25 @@ function Portfolio({ projects, can, organisationId }) {
             </select>
           </label>
         )}
-        <label className="pilot-inline">
+        <label className="portfolio-field">
           {fieldLabel(t('projectsSpace.steering.search'))}
           <input type="search" value={f.q} onChange={(e) => setF({ q: e.target.value })} />
         </label>
-        <label className="pilot-inline">
+        <div className="portfolio-checks">
+        <label className="portfolio-check">
           <input type="checkbox" checked={Boolean(f.alerte)} onChange={(e) => setF({ alerte: e.target.checked ? '1' : '' })} /> {t('projectsSpace.steering.withAlerts')}
         </label>
-        <label className="pilot-inline">
+        <label className="portfolio-check">
           <input type="checkbox" checked={Boolean(f.retard)} onChange={(e) => setF({ retard: e.target.checked ? '1' : '' })} /> {t('projectsSpace.steering.withLate')}
         </label>
-        <label className="pilot-inline">
+        </div>
+        <label className="portfolio-field">
           {fieldLabel(t('projectsSpace.steering.sort'))}
           <select value={sort} onChange={(e) => setF({ tri: e.target.value === 'echeance' ? '' : e.target.value })}>
             {SORTS.map((key) => <option key={key} value={key}>{t(`projectsSpace.steering.sorts.${key}`)}</option>)}
           </select>
         </label>
-        <label className="pilot-inline">
+        <label className="portfolio-field">
           {fieldLabel(t('projectsSpace.steering.view'))}
           <select value={f.vue === 'tableau' ? 'tableau' : 'cartes'} onChange={(e) => setF({ vue: e.target.value === 'cartes' ? '' : e.target.value })}>
             <option value="cartes">{t('projectsSpace.steering.cards')}</option>
@@ -321,7 +323,7 @@ function Portfolio({ projects, can, organisationId }) {
           </table>
         </div>
       ) : (
-        <ul className="project-cards">
+        <ul className={shown.length === 1 ? 'project-cards project-cards-single' : 'project-cards'}>
           {shown.map((c) => (
             <li key={c.id} className="project-card" data-project-card={c.id}>
               <h3>
@@ -331,6 +333,7 @@ function Portfolio({ projects, can, organisationId }) {
                 {c.type ? t(`projectsSpace.types.${c.type}`) : '—'} · {c.jalon ? `${c.jalon} — ` : ''}{t(`business.dia.statuses.${c.statut}`)}
                 {c.echeance && ` · ${t('projectsSpace.steering.due', { date: formatDate(i18n.language, c.echeance) })}`}
               </p>
+              <div className="project-card-figures">
               <Link to={to('tableau-de-bord', c.id)} className="project-card-figure">
                 <span>{t('projectsSpace.figures.progress')}</span>
                 <strong>{pct(c.avancement)}</strong>
@@ -369,6 +372,7 @@ function Portfolio({ projects, can, organisationId }) {
                 )}
                 {c.indicateurs.cpi === null && c.indicateurs.spi === null && <span className="inv-muted">{t('projectsSpace.steering.indicatorsMissing')}</span>}
               </Link>
+              </div>
             </li>
           ))}
         </ul>
@@ -508,14 +512,22 @@ export function NewProject({ frame, org, has, run }) {
         </label>
       </div>
       {type.jalons.length > 0 && (
-        <fieldset className="project-model">
-          <legend>{t('projectsSpace.model')}</legend>
-          <label className="pilot-inline">
-            <input type="checkbox" checked={form.model} onChange={(e) => setForm((p) => ({ ...p, model: e.target.checked }))} /> {t('projectsSpace.useModel')}
-          </label>
-          <ol className="academy-steps">
-            {type.jalons.map((m) => (
-              <li key={m.step}>{t(`projectsSpace.templates.${form.kind}.${m.step}`)} · {t('business.dia.weight', { n: m.weight })}</li>
+        // Remark of 27/12: the title and its switch on one line, the milestones as numbered rows with their weight.
+        <fieldset className="project-model project-model-new" data-model-on={form.model ? 'yes' : 'no'}>
+          <legend className="sr-only">{t('projectsSpace.model')}</legend>
+          <div className="project-model-head">
+            <span className="project-model-title" aria-hidden="true">{t('projectsSpace.model')}</span>
+            <label className="project-model-toggle">
+              <input type="checkbox" checked={form.model} onChange={(e) => setForm((p) => ({ ...p, model: e.target.checked }))} /> {t('projectsSpace.useModel')}
+            </label>
+          </div>
+          <ol className="project-model-steps">
+            {type.jalons.map((m, i) => (
+              <li key={m.step}>
+                <span className="project-model-step-n" aria-hidden="true">{i + 1}</span>
+                <span className="project-model-step-name">{t(`projectsSpace.templates.${form.kind}.${m.step}`)}</span>
+                <span className="project-model-step-weight">{t('business.dia.weight', { n: m.weight })}</span>
+              </li>
             ))}
           </ol>
         </fieldset>

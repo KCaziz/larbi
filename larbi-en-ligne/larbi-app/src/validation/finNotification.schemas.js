@@ -30,3 +30,6 @@ export const settingsSchema = z
 // quelqu'un ajoutera un champ dans six mois sans penser à en écrire un —
 // l'audit P5-02 l'a trouvée en balayant toutes les routes d'écriture.
 export const emptyBodySchema = z.object({}).strict();
+// SRV-0168 to SRV-0187 (2026-12-24): an action (valider, clore, confirmer…) carries no field: whatever is sent is dropped,
+// so a handler never reads an unchecked body, and the route is described as such.
+export const actionBodySchema = z.object({}).strip();

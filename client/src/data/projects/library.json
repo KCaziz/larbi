@@ -210,56 +210,56 @@
     {
      "id": "GP02-BMC-1",
      "bloc": "segments",
-     "hypothese": "Acheteurs de niche et demande locale",
-     "test": "enquête ventes"
+     "hypothese": "Particuliers recherchant des accessoires de bureau. Vérifier dix demandes.",
+     "test": "Entretiens et commandes par segment."
     },
     {
      "id": "GP02-BMC-2",
      "bloc": "valeur",
-     "hypothese": "Produit admissible et prix compétitif",
-     "test": "test lot"
+     "hypothese": "Petites séries disponibles sur place, origine traçable.",
+     "test": "Comparer prix final et offres locales."
     },
     {
      "id": "GP02-BMC-3",
      "bloc": "canaux",
-     "hypothese": "Vente autorisée et canal local",
-     "test": "ventes par lot"
+     "hypothese": "Réservation en ligne et retrait avec bon.",
+     "test": "Suivre coût par canal et ventes nettes."
     },
     {
      "id": "GP02-BMC-4",
      "bloc": "relations",
-     "hypothese": "Information client et retour produit",
-     "test": "suivi réclamations"
+     "hypothese": "Confirmation, rappel interne et procédure de retour.",
+     "test": "Délai de paiement et taux de retour."
     },
     {
      "id": "GP02-BMC-5",
      "bloc": "revenus",
-     "hypothese": "Prix unitaire × unités vendues",
-     "test": "recettes et invendus"
+     "hypothese": "Prix par article, volumes, remises et paiement comptant ou à terme.",
+     "test": "Lier aux ventes et aux encaissements séparés."
     },
     {
      "id": "GP02-BMC-6",
      "bloc": "ressources",
-     "hypothese": "Fonds propres devises, autorisation, capacité voyage",
-     "test": "preuves"
+     "hypothese": "Devises propres, autorisation, stockage disponible.",
+     "test": "Solde justifié, titre et capacité."
     },
     {
      "id": "GP02-BMC-7",
      "bloc": "activites",
-     "hypothese": "Sélection, voyage, déclaration, stock, revente",
-     "test": "pièces"
+     "hypothese": "Contrôle du produit, achat, douane, étiquetage, vente.",
+     "test": "État du voyage et preuves."
     },
     {
      "id": "GP02-BMC-8",
      "bloc": "partenaires",
-     "hypothese": "Fournisseur, transport, acteurs douane selon cas",
-     "test": "devis"
+     "hypothese": "Fournisseur documenté et banque BEA. Prévoir une solution de repli conforme.",
+     "test": "Fiches, devis et références de paiement."
     },
     {
      "id": "GP02-BMC-9",
      "bloc": "couts",
-     "hypothese": "Achat, séjour, transport, droits, charges attribuées",
-     "test": "coût rendu"
+     "hypothese": "Achat, change, droits, transport, pertes, charges et IFU.",
+     "test": "Ventilation dans Lots et résultat du voyage."
     }
    ],
    "swot": [
@@ -267,28 +267,28 @@
      "id": "GP02-SW-S",
      "categorie": "S",
      "perimetre": "Interne",
-     "facteur": "connaissance produits",
+     "facteur": "Bonne connaissance des articles. Tester une petite série.",
      "tows": "tester petit lot admissible."
     },
     {
      "id": "GP02-SW-W",
      "categorie": "W",
      "perimetre": "Interne",
-     "facteur": "capacité et devises",
+     "facteur": "Devises limitées. Réduire la commande avant le départ.",
      "tows": "tester petit lot admissible."
     },
     {
      "id": "GP02-SW-O",
      "categorie": "O",
      "perimetre": "Externe",
-     "facteur": "niche",
+     "facteur": "Demande locale peu servie. Comparer deux offres.",
      "tows": "tester petit lot admissible."
     },
     {
      "id": "GP02-SW-T",
      "categorie": "T",
      "perimetre": "Externe",
-     "facteur": "exclusions, change, invendus",
+     "facteur": "Hausse du change. Recalculer la marge et le quota à cours majoré de 10 %.",
      "tows": "tester petit lot admissible."
     }
    ]

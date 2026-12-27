@@ -71,6 +71,12 @@ const BUSINESS = {
   E027: 'businessTradeSale',
   E028: 'businessDocuments',
   E029: 'businessTradeCost',
+  // MI-28 (2026-12-27, « la marge d'opération renvoie à la gestion budgétaire »): the operation figures open the
+  // operations, never the personal budget.
+  E074: 'businessTradeCost',
+  E075: 'businessTradeSale',
+  E076: 'businessTradeSale',
+  E077: 'businessTradePieces',
   // Lot E.
   E030: 'businessProjectExpense',
   E031: 'businessProjectExpense',
@@ -150,7 +156,7 @@ export function howToCompute(answer) {
   const project = PROJECTS[answer?.formule_id];
   if (project) return { key: project[0], to: project[1] };
   const business = BUSINESS[answer?.formule_id];
-  if (business) return { key: business, to: business.startsWith('partner') ? '/app/partenaire' : business === 'investLab' ? '/app/investlab' : business === 'academyModule' ? '/app/progression' : '/pro' };
+  if (business) return { key: business, to: business.startsWith('partner') ? '/app/partenaire' : business === 'investLab' ? '/app/investlab' : business === 'academyModule' ? '/app/progression' : business.startsWith('businessTrade') ? '/pro/import-export' : '/pro' };
   const known = BY_FORMULA[answer?.formule_id];
   if (known) return { key: known[0], to: known[1] };
   const inputs = answer?.entrees_snapshot ?? {};

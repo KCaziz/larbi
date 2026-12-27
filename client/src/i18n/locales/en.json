@@ -379,9 +379,16 @@
       "blog": "Blog & tutorials",
       "formations": "Courses",
       "tools": "Tools (credit, invoicing)",
-      "premium": "Premium content"
+      "premium": "Premium content",
+      "otherSpace": "Open another space"
     },
-    "footNote": "This table sums up what each account type gives access to."
+    "footNote": "This table sums up what each account type gives access to.",
+    "premiumCta": {
+      "title": "Become premium",
+      "body": "Unlock premium content and open spaces beyond your account’s own.",
+      "button": "See premium offers",
+      "signup": "Create an account"
+    }
   },
   "formationsPresentation": {
     "title": "Courses",
@@ -716,7 +723,32 @@
       "lockedTitle": "Content reserved for premium accounts",
       "lockedBody": "Upgrade to a premium account to unlock this content.",
       "activeTitle": "Premium account active.",
-      "activeBody": "Your account has access to premium content. Reserved content appears in the blog and the courses."
+      "activeBody": "Your account has access to premium content. Reserved content appears in the blog and the courses.",
+      "pageIntro": "What premium adds to your account, and where you stand.",
+      "statusPaid": "Premium account",
+      "statusPaidBody": "Your premium access is active, with no end date.",
+      "statusTrial": "Free premium trial",
+      "statusStandard": "Standard account",
+      "statusStandardBody": "Your account already has its space and all its tools. Premium adds the benefits below.",
+      "statusTrialBody_one": "Your trial ends on {{date}} ({{count}} day left). Choose an offer to keep premium.",
+      "statusTrialBody_other": "Your trial ends on {{date}} ({{count}} days left). Choose an offer to keep premium.",
+      "benefitsTitle": "What premium adds",
+      "included": "Included",
+      "freeNote": "The space of your account type and its tools stay free, with or without premium.",
+      "benefits": {
+        "blog": {
+          "title": "Premium articles",
+          "body": "The reserved articles and tutorials of the blog."
+        },
+        "formations": {
+          "title": "Premium courses",
+          "body": "Courses and their reserved content."
+        },
+        "spaces": {
+          "title": "Other spaces",
+          "body": "Open a space besides your account’s own, for example the international space."
+        }
+      }
     },
     "title": "My space",
     "subtitle": "Profile, dashboard, account type and premium content.",
@@ -2341,7 +2373,9 @@
       "browse": "Browse courses",
       "loadError": "Your certificates could not be loaded.",
       "issuedOn": "Issued on {{date}}",
-      "view": "View certificate"
+      "view": "View certificate",
+      "listTitle_one": "Your certificate ({{count}})",
+      "listTitle_other": "Your certificates ({{count}})"
     },
     "revokedOn": "Revoked on {{date}}: this certificate is no longer valid.",
     "revokedNotice": "This certificate was revoked on {{date}}: it is no longer valid and can no longer be printed."
@@ -3233,7 +3267,22 @@
       "buyer": "Buyer",
       "allStatuses": "All",
       "ordersHint": "View only: an order's status only changes with the payment provider's confirmation.",
-      "noOrder": "No order."
+      "noOrder": "No order.",
+      "translations": "Offer translations",
+      "translationsHint": "Leave empty to show the French text.",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "descriptionEn": "Description in English",
+      "descriptionAr": "Description in Arabic",
+      "acceptedCurrencies": "Currency accepted by the payment provider: {{list}}.",
+      "currencyNotSupported": "The payment provider does not accept this currency. Accepted currency: {{list}}.",
+      "trialTitle": "Free trial period",
+      "trialOff": "No trial period: new accounts start as standard.",
+      "trialDays": "Premium trial days",
+      "trialHint": "From 0 to 365 days. 0 = no trial. Accounts already created are not changed.",
+      "trialInvalid": "Enter a whole number from 0 to 365.",
+      "trialOn_one": "Each new account gets {{count}} free day of premium.",
+      "trialOn_other": "Each new account gets {{count}} free days of premium."
     },
     "providerDown": "The payment service is not answering right now. Try again in a few minutes: nothing was charged."
   },
@@ -3611,6 +3660,7 @@
       "businessBudget": "set a budget for the month",
       "businessBalance": "enter the real balance of your accounts and till",
       "businessTradeCost": "enter the costs of the operation, with the rate of each currency",
+      "businessTradePieces": "enter the documents of the operation (purchase invoice, customs declaration, exchange receipt) for each trip",
       "businessTradeReception": "receive the goods",
       "businessTradeSale": "link a sales invoice to the operation",
       "businessProjectExpense": "have the project expenses justified and validated",
@@ -5347,7 +5397,9 @@
       "export_ready": "Export ready",
       "runway_low": "Cash runway below target",
       "reg_source_changed": "Official source changed: read it again",
-      "trade_clock": "Limit of an international-trade file"
+      "trade_clock": "Limit of an international-trade file",
+      "due_reminder": "Due date of an invoice",
+      "firm_invitation": "Invitation from an accounting firm"
     },
     "messages": {
       "budgetAlert": {
@@ -5439,7 +5491,9 @@
       "exportReady": "{{organisation}}: your export \"{{module}}\" ({{format}}) is ready.",
       "runwayLow": "{{organisation}}: the cash runway is {{months}} months, below the target of {{target}} months.",
       "tradeClock": "{{organisation}}: file {{reference}}, « {{kind}} » on {{date}} ({{days}} day(s)).",
-      "tradeClockLate": "{{organisation}}: file {{reference}}, « {{kind}} » passed since {{date}}."
+      "tradeClockLate": "{{organisation}}: file {{reference}}, « {{kind}} » passed since {{date}}.",
+      "dueReminder": "{{organisation}}: invoice {{number}} reaches {{milestone}} of its due date of {{date}} and is not settled.",
+      "firmInvitation": "The firm {{cabinet}} invites you to entrust it with the file of {{entity}}. Answer from the Team part of your organisation."
     },
     "families": {
       "budgets": "Budgets and accounts",
@@ -6350,7 +6404,53 @@
         "payslipNotFound": "This payslip does not exist in this payroll run.",
         "rectifyOpen": "A request is already waiting for this payslip.",
         "correctionMissing": "Issue the corrective payslip first, then treat the request.",
-        "refusalReasonRequired": "A refusal must say why: write the answer to the employee."
+        "refusalReasonRequired": "A refusal must say why: write the answer to the employee.",
+        "duplicateSupplierInvoice": "This supplier invoice is already recorded ({{number}}): same supplier, same year, same number. Nothing was added.",
+        "cashDueToday": "A cash invoice is due the day it is issued: choose « On terms » for another due date.",
+        "termDueRequired": "An invoice on terms needs its due date, after the invoice date.",
+        "mixedThirdParties": "One payment only settles the documents of a single third party.",
+        "advanceNeedsContact": "What is left of a payment becomes an advance: first link the documents to their third party.",
+        "returnExceedsDelivered": "More units returned than delivered on this invoice (at most {{max}}).",
+        "returnForSalesOnly": "A return of goods applies to a sale here.",
+        "lossCauseRequired": "Give the cause of the loss: breakage, shortage or return to the supplier.",
+        "lossOwnerOnly": "Only the holder confirms a loss of goods.",
+        "lossConfirmationRequired": "Confirm the loss before recording it.",
+        "causeForLossOnly": "Only a loss has a cause.",
+        "lotAlreadyDrawn": "Units of this lot already left: its landed cost is fixed.",
+        "allocationKeyZero": "The allocation key is zero: correct the purchase value of the lots before sharing.",
+        "allocationKeyInvalid": "This allocation key is not valid.",
+        "lotTwice": "Each lot is named once.",
+        "unknownLotCost": "A lot cost is a customs duty or a direct cost.",
+        "markupOutOfRange": "The markup rate goes from 0 % to less than 100 %.",
+        "releaseExceedsHeld": "More units released than isolated (at most {{max}}).",
+        "releaseBeforeReception": "A release cannot come before the reception.",
+        "receptionLineNotFound": "This reception line cannot be found.",
+        "generic": "This could not be saved. Check the fields and try again.",
+        "moduleNotForPublic": "This part is for the micro-importer only.",
+        "operationKindNotAllowed": "This kind of operation is not open to your status.",
+        "tripMonthToChoose": "The trip spans two months: choose the month it counts in.",
+        "tripMonthInvalid": "The month chosen is neither the departure nor the return month.",
+        "tripsPerMonthExceeded": "Two trips are already confirmed this month.",
+        "tripConditionsNotMet": "A condition is not met: settle it before confirming.",
+        "tripRankTaken": "Another trip was just confirmed for this month. Reload and try again.",
+        "tripDateMissing": "Enter the departure date of the trip.",
+        "tripDatesInverted": "The return date is before the departure date.",
+        "customsGapReasonRequired": "The liquidation differs from the estimate: give the reason for the gap.",
+        "beaAccountMissing": "First enter your BEA account in your file.",
+        "accountMoveInvalid": "This movement is not possible on this account (a withdrawal leaves the BEA account).",
+        "accountMoveOperationMissing": "The trip linked to this payment does not exist.",
+        "accountInsufficient": "The account balance would be negative.",
+        "accountMoveDuplicate": "A movement already has this bank reference.",
+        "casnosBaseMissing": "The rate calculation needs the validated base.",
+        "casnosYearNotFound": "First enter this CASNOS year.",
+        "casnosPaymentDuplicate": "A payment already has this reference.",
+        "authorizationFutureDeposit": "The filing date is in the future.",
+        "authorizationBackdated": "The answer is dated before the filing.",
+        "authorizationDatesMissing": "A granted authorisation has its validity dates.",
+        "authorizationTooLong": "An authorisation is valid one year at most.",
+        "authorizationDecided": "The answer to this application is already entered.",
+        "authorizationNotFound": "This application no longer exists.",
+        "yearInvalid": "Invalid year."
       },
       "print": {
         "action": "Print or save as PDF",
@@ -6454,7 +6554,41 @@
             "unitPrice": "unit price of a line"
           }
         }
-      }
+      },
+      "terms": {
+        "label": "Terms",
+        "comptant": "Cash",
+        "aTerme": "On terms",
+        "comptantHint": "Due the day of the invoice. Without a recorded receipt, the amount stays due.",
+        "aTermeHint": "Due date required. Payment may come in one or several instalments."
+      },
+      "tracking": {
+        "settlement": {
+          "non_reglee": "Unpaid",
+          "partiel": "Partly paid",
+          "soldee": "Settled",
+          "credit_tiers": "Credit of the third party",
+          "sans_objet": "Not applicable"
+        },
+        "due": {
+          "a_echoir": "Not yet due",
+          "exigible": "Due",
+          "echue_impayee": "Overdue",
+          "sans_solde": "Nothing due"
+        },
+        "late_one": "{{count}} day late",
+        "late_other": "{{count}} days late",
+        "left": "{{amount}} left, {{percent}} %",
+        "disputed": "in dispute"
+      },
+      "invoiceThisClient": "New invoice",
+      "creditKind": {
+        "label": "Kind of credit note",
+        "remise": "Price discount, no goods returned",
+        "retour": "Accepted return: the units come back into stock",
+        "returned": "Units of « {{label}} » returned (at most {{max}})"
+      },
+      "contactDue": "Balance due: {{amount}}"
     },
     "pilot": {
       "tabsLabel": "Parts of the business space",
@@ -6547,7 +6681,7 @@
         "variable": "Variable cost"
       },
       "paidNowPurchase": "Paid in full right away",
-      "paidNowSale": "Received in full right away",
+      "paidNowSale": "Collected today in full",
       "method": "Payment method",
       "methods": {
         "especes": "Cash",
@@ -6681,6 +6815,7 @@
           "steer": "Industrial cash forecast"
         },
         "PUB-08": {
+          "company": "Micro-importer file",
           "trade": "Micro-importing operations",
           "sales": "Sales"
         },
@@ -6736,7 +6871,16 @@
         "approvedOk": "Revision approved.",
         "refusedOk": "Revision refused.",
         "selfApproved": "{{count}} line(s) of this month were revised with no other approver: approved by their author."
-      }
+      },
+      "lossCause": "Cause of the loss",
+      "lossCauses": {
+        "casse": "Breakage",
+        "manquant": "Shortage",
+        "retour_fournisseur": "Return to the supplier"
+      },
+      "lossProof": "Proof (report, photo)",
+      "lossConfirm": "I confirm this loss, as the holder",
+      "invoiceThisItem": "New invoice"
     },
     "trade": {
       "title": "International operations",
@@ -14779,7 +14923,26 @@
     "employerCohorts": {
       "title": "Training cohorts followed",
       "hint": "Opened by the training institution: aggregated figures only, a small cohort stays masked."
-    }
+    },
+    "ledger3": {
+      "title": "Balances per third party",
+      "intro": "For each customer and supplier: net of credit notes, what is settled, what is still due and its share, the delay and the advance not applied.",
+      "empty": "No document issued yet.",
+      "name": "Third party",
+      "net": "Net",
+      "settled": "Settled",
+      "due": "Still due",
+      "share": "Share left",
+      "late": "Overdue",
+      "advance": "Advance",
+      "reminders": "Prepare the due-date reminders",
+      "remindersDone": "Reminders prepared.",
+      "remindersSummary": "{{made}} reminder(s) prepared, {{held}} document(s) without one (settled, cancelled or in dispute).",
+      "entries": "Export the simplified entries"
+    },
+    "firmInviteBannerOpen": "See and answer",
+    "firmInviteBanner_one": "The firm {{cabinet}} invites you to give it a mandate.",
+    "firmInviteBanner_other": "{{count}} accounting firms invite you to give them a mandate."
   },
   "creditSim": {
     "title": "Credit simulator",
@@ -17365,7 +17528,11 @@
       "allTitle": "Every path",
       "allIntro": "Each path is a space of its own, with its own data. A kind of business of your space starts freely; another space or another international solution opens with a Premium account.",
       "allIntroPremium": "Each path is a space of its own, with its own data. Start or open the one you need.",
-      "start": "Start this space"
+      "start": "Start this space",
+      "firmInvitationsTitle": "Invitations from accounting firms",
+      "firmInvitation": "The firm {{cabinet}} invites you to entrust it with the file of {{entity}}.",
+      "firmInvitationAnswer": "Answer in Team",
+      "firmInvitationNoBusiness": "To answer, open the pro space and create the organisation concerned."
     },
     "mine": "My spaces",
     "budget": {
@@ -21404,7 +21571,12 @@
       "duration": "Time",
       "page": "Screen",
       "message": "Technical message",
-      "reference": "Reference"
+      "reference": "Reference",
+      "avgDb": "Of which database (average)",
+      "db": "Database",
+      "rest": "Rest (computing)",
+      "dbValue_one": "{{count}} query · {{time}}",
+      "dbValue_other": "{{count}} queries · {{time}}"
     },
     "metrics": {
       "title": "Activity measures",
@@ -21421,6 +21593,95 @@
       "under": "under {{value}} ms",
       "thresholds": "An alert is recorded among the incidents when, over 15 minutes and at least {{min}} answers, {{errors}}% server errors or {{slow}}% slow answers are reached.",
       "events": "Events of the period: {{made}} made, {{published}} published, {{waiting}} waiting; average publication delay {{delay}}; {{abandoned}} notification(s) given up."
+    },
+    "refresh": "Refresh",
+    "server": {
+      "title": "Live server state",
+      "intro": "This copy of the server, read again every 10 seconds. Each value covers the time since the previous reading.",
+      "cpu": "Processor",
+      "cpuHint": "Over the last {{s}} seconds (100 % = one core busy all the time)",
+      "busy": "Busy",
+      "busyHint": "Share of the time the server was working instead of waiting",
+      "delay": "Server delay",
+      "delayHint": "99 % of tasks started with less delay than this; worst case {{max}} ms",
+      "memory": "Memory used",
+      "memoryHint": "Of which {{used}} MB of data out of {{limit}} MB allowed ({{share}} %)",
+      "mb": "{{value}} MB",
+      "inFlight": "Requests in progress",
+      "inFlightHint": "At most {{pool}} database connections at the same time",
+      "uptime": "Running for",
+      "uptimeHint": "Node {{node}} · process {{pid}}",
+      "uptimeDays": "{{d}} d {{h}} h",
+      "uptimeHours": "{{h}} h {{m}} min",
+      "uptimeMinutes": "{{m}} min"
+    },
+    "queries": {
+      "title": "Slowest database queries",
+      "intro": "Since {{since}}: {{count}} queries, {{total}} in all. Values are replaced by “?”: no personal data is kept.",
+      "sort": "Sort by",
+      "sorts": {
+        "total": "Total time",
+        "max": "Worst duration",
+        "moyenne": "Average duration",
+        "appels": "Number of calls"
+      },
+      "reset": "Reset",
+      "full": "Tracking is full ({{count}} different queries): new ones are not counted until the reset.",
+      "none": "No query counted yet.",
+      "text": "Query",
+      "calls": "Calls",
+      "total": "Total time",
+      "share": "Share of time"
+    },
+    "profile": {
+      "title": "Processor measure (flame graph)",
+      "intro": "Records, for the chosen time, what the server is doing, then draws it. The server slows down a little during the measure. The last {{keep}} measures are kept.",
+      "duration": "Duration",
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds",
+      "start": "Measure",
+      "inProgress_one": "Measure in progress: {{count}} second left",
+      "inProgress_other": "Measure in progress: {{count}} seconds left",
+      "running": "A measure is already in progress.",
+      "unavailable": "The Node.js profiler is not available on this server.",
+      "oneCopy": "The measure covers the copy of the server that receives the request (process {{pid}}). If the host runs several, the others are not measured.",
+      "none": "No measure yet.",
+      "samples": "Samples",
+      "idle": "Waiting",
+      "size": "Size",
+      "kb": "{{value}} KB",
+      "actions": "Actions",
+      "view": "View",
+      "close": "Close",
+      "download": "Download",
+      "delete": "Delete the measure",
+      "graphTitle": "Measure of {{at}}",
+      "graphHelp": "Each bar is a function; the wider it is, the more time it took. Under each function, the ones it called. Click a bar to zoom in. The downloaded file also opens in Chrome (developer tools) or on speedscope.app.",
+      "topTitle": "The functions that did the most work themselves",
+      "function": "Function",
+      "place": "File",
+      "kind": "Origin",
+      "selfTime": "Own time",
+      "whole": "Whole measure",
+      "all": "All",
+      "zoomPath": "Zoom path",
+      "hideIdle": "Hide waiting",
+      "detail": "{{total}} ({{share}} % of the view) · own time {{self}}",
+      "ms": "{{value}} ms",
+      "kinds": {
+        "app": "Application code",
+        "library": "Library",
+        "node": "Node.js",
+        "system": "System (waiting, memory)"
+      }
+    },
+    "toggle": {
+      "metricsBadge_one": "{{count}} answer · {{errors}} errors",
+      "metricsBadge_other": "{{count}} answers · {{errors}} errors",
+      "routesBadge_one": "{{count}} address",
+      "routesBadge_other": "{{count}} addresses",
+      "incidentsBadge_one": "{{count}} incident",
+      "incidentsBadge_other": "{{count}} incidents"
     }
   },
   "fiscalSocial": {
@@ -21453,7 +21714,14 @@
       "employees": "Number of employees on this salary",
       "annualIncome": "Annual income from the activity",
       "agriculture": "Exclusively agricultural activity",
-      "refunds": "Refunds to customers and credit notes of the year"
+      "refunds": "Refunds to customers and credit notes of the year",
+      "g8Missing": "G8 return not filed",
+      "registerMissing": "Purchases and sales register (or receipts register) not kept",
+      "g12bisUnpaidMonths": "G12 bis filed without payment (months late)",
+      "activityLateMonths": "Late declaration of activity to CNAS (months)",
+      "unaffiliatedEmployees": "Employees not registered with CNAS",
+      "dasLateMonths": "Annual DAS filed late (months)",
+      "dasErrorEmployees": "Employees missing or wrongly declared in the DAS"
     },
     "choices": {
       "general": "General IFU",
@@ -21474,7 +21742,14 @@
       "coutEmployeur": "Total cost to the employer",
       "assiette": "Contribution base used",
       "cotisation": "Annual contribution (15%)",
-      "forfait": "Auto-entrepreneur flat rate (option)"
+      "forfait": "Auto-entrepreneur flat rate (option)",
+      "amendeG8": "Fine: G8 not filed",
+      "amendeRegistre": "Fine: register not kept",
+      "amendeG12bis": "Fine: G12 bis without payment",
+      "penaliteActivite": "CNAS penalty: late declaration of activity",
+      "penaliteAffiliation": "CNAS penalty: employees not registered",
+      "majorationDas": "CNAS surcharge: late DAS",
+      "penaliteDas": "CNAS penalty: DAS missing or inaccurate"
     },
     "why": {
       "FS-F01": "General IFU: 5% of production and sales turnover, 12% of other activities, with a minimum of DZD 30,000, as long as total turnover does not exceed DZD 8 million.",
@@ -21491,7 +21766,14 @@
       "FS-F12": "The declared income is brought between the yearly minimum wage and 20 times that amount.",
       "FS-F13": "The CASNOS contribution: 15% of the base used, half social insurance, half pension.",
       "FS-F14": "An auto-entrepreneur may choose a flat rate of DZD 24,000 a year instead of the 15%.",
-      "FS-F15": "Income tax on the salary, by the monthly scale, on gross minus employee contributions."
+      "FS-F15": "Income tax on the salary, by the monthly scale, on gross minus employee contributions.",
+      "FS-F17": "A flat 30,000 DA when the G8 return was not filed. Indicative amount: the tax administration decides.",
+      "FS-F18": "A flat 10,000 DA when the purchases and sales register, or the receipts register, is missing or not kept.",
+      "FS-F19": "By how late the payment is after filing the G12 bis: 2,500 DA up to one month, 5,000 DA up to two months, 10,000 DA beyond. The delay thresholds are indicative.",
+      "FS-F20": "5,000 DA, plus 20% of one month’s contributions for each month late. The start of activity is declared within 10 days.",
+      "FS-F21": "1,000 DA per employee not registered. Registration is due within 10 days of hiring; court sanctions are separate.",
+      "FS-F22": "15% of the annual contributions due, plus 5% per month late. The DAS is filed at the latest 30 days after the end of the year.",
+      "FS-F23": "1,000 DA per employee missing or wrongly declared in the DAS. It is not added automatically to the late surcharge."
     },
     "ifu": {
       "title": "IFU simulator",
@@ -24777,6 +25059,295 @@
       "missingRates": "{{count}} file(s) without a rate for every cost",
       "files": "See the {{count}} file(s)",
       "hint": "Each amount is given in its currency, never added across currencies. « n.a. » means the base of the figure is nil. Waivers are counted apart and a counter-guarantee is never added to the guarantee it backs."
+    }
+  },
+  "microImport": {
+    "title": "My micro-importing trips",
+    "intro": "Your trips, their conditions, the customs, your BEA account and your CASNOS. Official papers are entered with their reference: nothing is filed or paid from this screen.",
+    "optional": "optional",
+    "notComputed": "not computed",
+    "save": "Save",
+    "saved": "Saved.",
+    "cancel": "Cancel",
+    "yes": "Yes",
+    "no": "No",
+    "board": {
+      "title": "Micro-importing dashboard",
+      "from": "From",
+      "to": "To",
+      "trips": "Trips confirmed this month: {{done}} of {{max}} ({{left}} left)",
+      "authorizationOk": "Authorisation valid until {{date}}",
+      "authorizationNone": "No authorisation in force: no new purchase is open",
+      "bea": "BEA account",
+      "sales": "Sales",
+      "margin": "Margin",
+      "stock": "Stock left",
+      "collected": "Collected",
+      "receivables": "Still to collect",
+      "payables": "Still to pay",
+      "noTrip": "No trip over this period.",
+      "trip": "Trip",
+      "departure": "Departure",
+      "quota": "Goods / ceiling",
+      "unitCost": "Landed cost per unit",
+      "ifu": "IFU at customs"
+    },
+    "holder": {
+      "title": "Micro-importer file",
+      "intro": "The micro-importer is a person: no capital, no partners and no trade register are asked.",
+      "whereToFill": "Your file (identity, card, CASNOS, BEA account) is filled in under « Micro-importer file ».",
+      "noCapital": "No capital and no partners: the status is exercised alone.",
+      "notSaid": "Not given",
+      "fullName": "Full name",
+      "birthDate": "Date of birth",
+      "nationality": "Nationality",
+      "nationalities": {
+        "DZ": "Algerian",
+        "autre": "Other"
+      },
+      "residence": "Residence",
+      "residences": {
+        "DZ": "In Algeria",
+        "etranger": "Abroad"
+      },
+      "address": "Address",
+      "otherPaidActivity": "Other paid activity",
+      "exclusivityDeclaredAt": "Date of the exclusivity statement",
+      "anaeCardRef": "Card number",
+      "anaeCardMicroImport": "The card carries micro-importing",
+      "anaeCardValidUntil": "Card valid until",
+      "nif": "Tax number (NIF)",
+      "casnosRef": "CASNOS number",
+      "casnosAffiliatedAt": "CASNOS affiliation date",
+      "registerRef": "Register (not required)",
+      "registerService": "Register office",
+      "beaAccountRef": "BEA foreign-currency account",
+      "beaCurrency": "Account currency (EUR, USD…)"
+    },
+    "auth": {
+      "title": "Authorisations",
+      "open": "Imports open: authorisation valid until {{date}}.",
+      "closed": "No authorisation in force: a filing is not an authorisation.",
+      "reminder": "Reminder {{step}}: the authorisation ends on {{date}}.",
+      "none": "No application recorded.",
+      "statuses": {
+        "deposited": "Application filed",
+        "granted": "Granted",
+        "refused": "Refused"
+      },
+      "deposited": "filed on {{date}}",
+      "expected": "answer due by {{date}}",
+      "valid": "valid from {{from}} to {{to}}",
+      "expired": "expired",
+      "decide": "Enter the answer",
+      "decision": "Answer",
+      "decidedAt": "Date of the answer",
+      "titleRef": "Reference of the title",
+      "validFrom": "Valid from",
+      "validUntil": "Valid until",
+      "depositedAt": "Filing date",
+      "receiptRef": "Receipt reference",
+      "addDeposit": "Record the filing"
+    },
+    "account": {
+      "title": "BEA account and cash",
+      "opened": "BEA account {{ref}} in {{currency}}.",
+      "missing": "No BEA account entered in your file.",
+      "ownMoney": "A contribution is your own money: it never enters the turnover.",
+      "accounts": {
+        "bea": "BEA account",
+        "caisse": "Cash"
+      },
+      "kinds": {
+        "apport": "Personal contribution",
+        "retrait": "Withdrawal to cash",
+        "paiement": "Supplier payment",
+        "frais": "Bank charges"
+      },
+      "rateKinds": {
+        "achat": "purchase rate",
+        "controle": "control rate",
+        "douane": "customs rate"
+      },
+      "rateLine": "rate {{rate}} ({{kind}}, {{date}}, {{source}})",
+      "account": "Account",
+      "kind": "Movement",
+      "currency": "Currency",
+      "amount": "Amount",
+      "date": "Date",
+      "reference": "Bank reference",
+      "rate": "Rate in DA",
+      "rateKind": "Kind of rate",
+      "rateDate": "Rate date",
+      "rateSource": "Rate source",
+      "note": "Note",
+      "add": "Record the movement"
+    },
+    "casnos": {
+      "title": "CASNOS of the year",
+      "intro": "Flat {{flat}} a year, or {{rate}} % of the validated base. The notice's amount, once entered, replaces the estimate.",
+      "options": {
+        "forfait": "Flat amount",
+        "general": "Rate on the base"
+      },
+      "sources": {
+        "avis": "per the notice",
+        "simulation": "estimate"
+      },
+      "due": "due {{amount}}",
+      "paid": "paid {{amount}}",
+      "left": "left {{amount}}",
+      "addPayment": "Add a payment",
+      "amount": "Amount paid",
+      "paidAt": "Payment date",
+      "reference": "Payment reference",
+      "year": "Year",
+      "option": "Calculation",
+      "base": "Validated base",
+      "noticeRef": "Notice reference",
+      "noticeDue": "Notice amount"
+    },
+    "year": {
+      "title": "Year report",
+      "year": "Year",
+      "trips": "{{count}} trip(s)",
+      "customs": "Duties and IFU paid at customs",
+      "noCasnos": "year not entered",
+      "carryOver": "An unpaid invoice or an unsold lot stays open on the next year: nothing is reset."
+    },
+    "trip": {
+      "title": "Trip and conditions",
+      "isConfirmed": "Trip confirmed: no. {{rank}} of month {{month}}, on {{date}}.",
+      "notConfirmed": "Trip not confirmed (expected rank: {{rank}}).",
+      "rank": "trip {{rank}}",
+      "conditions": "Conditions to meet",
+      "optional": "not required",
+      "quota": "Goods: {{used}} of {{max}} (available: {{left}}).",
+      "quotaOver": "Ceiling exceeded: {{used}} of {{max}}, {{over}} too much.",
+      "quotaUnknown": "Goods not valued in DA: a rate is missing. Ceiling: {{max}}.",
+      "departAt": "Departure date",
+      "returnAt": "Return date",
+      "declarationRef": "Prior declaration reference",
+      "declarationAt": "Prior declaration date",
+      "controlRate": "Control rate in DA",
+      "controlRateDate": "Control rate date",
+      "controlRateSource": "Control rate source",
+      "month": "Month of the trip",
+      "save": "Save the trip",
+      "saved": "Trip saved.",
+      "confirm": "Confirm the trip",
+      "confirmed": "Trip confirmed.",
+      "blocked": "To settle before confirming: {{list}}."
+    },
+    "goods": {
+      "title": "Goods of the trip",
+      "none": "No goods entered.",
+      "label": "Description",
+      "category": "Nature",
+      "categories": {
+        "courant": "Ordinary product",
+        "incertain": "To check",
+        "pharmaceutique": "Pharmaceutical product",
+        "prohibe": "Prohibited product",
+        "sensible": "Sensitive product",
+        "equipement_sensible": "Sensitive equipment",
+        "autorisation_speciale": "Needs a special authorisation",
+        "ordre_public": "Against public order"
+      },
+      "quantity": "Quantity",
+      "origin": "Country of origin",
+      "notPerishable": "No limited shelf life",
+      "notPerishableReason": "Why",
+      "manufacturedAt": "Manufacturing date",
+      "expiresAt": "Expiry date",
+      "add": "Add goods",
+      "remove": "Remove"
+    },
+    "customs": {
+      "title": "Customs",
+      "value": "Customs value",
+      "duties": "Customs duties (5 %)",
+      "flatMargin": "30 % uplift (only builds the IFU base)",
+      "ifuBase": "IFU base",
+      "ifu": "IFU (0.5 %)",
+      "vat": "No VAT at import",
+      "total": "Total to pay at customs",
+      "noEstimate": "No estimate: costs without a rate ({{list}}).",
+      "gap": "Gap with the official liquidation: duties {{duties}}, IFU {{ifu}}.",
+      "estimateOnly": "This is an estimate: only the customs liquidation is binding.",
+      "ref": "Customs declaration reference",
+      "officialValue": "Value retained by customs",
+      "officialDuties": "Duties liquidated",
+      "officialIfu": "IFU liquidated",
+      "receipt": "Receipt reference",
+      "clearedAt": "Release date",
+      "gapReason": "Reason for the gap",
+      "save": "Save the liquidation",
+      "saved": "Liquidation saved."
+    },
+    "states": {
+      "conforme": "Met",
+      "a_completer": "To complete",
+      "bloquant": "Blocking"
+    },
+    "conditions": {
+      "age": "Age (16 at least)",
+      "nationalite": "Algerian nationality",
+      "residence": "Residence in Algeria",
+      "exclusivite": "No other paid activity",
+      "casnos": "CASNOS affiliation",
+      "carte": "Card carrying micro-importing",
+      "registre": "Register",
+      "compteBea": "BEA foreign-currency account",
+      "autorisation": "Authorisation in force",
+      "marchandises": "Authorised goods",
+      "declarationPrealable": "Prior declaration of the trip",
+      "plafond": "Ceiling of 1,800,000 DA per trip",
+      "deplacements": "Two trips a month at most"
+    },
+    "motifs": {
+      "autreActivite": "another activity declared",
+      "affiliationNonJustifiee": "affiliation not proven",
+      "carteSansMention": "the card does not carry micro-importing",
+      "carteExpiree": "card expired on the trip date",
+      "depotNeVautPasTitre": "a filing is not an authorisation",
+      "titreExpire": "authorisation expired",
+      "listeModifiee": "list changed after the declaration",
+      "categorieExclue": "goods excluded from the scheme",
+      "datesIncoherentes": "inconsistent dates",
+      "datesManquantes": "dates to enter",
+      "dureeDeVie": "less than half of its shelf life left",
+      "nonConcerne": "no limited shelf life",
+      "revue": "to check before buying"
+    },
+    "error": {
+      "generic": "This could not be saved. Check the fields and try again.",
+      "moduleNotForPublic": "This part is for the micro-importer only.",
+      "operationNotFound": "This operation no longer exists.",
+      "operationKindNotAllowed": "This kind of operation is not open to your status.",
+      "tripMonthToChoose": "The trip spans two months: choose the month it counts in.",
+      "tripMonthInvalid": "The month chosen is neither the departure nor the return month.",
+      "tripsPerMonthExceeded": "Two trips are already confirmed this month.",
+      "tripConditionsNotMet": "A condition is not met: settle it before confirming.",
+      "tripRankTaken": "Another trip was just confirmed for this month. Reload and try again.",
+      "tripDateMissing": "Enter the departure date of the trip.",
+      "tripDatesInverted": "The return date is before the departure date.",
+      "customsGapReasonRequired": "The liquidation differs from the estimate: give the reason for the gap.",
+      "beaAccountMissing": "First enter your BEA account in your file.",
+      "accountMoveInvalid": "This movement is not possible on this account (a withdrawal leaves the BEA account).",
+      "accountMoveOperationMissing": "The trip linked to this payment does not exist.",
+      "accountInsufficient": "The account balance would be negative.",
+      "accountMoveDuplicate": "A movement already has this bank reference.",
+      "casnosBaseMissing": "The rate calculation needs the validated base.",
+      "casnosYearNotFound": "First enter this CASNOS year.",
+      "casnosPaymentDuplicate": "A payment already has this reference.",
+      "authorizationFutureDeposit": "The filing date is in the future.",
+      "authorizationBackdated": "The answer is dated before the filing.",
+      "authorizationDatesMissing": "A granted authorisation has its validity dates.",
+      "authorizationTooLong": "An authorisation is valid one year at most.",
+      "authorizationDecided": "The answer to this application is already entered.",
+      "authorizationNotFound": "This application no longer exists.",
+      "yearInvalid": "Invalid year."
     }
   }
 }

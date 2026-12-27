@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { INTERNATIONAL_SOLUTIONS, spaceByKey, userSolutions } from '../../config/spaces.js';
 import { useTranslation } from 'react-i18next';
-import { Building2, FilePlus2, FileText, ReceiptText, TrendingUp } from 'lucide-react';
+import { Building2, FilePlus2, FileText, Mail, ReceiptText, TrendingUp } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
 import { useAuth } from '../../auth/useAuth.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
@@ -26,6 +26,7 @@ import ProgressionMeasures, { DisciplineLine } from './ProgressionMeasures.jsx';
 import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
 import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 import WebhooksSection from './WebhooksSection.jsx';
+import { MicroImportHolder } from './MicroImport.jsx';
 import { CreateOrganisation, IdentitySection, LinkedAccountSection, ProAccountSection, JournalSection, MembersSection, OrganisationBar } from './Organisation.jsx';
 import { AgingSection, InvoicingSection, invoicingError } from './Invoicing.jsx';
 import { BudgetSection, CashPlanSection, SpecialisedHome, SteeringSection, StockSection } from './Pilot.jsx';
@@ -206,9 +207,9 @@ export default function BusinessPage({ space = 'professionnel' }) {
           </section>
         ) : creating || organisations.length === 0 || (asking && mine.data && !ofAsked) ? (
           <>
-            {/* R29: a window not started yet shows what it is. */}
-            {samePublic.length === 0 && <PublicPreview publicKey={ownPublic} />}
             <CreateOrganisation key={ownPublic ?? 'none'} space={space} solutions={space === 'international' ? userSolutions(user) : null} ownPublic={ownPublic} currency={user?.finCurrency ?? 'DZD'} onCreated={chosen} onCancel={samePublic.length > 0 ? () => setCreating(false) : null} />
+            {/* R29: a window not started yet shows what it is, under the creation form (remark of 27/12: create first). */}
+            {samePublic.length === 0 && <PublicPreview publicKey={ownPublic} />}
           </>
         ) : (
           <BusinessSpace key={current} space={space} />
@@ -221,6 +222,24 @@ export default function BusinessPage({ space = 'professionnel' }) {
 // One organisation: what the person's role lets them see and do.
 // R22 (2026-11-29): its parts are the menu of the space's sidebar
 // (businessTabs.js), each at its own address (/pro/ventes...).
+function FirmInvitationBanner({ onOpen }) {
+  const { t } = useTranslation();
+  const list = useApi('/fin/entreprise/cabinets/invitations').data?.invitations ?? [];
+  if (list.length === 0) return null;
+  return (
+    // 27/12: the message and its button on one line, the button a real button.
+    <div className="firm-invite-banner" role="status">
+      <span className="firm-invite-banner-icon" aria-hidden="true">
+        <Mail size={20} />
+      </span>
+      <p>{t('business.firmInviteBanner', { count: list.length, cabinet: list[0].cabinet?.name ?? '' })}</p>
+      <Button variant="primary" className="firm-invite-banner-btn" onClick={onOpen} arrow>
+        {t('business.firmInviteBannerOpen')}
+      </Button>
+    </div>
+  );
+}
+
 function BusinessSpace({ space }) {
   const { t, i18n } = useTranslation();
   const [message, setMessage] = useState(null);
@@ -290,6 +309,8 @@ function BusinessSpace({ space }) {
             </h2>
           )}
           {notice}
+          {/* 27/12: an accounting firm's invitation is seen on arriving, with a way to its answer (« Équipe »). */}
+          {current !== 'team' && tabs.includes('team') && entreprise.publicKey !== 'PUB-02' && <FirmInvitationBanner onOpen={() => setTab('team')} />}
 
           {/* R27: a startup being created starts with its creation steps; the
               management dashboard comes once it is created. */}
@@ -527,7 +548,7 @@ function BusinessSpace({ space }) {
           )}
           {current === 'watch' && <WatchSection onOpenCompany={can('org.update') ? () => setTab('company') : null} />}
 
-          {current === 'stock' && <StockSection currency={entreprise.currency} canWrite={can('stock.write')} showValues={readsFinance} run={run} />}
+          {current === 'stock' && <StockSection currency={entreprise.currency} canWrite={can('stock.write')} canInvoice={can('documents.write')} showValues={readsFinance} run={run} />}
           {current === 'stock' && entreprise.publicKey === 'PUB-07' && can('production.read') && readsFinance && <StockTurnLine />}
           {/* Lot Q (2026-12-06, public_cible 05/06/07): the purchasing chain. */}
           {current === 'purchasing' && <ErpTab currency={entreprise.currency} can={can} showValues={readsFinance} run={run} />}
@@ -603,7 +624,9 @@ function BusinessSpace({ space }) {
           {current === 'company' && can('formalities.read') && <AeFormalitiesSection can={can} run={run} tabs={tabs} onOpen={setTab} />}
           {/* 2026-12-20 (the client: « l'identité de l'entreprise n'a rien à faire au niveau de l'espace auto-entrepreneur »):
               its registration, status and card are its file. */}
-          {current === 'company' && entreprise.publicKey !== 'PUB-02' && <IdentitySection key={entreprise.version} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
+          {/* MI-02: the micro-importer is a person — its own file, no capital, no partners, no trade register asked. */}
+          {current === 'company' && entreprise.publicKey === 'PUB-08' && <MicroImportHolder write={can('trade.write')} />}
+          {current === 'company' && !['PUB-02', 'PUB-08'].includes(entreprise.publicKey) && <IdentitySection key={entreprise.version} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
           {current === 'company' && <ProAccountSection key={`pro-${entreprise.version}`} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
           {current === 'company' && business.data?.statuts?.length > 0 && <StatusHistory statuts={business.data.statuts} />}
           {current === 'company' && <LinkedAccountSection key={`linked-${entreprise.version}`} business={entreprise} isOwner={business.data?.role === 'owner'} onSaved={business.reload} />}

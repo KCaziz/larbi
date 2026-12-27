@@ -379,9 +379,16 @@
       "blog": "Blog & tutoriels",
       "formations": "Formations",
       "tools": "Outils",
-      "premium": "Contenus premium"
+      "premium": "Contenus premium",
+      "otherSpace": "Ouvrir un autre espace"
     },
-    "footNote": "Ce tableau récapitule les accès ouverts selon votre type de compte."
+    "footNote": "Ce tableau récapitule les accès ouverts selon votre type de compte.",
+    "premiumCta": {
+      "title": "Devenir premium",
+      "body": "Débloquez les contenus premium et ouvrez d’autres espaces que celui de votre compte.",
+      "button": "Voir les offres premium",
+      "signup": "Créer un compte"
+    }
   },
   "formationsPresentation": {
     "title": "Formations",
@@ -716,7 +723,32 @@
       "lockedTitle": "Contenu réservé aux comptes premium",
       "lockedBody": "Passez à un compte premium pour débloquer ce contenu.",
       "activeTitle": "Compte premium actif.",
-      "activeBody": "Votre compte a accès aux contenus premium. Les contenus réservés apparaissent dans le blog et les formations."
+      "activeBody": "Votre compte a accès aux contenus premium. Les contenus réservés apparaissent dans le blog et les formations.",
+      "pageIntro": "Ce que le premium ajoute à votre compte, et où vous en êtes.",
+      "statusPaid": "Compte premium",
+      "statusPaidBody": "Votre accès premium est actif, sans date de fin.",
+      "statusTrial": "Essai premium gratuit",
+      "statusStandard": "Compte standard",
+      "statusStandardBody": "Votre compte a déjà accès à son espace et à tous ses outils. Le premium ajoute les avantages ci-dessous.",
+      "statusTrialBody_one": "Votre essai se termine le {{date}} (encore {{count}} jour). Choisissez une offre pour garder le premium.",
+      "statusTrialBody_other": "Votre essai se termine le {{date}} (encore {{count}} jours). Choisissez une offre pour garder le premium.",
+      "benefitsTitle": "Ce que le premium ajoute",
+      "included": "Inclus",
+      "freeNote": "L’espace de votre type de compte et ses outils restent gratuits, avec ou sans premium.",
+      "benefits": {
+        "blog": {
+          "title": "Articles premium",
+          "body": "Les articles et tutoriels réservés du blog."
+        },
+        "formations": {
+          "title": "Formations premium",
+          "body": "Les formations et leurs contenus réservés."
+        },
+        "spaces": {
+          "title": "Autres espaces",
+          "body": "Ouvrir un espace en plus de celui de votre compte, par exemple l’espace international."
+        }
+      }
     },
     "title": "Mon espace",
     "subtitle": "Profil, tableau de bord, type de compte et contenus premium.",
@@ -734,7 +766,7 @@
       "consentIntro": "Avant de continuer, deux points à accepter :",
       "consentPrivacy": "Vos données financières appartiennent à votre compte et ne sont jamais lues par un autre utilisateur sans votre accord explicite. Une suppression de compte efface vos données de façon complète et définitive.",
       "consentNoAdvice": "FINCLUDIA affiche des calculs et des pistes à explorer, jamais un conseil financier réglementé ni une promesse d'obtention : chaque chiffre est expliqué, à vérifier auprès d'un professionnel avant toute décision.",
-      "consentAccept": "J'ai lu et j'accepte ces deux points.",
+      "consentAccept": "J’ai lu et accepte ces deux points",
       "save": "Enregistrer",
       "saved": "Profil enregistré.",
       "consentRequired": "Il faut accepter les deux points ci-dessus avant d'enregistrer.",
@@ -2342,7 +2374,9 @@
       "browse": "Voir les formations",
       "loadError": "Impossible de charger vos certificats.",
       "issuedOn": "Délivré le {{date}}",
-      "view": "Voir le certificat"
+      "view": "Voir le certificat",
+      "listTitle_one": "Vos certificats ({{count}})",
+      "listTitle_other": "Vos certificats ({{count}})"
     },
     "revokedOn": "Révoqué le {{date}} : ce certificat n’est plus valable.",
     "revokedNotice": "Ce certificat a été révoqué le {{date}} : il n’est plus valable et ne peut plus être imprimé."
@@ -3234,7 +3268,22 @@
       "buyer": "Acheteur",
       "allStatuses": "Tous",
       "ordersHint": "Consultation seulement : l'état d'une commande ne change qu'avec la confirmation du prestataire de paiement.",
-      "noOrder": "Aucune commande."
+      "noOrder": "Aucune commande.",
+      "translations": "Traductions de l’offre",
+      "translationsHint": "Laissez vide pour afficher le texte français.",
+      "nameEn": "Nom en anglais",
+      "nameAr": "Nom en arabe",
+      "descriptionEn": "Description en anglais",
+      "descriptionAr": "Description en arabe",
+      "acceptedCurrencies": "Devise acceptée par le prestataire de paiement : {{list}}.",
+      "currencyNotSupported": "Le prestataire de paiement n’accepte pas cette devise. Devise acceptée : {{list}}.",
+      "trialTitle": "Période d’essai gratuite",
+      "trialOff": "Aucune période d’essai : les nouveaux comptes commencent en standard.",
+      "trialDays": "Jours d’essai premium",
+      "trialHint": "De 0 à 365 jours. 0 = pas d’essai. Ne change pas les comptes déjà créés.",
+      "trialInvalid": "Saisissez un nombre entier de 0 à 365.",
+      "trialOn_one": "Chaque nouveau compte reçoit {{count}} jour de premium gratuit.",
+      "trialOn_other": "Chaque nouveau compte reçoit {{count}} jours de premium gratuits."
     },
     "providerDown": "Le service de paiement ne répond pas pour le moment. Réessayez dans quelques minutes : rien n'a été débité."
   },
@@ -3612,6 +3661,7 @@
       "businessBudget": "fixez un budget pour le mois",
       "businessBalance": "indiquez le solde réel de vos comptes et de votre caisse",
       "businessTradeCost": "saisissez les coûts de l’opération, avec le cours de chaque devise",
+      "businessTradePieces": "saisissez les pièces de l’opération (facture d’achat, déclaration en douane, reçu de change) pour chaque voyage",
       "businessTradeReception": "réceptionnez les marchandises",
       "businessTradeSale": "liez une facture de vente à l’opération",
       "businessProjectExpense": "faites justifier et valider les dépenses du projet",
@@ -4693,10 +4743,10 @@
     "computeRisk": "Calculer mon score",
     "choose": "Choisir…",
     "risk": {
-      "horizon": "À quelle échéance pourriez-vous avoir besoin de cet argent ?",
-      "reaction": "Si la valeur baissait de 20 %, que feriez-vous ?",
-      "experience": "Quelle est votre expérience des placements ?",
-      "lossTolerance": "Quelle baisse temporaire pourriez-vous accepter ?"
+      "horizon": "Horizon de placement : à quelle échéance pourriez-vous avoir besoin de cet argent ?",
+      "reaction": "Réaction à une baisse : si la valeur baissait de 20 %, que feriez-vous ?",
+      "experience": "Votre expérience des placements",
+      "lossTolerance": "Baisse acceptable : quelle baisse temporaire pourriez-vous accepter ?"
     },
     "riskOptions": {
       "horizon": {
@@ -5348,7 +5398,9 @@
       "export_ready": "Export prêt",
       "runway_low": "Autonomie de trésorerie sous l'objectif",
       "reg_source_changed": "Source officielle modifiée : à relire",
-      "trade_clock": "Échéance d’un dossier de commerce extérieur"
+      "trade_clock": "Échéance d’un dossier de commerce extérieur",
+      "due_reminder": "Échéance d’une facture",
+      "firm_invitation": "Invitation d’un cabinet comptable"
     },
     "messages": {
       "budgetAlert": {
@@ -5440,7 +5492,9 @@
       "exportReady": "{{organisation}} : votre export « {{module}} » ({{format}}) est prêt.",
       "runwayLow": "{{organisation}} : l'autonomie de trésorerie est de {{months}} mois, sous l'objectif de {{target}} mois.",
       "tradeClock": "{{organisation}} : dossier {{reference}}, « {{kind}} » le {{date}} ({{days}} jour(s)).",
-      "tradeClockLate": "{{organisation}} : dossier {{reference}}, « {{kind}} » dépassée depuis le {{date}}."
+      "tradeClockLate": "{{organisation}} : dossier {{reference}}, « {{kind}} » dépassée depuis le {{date}}.",
+      "dueReminder": "{{organisation}} : la facture {{number}} arrive à {{milestone}} de son échéance du {{date}} et n’est pas soldée.",
+      "firmInvitation": "Le cabinet {{cabinet}} vous invite à lui confier le dossier de {{entity}}. Répondez depuis la partie Équipe de votre organisation."
     },
     "families": {
       "budgets": "Budgets et comptes",
@@ -6351,7 +6405,53 @@
         "payslipNotFound": "Ce bulletin n'existe pas dans ce lot de paie.",
         "rectifyOpen": "Une demande est déjà en attente pour ce bulletin.",
         "correctionMissing": "Émettez d'abord le bulletin rectificatif, puis traitez la demande.",
-        "refusalReasonRequired": "Un refus doit dire pourquoi : écrivez la réponse au salarié."
+        "refusalReasonRequired": "Un refus doit dire pourquoi : écrivez la réponse au salarié.",
+        "duplicateSupplierInvoice": "Cette facture fournisseur est déjà enregistrée ({{number}}) : même fournisseur, même année, même numéro. Rien n’a été ajouté.",
+        "cashDueToday": "Une facture au comptant est due le jour de son émission : choisissez « À terme » pour une autre échéance.",
+        "termDueRequired": "Une facture à terme a besoin de son échéance, après la date de la facture.",
+        "mixedThirdParties": "Un même paiement ne règle que les pièces d’un seul tiers.",
+        "advanceNeedsContact": "Le reste d’un paiement devient une avance : rattachez d’abord les pièces à leur tiers.",
+        "returnExceedsDelivered": "Plus d’unités retournées que livrées sur cette facture (au plus {{max}}).",
+        "returnForSalesOnly": "Le retour de marchandises s’applique ici à une vente.",
+        "lossCauseRequired": "Indiquez la cause de la perte : casse, manquant ou retour au fournisseur.",
+        "lossOwnerOnly": "Seul le titulaire confirme une perte de marchandises.",
+        "lossConfirmationRequired": "Confirmez la perte avant de l’enregistrer.",
+        "causeForLossOnly": "Seule une perte a une cause.",
+        "lotAlreadyDrawn": "Des unités de ce lot sont déjà sorties : son coût rendu est figé.",
+        "allocationKeyZero": "La clé de répartition vaut zéro : corrigez la valeur d’achat des lots avant de répartir.",
+        "allocationKeyInvalid": "Cette clé de répartition n’est pas valable.",
+        "lotTwice": "Chaque lot n’est nommé qu’une fois.",
+        "unknownLotCost": "Un frais de lot est un droit de douane ou un frais direct.",
+        "markupOutOfRange": "Le taux de marque va de 0 % à moins de 100 %.",
+        "releaseExceedsHeld": "Plus d’unités libérées que d’unités isolées (au plus {{max}}).",
+        "releaseBeforeReception": "Une libération ne peut pas précéder la réception.",
+        "receptionLineNotFound": "Cette ligne de réception est introuvable.",
+        "generic": "L’opération n’a pas pu être enregistrée. Vérifiez les champs et réessayez.",
+        "moduleNotForPublic": "Cette partie est réservée au micro-importateur.",
+        "operationKindNotAllowed": "Ce type d’opération n’est pas ouvert à votre statut.",
+        "tripMonthToChoose": "Le voyage est à cheval sur deux mois : choisissez le mois auquel il compte.",
+        "tripMonthInvalid": "Le mois choisi n’est ni celui du départ ni celui du retour.",
+        "tripsPerMonthExceeded": "Deux voyages sont déjà confirmés ce mois-ci.",
+        "tripConditionsNotMet": "Une condition n’est pas remplie : réglez-la avant de confirmer.",
+        "tripRankTaken": "Un autre voyage vient d’être confirmé pour ce mois. Rechargez et réessayez.",
+        "tripDateMissing": "Saisissez la date de départ du voyage.",
+        "tripDatesInverted": "La date de retour est avant la date de départ.",
+        "customsGapReasonRequired": "La liquidation diffère de l’estimation : indiquez le motif de l’écart.",
+        "beaAccountMissing": "Renseignez d’abord votre compte BEA dans votre fiche.",
+        "accountMoveInvalid": "Ce mouvement n’est pas possible sur ce compte (un retrait part du compte BEA).",
+        "accountMoveOperationMissing": "Le voyage lié à ce paiement n’existe pas.",
+        "accountInsufficient": "Le solde du compte serait négatif.",
+        "accountMoveDuplicate": "Un mouvement porte déjà cette référence bancaire.",
+        "casnosBaseMissing": "Le calcul au taux demande la base validée.",
+        "casnosYearNotFound": "Saisissez d’abord cette année de CASNOS.",
+        "casnosPaymentDuplicate": "Un paiement porte déjà cette référence.",
+        "authorizationFutureDeposit": "La date du dépôt est dans le futur.",
+        "authorizationBackdated": "La réponse est datée avant le dépôt.",
+        "authorizationDatesMissing": "Une autorisation accordée a ses dates de validité.",
+        "authorizationTooLong": "Une autorisation vaut un an au plus.",
+        "authorizationDecided": "La réponse à cette demande est déjà saisie.",
+        "authorizationNotFound": "Cette demande n’existe plus.",
+        "yearInvalid": "Année invalide."
       },
       "print": {
         "action": "Imprimer ou enregistrer en PDF",
@@ -6455,7 +6555,41 @@
             "unitPrice": "prix unitaire d’une ligne"
           }
         }
-      }
+      },
+      "terms": {
+        "label": "Modalité",
+        "comptant": "Comptant",
+        "aTerme": "À terme",
+        "comptantHint": "Due le jour de la facture. Sans encaissement enregistré, la somme reste due.",
+        "aTermeHint": "Échéance obligatoire. Le paiement peut venir en une ou plusieurs fois."
+      },
+      "tracking": {
+        "settlement": {
+          "non_reglee": "Non réglée",
+          "partiel": "Partiellement réglée",
+          "soldee": "Soldée",
+          "credit_tiers": "Crédit du tiers",
+          "sans_objet": "Sans objet"
+        },
+        "due": {
+          "a_echoir": "À échoir",
+          "exigible": "Exigible",
+          "echue_impayee": "Échue impayée",
+          "sans_solde": "Sans solde"
+        },
+        "late_one": "{{count}} jour de retard",
+        "late_other": "{{count}} jours de retard",
+        "left": "reste {{amount}}, soit {{percent}} %",
+        "disputed": "en litige"
+      },
+      "invoiceThisClient": "Établir une facture",
+      "creditKind": {
+        "label": "Nature de l’avoir",
+        "remise": "Remise de prix, sans retour de marchandises",
+        "retour": "Retour accepté : les unités reviennent en stock",
+        "returned": "Unités retournées de « {{label}} » (au plus {{max}})"
+      },
+      "contactDue": "Reste dû : {{amount}}"
     },
     "pilot": {
       "tabsLabel": "Parties de l’espace entreprise",
@@ -6547,8 +6681,8 @@
         "fixed": "Charge fixe",
         "variable": "Charge variable"
       },
-      "paidNowPurchase": "Payée comptant aujourd’hui de son montant total",
-      "paidNowSale": "Encaissée comptant de son montant total",
+      "paidNowPurchase": "Payée en totalité aujourd’hui",
+      "paidNowSale": "Encaissée en totalité aujourd’hui",
       "method": "Moyen de paiement",
       "methods": {
         "especes": "Espèces",
@@ -6682,6 +6816,7 @@
           "steer": "Prévision de trésorerie industrielle"
         },
         "PUB-08": {
+          "company": "Fiche du micro-importateur",
           "trade": "Opérations de micro-importation",
           "sales": "Ventes"
         },
@@ -6737,7 +6872,16 @@
         "approvedOk": "Révision approuvée.",
         "refusedOk": "Révision refusée.",
         "selfApproved": "{{count}} ligne(s) de ce mois ont été révisées sans autre approbateur : approuvées par leur auteur."
-      }
+      },
+      "lossCause": "Cause de la perte",
+      "lossCauses": {
+        "casse": "Casse",
+        "manquant": "Manquant",
+        "retour_fournisseur": "Retour au fournisseur"
+      },
+      "lossProof": "Justificatif (procès-verbal, photo)",
+      "lossConfirm": "Je confirme cette perte, en tant que titulaire",
+      "invoiceThisItem": "Établir une facture"
     },
     "trade": {
       "title": "Opérations internationales",
@@ -9001,7 +9145,7 @@
         "baseSalary": "Salaire de base",
         "overtime": "Heures supplémentaires (montant)",
         "bonuses": "Primes soumises à cotisations",
-        "nonContributable": "Indemnités non soumises à cotisations",
+        "nonContributable": "Indemnités non cotisables",
         "absenceDeduction": "Retenue pour absence",
         "netDeductions": "Retenues sur le net (avances, acomptes)",
         "irregularBonuses": "Primes non mensuelles (trimestrielles, 13e mois, rappels)"
@@ -11660,7 +11804,7 @@
         "date": "Date d’effet",
         "reason": "Décision ou motif (par exemple : plafond dépassé, création de la SARL)",
         "effects": "Effets : les mois avant cette date sont clôturés (l’historique d’auto-entrepreneur, son registre, son rapport et son passeport restent consultables tels quels) ; les factures encore ouvertes se règlent sous le nouveau statut, sans être recopiées ; le régime fiscal et les écrans suivent la nouvelle structure.",
-        "confirm": "Je confirme le passage à « {{target}} » à cette date.",
+        "confirm": "Je confirme ce passage : vers « {{target}} », à cette date.",
         "submit": "Faire évoluer le statut",
         "done": "Le statut de l’organisation a évolué.",
         "space": {
@@ -11784,7 +11928,7 @@
           "autresDepenses": "Autres dépenses sur activités",
           "stocksOuverture": "Stocks à l'ouverture",
           "stocksCloture": "Stocks à la clôture",
-          "immobilisationsCloture": "Immobilisations (valeur nette) à la clôture",
+          "immobilisationsCloture": "Immobilisations nettes à la clôture",
           "dotations": "Amortissements de l'exercice",
           "plusMoinsValues": "Plus ou moins-values de cession",
           "empruntsCloture": "Emprunts restant dus à la clôture",
@@ -12774,7 +12918,7 @@
       "purpose": "Objet de la mission ou de l’étude",
       "validityDays": "Validité du lien (jours)",
       "consent": {
-        "controller": "Je mandate ce contrôleur pour vérifier les preuves de ce projet et j'autorise l'accès à ses dépenses.",
+        "controller": "Je mandate ce contrôleur : il vérifie les preuves de ce projet et accède à ses dépenses.",
         "financer": "J'autorise ce financeur à consulter ce projet (budget, fonds, jalons), sans les fournisseurs. Il ne reçoit aucun financement de FINCLUDIA."
       },
       "invite": "Générer le lien",
@@ -12864,7 +13008,7 @@
       "markTreated": "Marquer traité",
       "close": "Clore",
       "remove": "Supprimer ce risque",
-      "thresholdLabel": "Exposition à partir de laquelle un risque est critique pour vous",
+      "thresholdLabel": "Seuil d’exposition critique : l’exposition à partir de laquelle un risque devient critique pour vous",
       "thresholdHelp": "Laissez vide puis enregistrez pour retirer le seuil.",
       "thresholdSave": "Enregistrer le seuil",
       "add": "Ajouter un risque",
@@ -13057,7 +13201,7 @@
         "need": "À quoi sert ce besoin",
         "months": "Horizon (mois)",
         "margin": "Marge de sécurité (%)",
-        "growth": "Dépenses de croissance à financer en plus ({{currency}})",
+        "growth": "Dépenses de croissance à financer ({{currency}})",
         "rate": "Taux annuel d'une offre reçue (%)",
         "valuation": "Valorisation avant levée ({{currency}})"
       },
@@ -14780,7 +14924,26 @@
     "employerCohorts": {
       "title": "Cohortes de formation suivies",
       "hint": "Ouvertes par l’institution de formation : chiffres agrégés seulement, une petite cohorte reste masquée."
-    }
+    },
+    "ledger3": {
+      "title": "Soldes par tiers",
+      "intro": "Pour chaque client et chaque fournisseur : le net des avoirs, ce qui est réglé, ce qui reste dû et sa part, le retard et l’avance non affectée.",
+      "empty": "Aucune pièce émise pour le moment.",
+      "name": "Tiers",
+      "net": "Net",
+      "settled": "Réglé",
+      "due": "Reste dû",
+      "share": "Part restante",
+      "late": "En retard",
+      "advance": "Avance",
+      "reminders": "Préparer les rappels d’échéance",
+      "remindersDone": "Rappels préparés.",
+      "remindersSummary": "{{made}} rappel(s) préparé(s), {{held}} pièce(s) sans rappel (soldée, annulée ou en litige).",
+      "entries": "Exporter les écritures simplifiées"
+    },
+    "firmInviteBannerOpen": "Voir et répondre",
+    "firmInviteBanner_one": "Le cabinet {{cabinet}} vous invite à lui donner un mandat.",
+    "firmInviteBanner_other": "{{count}} cabinets comptables vous invitent à leur donner un mandat."
   },
   "creditSim": {
     "title": "Simulateur de crédit",
@@ -15149,7 +15312,7 @@
     "tagsTitle_other": "Étiquettes ({{count}})",
     "tagName": "Nom de l’étiquette",
     "tagColor": "Couleur",
-    "tagAuto": "Appliquer automatiquement à la catégorie",
+    "tagAuto": "Appliquer à la catégorie (automatiquement)",
     "tagAutoNone": "Jamais automatiquement",
     "addTag": "Ajouter l’étiquette",
     "backToList": "Retour aux mouvements",
@@ -16173,13 +16336,13 @@
     "opening": "« {{account}} » a démarré avec {{amount}} le {{date}}.",
     "thisPayment": "Ce versement du {{date}} :",
     "arrived": {
-      "included": "est arrivé, et il est déjà compris dans le solde de départ de « {{account}} »",
-      "add": "est arrivé : l'ajouter maintenant au solde de « {{account}} »",
-      "notYet": "n'est pas encore arrivé : me le demander dans « Aujourd'hui »"
+      "included": "Arrivé, déjà compté : il est déjà compris dans le solde de départ de « {{account}} »",
+      "add": "Arrivé, à ajouter : l'ajouter maintenant au solde de « {{account}} »",
+      "notYet": "Pas encore arrivé : me le demander dans « Aujourd'hui »"
     },
     "needArrived": "Dites ce qu'il en est du versement du {{date}} (question 3).",
-    "nextConfirm": "Me demander de confirmer chaque versement dans « Aujourd'hui » (recommandé)",
-    "nextAuto": "L'ajouter automatiquement au compte, le jour venu",
+    "nextConfirm": "Confirmer chaque versement : la demande arrive dans « Aujourd'hui » (recommandé)",
+    "nextAuto": "Ajout automatique le jour venu",
     "summaryTitle": "Ce qui va se passer",
     "summary": {
       "base": "{{label}} : {{amount}} {{frequency}}, sur « {{account}} ».",
@@ -17366,7 +17529,11 @@
       "allTitle": "Tous les parcours",
       "allIntro": "Chaque parcours est un espace à part, avec ses propres données. Un type d’entreprise de votre espace se démarre librement ; un autre espace ou une autre solution internationale s’ouvre avec un compte Premium.",
       "allIntroPremium": "Chaque parcours est un espace à part, avec ses propres données. Démarrez ou ouvrez celui dont vous avez besoin.",
-      "start": "Démarrer cet espace"
+      "start": "Démarrer cet espace",
+      "firmInvitationsTitle": "Invitations des cabinets comptables",
+      "firmInvitation": "Le cabinet {{cabinet}} vous invite à lui confier le dossier de {{entity}}.",
+      "firmInvitationAnswer": "Répondre dans Équipe",
+      "firmInvitationNoBusiness": "Pour répondre, ouvrez l’espace pro et créez l’organisation concernée."
     },
     "mine": "Mes espaces",
     "budget": {
@@ -17506,7 +17673,7 @@
       "finance": "Chiffres et comptabilité : le cabinet lit la trésorerie, les écritures et les rapprochements",
       "financing": "Dossier de financement : le cabinet prépare un passeport, que vous seul publiez",
       "payroll": "Paie et social (bulletins, CNAS, CASNOS)",
-      "filing": "Dépôt des déclarations après visa et autorisation"
+      "filing": "Dépôt des déclarations : après visa et autorisation"
     },
     "piecesLine": "Pièces : {{asked}} demandées, {{provided}} fournies, {{validated}} validées, {{late}} en retard",
     "completeness": "complétude {{value}} %",
@@ -18381,7 +18548,7 @@
       "intro": "Vous êtes toujours prévenu dans l’application quand une règle concerne votre organisation. Choisissez en plus les thèmes à suivre et si vous voulez les recevoir par courriel.",
       "themes": "Thèmes suivis",
       "themesHint": "Aucun thème coché : tous les thèmes.",
-      "email": "Recevoir aussi les nouvelles règles et le bulletin par courriel",
+      "email": "Recevoir aussi par courriel : les nouvelles règles et le bulletin",
       "noMail": "L’envoi de courriels n’est pas encore activé sur la plateforme.",
       "consent": "J’accepte que FINCLUDIA m’écrive à l’adresse de mon compte pour la veille réglementaire. Je peux me désabonner ici à tout moment.",
       "consentGiven": "Consentement donné le {{date}}.",
@@ -18836,7 +19003,7 @@
         "rule": "Un objectif à part : 2 à 6 mois de salaire mis de côté."
       },
       "epargne": {
-        "label": "Ratio épargne / dépenses essentielles",
+        "label": "Épargne / dépenses essentielles",
         "rule": "Combien de mois de dépenses essentielles toute votre épargne disponible peut payer."
       },
       "result": "Aujourd’hui : {{months}} mois"
@@ -19472,7 +19639,7 @@
       "recipientPlaceholder": "Nom du fonds ou de l’investisseur",
       "validity": "Validité du lien",
       "days": "{{n}} jours",
-      "consent": "Je consens à partager ce dossier et les annexes choisies avec ce destinataire.",
+      "consent": "Je consens au partage : ce dossier et les annexes choisies sont partagés avec ce destinataire.",
       "generate": "Générer le lien",
       "generated": "Dossier généré.",
       "linkOnce": "Copiez ce lien maintenant : pour votre sécurité, il ne sera plus affiché.",
@@ -21405,7 +21572,12 @@
       "duration": "Durée",
       "page": "Écran",
       "message": "Message technique",
-      "reference": "Référence"
+      "reference": "Référence",
+      "avgDb": "Dont base de données (moyenne)",
+      "db": "Base de données",
+      "rest": "Reste (calcul)",
+      "dbValue_one": "{{count}} requête · {{time}}",
+      "dbValue_other": "{{count}} requêtes · {{time}}"
     },
     "metrics": {
       "title": "Mesures de l'activité",
@@ -21422,6 +21594,95 @@
       "under": "moins de {{value}} ms",
       "thresholds": "Alerte enregistrée parmi les incidents quand, sur 15 minutes et au moins {{min}} réponses, {{errors}} % d'erreurs du serveur ou {{slow}} % de réponses lentes sont atteints.",
       "events": "Événements de la période : {{made}} produits, {{published}} publiés, {{waiting}} en attente ; délai moyen de publication {{delay}} ; {{abandoned}} notification(s) abandonnée(s)."
+    },
+    "refresh": "Actualiser",
+    "server": {
+      "title": "État du serveur en direct",
+      "intro": "Cette copie du serveur, relue toutes les 10 secondes. Chaque valeur porte sur la période depuis la lecture précédente.",
+      "cpu": "Processeur",
+      "cpuHint": "Sur les {{s}} dernières secondes (100 % = un cœur occupé en continu)",
+      "busy": "Occupation",
+      "busyHint": "Part du temps où le serveur travaillait au lieu d’attendre",
+      "delay": "Retard du serveur",
+      "delayHint": "99 % des tâches démarrées avec moins de ce retard ; pire cas {{max}} ms",
+      "memory": "Mémoire utilisée",
+      "memoryHint": "Dont {{used}} Mo de données sur {{limit}} Mo permis ({{share}} %)",
+      "mb": "{{value}} Mo",
+      "inFlight": "Demandes en cours",
+      "inFlightHint": "{{pool}} connexions à la base au plus en même temps",
+      "uptime": "En marche depuis",
+      "uptimeHint": "Node {{node}} · processus {{pid}}",
+      "uptimeDays": "{{d}} j {{h}} h",
+      "uptimeHours": "{{h}} h {{m}} min",
+      "uptimeMinutes": "{{m}} min"
+    },
+    "queries": {
+      "title": "Requêtes de base les plus lentes",
+      "intro": "Depuis le {{since}} : {{count}} requêtes, {{total}} au total. Les valeurs sont remplacées par « ? » : aucune donnée personnelle n’est gardée.",
+      "sort": "Trier par",
+      "sorts": {
+        "total": "Temps total",
+        "max": "Pire durée",
+        "moyenne": "Durée moyenne",
+        "appels": "Nombre d’appels"
+      },
+      "reset": "Remettre à zéro",
+      "full": "Le suivi est plein ({{count}} requêtes différentes) : les nouvelles ne sont plus comptées jusqu’à la remise à zéro.",
+      "none": "Aucune requête comptée pour l’instant.",
+      "text": "Requête",
+      "calls": "Appels",
+      "total": "Temps total",
+      "share": "Part du temps"
+    },
+    "profile": {
+      "title": "Mesure du processeur (flame graph)",
+      "intro": "Note, pendant la durée choisie, ce que le serveur est en train de faire, puis le dessine. Le serveur ralentit un peu pendant la mesure. Les {{keep}} dernières mesures sont gardées.",
+      "duration": "Durée",
+      "seconds_one": "{{count}} seconde",
+      "seconds_other": "{{count}} secondes",
+      "start": "Mesurer",
+      "inProgress_one": "Mesure en cours : encore {{count}} seconde",
+      "inProgress_other": "Mesure en cours : encore {{count}} secondes",
+      "running": "Une mesure est déjà en cours.",
+      "unavailable": "Le profileur de Node.js n’est pas disponible sur ce serveur.",
+      "oneCopy": "La mesure porte sur la copie du serveur qui reçoit la demande (processus {{pid}}). Si l’hébergeur en fait tourner plusieurs, les autres ne sont pas mesurées.",
+      "none": "Aucune mesure pour l’instant.",
+      "samples": "Relevés",
+      "idle": "Attente",
+      "size": "Taille",
+      "kb": "{{value}} Ko",
+      "actions": "Actions",
+      "view": "Voir",
+      "close": "Fermer",
+      "download": "Télécharger",
+      "delete": "Supprimer la mesure",
+      "graphTitle": "Mesure du {{at}}",
+      "graphHelp": "Chaque barre est une fonction ; plus elle est large, plus elle a pris de temps. Sous chaque fonction, celles qu’elle a appelées. Cliquez sur une barre pour zoomer. Le fichier téléchargé s’ouvre aussi dans Chrome (outils de développement) ou sur speedscope.app.",
+      "topTitle": "Les fonctions qui ont le plus travaillé elles-mêmes",
+      "function": "Fonction",
+      "place": "Fichier",
+      "kind": "Origine",
+      "selfTime": "Temps propre",
+      "whole": "Toute la mesure",
+      "all": "Tout",
+      "zoomPath": "Chemin du zoom",
+      "hideIdle": "Masquer l’attente",
+      "detail": "{{total}} ({{share}} % de la vue) · temps propre {{self}}",
+      "ms": "{{value}} ms",
+      "kinds": {
+        "app": "Code de l’application",
+        "library": "Bibliothèque",
+        "node": "Node.js",
+        "system": "Système (attente, mémoire)"
+      }
+    },
+    "toggle": {
+      "metricsBadge_one": "{{count}} réponse · {{errors}} d’erreurs",
+      "metricsBadge_other": "{{count}} réponses · {{errors}} d’erreurs",
+      "routesBadge_one": "{{count}} adresse",
+      "routesBadge_other": "{{count}} adresses",
+      "incidentsBadge_one": "{{count}} incident",
+      "incidentsBadge_other": "{{count}} incidents"
     }
   },
   "fiscalSocial": {
@@ -21454,7 +21715,14 @@
       "employees": "Nombre de salariés à ce salaire",
       "annualIncome": "Revenu annuel de l’activité",
       "agriculture": "Activité agricole exclusive",
-      "refunds": "Remboursements aux clients et avoirs de l’année"
+      "refunds": "Remboursements aux clients et avoirs de l’année",
+      "g8Missing": "Déclaration G8 non déposée",
+      "registerMissing": "Registre des achats et des ventes (ou des recettes) non tenu",
+      "g12bisUnpaidMonths": "G12 bis déposée sans paiement (mois de retard)",
+      "activityLateMonths": "Déclaration d’activité à la CNAS en retard (mois)",
+      "unaffiliatedEmployees": "Salariés non affiliés à la CNAS",
+      "dasLateMonths": "DAS annuelle déposée en retard (mois)",
+      "dasErrorEmployees": "Salariés omis ou mal déclarés dans la DAS"
     },
     "choices": {
       "general": "IFU général",
@@ -21475,7 +21743,14 @@
       "coutEmployeur": "Coût total pour l’employeur",
       "assiette": "Assiette retenue",
       "cotisation": "Cotisation annuelle (15 %)",
-      "forfait": "Forfait auto-entrepreneur (option)"
+      "forfait": "Forfait auto-entrepreneur (option)",
+      "amendeG8": "Amende : G8 non déposée",
+      "amendeRegistre": "Amende : registre non tenu",
+      "amendeG12bis": "Amende : G12 bis sans paiement",
+      "penaliteActivite": "Pénalité CNAS : déclaration d’activité tardive",
+      "penaliteAffiliation": "Pénalité CNAS : salariés non affiliés",
+      "majorationDas": "Majoration CNAS : DAS tardive",
+      "penaliteDas": "Pénalité CNAS : DAS omise ou inexacte"
     },
     "why": {
       "FS-F01": "IFU général : 5 % du chiffre d’affaires de production et de vente, 12 % des autres activités, avec un minimum de 30 000 DA, tant que le chiffre d’affaires total ne dépasse pas 8 millions de DA.",
@@ -21492,7 +21767,14 @@
       "FS-F12": "Le revenu déclaré est ramené entre le SNMG annuel et 20 fois ce montant.",
       "FS-F13": "La cotisation CASNOS : 15 % de l’assiette retenue, moitié assurances sociales, moitié retraite.",
       "FS-F14": "L’auto-entrepreneur peut choisir un forfait de 24 000 DA par an au lieu des 15 %.",
-      "FS-F15": "L’IRG du salaire, selon le barème mensuel, sur le brut diminué des cotisations salariales."
+      "FS-F15": "L’IRG du salaire, selon le barème mensuel, sur le brut diminué des cotisations salariales.",
+      "FS-F17": "Montant forfaitaire de 30 000 DA quand la déclaration G8 n’a pas été déposée. Montant indicatif : la décision revient à l’administration fiscale.",
+      "FS-F18": "Montant forfaitaire de 10 000 DA quand le registre des achats et des ventes, ou des recettes, est absent ou non tenu.",
+      "FS-F19": "Selon le retard de paiement après le dépôt de la G12 bis : 2 500 DA jusqu’à un mois, 5 000 DA jusqu’à deux mois, 10 000 DA au-delà. Les seuils de délai sont indicatifs.",
+      "FS-F20": "5 000 DA, plus 20 % des cotisations d’un mois pour chaque mois de retard. Le début d’activité se déclare dans les 10 jours.",
+      "FS-F21": "1 000 DA par salarié non affilié. L’affiliation se fait dans les 10 jours qui suivent le recrutement ; les sanctions judiciaires sont à part.",
+      "FS-F22": "15 % des cotisations annuelles dues, plus 5 % par mois de retard. La DAS se dépose au plus tard 30 jours après la fin de l’année.",
+      "FS-F23": "1 000 DA par salarié omis ou mal déclaré dans la DAS. Ce montant ne s’ajoute pas automatiquement à la majoration de retard."
     },
     "ifu": {
       "title": "Simulateur IFU",
@@ -24778,6 +25060,295 @@
       "missingRates": "{{count}} dossier(s) sans cours pour tous les coûts",
       "files": "Voir les {{count}} dossier(s)",
       "hint": "Chaque montant est donné dans sa devise, sans addition entre devises. « n.a. » signifie que la base du calcul est nulle. Les dispenses sont comptées à part et une contre-garantie n’est jamais ajoutée à la garantie qu’elle couvre."
+    }
+  },
+  "microImport": {
+    "title": "Mes voyages de micro-importation",
+    "intro": "Vos voyages, leurs conditions, la douane, votre compte BEA et votre CASNOS. Les papiers officiels sont saisis avec leur référence : rien n’est déclaré ni payé depuis cet écran.",
+    "optional": "facultatif",
+    "notComputed": "non calculé",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "cancel": "Annuler",
+    "yes": "Oui",
+    "no": "Non",
+    "board": {
+      "title": "Tableau de bord de la micro-importation",
+      "from": "Du",
+      "to": "Au",
+      "trips": "Voyages confirmés ce mois : {{done}} sur {{max}} (il en reste {{left}})",
+      "authorizationOk": "Autorisation en cours jusqu’au {{date}}",
+      "authorizationNone": "Aucune autorisation en cours : un nouvel achat n’est pas ouvert",
+      "bea": "Compte BEA",
+      "sales": "Ventes",
+      "margin": "Marge",
+      "stock": "Stock restant",
+      "collected": "Encaissé",
+      "receivables": "Reste à encaisser",
+      "payables": "Reste à payer",
+      "noTrip": "Aucun voyage sur cette période.",
+      "trip": "Voyage",
+      "departure": "Départ",
+      "quota": "Marchandises / plafond",
+      "unitCost": "Coût rendu par unité",
+      "ifu": "IFU en douane"
+    },
+    "holder": {
+      "title": "Fiche du micro-importateur",
+      "intro": "Le micro-importateur est une personne : ni capital, ni associés, ni registre de commerce ne sont demandés.",
+      "whereToFill": "Votre fiche (identité, carte, CASNOS, compte BEA) se remplit dans « Fiche du micro-importateur ».",
+      "noCapital": "Pas de capital ni d’associés : le statut s’exerce seul.",
+      "notSaid": "Non renseigné",
+      "fullName": "Nom et prénom",
+      "birthDate": "Date de naissance",
+      "nationality": "Nationalité",
+      "nationalities": {
+        "DZ": "Algérienne",
+        "autre": "Autre"
+      },
+      "residence": "Résidence",
+      "residences": {
+        "DZ": "En Algérie",
+        "etranger": "À l’étranger"
+      },
+      "address": "Adresse",
+      "otherPaidActivity": "Autre activité rémunérée",
+      "exclusivityDeclaredAt": "Date de déclaration d’exclusivité",
+      "anaeCardRef": "Numéro de la carte",
+      "anaeCardMicroImport": "La carte porte la micro-importation",
+      "anaeCardValidUntil": "Carte valable jusqu’au",
+      "nif": "NIF",
+      "casnosRef": "Numéro CASNOS",
+      "casnosAffiliatedAt": "Date d’affiliation CASNOS",
+      "registerRef": "Registre (non exigé)",
+      "registerService": "Service du registre",
+      "beaAccountRef": "Compte BEA en devises",
+      "beaCurrency": "Devise du compte (EUR, USD…)"
+    },
+    "auth": {
+      "title": "Autorisations",
+      "open": "Importations ouvertes : autorisation valable jusqu’au {{date}}.",
+      "closed": "Aucune autorisation en cours : un dépôt ne vaut pas autorisation.",
+      "reminder": "Rappel {{step}} : l’autorisation prend fin le {{date}}.",
+      "none": "Aucune demande enregistrée.",
+      "statuses": {
+        "deposited": "Demande déposée",
+        "granted": "Accordée",
+        "refused": "Refusée"
+      },
+      "deposited": "déposée le {{date}}",
+      "expected": "réponse attendue au plus tard le {{date}}",
+      "valid": "valable du {{from}} au {{to}}",
+      "expired": "expirée",
+      "decide": "Saisir la réponse",
+      "decision": "Réponse",
+      "decidedAt": "Date de la réponse",
+      "titleRef": "Référence du titre",
+      "validFrom": "Valable à partir du",
+      "validUntil": "Valable jusqu’au",
+      "depositedAt": "Date du dépôt",
+      "receiptRef": "Référence du récépissé",
+      "addDeposit": "Enregistrer le dépôt"
+    },
+    "account": {
+      "title": "Compte BEA et caisse",
+      "opened": "Compte BEA {{ref}} en {{currency}}.",
+      "missing": "Aucun compte BEA renseigné dans votre fiche.",
+      "ownMoney": "Un apport est votre propre argent : il n’entre jamais dans le chiffre d’affaires.",
+      "accounts": {
+        "bea": "Compte BEA",
+        "caisse": "Caisse"
+      },
+      "kinds": {
+        "apport": "Apport personnel",
+        "retrait": "Retrait vers la caisse",
+        "paiement": "Paiement d’un fournisseur",
+        "frais": "Frais bancaires"
+      },
+      "rateKinds": {
+        "achat": "cours d’achat",
+        "controle": "cours de contrôle",
+        "douane": "cours de la douane"
+      },
+      "rateLine": "cours {{rate}} ({{kind}}, {{date}}, {{source}})",
+      "account": "Compte",
+      "kind": "Mouvement",
+      "currency": "Devise",
+      "amount": "Montant",
+      "date": "Date",
+      "reference": "Référence bancaire",
+      "rate": "Cours en DA",
+      "rateKind": "Nature du cours",
+      "rateDate": "Date du cours",
+      "rateSource": "Source du cours",
+      "note": "Note",
+      "add": "Enregistrer le mouvement"
+    },
+    "casnos": {
+      "title": "CASNOS de l’année",
+      "intro": "Forfait de {{flat}} par an, ou {{rate}} % de la base validée. Le montant de l’avis, quand il est saisi, remplace l’estimation.",
+      "options": {
+        "forfait": "Forfait",
+        "general": "Taux sur la base"
+      },
+      "sources": {
+        "avis": "selon l’avis",
+        "simulation": "estimation"
+      },
+      "due": "dû {{amount}}",
+      "paid": "payé {{amount}}",
+      "left": "reste {{amount}}",
+      "addPayment": "Ajouter un paiement",
+      "amount": "Montant payé",
+      "paidAt": "Date du paiement",
+      "reference": "Référence du paiement",
+      "year": "Année",
+      "option": "Mode de calcul",
+      "base": "Base validée",
+      "noticeRef": "Référence de l’avis",
+      "noticeDue": "Montant de l’avis"
+    },
+    "year": {
+      "title": "Bilan de l’année",
+      "year": "Année",
+      "trips": "{{count}} voyage(s)",
+      "customs": "Droits et IFU payés en douane",
+      "noCasnos": "année non saisie",
+      "carryOver": "Une facture non réglée ou un lot invendu reste ouvert sur l’année suivante : rien n’est remis à zéro."
+    },
+    "trip": {
+      "title": "Voyage et conditions",
+      "isConfirmed": "Voyage confirmé : n° {{rank}} du mois {{month}}, le {{date}}.",
+      "notConfirmed": "Voyage non confirmé (rang prévu : {{rank}}).",
+      "rank": "voyage {{rank}}",
+      "conditions": "Conditions à remplir",
+      "optional": "non exigé",
+      "quota": "Marchandises : {{used}} sur {{max}} (disponible : {{left}}).",
+      "quotaOver": "Plafond dépassé : {{used}} sur {{max}}, soit {{over}} de trop.",
+      "quotaUnknown": "Marchandises non chiffrées en DA : il manque un cours. Plafond : {{max}}.",
+      "departAt": "Date de départ",
+      "returnAt": "Date de retour",
+      "declarationRef": "Référence de la déclaration préalable",
+      "declarationAt": "Date de la déclaration préalable",
+      "controlRate": "Cours de contrôle en DA",
+      "controlRateDate": "Date du cours de contrôle",
+      "controlRateSource": "Source du cours de contrôle",
+      "month": "Mois du voyage",
+      "save": "Enregistrer le voyage",
+      "saved": "Voyage enregistré.",
+      "confirm": "Confirmer le voyage",
+      "confirmed": "Voyage confirmé.",
+      "blocked": "À régler avant de confirmer : {{list}}."
+    },
+    "goods": {
+      "title": "Marchandises du voyage",
+      "none": "Aucune marchandise saisie.",
+      "label": "Désignation",
+      "category": "Nature",
+      "categories": {
+        "courant": "Produit courant",
+        "incertain": "À vérifier",
+        "pharmaceutique": "Produit pharmaceutique",
+        "prohibe": "Produit prohibé",
+        "sensible": "Produit sensible",
+        "equipement_sensible": "Équipement sensible",
+        "autorisation_speciale": "Soumis à autorisation spéciale",
+        "ordre_public": "Contraire à l’ordre public"
+      },
+      "quantity": "Quantité",
+      "origin": "Pays d’origine",
+      "notPerishable": "Sans durée de vie limitée",
+      "notPerishableReason": "Pourquoi",
+      "manufacturedAt": "Date de fabrication",
+      "expiresAt": "Date limite",
+      "add": "Ajouter une marchandise",
+      "remove": "Retirer"
+    },
+    "customs": {
+      "title": "Douane",
+      "value": "Valeur en douane",
+      "duties": "Droits de douane (5 %)",
+      "flatMargin": "Majoration de 30 % (sert seulement à la base de l’IFU)",
+      "ifuBase": "Base de l’IFU",
+      "ifu": "IFU (0,5 %)",
+      "vat": "Pas de TVA à l’importation",
+      "total": "Total à payer en douane",
+      "noEstimate": "Estimation impossible : coûts sans cours ({{list}}).",
+      "gap": "Écart avec la liquidation officielle : droits {{duties}}, IFU {{ifu}}.",
+      "estimateOnly": "Ceci est une estimation : seule la liquidation de la douane fait foi.",
+      "ref": "Référence de la déclaration en douane",
+      "officialValue": "Valeur retenue par la douane",
+      "officialDuties": "Droits liquidés",
+      "officialIfu": "IFU liquidé",
+      "receipt": "Référence de la quittance",
+      "clearedAt": "Date de mise à la consommation",
+      "gapReason": "Motif de l’écart",
+      "save": "Enregistrer la liquidation",
+      "saved": "Liquidation enregistrée."
+    },
+    "states": {
+      "conforme": "Conforme",
+      "a_completer": "À compléter",
+      "bloquant": "Bloquant"
+    },
+    "conditions": {
+      "age": "Âge (16 ans au moins)",
+      "nationalite": "Nationalité algérienne",
+      "residence": "Résidence en Algérie",
+      "exclusivite": "Aucune autre activité rémunérée",
+      "casnos": "Affiliation CASNOS",
+      "carte": "Carte portant la micro-importation",
+      "registre": "Registre",
+      "compteBea": "Compte BEA en devises",
+      "autorisation": "Autorisation en cours",
+      "marchandises": "Marchandises autorisées",
+      "declarationPrealable": "Déclaration préalable du voyage",
+      "plafond": "Plafond de 1 800 000 DA par voyage",
+      "deplacements": "Deux voyages par mois au plus"
+    },
+    "motifs": {
+      "autreActivite": "autre activité déclarée",
+      "affiliationNonJustifiee": "affiliation non justifiée",
+      "carteSansMention": "la carte ne porte pas la micro-importation",
+      "carteExpiree": "carte expirée à la date du voyage",
+      "depotNeVautPasTitre": "un dépôt ne vaut pas autorisation",
+      "titreExpire": "autorisation expirée",
+      "listeModifiee": "liste modifiée après la déclaration",
+      "categorieExclue": "marchandise exclue du dispositif",
+      "datesIncoherentes": "dates incohérentes",
+      "datesManquantes": "dates à saisir",
+      "dureeDeVie": "moins de la moitié de sa durée de vie restante",
+      "nonConcerne": "sans durée de vie limitée",
+      "revue": "à vérifier avant l’achat"
+    },
+    "error": {
+      "generic": "L’opération n’a pas pu être enregistrée. Vérifiez les champs et réessayez.",
+      "moduleNotForPublic": "Cette partie est réservée au micro-importateur.",
+      "operationNotFound": "Cette opération n’existe plus.",
+      "operationKindNotAllowed": "Ce type d’opération n’est pas ouvert à votre statut.",
+      "tripMonthToChoose": "Le voyage est à cheval sur deux mois : choisissez le mois auquel il compte.",
+      "tripMonthInvalid": "Le mois choisi n’est ni celui du départ ni celui du retour.",
+      "tripsPerMonthExceeded": "Deux voyages sont déjà confirmés ce mois-ci.",
+      "tripConditionsNotMet": "Une condition n’est pas remplie : réglez-la avant de confirmer.",
+      "tripRankTaken": "Un autre voyage vient d’être confirmé pour ce mois. Rechargez et réessayez.",
+      "tripDateMissing": "Saisissez la date de départ du voyage.",
+      "tripDatesInverted": "La date de retour est avant la date de départ.",
+      "customsGapReasonRequired": "La liquidation diffère de l’estimation : indiquez le motif de l’écart.",
+      "beaAccountMissing": "Renseignez d’abord votre compte BEA dans votre fiche.",
+      "accountMoveInvalid": "Ce mouvement n’est pas possible sur ce compte (un retrait part du compte BEA).",
+      "accountMoveOperationMissing": "Le voyage lié à ce paiement n’existe pas.",
+      "accountInsufficient": "Le solde du compte serait négatif.",
+      "accountMoveDuplicate": "Un mouvement porte déjà cette référence bancaire.",
+      "casnosBaseMissing": "Le calcul au taux demande la base validée.",
+      "casnosYearNotFound": "Saisissez d’abord cette année de CASNOS.",
+      "casnosPaymentDuplicate": "Un paiement porte déjà cette référence.",
+      "authorizationFutureDeposit": "La date du dépôt est dans le futur.",
+      "authorizationBackdated": "La réponse est datée avant le dépôt.",
+      "authorizationDatesMissing": "Une autorisation accordée a ses dates de validité.",
+      "authorizationTooLong": "Une autorisation vaut un an au plus.",
+      "authorizationDecided": "La réponse à cette demande est déjà saisie.",
+      "authorizationNotFound": "Cette demande n’existe plus.",
+      "yearInvalid": "Année invalide."
     }
   }
 }

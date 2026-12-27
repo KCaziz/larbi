@@ -92,13 +92,17 @@ export async function getHome(req, res) {
     budgetCard = {
       id: budget.id,
       label: budget.label,
+      currency: budget.currency,
       accountId: budget.accountId ?? null,
       totalPrevu: view.totalPrevu,
       restant: view.ecart,
       budgetJournalier: view.budgetJournalier,
+      // ACC-10: « prévu, réel, reste, % consommé, moyenne/jour » — the budget's own figures.
+      totalReel: view.totalReel,
+      moyenneJournaliere: view.moyenneJournaliere,
       // R13: what was spent that no envelope covers, said on the home page too.
       horsEnveloppe: view.horsEnveloppe,
-      enveloppes: view.enveloppes.map((line) => ({ id: line.id, categoryId: line.categoryId, categoryGroup: line.categoryGroup, prevu: line.prevu, reel: line.reel, taux: line.tauxConsommation, alerte: line.alerte.niveau })),
+      enveloppes: view.enveloppes.map((line) => ({ id: line.id, categoryId: line.categoryId, categoryGroup: line.categoryGroup, prevu: line.prevu, reel: line.reel, reste: line.ecart, taux: line.tauxConsommation, alerte: line.alerte.niveau })),
     };
     const lineIds = budgetCard.enveloppes.map((line) => line.categoryId).filter(Boolean);
     const lineLabels = new Map((await prisma.finCategory.findMany({ where: { id: { in: lineIds } }, select: { id: true, label: true } })).map((row) => [row.id, row.label]));

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { BellRing, Check, Download, FileText, Paperclip, Plus, Printer, Receipt, Send, Trash2, Undo2, UserPlus, X } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
@@ -18,6 +18,8 @@ import { CurrencySelect, RuledInput } from '../../components/fincludia/BusinessF
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { CLIENT_CATEGORIES, CustomersSection, withCreditApproval } from './Customers.jsx';
+import ThirdPartyLedger from './ThirdPartyLedger.jsx';
+import { invoiceFrom } from '../../lib/invoiceLink.js';
 import { PostEntryButton } from './PostEntryButton.jsx';
 import { SignaturePanel, SignatureProof } from './SignaturePanel.jsx';
 import StampZone from '../../components/business/StampZone.jsx';
@@ -32,6 +34,53 @@ import Margins from './Margins.jsx';
 // can take now, and the person's role allows.
 
 const REASONS = [
+  // MI (2026-12-27): micro-import, session 1.
+  'moduleNotForPublic',
+  'operationKindNotAllowed',
+  'tripMonthToChoose',
+  'tripMonthInvalid',
+  'tripsPerMonthExceeded',
+  'tripConditionsNotMet',
+  'tripRankTaken',
+  'tripDateMissing',
+  'tripDatesInverted',
+  'customsGapReasonRequired',
+  'beaAccountMissing',
+  'accountMoveInvalid',
+  'accountMoveOperationMissing',
+  'accountInsufficient',
+  'accountMoveDuplicate',
+  'casnosBaseMissing',
+  'casnosYearNotFound',
+  'casnosPaymentDuplicate',
+  'authorizationFutureDeposit',
+  'authorizationBackdated',
+  'authorizationDatesMissing',
+  'authorizationTooLong',
+  'authorizationDecided',
+  'authorizationNotFound',
+  'yearInvalid',
+  // R63 (2026-12-27): micro-import correctifs, session 2.
+  'duplicateSupplierInvoice',
+  'cashDueToday',
+  'termDueRequired',
+  'mixedThirdParties',
+  'advanceNeedsContact',
+  'returnExceedsDelivered',
+  'returnForSalesOnly',
+  'lossCauseRequired',
+  'lossOwnerOnly',
+  'lossConfirmationRequired',
+  'causeForLossOnly',
+  'lotAlreadyDrawn',
+  'allocationKeyZero',
+  'allocationKeyInvalid',
+  'lotTwice',
+  'unknownLotCost',
+  'markupOutOfRange',
+  'releaseExceedsHeld',
+  'releaseBeforeReception',
+  'receptionLineNotFound',
   'smartFrozen',
   'planningFrozen',
   'noVatUnderIfu',
@@ -404,10 +453,11 @@ export function InvoicingSection({ business, documents, can, run, measures = nul
         <h2 id="business-contacts">
           <UserPlus size={18} aria-hidden="true" /> {t('business.inv.contactsTitle')}
         </h2>
-        <Contacts contacts={list} canWrite={can('contacts.write')} canCredit={can('customers.credit')} currency={business.currency} run={runAndReload} />
+        <Contacts contacts={list} canWrite={can('contacts.write')} canCredit={can('customers.credit')} canSeeBalances={can('finance.read')} currency={business.currency} run={runAndReload} />
       </section>
 
       {can('customers.read') && <CustomersSection can={can} run={runAndReload} />}
+      {can('finance.read') && <ThirdPartyLedger business={business} can={can} run={runAndReload} />}
 
       <section aria-labelledby="business-documents">
         <div className="inv-heading">
@@ -470,8 +520,11 @@ async function exportCsv(t) {
 
 // ---- clients and suppliers --------------------------------------------------
 
-function Contacts({ contacts, canWrite, canCredit, currency, run }) {
-  const { t } = useTranslation();
+function Contacts({ contacts, canWrite, canCredit, canSeeBalances, currency, run }) {
+  const { t, i18n } = useTranslation();
+  // R63-08 (MI-23): what each client or supplier still owes, the same figure as the balances block.
+  const balances = useApi(canSeeBalances ? '/fin/entreprise/tiers/soldes' : null);
+  const dueOf = new Map((balances.data?.tiers ?? []).map((row) => [row.id, row]));
   const blank = (kind) => ({ kind, name: '', email: '', phone: '', taxId: '', tradeRegister: '', category: '', creditLimit: '' });
   const [form, setForm] = useState(() => blank('client'));
   const [key, setKey] = useState(newIdempotencyKey);
@@ -489,6 +542,13 @@ function Contacts({ contacts, canWrite, canCredit, currency, run }) {
               {contact.tradeRegister && <span className="inv-muted">{t('business.inv.print.tradeRegister')} {contact.tradeRegister}</span>}
               {contact.email && <span className="inv-muted">{contact.email}</span>}
               {contact.phone && <span className="inv-muted">{contact.phone}</span>}
+              {dueOf.get(contact.id)?.resteDu > 0 && (
+                <span className="inv-badge">{t('business.inv.contactDue', { amount: formatAmount(i18n.language, dueOf.get(contact.id).resteDu, currency) })}</span>
+              )}
+              {contact.kind === 'client' && (
+                // R63-04 (MI-17): an invoice opened from its client, back to this list once saved.
+                <a className="inv-link" href={invoiceFrom({ client: contact.id })}>{t('business.inv.invoiceThisClient')}</a>
+              )}
             </li>
           ))}
         </ul>
@@ -635,22 +695,27 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
   // R25 (2026-12-01): the quick buttons of the business home open this form
   // with its type chosen (?nouveau=invoice|quote|purchase).
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const asked = params.get('nouveau');
   const [type, setType] = useState(['invoice', 'quote', 'purchase'].includes(asked) ? asked : 'invoice');
+  // R63-04 (MI-17): opened from a client, a lot or a trip, the invoice keeps these references, and saving it goes
+  // back where it was opened from (with its filters), never to another activity's home.
+  const from = { client: params.get('client'), voyage: params.get('voyage'), article: params.get('article'), retour: params.get('retour') };
+  const backTo = from.retour && from.retour.startsWith('/entreprise') && !from.retour.startsWith('//') ? from.retour : null;
   useEffect(() => {
     if (!asked) return;
     const field = document.getElementById('document-contact') ?? document.getElementById('document-type');
     field?.closest('form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     field?.focus({ preventScroll: true });
   }, [asked]);
-  const [form, setForm] = useState({ contactId: '', number: '', label: '', issuedAt: today(), dueAt: '', validUntil: '', taxAmount: '', costExcl: '', amountExcl: '', category: '', costNature: '', ifuNature: '', paidNow: false, paidPart: '', method: 'especes', operationId: '', currency: business.currency, rate: '', rateDate: today(), rateSource: '' });
+  const [form, setForm] = useState({ contactId: '', number: '', label: '', issuedAt: today(), dueAt: '', validUntil: '', taxAmount: '', costExcl: '', amountExcl: '', category: '', costNature: '', ifuNature: '', paidNow: false, paidPart: '', method: 'especes', operationId: '', currency: business.currency, rate: '', rateDate: today(), rateSource: '', modalite: 'comptant', ...(from.client ? { contactId: from.client } : {}), ...(from.voyage ? { operationId: from.voyage } : {}) });
   // Lot D bis (FAC-013, FAC-014): an invoice in another currency, with its dated
   // rate; the official rate of the Banque d'Algérie is proposed when it is empty.
   const currency = type === 'quote' ? business.currency : form.currency.trim().toUpperCase() || business.currency;
   const foreign = type !== 'quote' && currency !== business.currency;
   const proposed = useOfficialRate(foreign ? currency : '', business.currency, form.rate, (official) => setForm((p) => (p.rate === '' ? { ...p, ...official } : p)));
   const rateValue = Number(String(form.rate).replace(',', '.'));
-  const [lines, setLines] = useState([emptyLine()]);
+  const [lines, setLines] = useState([from.article ? { ...emptyLine(), itemId: from.article, label: items.find((i) => i.id === from.article)?.name ?? '' } : emptyLine()]);
   const [key, setKey] = useState(newIdempotencyKey);
   // R32-08 (2026-12-05): recording an invoice that already exists — its own number, and its scan.
   const fileInput = useRef(null);
@@ -682,7 +747,9 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
       issuedAt: iso(form.issuedAt),
       ...(form.contactId ? { contactId: form.contactId } : {}),
       ...(purchase || (type === 'invoice' && form.number.trim()) ? { number: form.number.trim() } : {}),
-      ...(!quote && form.dueAt ? { dueAt: iso(form.dueAt) } : {}),
+      // R63-04 (MI-19): « Comptant » is due the day of the invoice; « À terme » sends its due date.
+      ...(!quote && form.modalite === 'a_terme' && form.dueAt ? { dueAt: iso(form.dueAt) } : {}),
+      ...(!quote && !foreign ? { modalite: form.modalite } : {}),
       ...(quote && form.validUntil ? { validUntil: iso(form.validUntil) } : {}),
       ...(purchase
         ? { amountExcl: excl, ...(form.stockItemId && Number(form.stockQuantity) > 0 ? { stockEntry: { itemId: form.stockItemId, quantity: Number(String(form.stockQuantity).replace(',', '.')) } } : {}) }
@@ -715,6 +782,10 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
       return answer;
     };
     if (await run(create, okKey)) {
+      if (backTo) {
+        navigate(backTo);
+        return;
+      }
       setKey(newIdempotencyKey());
       if (fileInput.current) fileInput.current.value = '';
       setForm((previous) => ({ ...previous, number: '', label: '', dueAt: '', validUntil: '', taxAmount: '', costExcl: '', amountExcl: '', paidNow: false, paidPart: '', rate: '', rateSource: '', officialRate: undefined }));
@@ -800,10 +871,22 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
             <DateInput value={form.validUntil} onChange={set('validUntil')} min={form.issuedAt} />
           </label>
         ) : (
-          <label>
-            {fieldLabel(t('business.dueAt'))}
-            <DateInput value={form.dueAt} onChange={set('dueAt')} min={form.issuedAt} />
-          </label>
+          <>
+            <label>
+              {fieldLabel(t('business.inv.terms.label'))}
+              <select value={form.modalite} onChange={set('modalite')}>
+                <option value="comptant">{t('business.inv.terms.comptant')}</option>
+                <option value="a_terme">{t('business.inv.terms.aTerme')}</option>
+              </select>
+              <small className="muted">{t(form.modalite === 'a_terme' ? 'business.inv.terms.aTermeHint' : 'business.inv.terms.comptantHint')}</small>
+            </label>
+            {form.modalite === 'a_terme' && (
+              <label>
+                {fieldLabel(t('business.dueAt'))}
+                <DateInput value={form.dueAt} onChange={set('dueAt')} min={form.issuedAt} required />
+              </label>
+            )}
+          </>
         )}
       </div>
 
@@ -1075,6 +1158,15 @@ function DocumentCard({ doc, business, can, run }) {
       </div>
 
       {doc.foreignCurrency && <ForeignSummary doc={doc} />}
+      {doc.suivi && (
+        // R63-05 (MI-20): settlement, due date and delay, read separately; a zero balance is never late.
+        <p className="inv-muted business-document-tracking">
+          {t(`business.inv.tracking.settlement.${doc.suivi.reglement}`)} · {t(`business.inv.tracking.due.${doc.suivi.exigibilite}`)}
+          {doc.suivi.joursRetard > 0 && <> · {t('business.inv.tracking.late', { count: doc.suivi.joursRetard })}</>}
+          {doc.suivi.partRestante !== null && doc.suivi.resteDu > 0 && <> · {t('business.inv.tracking.left', { amount: money(doc.suivi.resteDu), percent: Math.round(doc.suivi.partRestante * 100) })}</>}
+          {doc.suivi.litige && <> · {t('business.inv.tracking.disputed')}</>}
+        </p>
+      )}
       <div className="business-document-amounts">
         <span>{money(doc.total)}</span>
         <span className="inv-muted">{formatDate(i18n.language, doc.issuedAt)}</span>
@@ -1630,6 +1722,10 @@ function CreditNoteForm({ doc, run, onDone }) {
   const [label, setLabel] = useState('');
   const [key] = useState(newIdempotencyKey);
   const purchase = doc.kind === 'purchase';
+  // R63-06 (MI-22): a discount moves no goods; an accepted return names the units that come back.
+  const itemLines = !purchase ? (doc.lines ?? []).filter((l) => l.itemId) : [];
+  const [motif, setMotif] = useState('remise');
+  const [back, setBack] = useState({});
   // FAC-016: the credit note of a foreign-currency invoice is in that currency, at its rate.
   const cur = doc.foreignCurrency ?? doc.currency;
   const net = doc.foreignCurrency ? doc.reglement.devise.total - doc.reglement.devise.credited : doc.reglement.net;
@@ -1645,6 +1741,10 @@ function CreditNoteForm({ doc, run, onDone }) {
           ...(taxAmount ? { taxAmount: toMinorUnits(taxAmount, cur, { allowZero: true }) } : {}),
           ...(label.trim() ? { label: label.trim() } : {}),
           ...(purchase ? { number: number.trim() } : {}),
+          ...(itemLines.length > 0 ? { motif } : {}),
+          ...(itemLines.length > 0 && motif === 'retour'
+            ? { retour: itemLines.map((l) => ({ itemId: l.itemId, quantity: Number(String(back[l.id] ?? '').replace(',', '.')) })).filter((r) => r.quantity > 0) }
+            : {}),
         };
         if (await run(() => api.post(`/fin/entreprise/documents/${doc.id}/avoirs`, body, { idempotencyKey: key }), 'business.inv.creditCreated')) onDone();
       }}
@@ -1660,6 +1760,22 @@ function CreditNoteForm({ doc, run, onDone }) {
         {fieldLabel(t('business.inv.reason'))}
         <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={200} placeholder={doc.label} />
       </label>
+      {itemLines.length > 0 && (
+        <label>
+          {fieldLabel(t('business.inv.creditKind.label'))}
+          <select value={motif} onChange={(e) => setMotif(e.target.value)}>
+            <option value="remise">{t('business.inv.creditKind.remise')}</option>
+            <option value="retour">{t('business.inv.creditKind.retour')}</option>
+          </select>
+        </label>
+      )}
+      {motif === 'retour' &&
+        itemLines.map((l) => (
+          <label key={l.id}>
+            {fieldLabel(t('business.inv.creditKind.returned', { label: l.label, max: l.quantity }))}
+            <input type="number" min="0" max={l.quantity} step="0.001" value={back[l.id] ?? ''} onChange={(e) => setBack((p) => ({ ...p, [l.id]: e.target.value }))} />
+          </label>
+        ))}
       <AmountField id={`credit-${doc.id}`} label={t('business.amountExcl')} currency={cur} value={amountExcl} onChange={setAmountExcl} required />
       <AmountField id={`credit-tax-${doc.id}`} label={t('business.taxAmount')} currency={cur} value={taxAmount} onChange={setTaxAmount} />
       <label>

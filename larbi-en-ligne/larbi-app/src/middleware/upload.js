@@ -11,7 +11,7 @@ const uploader = multer({
   defParamCharset: 'utf8',
   limits: {
     files: 1,
-    fields: 5,
+    fields: 10,
     fileSize: Math.max(env.maxImageBytes, env.maxDocumentBytes, env.maxVideoBytes),
   },
 }).single('file');

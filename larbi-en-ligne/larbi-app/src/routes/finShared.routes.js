@@ -26,6 +26,7 @@ import { receiveFile } from '../middleware/upload.js';
 import { validateBody, validateQuery } from '../middleware/validate.js';
 import { asyncRoute, uuidParam } from '../utils/asyncRoute.js';
 import { createSettlementSchema, createSharedExpenseSchema, deleteSharedSchema, linkPersonalSchema, sharedListQuerySchema } from '../validation/finShared.schemas.js';
+import { actionBodySchema } from '../validation/finNotification.schemas.js';
 
 // Shared expenses and settlements (P6-14), screens P02 / P03. Every route is
 // scoped to one space, and membership is checked by P6-13's own helpers: a
@@ -47,9 +48,9 @@ router.get('/espaces/:id/depenses-recurrentes', asyncRoute(getSharedRecurrences)
 router.post('/espaces/:id/depenses-recurrentes/confirmer', validateBody(createSharedExpenseSchema), asyncRoute(postConfirmRecurrence));
 router.delete('/espaces/:id/depenses/:expenseId', validateBody(deleteSharedSchema), asyncRoute(removeSharedExpense));
 router.post('/espaces/:id/depenses/:expenseId/annuler', validateBody(deleteSharedSchema), asyncRoute(cancelExpense));
-router.post('/espaces/:id/depenses/:expenseId/confirmer', asyncRoute(confirmExpense));
+router.post('/espaces/:id/depenses/:expenseId/confirmer', validateBody(actionBodySchema), asyncRoute(confirmExpense));
 // The receipt: private storage, the members of the space only (P9-14).
-router.post('/espaces/:id/depenses/:expenseId/justificatif', receiveFile, asyncRoute(postSharedReceipt));
+router.post('/espaces/:id/depenses/:expenseId/justificatif', validateBody(actionBodySchema), receiveFile, asyncRoute(postSharedReceipt));
 router.get('/espaces/:id/depenses/:expenseId/justificatif', asyncRoute(getSharedReceipt));
 router.delete('/espaces/:id/depenses/:expenseId/justificatif', asyncRoute(deleteSharedReceipt));
 router.get('/espaces/:id/sous-categories', asyncRoute(getSubCategories));

@@ -7,6 +7,16 @@ import { TRANSITION_STATUS_KEYS } from '../services/finTransition.service.js';
 const amount = z.number().int().min(0).max(MAX_STORED_AMOUNT);
 const status = z.enum(TRANSITION_STATUS_KEYS);
 
+// AE correctifs T12 (2026-12-20): the decision to evolve the status of the same organisation.
+export const statusEvolutionSchema = z
+  .object({
+    target: status,
+    effectiveAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    reason: z.string().trim().min(3).max(300),
+    confirm: z.literal(true),
+  })
+  .strict();
+
 export const transitionProfileSchema = z
   .object({
     annualRevenue: amount.nullable(),

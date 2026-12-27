@@ -153,8 +153,8 @@ describe('auto-entrepreneur — the client’s full worked case (section 5)', ()
     const a = (await ok('POST', '/documents', sale('G1', `${y}-05-01`, 50000, `${y}-06-01`))).document;
     const b = (await ok('POST', '/documents', sale('G2', `${y}-05-02`, 30000, `${y}-06-02`))).document;
     const body = (allocations, value, reference) => ({ value: DA(value), currency: 'DZD', receivedAt: `${y}-05-20`, method: 'virement', ...(reference ? { reference } : {}), allocations });
-    // The shares must add up, and none may exceed what its invoice owes.
-    assert.equal((await call('POST', '/reglements-groupes', body([{ documentId: a.id, value: DA(50000) }, { documentId: b.id, value: DA(10000) }], 70000))).status, 400);
+    // The shares never exceed the payment (R63-05: what is left of it is an advance), and none exceeds what its invoice owes.
+    assert.equal((await call('POST', '/reglements-groupes', body([{ documentId: a.id, value: DA(50000) }, { documentId: b.id, value: DA(10000) }], 50000))).status, 400);
     const over = await call('POST', '/reglements-groupes', body([{ documentId: a.id, value: DA(60000) }], 60000));
     assert.equal(over.status, 422);
     assert.equal(over.body.error.details.reason, 'overpayment');

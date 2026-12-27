@@ -136,3 +136,18 @@ export const firmApiLimiter = rateLimit({
   keyGenerator: (req) => `firm-api:${(req.get('authorization') ?? '').slice(7, 19) || 'none'}`,
   message: { error: { message: 'Too many requests, please slow down' } },
 });
+
+// SRV-0156 (2026-12-24): each limiter says its quota, so the API description lists the quota of every route it guards.
+const tag = (limiter, name, windowMs, limit, per) => Object.assign(limiter, { quota: { name, windowSeconds: windowMs / 1000, limit, per } });
+tag(authLimiter, 'auth', 15 * 60 * 1000, Number(process.env.AUTH_RATE_LIMIT) || 20, 'address');
+tag(contactLimiter, 'contact', 60 * 60 * 1000, Number(process.env.CONTACT_RATE_LIMIT) || 5, 'address');
+tag(newsletterLimiter, 'newsletter', 60 * 60 * 1000, Number(process.env.NEWSLETTER_RATE_LIMIT) || 5, 'address');
+tag(newsletterLinkLimiter, 'link', 60 * 1000, Number(process.env.NEWSLETTER_LINK_RATE_LIMIT) || 30, 'address');
+tag(quizLimiter, 'quiz', 10 * 60 * 1000, Number(process.env.QUIZ_RATE_LIMIT) || 40, 'account');
+tag(certificateVerifyLimiter, 'certificate', 60 * 1000, Number(process.env.CERTIFICATE_RATE_LIMIT) || 30, 'address');
+tag(mediaVolumeLimiter, 'media', 60 * 1000, Number(process.env.MEDIA_RATE_LIMIT) || 300, 'account');
+tag(mediaDeniedLimiter, 'mediaDenied', 10 * 60 * 1000, Number(process.env.MEDIA_DENIED_LIMIT) || 30, 'account');
+tag(publicReadLimiter, 'publicRead', 60 * 1000, Number(process.env.PUBLIC_READ_LIMIT) || 600, 'address');
+tag(paymentNotificationLimiter, 'paymentNotification', 60 * 1000, Number(process.env.PAYMENT_NOTIFICATION_RATE_LIMIT) || 120, 'address');
+tag(paymentOrderLimiter, 'paymentOrder', 60 * 60 * 1000, Number(process.env.PAYMENT_ORDER_RATE_LIMIT) || 20, 'account');
+tag(firmApiLimiter, 'firmApi', 60 * 1000, Number(process.env.FIRM_API_RATE_LIMIT) || 120, 'token');

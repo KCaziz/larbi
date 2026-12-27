@@ -1,0 +1,308 @@
+/* 2026-12-27 (/admin/incidents): the live state of the server, the slowest queries and the flame graph. Every section
+   sits on its own surface (rule 5: never the background of the application). */
+
+.health-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-block: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.health-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.health-head .business-empty {
+  margin-top: 0;
+}
+
+.health-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-block: 12px;
+}
+
+.health-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.health-running {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.health-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.health-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--border-strong);
+}
+
+.health-tile.is-ok {
+  border-inline-start-color: var(--green);
+}
+
+.health-tile.is-warn {
+  border-inline-start-color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.health-tile.is-danger {
+  border-inline-start-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.health-tile-label {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.health-tile-value {
+  font-size: 1.35rem;
+  color: var(--text-h);
+}
+
+.health-tile-hint {
+  font-size: 0.8rem;
+  color: var(--text);
+  opacity: 0.85;
+}
+
+.health-queries code {
+  display: block;
+  max-width: 640px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.8rem;
+}
+
+.health-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cms-table tr.is-open td {
+  background: var(--accent-bg);
+}
+
+.health-profile {
+  margin-top: 16px;
+}
+
+.health-profile h3 {
+  font-size: 1rem;
+  margin: 16px 0 6px;
+}
+
+/* The flame graph. */
+.flame {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--table-bg, var(--surface));
+  padding: 10px;
+}
+
+.flame-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.flame-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.flame-crumbs button {
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+  color: var(--text-h);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flame-crumbs button:disabled {
+  cursor: default;
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+.flame-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.flame-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.8rem;
+  margin-bottom: 8px;
+}
+
+.flame-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.flame-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.flame-canvas {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  direction: ltr;
+}
+
+.flame-cell {
+  position: absolute;
+  height: 21px;
+  padding: 0 4px;
+  border: 0;
+  border-right: 1px solid rgb(255 255 255 / 0.6);
+  color: #1d1d1d;
+  font: 0.72rem/21px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.flame-cell:hover,
+.flame-cell:focus-visible {
+  outline: 2px solid var(--text-h);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+.flame-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  min-height: 1.4em;
+}
+
+.flame-detail code {
+  font-size: 0.8rem;
+}
+
+/* 2026-12-27: the sections of the page fold, closed by default — the design of « Changer de modèle » (accent edge and
+   title), the content on its own surface. */
+.health-toggle {
+  padding: 0;
+  border: 1px solid var(--accent-border);
+  border-inline-start: 4px solid var(--accent);
+  overflow: hidden;
+}
+
+.health-toggle > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 1.05rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.health-toggle > summary::-webkit-details-marker {
+  display: none;
+}
+
+.health-toggle > summary::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+[dir='rtl'] .health-toggle > summary::before {
+  transform: rotate(135deg);
+}
+
+.health-toggle[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.health-toggle-title {
+  flex: 1;
+}
+
+.health-toggle-badge {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  color: var(--text-h);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.health-toggle > summary:hover {
+  background: var(--accent-border);
+}
+
+.health-toggle > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.health-toggle-body {
+  padding: 14px 18px 18px;
+  background: var(--surface);
+}

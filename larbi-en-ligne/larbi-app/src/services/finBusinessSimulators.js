@@ -15,6 +15,8 @@
  * (decimal, 0.4 = 40 %), `number`, `days`, `months`, `years`.
  */
 
+import { amountToFinance, ownContributionRate } from './finFinancingMeasures.service.js';
+
 const n = (value) => (value === null || value === undefined || Number.isNaN(Number(value)) ? null : Number(value));
 const div = (a, b) => (a === null || b === null || b === 0 ? null : a / b);
 const round = (value) => (value === null ? null : Math.round(value));
@@ -124,16 +126,57 @@ export const BUSINESS_SIMULATORS = [
     },
   },
   {
+    // ECR-0030 / 0031 / 0125 (2026-12-23): a new equipment — own contribution, subsidy and credit, and what it brings back. A hypothesis:
+    // the rate and the gain are the person's, nothing is assumed.
+    code: 'equipmentFunding',
+    inputs: [['price', 'money'], ['downPayment', 'money'], ['subsidy', 'money'], ['annualRate', 'ratio'], ['months', 'months'], ['annualGain', 'money']],
+    run: ({ price, downPayment, subsidy, annualRate, months, annualGain }) => {
+      const financed = price - downPayment - subsidy;
+      // R61-5 (MES-0128, 0129): the own contribution relative to the price (CAL-0138) and the amount to finance (CAL-0139). The subsidy here
+      // is the person's hypothesis, so it is left out of the amount to finance: only the own contribution is deducted.
+      const contribution = out('ownContribution', 'ratio', ownContributionRate({ apport: downPayment, coutProjet: price }).resultat);
+      const toFinance = out('needToFinance', 'money', amountToFinance({ investissement: price, bfrInitial: 0, reserve: 0, fondsPropres: downPayment }).resultat);
+      if (financed < 0 || months <= 0) return [out('financed', 'money', null), out('monthlyPayment', 'money', null), out('creditCost', 'money', null), out('netCost', 'money', null), out('paybackMonths', 'months', null), contribution, toFinance];
+      const r = annualRate / 12;
+      const payment = financed === 0 ? 0 : r === 0 ? financed / months : (financed * r) / (1 - (1 + r) ** -months);
+      const interest = payment * months - financed;
+      const netCost = price - subsidy + interest;
+      return [out('financed', 'money', financed), out('monthlyPayment', 'money', payment), out('creditCost', 'money', interest), out('netCost', 'money', netCost), out('paybackMonths', 'months', annualGain > 0 ? netCost / (annualGain / 12) : null), contribution, toFinance];
+    },
+  },
+  {
+    // TST-00128 (24/12): a PMI justifies a machine by its recurring stoppages. What the stoppages cost (hours lost × the
+    // margin of an hour, plus the repair of each), the share the new machine removes, and the months to pay it back.
+    // Default rule, to be confirmed: the purchase is justified when it pays back within the period the person gives.
+    code: 'machineDowntime',
+    inputs: [['stopsPerMonth', 'number'], ['hoursPerStop', 'number'], ['marginPerHour', 'money'], ['repairPerStop', 'money'], ['price', 'money'], ['reduction', 'ratio'], ['months', 'months']],
+    run: ({ stopsPerMonth, hoursPerStop, marginPerHour, repairPerStop, price, reduction, months }) => {
+      const monthlyLoss = stopsPerMonth * (hoursPerStop * marginPerHour + repairPerStop);
+      const monthlyGain = monthlyLoss * reduction;
+      const payback = monthlyGain > 0 ? price / monthlyGain : null;
+      return [out('downtimeCost', 'money', monthlyLoss * 12), out('annualGain', 'money', monthlyGain * 12), out('paybackMonths', 'months', payback), out('justified', 'number', payback === null ? null : payback <= months ? 1 : 0)];
+    },
+  },
+  {
     code: 'leaseVsBuy',
-    inputs: [['price', 'money'], ['resaleValue', 'money'], ['leasePayment', 'money'], ['leaseMonths', 'months'], ['leaseResidual', 'money'], ['loanRate', 'ratio']],
-    run: ({ price, resaleValue, leasePayment, leaseMonths, leaseResidual, loanRate }) => {
+    // MES-0599 (CAL-0295, 23/12): with a discount rate typed by the person (never assumed), the same contractual flows
+    // discounted month by month at rate ÷ 12: the cash price today, the loan and lease payments at the end of each month,
+    // the final option and the resale at the end of the period. Without the rate, the discounted costs are « non calculé ».
+    inputs: [['price', 'money'], ['resaleValue', 'money'], ['leasePayment', 'money'], ['leaseMonths', 'months'], ['leaseResidual', 'money'], ['loanRate', 'ratio'], ['discountRate', 'ratio', true]],
+    run: ({ price, resaleValue, leasePayment, leaseMonths, leaseResidual, loanRate, discountRate = null }) => {
       const r = loanRate / 12;
       const loanPayment = leaseMonths > 0 ? (r === 0 ? price / leaseMonths : (price * r) / (1 - (1 + r) ** -leaseMonths)) : null;
+      const d = discountRate === null || discountRate === undefined ? null : discountRate / 12;
+      const annuity = d === null || !(leaseMonths > 0) ? null : d === 0 ? leaseMonths : (1 - (1 + d) ** -leaseMonths) / d;
+      const atEnd = d === null || !(leaseMonths > 0) ? null : (1 + d) ** -leaseMonths;
       return [
         out('cashCost', 'money', price - resaleValue),
         out('loanCost', 'money', loanPayment === null ? null : loanPayment * leaseMonths - resaleValue),
         out('leaseCost', 'money', leasePayment * leaseMonths + leaseResidual - resaleValue),
         out('cashUpFront', 'money', price),
+        out('cashCostPv', 'money', atEnd === null ? null : price - resaleValue * atEnd),
+        out('loanCostPv', 'money', atEnd === null || loanPayment === null ? null : loanPayment * annuity - resaleValue * atEnd),
+        out('leaseCostPv', 'money', atEnd === null ? null : leasePayment * annuity + (leaseResidual - resaleValue) * atEnd),
       ];
     },
   },
@@ -451,6 +494,8 @@ export function runSimulator(code, raw = {}, { rate = null, payroll = null } = {
 // simulator once per option and lays the results side by side.
 export const BUSINESS_COMPARATORS = [
   { code: 'equipmentFinancing', simulator: 'leaseVsBuy', options: 1, ref: ['CMP-001', 'CMP-006'] },
+  // R60-14 (ECR-0031): up to three offers of equipment side by side — own contribution, subsidy, credit, what it brings back.
+  { code: 'equipmentOffers', simulator: 'equipmentFunding', options: 3, ref: ['CMP-001'] },
   { code: 'twoPrices', simulator: 'serviceMargin', options: 2, ref: ['CMP-002', 'CMP-003'] },
   { code: 'twoSuppliers', simulator: 'landedCost', options: 2, ref: ['CMP-009'] },
   { code: 'receivablesFinancing', simulator: 'invoiceFinancing', options: 2, ref: ['CMP-007', 'CMP-011'] },
@@ -502,6 +547,7 @@ const MAPPING = [
   [/prix|tarif/i, 'pricing'],
   [/marge|prestation|mission|rentabilit|cabinet|productivité/i, 'serviceMargin'],
   [/revenu.*disponible|revenu libre/i, 'disposable'],
+  [/équipement|matériel/i, 'equipmentFunding'],
   [/investissement|récupération|van|rénov|énergétique|actualisation/i, 'payback'],
   [/rotation|stock|réapprovisionnement/i, 'stockTurnover'],
   [/trs|efficacité/i, 'oee'],

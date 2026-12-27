@@ -1,6 +1,7 @@
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { PrismaClient } from '../generated/prisma/index.js';
 import { env } from './env.js';
+import { onQuery } from '../services/techQueries.service.js';
 
 // Prisma 7 requires an explicit driver adapter — it no longer opens its own
 // connection from DATABASE_URL by default. Parsed by hand (instead of handing
@@ -36,7 +37,11 @@ const adapter = new PrismaMariaDb({
 // Prisma's default limits (2 s to get a connection, 5 s per transaction) count
 // the time spent WAITING for that lock, so a burst of edits on one lesson ended
 // in "expired transaction" errors (P2028) instead of simply waiting its turn.
-export const prisma = new PrismaClient({ adapter, transactionOptions: { maxWait: 10_000, timeout: 20_000 } });
+//
+// 2026-12-27 (/admin/incidents): every query is timed (an event, nothing printed) — its time goes to the answer that made it
+// and to the statistics of the slowest queries. The text has « ? » in place of the values.
+export const prisma = new PrismaClient({ adapter, transactionOptions: { maxWait: 10_000, timeout: 20_000 }, log: [{ emit: 'event', level: 'query' }] });
+prisma.$on('query', onQuery);
 
 export async function checkDatabaseConnection() {
   await prisma.$queryRaw`SELECT 1`;

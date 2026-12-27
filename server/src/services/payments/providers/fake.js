@@ -21,6 +21,8 @@ const sign = (timestamp, rawBody) => createHmac('sha256', secret).update(`${time
 
 export const fakeProvider = {
   name: 'fake',
+  // Development and tests: any currency.
+  currencies: null,
 
   // A checkout session: the provider's own reference, and where to send the buyer.
   async createCheckout() {

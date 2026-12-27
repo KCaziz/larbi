@@ -297,31 +297,45 @@ export function FirmInvitations({ canManage, onDone }) {
           {error}
         </p>
       )}
-      <ul className="trade-pieces">
+      <ul className="firm-invite-list">
         {list.map((inv) => {
           const s = scopes[inv.id] ?? { documents: true, finance: false };
           return (
-            <li key={inv.id} data-invitation={inv.id}>
-              <span>
-                <strong>{inv.cabinet.name}</strong> — {inv.mission} · {formatDate(i18n.language, inv.le)}
-              </span>
-              {canManage ? (
-                <span className="firm-row">
-                  {['documents', 'finance'].map((k) => (
-                    <label key={k} className="checkbox-row">
-                      <input type="checkbox" checked={s[k]} onChange={(e) => setScopes((all) => ({ ...all, [inv.id]: { ...s, [k]: e.target.checked } }))} /> {t(`firm.scopes.${k}`)}
-                    </label>
-                  ))}
-                  <label className="checkbox-row">
-                    <input type="checkbox" checked={Boolean(consent[inv.id])} onChange={(e) => setConsent((c) => ({ ...c, [inv.id]: e.target.checked }))} /> {t('firm.consent')}
-                  </label>
-                  <Button variant="primary" disabled={!consent[inv.id] || !(s.documents || s.finance)} onClick={() => answer(inv, 'accepter')}>
-                    {t('firm.files.accept')}
-                  </Button>
-                  <Button variant="ghost" onClick={() => answer(inv, 'refuser')}>
-                    {t('firm.files.decline')}
-                  </Button>
+            <li key={inv.id} data-invitation={inv.id} className="firm-invite-card">
+              <div className="firm-invite-head">
+                <span className="firm-invite-icon" aria-hidden="true">
+                  <MailPlus size={16} />
                 </span>
+                <span className="firm-invite-who">
+                  <strong>{inv.cabinet.name}</strong>
+                  <span className="inv-muted">
+                    {inv.mission} · {formatDate(i18n.language, inv.le)}
+                  </span>
+                </span>
+              </div>
+              {canManage ? (
+                <>
+                  <div className="firm-invite-scopes">
+                    {['documents', 'finance'].map((k) => (
+                      <label key={k} className={`firm-invite-chip${s[k] ? ' on' : ''}`}>
+                        <input type="checkbox" checked={s[k]} onChange={(e) => setScopes((all) => ({ ...all, [inv.id]: { ...s, [k]: e.target.checked } }))} /> {t(`firm.scopes.${k}`)}
+                      </label>
+                    ))}
+                  </div>
+                  <div className="firm-invite-foot">
+                    <label className="checkbox-row firm-invite-consent">
+                      <input type="checkbox" checked={Boolean(consent[inv.id])} onChange={(e) => setConsent((c) => ({ ...c, [inv.id]: e.target.checked }))} /> {fieldLabel(t('firm.consent'))}
+                    </label>
+                    <span className="firm-invite-actions">
+                      <Button variant="ghost" onClick={() => answer(inv, 'refuser')}>
+                        {t('firm.files.decline')}
+                      </Button>
+                      <Button variant="primary" disabled={!consent[inv.id] || !(s.documents || s.finance)} onClick={() => answer(inv, 'accepter')}>
+                        {t('firm.files.accept')}
+                      </Button>
+                    </span>
+                  </div>
+                </>
               ) : (
                 <span className="inv-muted">{t('firm.files.holderAnswers')}</span>
               )}

@@ -39,7 +39,7 @@ describe('project panels have their own colour', { skip: findChrome() ? false : 
     assert.notEqual(g.bg, 'rgba(0, 0, 0, 0)', JSON.stringify(g));
     assert.notEqual(g.bg, g.parent, JSON.stringify(g));
     assert.equal(g.edge, '4px');
-    const num = await b.ev("getComputedStyle(document.querySelector('.project-model .academy-steps li'), '::before').backgroundColor");
+    const num = await b.ev("getComputedStyle(document.querySelector('.project-model .project-model-step-n')).backgroundColor");
     assert.notEqual(num, 'rgba(0, 0, 0, 0)', 'the step numbers are coloured');
   });
 });

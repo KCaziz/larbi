@@ -1,5 +1,6 @@
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
+import { operationKindsFor } from '../constants/finTrade.js';
 import {
   AXIS_KEYS,
   EXTERNAL_STATES,
@@ -43,7 +44,7 @@ const dayOf = (text) => (text ? new Date(`${text}T00:00:00.000Z`) : null);
 const userOf = (ctx) => ctx.member?.userId ?? null;
 
 export async function operationOf(prisma, ctx, id) {
-  const operation = await prisma.finBusinessOperation.findFirst({ where: { id, businessId: ctx.business.id } });
+  const operation = await prisma.finBusinessOperation.findFirst({ where: { id, businessId: ctx.business.id, kind: { in: operationKindsFor(ctx.business.publicKey) } } });
   if (!operation) throw new HttpError(404, 'Operation not found', { reason: 'operationNotFound' });
   return operation;
 }

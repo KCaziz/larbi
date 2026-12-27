@@ -11,7 +11,7 @@ import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
-import { BMC_BLOCKS, BMC_LIGHT_BLOCKS, CHRONO_STATUSES, CHRONO_UNITS, CHRONO_WINDOW_MAX, MODELS_OF_PUBLIC, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, STEP_STATUSES, STEP_TABS, EXTENSION_STEPS, PROJECT_EXTENSIONS, chronoSchedule, wouldCycle, DEFAULT_FORECAST, FORECAST_SCENARIOS, forecastScenario, financingPlan, rollingCash, combineModel, toggleExtension, uncombineModel, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
+import { toolsFor, BMC_BLOCKS, BMC_LIGHT_BLOCKS, CHRONO_STATUSES, CHRONO_UNITS, CHRONO_WINDOW_MAX, MODELS_OF_PUBLIC, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, STEP_STATUSES, STEP_TABS, EXTENSION_STEPS, PROJECT_EXTENSIONS, chronoSchedule, wouldCycle, DEFAULT_FORECAST, FORECAST_SCENARIOS, forecastScenario, financingPlan, rollingCash, combineModel, toggleExtension, uncombineModel, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
 import { TAB_SLUGS, tabGroupsOf, tabLabelKey } from '../entreprise/businessTabs.js';
 import ProjectWork from '../entreprise/ProjectWork.jsx';
 import ProjectReviews from '../entreprise/ProjectReviews.jsx';
@@ -93,7 +93,7 @@ function StartDossier({ project, frame, models, run }) {
   }, [project.id, modelId, extra, extensions, mode]);
   const extraModel = models.find((m) => m.id === extra);
   const build = () => {
-    let d = dossierFromModel(model, mode, frame.modes?.[mode] ?? ['checklist']);
+    let d = dossierFromModel(model, mode, toolsFor(model.id, frame.modes?.[mode]));
     if (extraModel) d = combineModel(d, extraModel);
     for (const key of extensions) d = toggleExtension(d, key, true);
     return extraModel ? { ...d, confirmModels: true } : d;
@@ -132,7 +132,7 @@ function StartDossier({ project, frame, models, run }) {
           {model.mode && <p className="inv-muted">{t('projectsSpace.dossier.modelMode', { mode: model.mode })}</p>}
         </div>
       )}
-      <p className="inv-muted">{t('projectsSpace.dossier.modeTools', { tools: (frame.modes?.[mode] ?? []).map((k) => t(`projectsSpace.dossier.tools.${k}`)).join(', ') })}</p>
+      <p className="inv-muted">{t('projectsSpace.dossier.modeTools', { tools: toolsFor(model?.id, frame.modes?.[mode]).map((k) => t(`projectsSpace.dossier.tools.${k}`)).join(', ') })}</p>
       <fieldset className="project-model" id="dossier-start-composition">
         <legend>{t('projectsSpace.dossier.composition.title')}</legend>
         <label>
@@ -443,7 +443,7 @@ function ToolChooser({ d, set, frame, canWrite }) {
       <p className="inv-muted">{t('projectsSpace.dossier.chooseIntro')}</p>
       <label className="pilot-inline">
         {fieldLabel(t('projectsSpace.dossier.mode'))}
-        <select id="dossier-mode-edit" value={d.mode} disabled={!canWrite} onChange={(e) => { set('mode', e.target.value); set('tools', frame.modes?.[e.target.value] ?? []); }}>
+        <select id="dossier-mode-edit" value={d.mode} disabled={!canWrite} onChange={(e) => { set('mode', e.target.value); set('tools', toolsFor(d.model, frame.modes?.[e.target.value] ?? [])); }}>
           {PROJECT_MODES.map((m) => (
             <option key={m} value={m}>
               {t(`projectsSpace.dossier.modes.${m}`)}

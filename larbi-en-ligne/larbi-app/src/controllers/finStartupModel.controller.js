@@ -15,6 +15,7 @@ import {
   simulateIssue,
   testPrice,
   updateScenario,
+  validateScenario,
   valueProposition,
 } from '../services/finStartupModel.service.js';
 
@@ -38,6 +39,7 @@ export const postProposition = async (req, res) => res.status(201).json({ propos
 export const getModels = async (req, res) => res.json(await businessModels(prisma, await read(req)));
 export const postModel = async (req, res) => res.status(201).json({ scenario: await createScenario(prisma, await write(req), req.body) });
 export const putModel = async (req, res) => res.json({ scenario: await updateScenario(prisma, await write(req), req.params.id, req.body) });
+export const postModelValidation = async (req, res) => res.json({ scenario: await validateScenario(prisma, await resolveOrganization(prisma, req, 'validation.approve'), req.params.id) });
 export const removeModel = async (req, res) => res.json(await deleteScenario(prisma, await write(req), req.params.id));
 export const postTestPrice = async (req, res) => res.json(await testPrice(prisma, await read(req), req.params.id, req.body));
 export const getModelCsv = async (req, res) => sendCsv(res, 'modele-economique', await scenarioCsv(prisma, await read(req), req.params.id));

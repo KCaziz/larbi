@@ -22,7 +22,8 @@ export async function createOrder(user, offerId) {
   const offer = await prisma.paymentOffer.findFirst({ where: { id: offerId, isActive: true } });
   if (!offer) throw new HttpError(404, 'Not found');
   // Paying for what one already has would only produce a refund request.
-  if (user.accessLevel === offer.accessLevel) throw new HttpError(409, 'Access already granted', { reason: 'alreadyGranted' });
+  // 27/12: a free trial is not a purchase: the level that counts is the one paid for.
+  if ((user.paidAccessLevel ?? user.accessLevel) === offer.accessLevel) throw new HttpError(409, 'Access already granted', { reason: 'alreadyGranted' });
 
   const order = await prisma.paymentOrder.create({
     data: {

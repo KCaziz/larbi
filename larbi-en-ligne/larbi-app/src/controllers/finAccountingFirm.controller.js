@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma.js';
+import { listPortfolioSnapshots, takePortfolioSnapshot } from '../services/finFirmSnapshot.service.js';
 import { closingOf, firmClosingOf, firmStep, orgStep } from '../services/finClosing.service.js';
 import { createMission, decideTime, declareQuality, firmBooksChoices, invoiceMission, listMissions, recordTime, setFirmBooks, setFirmMfa, updateMission } from '../services/finFirmMission.service.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
@@ -6,12 +7,15 @@ import { createToken, createWebhook, deleteWebhook, listTokens, listWebhooks, re
 import {
   answerPiece,
   assignAnomaly,
+  clientFinancingNeed,
   clientPassports,
+  clientPilotProgress,
   closeAnomaly,
   createReview,
   decidePiece,
   firmDirectory,
   firmJournal,
+  firmSearch,
   grantMandate,
   listAnomalies,
   listPieces,
@@ -48,6 +52,10 @@ export async function postOrgPieceAnswer(req, res) {
 
 // ---- the firm ----
 const space = (req) => req.params.id;
+// TST-00130: verified snapshots of the firm's portfolio.
+export const getPortfolioSnapshots = async (req, res) => res.json(await listPortfolioSnapshots(prisma, req.user, space(req)));
+export const postPortfolioSnapshot = async (req, res) => res.status(201).json({ instantane: await takePortfolioSnapshot(prisma, req.user, space(req)) });
+export const getFirmSearch = async (req, res) => res.json(await firmSearch(prisma, req.user, space(req), req.query));
 export const getPortfolio = async (req, res) => res.json(await portfolio(prisma, req.user, space(req), { status: req.query.status, memberId: req.query.memberId }));
 export const putDossier = async (req, res) => res.json({ mandat: await updateDossier(prisma, req.user, space(req), req.params.sub, req.body) });
 export const postFirmMember = async (req, res) => res.status(201).json({ membre: await addFirmMember(prisma, req.user, space(req), req.body) });
@@ -63,6 +71,11 @@ export const putAnomalyClose = async (req, res) => res.json({ anomalie: await cl
 export const getReview = async (req, res) => res.json(await reviewOf(prisma, req.user, space(req), req.params.sub));
 export const postReview = async (req, res) => res.status(201).json({ revue: await createReview(prisma, req.user, space(req), req.params.sub, req.body) });
 export const postReviewValidation = async (req, res) => res.json({ revue: await validateReview(prisma, req.user, space(req), req.params.sub) });
+export const getClientFinancingNeed = async (req, res) => {
+  const pick = (key) => (typeof req.query[key] === 'string' ? req.query[key].slice(0, 20) : undefined);
+  res.json(await clientFinancingNeed(prisma, req.user, space(req), req.params.sub, { mois: pick('mois'), marge: pick('marge'), croissance: pick('croissance'), apport: pick('apport'), subvention: pick('subvention'), subventionObtenue: pick('subventionObtenue') }));
+};
+export const getClientPilotProgress = async (req, res) => res.json(await clientPilotProgress(prisma, req.user, space(req), req.params.sub));
 export const getClientPassports = async (req, res) => res.json({ passeports: await clientPassports(prisma, req.user, space(req), req.params.sub) });
 export const postClientPassport = async (req, res) => res.status(201).json({ passeport: await preparePassportFor(prisma, req.user, space(req), req.params.sub, req.body) });
 export const getFirmJournal = async (req, res) => res.json({ journal: await firmJournal(prisma, req.user, space(req), { mandateId: req.query.mandateId }) });

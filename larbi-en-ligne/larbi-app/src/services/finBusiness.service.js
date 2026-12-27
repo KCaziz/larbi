@@ -1,11 +1,19 @@
+import { invoiceMentions } from './finInvoiceMentions.service.js';
+import { randomUUID } from 'node:crypto';
+import { assertAeOpen } from './finAeClosing.service.js';
 import { BUSINESS_BLOCKED_STATEMENTS, BUSINESS_CONTACT_KINDS, BUSINESS_DOCUMENT_KINDS, CASH_BASIS_NOTICE, DEFAULT_COST_NATURE, DOCUMENT_NUMBER_PREFIX, QUOTE_LIKE } from '../constants/finBusiness.js';
 import { cashPlan, orderFlows, pilotFigures, stockLots } from './finBusinessPilot.service.js';
 import { HttpError } from '../utils/httpError.js';
+import { documentFingerprint } from '../utils/documentFingerprint.js';
 import { buildBusinessDashboard, creditNotesOf, documentSettlement, documentTotal, foreignTotal, isIssuedInvoice } from './finBusinessView.service.js';
+import { invoiceMeasures, salesMeasures } from './finSalesMeasures.service.js';
+import { budgetMeasures } from './finBudgetMeasures.service.js';
+import { loadProgression } from './finProgressionMeasures.service.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { checkCreditLimit, journalCreditOverride } from './finCustomers.service.js';
 import { DEFAULT_REGIME_OF_PUBLIC } from '../constants/finTaxRules.js';
 import { neutralise } from '../utils/csvSafe.js';
+import { invoiceTracking } from './finMicroLedger.js';
 
 /**
  * L'espace entreprise (P7-02) : accès à la base.
@@ -90,8 +98,15 @@ const startOfToday = (now = new Date()) => new Date(now.toISOString().slice(0, 1
 const isExpired = (document, now = new Date()) =>
   QUOTE_LIKE.includes(document.docType) && ['draft', 'sent', 'accepted'].includes(document.state) && Boolean(document.validUntil) && new Date(document.validUntil) < startOfToday(now);
 
+/** R63-05 (MI-20): the three readings of an issued invoice at today's date (client's sheet Factures). */
+export function trackingOf(document, settlement, now = new Date()) {
+  const disputed = Boolean(document.disputedAt);
+  const t = invoiceTracking({ net: settlement.net, settled: settlement.settled - (settlement.refunded ?? 0), dueAt: document.dueAt ?? document.issuedAt, controlAt: now });
+  return { ...t, modalite: !document.dueAt || new Date(document.dueAt).getTime() === new Date(document.issuedAt).getTime() ? 'comptant' : 'a_terme', litige: disputed };
+}
+
 /** Ce que l'API rend d'un document : la pièce, et ce qui en est DÉDUIT. */
-function documentView(document, payments, documents) {
+function documentView(document, payments, documents, business = null) {
   const { reminders = [], ...rest } = document;
   const issued = isIssuedInvoice(document);
   return {
@@ -106,6 +121,12 @@ function documentView(document, payments, documents) {
       : [],
     expire: isExpired(document),
     relances: reminders,
+    // Point 16 (24/12): the mentions of a sale invoice that are missing — a warning, never a block.
+    mentions: business ? invoiceMentions({ business, document }) : null,
+    // R61-1: days late, collected, unpaid and recovered rates of an issued sale invoice (MES of the invoice sheet).
+    // R63-05 (MI-20): settlement, due date and delay read separately, with the share still due.
+    suivi: issued ? trackingOf(document, documentSettlement(document, payments, documents)) : null,
+    mesures: issued && document.kind === 'sale' ? invoiceMeasures(document, documentSettlement(document, payments, documents), { creditNotes: documents, payments }) : null,
     // R25-04: the down payments of its quote, deducted from a final invoice.
     acomptes:
       document.docType === 'invoice' && !document.deposit && document.relatedId
@@ -134,7 +155,7 @@ export async function listDocuments(prisma, { business }, { kind, docType, from,
   const payments = await prisma.finBusinessPayment.findMany({
     where: { businessId: business.id, documentId: { in: documents.map((d) => d.id) }, ...activeFilter },
   });
-  return documents.map((document) => documentView(document, payments, creditNotes));
+  return documents.map((document) => documentView(document, payments, creditNotes, business));
 }
 
 async function findDocument(prisma, businessId, id) {
@@ -148,14 +169,19 @@ async function findDocument(prisma, businessId, id) {
  * FAC-2026-0001, DEV-2026-0001, AV-2026-0001. Seuls les documents que
  * l'organisation ÉMET en reçoivent un ; un achat garde celui du fournisseur.
  */
+// R63-04 (MI-17, 2026-12-27): the micro-importer has its own internal series, per type and year, on six
+// digits (MI-V-2026-000001 for an invoice), distinct from the other activities' numbering.
+export const MICRO_IMPORT_SERIES = { invoice: 'MI-V', credit_note: 'MI-AV', quote: 'MI-DV', proforma: 'MI-PF' };
 async function nextNumber(tx, businessId, docType, date) {
-  const prefix = `${DOCUMENT_NUMBER_PREFIX[docType]}-${new Date(date).getUTCFullYear()}-`;
+  const owner = await tx.finBusiness.findUnique({ where: { id: businessId }, select: { publicKey: true } });
+  const micro = owner?.publicKey === 'PUB-08' && MICRO_IMPORT_SERIES[docType];
+  const prefix = `${micro || DOCUMENT_NUMBER_PREFIX[docType]}-${new Date(date).getUTCFullYear()}-`;
   const taken = await tx.finBusinessDocument.findMany({
     where: { businessId, kind: 'sale', docType, number: { startsWith: prefix } },
     select: { number: true },
   });
   const highest = taken.reduce((max, { number }) => Math.max(max, Number(number.slice(prefix.length)) || 0), 0);
-  return `${prefix}${String(highest + 1).padStart(4, '0')}`;
+  return `${prefix}${String(highest + 1).padStart(micro ? 6 : 4, '0')}`;
 }
 
 /**
@@ -206,10 +232,21 @@ async function assertStockItems(prisma, business, rows) {
   if (found !== ids.length) throw new HttpError(404, 'Item not found', { reason: 'itemNotFound' });
 }
 
+/**
+ * R63-06 (MI-18, T-28): two people delivering the same lot at the same moment. The item rows are locked for the
+ * transaction (SELECT … FOR UPDATE): the second waits, then reads what the first left, and is refused if it is
+ * not enough. The stock is never negative.
+ */
+export async function lockItems(tx, ids) {
+  const unique = [...new Set(ids.filter(Boolean))].sort();
+  for (const id of unique) await tx.$queryRaw`SELECT id FROM fin_business_items WHERE id = ${id} FOR UPDATE`;
+}
+
 /** Draws each item line of a sale from the stock, oldest lot first; returns the cost drawn. */
 async function drawSaleFromStock(tx, business, document, lines) {
   const wanted = lines.filter((line) => line.itemId);
   if (wanted.length === 0) return null;
+  await lockItems(tx, wanted.map((line) => line.itemId));
   let cost = 0;
   let costKnown = true;
   for (const line of wanted) {
@@ -268,11 +305,47 @@ async function reverseStock(tx, business, invoice, credit) {
     }
   }
 }
+/**
+ * R63-06 (MI-22, T-34): an accepted return brings the units back into stock, each at the cost of the lot it left,
+ * never more than the invoice delivered less what earlier returns already brought back.
+ */
+async function returnUnits(tx, business, invoice, credit, rows) {
+  if (invoice.kind !== 'sale') throw new HttpError(422, 'A return of goods applies to a sale here', { reason: 'returnForSalesOnly' });
+  await lockItems(tx, rows.map((r) => r.itemId));
+  const outs = await tx.finBusinessStockMove.findMany({ where: { businessId: business.id, documentId: invoice.id, kind: 'out' }, orderBy: { movedAt: 'asc' } });
+  const credits = await tx.finBusinessDocument.findMany({ where: { businessId: business.id, relatedId: invoice.id, docType: 'credit_note' }, select: { id: true } });
+  const back = await tx.finBusinessStockMove.findMany({ where: { businessId: business.id, kind: 'in', documentId: { in: credits.map((c) => c.id) } } });
+  let costBack = 0;
+  for (const row of rows) {
+    const delivered = outs.filter((m) => m.itemId === row.itemId);
+    const already = back.filter((m) => m.itemId === row.itemId).reduce((s, m) => s + m.quantity, 0);
+    const deliveredQty = delivered.reduce((s, m) => s + m.quantity, 0);
+    if (row.quantity > deliveredQty - already + 1e-9) throw new HttpError(422, 'More units returned than delivered', { reason: 'returnExceedsDelivered', itemId: row.itemId, max: Math.round((deliveredQty - already) * 1000) / 1000 });
+    // The units come back at the cost they left with, lot by lot, the most recent exit first.
+    let left = row.quantity;
+    for (const move of [...delivered].reverse()) {
+      if (left <= 0) break;
+      const take = Math.min(left, move.quantity);
+      const lot = move.lotId ? await tx.finBusinessStockMove.findUnique({ where: { id: move.lotId } }) : null;
+      const drawn = lot ? await tx.finBusinessStockMove.findMany({ where: { lotId: lot.id } }) : [];
+      const [state] = lot ? stockLots([lot, ...drawn]) : [null];
+      const unitCost = state?.unitCost ?? null;
+      const cost = unitCost === null ? 0 : Math.round(unitCost * take);
+      costBack += cost;
+      await tx.finBusinessStockMove.create({ data: { businessId: business.id, itemId: row.itemId, kind: 'in', quantity: take, totalCost: cost, movedAt: credit.issuedAt, lotRef: lot?.lotRef ?? null, documentId: credit.id, note: `Retour — avoir ${credit.number}` } });
+      left = Math.round((left - take) * 1000) / 1000;
+    }
+  }
+  // The cost of the units back comes off the cost of sales of the invoice, once.
+  await tx.finBusinessDocument.update({ where: { id: credit.id }, data: { costExcl: costBack } });
+}
+
 const linesTotal = (rows) => rows.reduce((sum, row) => sum + row.amount, 0);
 
 // Under the IFU (general or auto-entrepreneur), the organisation is outside the VAT: its sales carry none
 // (manual 11.1 « factures TTC », référentiel J12 / F01). A purchase keeps the VAT it was charged: an expense.
-export const underIfu = (business) => (business.taxRegime ?? DEFAULT_REGIME_OF_PUBLIC[business.publicKey] ?? null) === 'ifu';
+// MI-11: the micro-importer (PUB-08) never invoices VAT, whatever regime it declares.
+export const underIfu = (business) => business.publicKey === 'PUB-08' || (business.taxRegime ?? DEFAULT_REGIME_OF_PUBLIC[business.publicKey] ?? null) === 'ifu';
 // 2026-12-20 (the client): a ceiling on one document, 100 milliards DA TTC (in centimes). Above it, the amount is a
 // typing error (a few zeros too many), not an invoice.
 export const MAX_DOCUMENT_AMOUNT = 100_000_000_000 * 100;
@@ -288,6 +361,43 @@ function assertNoVatUnderIfu(business, kind, taxAmount) {
   }
 }
 
+/**
+ * R63-01 (MI-13, T-20): a supplier invoice already recorded comes back under another file name, or typed a little
+ * differently (« FA-001 », « fa 001 », « FA001 »). Same supplier, same year and the same normalised number: it is
+ * the same invoice, refused before it doubles the purchase, the debt or the stock.
+ */
+export const normaliseNumber = (number) =>
+  String(number ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .replace(/(^|[A-Z])0+(?=\d)/g, '$1');
+async function assertSupplierInvoiceNew(prisma, businessId, fields) {
+  const year = new Date(fields.issuedAt).getUTCFullYear();
+  const key = normaliseNumber(fields.number);
+  const same = await prisma.finBusinessDocument.findMany({
+    where: { businessId, kind: 'purchase', docType: 'invoice', contactId: fields.contactId ?? null, issuedAt: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) }, ...activeFilter },
+    select: { id: true, number: true },
+  });
+  const twin = same.find((d) => normaliseNumber(d.number) === key);
+  if (twin) throw new HttpError(409, 'This supplier invoice is already recorded', { reason: 'duplicateSupplierInvoice', documentId: twin.id, number: twin.number });
+}
+
+/**
+ * R63-04 (MI-19): « Comptant » (the default) is due the day of the invoice; « À terme » needs its due date, after
+ * the invoice. Neither says anything about payment: an unpaid cash sale stays due.
+ */
+function applyTerms(fields, modalite, docType) {
+  if (!modalite || docType !== 'invoice') return;
+  if (modalite === 'comptant') {
+    if (fields.dueAt && new Date(fields.dueAt).getTime() !== new Date(fields.issuedAt).getTime()) throw new HttpError(422, 'A cash invoice is due the day it is issued', { reason: 'cashDueToday' });
+    fields.dueAt = fields.issuedAt;
+  } else if (!fields.dueAt || new Date(fields.dueAt) <= new Date(fields.issuedAt)) {
+    throw new HttpError(422, 'An invoice on terms needs its due date, after the invoice', { reason: 'termDueRequired' });
+  }
+}
+
 async function assertNumberFree(prisma, businessId, kind, docType, number) {
   const existing = await prisma.finBusinessDocument.findFirst({ where: { businessId, kind, docType, number } });
   if (existing) throw new HttpError(409, 'This document number already exists', { reason: 'duplicateNumber' });
@@ -297,7 +407,9 @@ export async function createDocument(prisma, ctx, body, { creditCheck = false, o
   const { business } = ctx;
   // `stockMoved` (internal, never from a request: the route's schema is strict): the goods already left the
   // stock with their delivery (Lot Q, ECR-0262) — the invoice must not draw them a second time.
-  const { docType = 'invoice', draft = false, lines, reglement, exchange, stockEntry, stockMoved = false, approbationPlafond = false, ...fields } = body;
+  const { docType = 'invoice', draft = false, lines, reglement, exchange, stockEntry, stockMoved = false, approbationPlafond = false, modalite, ...fields } = body;
+  // AE correctifs T11: nothing is recorded in a closed year of an auto-entrepreneur.
+  if (!draft) await assertAeOpen(prisma, business, fields.issuedAt, reglement?.receivedAt);
   if (!BUSINESS_DOCUMENT_KINDS.includes(fields.kind)) {
     throw new HttpError(422, 'Unknown document kind', { reason: 'unknownKind' });
   }
@@ -331,6 +443,8 @@ export async function createDocument(prisma, ctx, body, { creditCheck = false, o
   if (fields.kind === 'purchase' && draft) throw new HttpError(422, 'A purchase is received, not drafted', { reason: 'purchaseIsReceived' });
   if (fields.contactId) await assertContactBelongs(prisma, business.id, fields.contactId, fields.kind);
   if (fields.number) await assertNumberFree(prisma, business.id, fields.kind, docType, fields.number);
+  if (fields.kind === 'purchase' && docType === 'invoice') await assertSupplierInvoiceNew(prisma, business.id, fields);
+  applyTerms(fields, modalite, docType);
   // R25-04: the items a line sells, and what a purchase brings in, are the organisation's.
   if (stockEntry && fields.kind !== 'purchase') throw new HttpError(422, 'Only a purchase brings goods in', { reason: 'stockEntryPurchaseOnly' });
   await assertStockItems(prisma, business, [...(lines ?? []), ...(stockEntry ? [stockEntry] : [])]);
@@ -600,7 +714,9 @@ export async function moveDocument(prisma, ctx, id, step, body = {}, ifMatch) {
             const drawnCost = await drawSaleFromStock(tx, business, issued, document.lines);
             if (drawnCost !== null && issued.costExcl === null) issued = await tx.finBusinessDocument.update({ where: { id: document.id }, data: { costExcl: drawnCost } });
           }
-          await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: rule.action, objectType: 'document', objectId: document.id, details: { number } });
+          // RGL-0023 (24/12): the issued invoice is sealed in the journal (append-only, dated): its content fingerprint.
+          const sealed = await tx.finBusinessDocument.findUnique({ where: { id: document.id }, include: { lines: true } });
+          await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: rule.action, objectType: 'document', objectId: document.id, details: { number, fingerprint: documentFingerprint(sealed) } });
           await journalCreditOverride(tx, ctx, creditOverride, document.id, number);
           return issued;
         }),
@@ -625,6 +741,7 @@ export async function createCreditNote(prisma, ctx, invoiceId, body) {
   const { business } = ctx;
   const invoice = await findDocument(prisma, business.id, invoiceId);
   if (!isIssuedInvoice(invoice)) throw new HttpError(409, 'A credit note corrects an issued invoice', { reason: 'notIssued' });
+  await assertAeOpen(prisma, business, body.issuedAt);
   if (new Date(body.issuedAt) < new Date(invoice.issuedAt)) {
     throw new HttpError(422, 'A credit note cannot predate its invoice', { reason: 'creditBeforeInvoice' });
   }
@@ -652,6 +769,7 @@ export async function createCreditNote(prisma, ctx, invoiceId, body) {
         const number = body.number ?? (await nextNumber(tx, business.id, 'credit_note', body.issuedAt));
         const credit = await tx.finBusinessDocument.create({
           data: {
+            creditReason: body.motif ?? null,
             businessId: business.id,
             kind: invoice.kind,
             docType: 'credit_note',
@@ -672,7 +790,9 @@ export async function createCreditNote(prisma, ctx, invoiceId, body) {
         });
         await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'creditNote.issued', objectType: 'document', objectId: credit.id, details: { number, invoice: invoice.number } });
         // R25-04: a credit note for everything the invoice was still worth puts its goods back.
-        if (amount === remaining && previous.length === 0) await reverseStock(tx, business, invoice, credit);
+        // R63-06 (MI-22): a discount never moves goods; a return brings back exactly the units it names.
+        if (body.motif === 'retour') await returnUnits(tx, business, invoice, credit, body.retour);
+        else if (!body.motif && amount === remaining && previous.length === 0) await reverseStock(tx, business, invoice, credit);
         return credit;
       }),
     numbered,
@@ -721,7 +841,7 @@ async function settlementOf(prisma, businessId, document) {
   return documentSettlement(document, payments, credits);
 }
 
-async function createRefund(prisma, ctx, credit, body) {
+async function createRefund(prisma, ctx, credit, body, sourceRef = null) {
   const { business } = ctx;
   const invoice = await findDocument(prisma, business.id, credit.relatedId);
   if (invoice.foreignCurrency || body.rate || body.rateDate) throw new HttpError(422, 'A refund in another currency is not supported', { reason: 'rateNotApplicable' });
@@ -731,20 +851,83 @@ async function createRefund(prisma, ctx, credit, body) {
   const refundable = Math.max(0, -settlement.outstanding);
   if (body.value > refundable) throw new HttpError(422, 'This refund exceeds what is owed back', { reason: 'refundTooLarge', outstanding: refundable });
   return prisma.$transaction(async (tx) => {
-    const payment = await tx.finBusinessPayment.create({ data: { businessId: business.id, documentId: credit.id, ...body, source: 'declared', status: 'active' } });
+    const payment = await tx.finBusinessPayment.create({ data: { businessId: business.id, documentId: credit.id, ...body, source: 'declared', sourceRef, status: 'active' } });
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'payment.created', objectType: 'payment', objectId: payment.id, details: { document: credit.number, refund: true } });
     return { ...payment, linkedTransactionId: null };
   });
 }
 
+/**
+ * AE correctifs §3 (2026-12-20): « paiement confirmé une seule fois par ID et référence rapprochée ; ne pas compter le
+ * relevé importé et le paiement manuel comme deux flux ». A payment may carry its bank reference (virement, chèque…):
+ * the same reference is refused a second time.
+ */
+async function assertNewReference(prisma, businessId, sourceRef) {
+  const used = await prisma.finBusinessPayment.findFirst({ where: { businessId, sourceRef, status: 'active', archivedAt: null, deletedAt: null }, select: { id: true, documentId: true } });
+  if (used) throw new HttpError(409, 'This reference is already recorded', { reason: 'duplicatePayment', paymentId: used.id, documentId: used.documentId });
+}
+const referenceRef = (reference) => (reference && reference.trim() ? `ref:${reference.trim()}` : null);
+
 export async function createPayment(prisma, ctx, documentId, body) {
+  const { reference, ...rest } = body;
+  const sourceRef = referenceRef(reference);
+  if (sourceRef) await assertNewReference(prisma, ctx.business.id, sourceRef);
+  return paymentOf(prisma, ctx, documentId, rest, sourceRef);
+}
+
+/**
+ * AE correctifs §3 (2026-12-20): « un règlement peut couvrir plusieurs factures ; somme des affectations ≤ montant ».
+ * One payment received (or made) shared between several invoices: every share is checked against what its invoice
+ * still owes before anything is recorded, then one settlement per invoice, all bearing the same reference.
+ */
+export async function createGroupedPayment(prisma, ctx, body) {
   const { business } = ctx;
+  const { allocations, reference, value, ...common } = body;
+  const ownRef = referenceRef(reference);
+  if (ownRef) await assertNewReference(prisma, business.id, ownRef);
+  const kinds = new Set();
+  const contacts = new Set();
+  for (const a of allocations) {
+    const document = await findDocument(prisma, business.id, a.documentId);
+    contacts.add(document.contactId ?? null);
+    if (!isIssuedInvoice(document) || document.foreignCurrency) throw new HttpError(409, 'Only an issued invoice in the organisation currency is shared in a payment', { reason: 'notIssued', documentId: a.documentId });
+    if (common.currency !== document.currency) throw new HttpError(422, 'A payment uses the currency of its document', { reason: 'currencyMismatch', expected: document.currency });
+    if (new Date(common.receivedAt) < new Date(document.issuedAt)) throw new HttpError(422, 'A payment cannot predate its document', { reason: 'paymentBeforeIssue', documentId: a.documentId });
+    const settlement = await settlementOf(prisma, business.id, document);
+    if (a.value > settlement.outstanding) throw new HttpError(422, 'This payment exceeds what is still due', { reason: 'overpayment', documentId: a.documentId, outstanding: settlement.outstanding });
+    kinds.add(document.kind);
+  }
+  if (kinds.size > 1) throw new HttpError(422, 'A payment is either received or made', { reason: 'mixedDirections' });
+  // R63-05 (MI-21): « un paiement peut solder plusieurs pièces du même tiers et de la même devise ».
+  if (contacts.size > 1) throw new HttpError(422, 'A payment settles the documents of one third party', { reason: 'mixedThirdParties' });
+  const allocated = allocations.reduce((sum, a) => sum + a.value, 0);
+  const left = value - allocated;
+  const [contactId] = [...contacts];
+  if (left > 0 && !contactId) throw new HttpError(422, 'An advance belongs to a named third party', { reason: 'advanceNeedsContact' });
+  const sourceRef = ownRef ?? `grp:${randomUUID()}`;
+  const reglements = [];
+  for (const a of allocations) reglements.push(await paymentOf(prisma, ctx, a.documentId, { ...common, value: a.value }, sourceRef));
+  // What settles no document stays the third party's advance: received once, applied later, never a sale.
+  let avance = null;
+  if (left > 0) {
+    avance = await prisma.$transaction(async (tx) => {
+      const row = await tx.finBusinessAdvance.create({ data: { businessId: business.id, contactId, kind: [...kinds][0], value: left, currency: common.currency, receivedAt: common.receivedAt, sourceRef, method: common.method ?? null, createdById: ctx.member.userId } });
+      await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'advance.recorded', objectType: 'contact', objectId: contactId, details: { value: left, reference: sourceRef } });
+      return row;
+    });
+  }
+  return { reference: sourceRef, total: value, affecte: allocated, avance: avance ? { id: avance.id, value: avance.value, currency: avance.currency } : null, reglements };
+}
+
+async function paymentOf(prisma, ctx, documentId, body, sourceRef = null) {
+  const { business } = ctx;
+  await assertAeOpen(prisma, business, body.receivedAt);
   const document = await findDocument(prisma, business.id, documentId);
   // FAC-001/FAC-003 : un devis ou un brouillon n'appelle aucun paiement ; un
   // avoir se règle par sa facture.
   // 2026-12-20 (the client): a refund to a customer (or from a supplier) is paid on its credit note, for what the
   // invoice had collected beyond its new value — never more.
-  if (document.docType === 'credit_note' && document.relatedId && !document.archivedAt && !document.deletedAt) return createRefund(prisma, ctx, document, body);
+  if (document.docType === 'credit_note' && document.relatedId && !document.archivedAt && !document.deletedAt) return createRefund(prisma, ctx, document, body, sourceRef);
   if (!isIssuedInvoice(document)) throw new HttpError(409, 'Only an issued invoice is paid', { reason: 'notIssued' });
 
   // « Le règlement est dans la devise de son document » référence une colonne
@@ -788,6 +971,7 @@ export async function createPayment(prisma, ctx, documentId, body) {
           method: body.method ?? null,
           note: body.note ?? null,
           source: 'declared',
+          sourceRef,
           status: 'active',
         },
       });
@@ -808,7 +992,7 @@ export async function createPayment(prisma, ctx, documentId, body) {
 
   return prisma.$transaction(async (tx) => {
     const payment = await tx.finBusinessPayment.create({
-      data: { businessId: business.id, documentId, ...body, source: 'declared', status: 'active' },
+      data: { businessId: business.id, documentId, ...body, source: 'declared', sourceRef, status: 'active' },
     });
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'payment.created', objectType: 'payment', objectId: payment.id, details: { document: document.number } });
     return { ...payment, linkedTransactionId: await linkedMovement(tx, business, document, payment) };
@@ -819,7 +1003,15 @@ export async function createPayment(prisma, ctx, documentId, body) {
 
 export async function listReminders(prisma, { business }, documentId) {
   await findDocument(prisma, business.id, documentId);
-  return prisma.finBusinessReminder.findMany({ where: { businessId: business.id, documentId }, orderBy: { sentAt: 'desc' } });
+  const rows = await prisma.finBusinessReminder.findMany({ where: { businessId: business.id, documentId }, orderBy: { sentAt: 'desc' } });
+  const names = await reminderOwners(prisma, business.id);
+  return rows.map((r) => ({ ...r, responsable: r.ownerUserId ? { id: r.ownerUserId, nom: names.get(r.ownerUserId) ?? null } : null }));
+}
+
+/** TST-00054: the active members of the organisation, to entrust a reminder to one of them (id → name). */
+export async function reminderOwners(prisma, businessId) {
+  const rows = await prisma.finOrganizationMember.findMany({ where: { businessId, status: 'active', userId: { not: null } }, include: { user: { select: { name: true } } } });
+  return new Map(rows.map((m) => [m.userId, m.user?.name ?? m.email]));
 }
 
 /**
@@ -839,11 +1031,15 @@ export async function createReminder(prisma, ctx, documentId, body) {
   if (body.nextActionAt && body.nextActionAt < sentAt) {
     throw new HttpError(422, 'The next action follows the reminder', { reason: 'datesOutOfOrder' });
   }
+  // TST-00054: the reminder is entrusted to a member of this organisation, never to an outsider.
+  if (body.ownerUserId && !(await reminderOwners(prisma, business.id)).has(body.ownerUserId)) {
+    throw new HttpError(422, 'The owner is not a member of this organisation', { reason: 'ownerNotMember' });
+  }
   return prisma.$transaction(async (tx) => {
     const reminder = await tx.finBusinessReminder.create({
-      data: { businessId: business.id, documentId, channel: body.channel, sentAt, note: body.note ?? null, nextActionAt: body.nextActionAt ?? null },
+      data: { businessId: business.id, documentId, channel: body.channel, sentAt, note: body.note ?? null, nextActionAt: body.nextActionAt ?? null, ownerUserId: body.ownerUserId ?? null },
     });
-    await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'reminder.recorded', objectType: 'document', objectId: document.id, details: { number: document.number, channel: body.channel } });
+    await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'reminder.recorded', objectType: 'document', objectId: document.id, details: { number: document.number, channel: body.channel, ...(body.ownerUserId ? { ownerUserId: body.ownerUserId } : {}) } });
     return reminder;
   });
 }
@@ -916,7 +1112,20 @@ async function pilotInputs(prisma, businessId) {
   return { documents, payments, moves, budgets, cashPositions };
 }
 
-export async function businessDashboard(prisma, { business }, { from, to } = {}) {
+/**
+ * test.txt E8 / TST-00005 (2026-12-22): a liberal profession (PUB-01) whose order or authorisation number is not given
+ * is shown « status to verify ». Nothing is certified by the application: the number is the person's declaration.
+ */
+async function statusToVerify(prisma, business) {
+  if (business.publicKey !== 'PUB-01') return null;
+  const owner = await prisma.finOrganizationMember.findFirst({ where: { businessId: business.id, role: 'owner', status: 'active' }, select: { userId: true } });
+  const identity = owner?.userId ? await prisma.userProIdentity.findUnique({ where: { userId: owner.userId }, select: { profile: true } }) : null;
+  const number = identity?.profile?.orderNumber;
+  return typeof number === 'string' && number.trim() ? null : { raison: 'authorizationUnconfirmed', certification: false };
+}
+
+export async function businessDashboard(prisma, ctx, { from, to } = {}) {
+  const { business } = ctx;
   const inputs = await pilotInputs(prisma, business.id);
   const { documents } = inputs;
   const payments = await prisma.finBusinessPayment.findMany({
@@ -934,10 +1143,25 @@ export async function businessDashboard(prisma, { business }, { from, to } = {})
     // Lot C : les chiffres de pilotage, sur TOUS les règlements (un solde ne
     // dépend pas de la période regardée).
     pilotage: pilotFigures({ business, ...inputs, from, to }),
+    // R61-8 (MES-0170, 0171, 0172, 0174, 0235): progression of the management capabilities on the last 12 months.
+    mesuresProgression: await loadProgression(prisma, business, ctx),
+    // R61-7 (MES-0018, 0073, 0380, 0391): budget variation (revised − initial) and landing gap, on the month the board looks at.
+    mesuresBudget: budgetMeasures({ rows: inputs.budgets, documents, creditNotesOf, year: Number((to ?? new Date()).toISOString().slice(0, 4)), month: (to ?? new Date()).toISOString().slice(0, 7) }),
+    // R61-1: the sales measures (CAL-0080, 0086, 0099, 0100, 0103, 0266) on ALL payments: a balance does not depend on
+    // the period, the turnover and the collections do.
+    mesuresVentes: salesMeasures({
+      rows: documents.filter(isIssuedInvoice).map((document) => ({ document, settlement: documentSettlement(document, inputs.payments, documents) })),
+      creditNotes: documents,
+      payments: inputs.payments,
+      currency: business.currency,
+      from,
+      to,
+    }),
     // Les états que le contrat annonce et que nous ne produisons pas, nommés
     // avec ce qui manque. Un écran qui dirait seulement « indisponible » se
     // lirait comme une fonction oubliée plutôt que comme une donnée attendue.
     etatsNonProduits: BUSINESS_BLOCKED_STATEMENTS,
+    statutAVerifier: await statusToVerify(prisma, business),
     avertissement: CASH_BASIS_NOTICE,
   };
 }
@@ -986,21 +1210,75 @@ export async function createCashPosition(prisma, ctx, body) {
 
 // ---- lot C : budgets ------------------------------------------------------------
 
-export async function listBudgets(prisma, { business }, { mois } = {}) {
-  return prisma.finBusinessBudget.findMany({ where: { businessId: business.id, ...(mois ? { month: mois } : {}) }, orderBy: [{ month: 'asc' }, { category: 'asc' }] });
+export async function listBudgets(prisma, ctx, { mois } = {}) {
+  const { business } = ctx;
+  const rows = await prisma.finBusinessBudget.findMany({ where: { businessId: business.id, ...(mois ? { month: mois } : {}) }, orderBy: [{ month: 'asc' }, { category: 'asc' }] });
+  // Point 18: whoever may approve a pending revision is told so, except for the author of that very revision.
+  const approver = ctx.permissions?.includes('budget.approve');
+  return rows.map((row) => ({ ...row, peutApprouver: Boolean(approver && row.revisionAmount !== null && row.revisionById !== ctx.member?.userId) }));
 }
 
-/** Fixer le budget d'une famille pour un mois (le remplacer s'il existe). */
+const BUDGET_APPROVER_ROLES = ['owner', 'finance_manager'];
+
+/**
+ * Fixer le budget d'une famille pour un mois. Point 18 (24/12):
+ *   - the first amount of a line is its initial version, set at once;
+ *   - a REVISION is a new version that another person approves (owner or finance manager, never its author): until then
+ *     `amount` stays the last approved amount and the proposal waits in `revisionAmount`;
+ *   - when nobody else holds the right to approve (a sole holder), the revision is applied at once and marked
+ *     `selfApproved`, so the line says it was not seen by anyone else;
+ *   - giving back the amount already in force withdraws a pending revision.
+ */
 export async function setBudget(prisma, ctx, body) {
   const { business } = ctx;
+  const me = ctx.member.userId;
   return prisma.$transaction(async (tx) => {
-    const budget = await tx.finBusinessBudget.upsert({
-      where: { businessId_category_month: { businessId: business.id, category: body.category, month: body.month } },
-      create: { businessId: business.id, category: body.category, month: body.month, amount: body.amount },
-      update: { amount: body.amount, version: { increment: 1 } },
+    const where = { businessId_category_month: { businessId: business.id, category: body.category, month: body.month } };
+    const existing = await tx.finBusinessBudget.findUnique({ where });
+    const log = (budget, action, details = {}) => journal(tx, { businessId: business.id, actorId: me, action, objectType: 'budget', objectId: budget.id, details: { category: body.category, month: body.month, ...details } });
+    if (!existing) {
+      // R61-7: the first amount is kept for good.
+      const created = await tx.finBusinessBudget.create({ data: { businessId: business.id, category: body.category, month: body.month, amount: body.amount, initialAmount: body.amount } });
+      await log(created, 'budget.set');
+      return created;
+    }
+    if (body.amount === existing.amount) {
+      if (existing.revisionAmount === null) return existing;
+      const withdrawn = await tx.finBusinessBudget.update({ where: { id: existing.id }, data: { revisionAmount: null, revisionById: null, revisionAt: null } });
+      await log(withdrawn, 'budget.revision.withdrawn');
+      return withdrawn;
+    }
+    const approvers = await tx.finOrganizationMember.findMany({ where: { businessId: business.id, status: 'active', role: { in: BUDGET_APPROVER_ROLES }, userId: { not: null } }, select: { userId: true } });
+    if (!approvers.some((a) => a.userId !== me)) {
+      const applied = await tx.finBusinessBudget.update({
+        where: { id: existing.id },
+        data: { amount: body.amount, version: { increment: 1 }, approvedById: me, approvedAt: new Date(), selfApproved: true, revisionAmount: null, revisionById: null, revisionAt: null },
+      });
+      await log(applied, 'budget.set', { selfApproved: true });
+      return applied;
+    }
+    const proposed = await tx.finBusinessBudget.update({ where: { id: existing.id }, data: { revisionAmount: body.amount, revisionById: me, revisionAt: new Date() } });
+    await log(proposed, 'budget.revision.proposed', { amount: body.amount });
+    return proposed;
+  });
+}
+
+/** Approve or refuse the pending revision of a budget line: never by its author. */
+export async function decideBudgetRevision(prisma, ctx, id, { decision }) {
+  const { business } = ctx;
+  const me = ctx.member.userId;
+  return prisma.$transaction(async (tx) => {
+    const line = await tx.finBusinessBudget.findFirst({ where: { id, businessId: business.id } });
+    if (!line) throw new HttpError(404, 'Budget line not found', { reason: 'budgetNotFound' });
+    if (line.revisionAmount === null) throw new HttpError(409, 'No revision is waiting on this line', { reason: 'noRevision' });
+    if (line.revisionById === me) throw new HttpError(403, 'The author of a revision does not approve it', { reason: 'sameAuthor' });
+    const clear = { revisionAmount: null, revisionById: null, revisionAt: null };
+    const updated = await tx.finBusinessBudget.update({
+      where: { id: line.id },
+      data: decision === 'approve' ? { amount: line.revisionAmount, version: { increment: 1 }, approvedById: me, approvedAt: new Date(), selfApproved: false, ...clear } : clear,
     });
-    await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'budget.set', objectType: 'budget', objectId: budget.id, details: { category: body.category, month: body.month } });
-    return budget;
+    await journal(tx, { businessId: business.id, actorId: me, action: decision === 'approve' ? 'budget.revision.approved' : 'budget.revision.refused', objectType: 'budget', objectId: line.id, details: { category: line.category, month: line.month, amount: line.revisionAmount } });
+    return updated;
   });
 }
 
@@ -1074,23 +1352,37 @@ export async function createStockMove(prisma, ctx, body) {
   if (!item) throw new HttpError(404, 'Item not found', { reason: 'itemNotFound' });
   if (body.documentId) await findDocument(prisma, business.id, body.documentId);
 
+  const { lossCause, proofRef, confirme, ...rest } = body;
+  body = rest;
+  // R63-07 (MI-24): a loss of the micro-importer says its cause and is confirmed by the holder himself.
+  const micro = business.publicKey === 'PUB-08';
+  if (lossCause && body.kind !== 'loss') throw new HttpError(422, 'Only a loss has a cause', { reason: 'causeForLossOnly' });
+  if (body.kind === 'loss' && micro) {
+    if (!lossCause) throw new HttpError(422, 'Say why the goods are lost', { reason: 'lossCauseRequired' });
+    if (ctx.member.role !== 'owner') throw new HttpError(403, 'Only the holder confirms a loss', { reason: 'lossOwnerOnly' });
+    if (confirme !== true) throw new HttpError(422, 'The holder confirms the loss', { reason: 'lossConfirmationRequired' });
+  }
   if (body.kind === 'in') {
     if (body.totalCost === undefined || body.totalCost === null) throw new HttpError(422, 'A lot has its total cost', { reason: 'lotCostRequired' });
     if (body.lotId) throw new HttpError(422, 'An entry is a lot of its own', { reason: 'entryHasNoLot' });
   } else {
     if (body.totalCost !== undefined && body.totalCost !== null) throw new HttpError(422, 'Only an entry carries a cost', { reason: 'costOnEntryOnly' });
     if (!body.lotId) throw new HttpError(422, 'Say which lot it comes from', { reason: 'lotRequired' });
-    const lot = await prisma.finBusinessStockMove.findFirst({ where: { id: body.lotId, businessId: business.id, itemId: item.id, kind: 'in' } });
-    if (!lot) throw new HttpError(404, 'Lot not found', { reason: 'lotNotFound' });
-    if (new Date(body.movedAt) < new Date(lot.movedAt)) throw new HttpError(422, 'A movement cannot predate its lot', { reason: 'moveBeforeLot' });
-    const drawn = await prisma.finBusinessStockMove.findMany({ where: { lotId: lot.id } });
-    const [state] = stockLots([lot, ...drawn]);
-    if (body.quantity > state.remaining) {
-      throw new HttpError(422, 'More than what is left of this lot', { reason: 'notEnoughStock', remaining: state.remaining });
-    }
   }
 
   return prisma.$transaction(async (tx) => {
+    if (body.kind !== 'in') {
+      // Checked inside the transaction, the item locked: two exits at the same moment never both take the last units.
+      await lockItems(tx, [item.id]);
+      const lot = await tx.finBusinessStockMove.findFirst({ where: { id: body.lotId, businessId: business.id, itemId: item.id, kind: 'in' } });
+      if (!lot) throw new HttpError(404, 'Lot not found', { reason: 'lotNotFound' });
+      if (new Date(body.movedAt) < new Date(lot.movedAt)) throw new HttpError(422, 'A movement cannot predate its lot', { reason: 'moveBeforeLot' });
+      const drawn = await tx.finBusinessStockMove.findMany({ where: { lotId: lot.id } });
+      const [state] = stockLots([lot, ...drawn]);
+      if (body.quantity > state.remaining) {
+        throw new HttpError(422, 'More than what is left of this lot', { reason: 'notEnoughStock', remaining: state.remaining });
+      }
+    }
     const move = await tx.finBusinessStockMove.create({
       data: {
         businessId: business.id,
@@ -1103,6 +1395,7 @@ export async function createStockMove(prisma, ctx, body) {
         totalCost: body.kind === 'in' ? body.totalCost : null,
         documentId: body.documentId ?? null,
         note: body.note ?? null,
+        ...(body.kind === 'loss' ? { lossCause: lossCause ?? null, proofRef: proofRef ?? null, ...(micro ? { confirmedById: ctx.member.userId, confirmedAt: new Date() } : {}) } : {}),
       },
     });
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: `stock.${body.kind}`, objectType: 'item', objectId: item.id, details: { quantity: body.quantity } });
@@ -1159,3 +1452,13 @@ export async function createDeposit(prisma, ctx, quoteId, body) {
   );
 }
 
+
+/** RGL-0023 (24/12): the issuance seal of an invoice — its fingerprint when issued, now, and whether they are the same. */
+export async function issuanceProof(prisma, ctx, id) {
+  const document = await findDocument(prisma, ctx.business.id, id);
+  const row = await prisma.finOrganizationJournal.findFirst({ where: { businessId: ctx.business.id, objectType: 'document', objectId: document.id, action: 'invoice.issued' }, orderBy: { createdAt: 'asc' } });
+  const withLines = await prisma.finBusinessDocument.findUnique({ where: { id: document.id }, include: { lines: true } });
+  const now = documentFingerprint(withLines);
+  const atIssue = row?.details?.fingerprint ?? null;
+  return { emiseLe: row?.createdAt ?? null, empreinteEmission: atIssue, empreinteActuelle: now, inchangee: atIssue === null ? null : atIssue === now };
+}

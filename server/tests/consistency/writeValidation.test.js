@@ -9,7 +9,7 @@ import { describeRoutes } from '../../src/services/openapi.service.js';
 // no field. The few exceptions are named here with the reason, so a new route without validation fails this test.
 const EXCEPTIONS = [
   // A file is received by the upload middleware, which checks its type and size.
-  /\/cover$/, /\/media$/, /\/blocks\/upload$/, /\/cloture\/:year\(\\d\{4\}\)\/preuves$/,
+  /\/cover$/, /\/media$/, /\/blocks\/upload$/, /\/cloture\/:year(\(\\d\{4\}\))?\/preuves$/,
   // The schema depends on the simulator: it is picked per request from the registry that describes the form.
   /^\/api\/tools\/simulations\/:key$/, /^\/api\/tools\/fiscal-social\//,
   // Checked by the handler with its own schema (the invoice generator; the steps of a work order).

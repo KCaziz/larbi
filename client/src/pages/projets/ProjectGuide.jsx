@@ -4,7 +4,16 @@ import { useLocation } from 'react-router-dom';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import DocumentReader, { DocTable } from '../outils/DocumentReader.jsx';
-import { loadProjectModels } from './projectModels.js';
+import { MODEL_OF_PUBLIC, MODELS_OF_PUBLIC, loadProjectModels } from './projectModels.js';
+
+// 27/12 (the user: « nos données ne doivent pas être publiques ») — no document of the client asks for a page that
+// reads out the whole référentiel; the functional specification says the opposite: « ne jamais exposer la base des
+// autres publics ». So the page keeps only what serves the person: the model of their own public, and the method
+// sections, without the parts written for the development team (specification, architecture, technical
+// integration, putting into service) nor the annexes (forms, dictionary of indicators), which the platform already
+// turns into its own screens.
+const INTERNAL_SECTIONS = new Set(['s1', 's2', 's14', 's15', 's16', 's17', 's18', 's19']);
+const modelsOf = (publicKey) => (publicKey ? MODELS_OF_PUBLIC[publicKey] ?? (MODEL_OF_PUBLIC[publicKey] ? [MODEL_OF_PUBLIC[publicKey]] : []) : []);
 import '../outils/FiscalSocial.css';
 import './Projects.css';
 
@@ -58,7 +67,7 @@ function ModelCard({ model, open = false }) {
   );
 }
 
-export function ProjectGuide() {
+export function ProjectGuide({ publicKey = null }) {
   const { t, i18n } = useTranslation();
   const [data, setData] = useState(null);
   // 2026-12-15: a model opened from its public (« #GP01 »), unfolded and shown.
@@ -83,12 +92,14 @@ export function ProjectGuide() {
       <div lang="fr" dir="ltr">
         <h3 id="project-guide" className="pilot-subtitle">{t('projectsSpace.guide.models')}</h3>
         <div className="gp-list">
-          {data.models.map((m) => (
-            <ModelCard key={m.id} model={m} open={hash === `#${m.id}`} />
-          ))}
+          {data.models
+            .filter((m) => modelsOf(publicKey).includes(m.id))
+            .map((m) => (
+              <ModelCard key={m.id} model={m} open />
+            ))}
         </div>
         <h3 className="pilot-subtitle">{t('projectsSpace.guide.method')}</h3>
-        <DocumentReader idPrefix="gp" sections={data.sections} />
+        <DocumentReader idPrefix="gp" sections={data.sections.filter((s) => !INTERNAL_SECTIONS.has(s.id))} />
       </div>
     </section>
   );

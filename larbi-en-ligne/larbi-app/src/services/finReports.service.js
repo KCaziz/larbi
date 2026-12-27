@@ -3,6 +3,7 @@ import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { documentSettlement, documentTotal } from './finBusinessView.service.js';
 import { neutralise } from '../utils/csvSafe.js';
+import { bankGap, informationAge } from './finFreshnessMeasures.service.js';
 
 // Rapports (2026-12-07, test.txt section 2):
 //   ECR-0149 « Choisir un rapport de gestion » : catalogue, modèles et paramètres (période, devise, périmètre) ;
@@ -371,8 +372,119 @@ export function snapshotCsv(report) {
 
 export async function reportCsv(prisma, ctx, id) {
   const report = await ownReport(prisma, ctx, id);
-  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'report.downloaded', objectType: 'report', objectId: id, details: {} });
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'report.downloaded', objectType: 'report', objectId: id, details: { format: 'csv' } });
   return { name: `rapport-${report.number}-v${report.version}.csv`, body: snapshotCsv(report) };
+}
+
+// ---- R56-13 (ECR-0016, 0189, 0322, 0349): the exports and archives centre -------------------------------
+// « Fichier, date, responsable, niveau qualité et droits » ; « CSV/Excel/PDF générés depuis même vue datée » ; « Taille
+// maximale dépassée : export asynchrone côté serveur, pas de promesse de contenu ». What this does with those words:
+//   - the archive is the list of the generated reports: each is an immutable snapshot, numbered and versioned, with its author,
+//     its quality (complete or partial) and a fingerprint (SHA-256 of its parameters and result) that proves it was not changed;
+//   - the same snapshot leaves as CSV, as Excel, or as a PDF by printing — never recomputed, so the three always agree;
+//   - an Excel file over the row limit is refused (413) with the way out (a narrower period) instead of a promise of content;
+//     there is no background queue: on this host the application sleeps when idle, a job could be lost;
+//   - the journal of exports lists who took what, and when, across the organisation (reports, invoices, customers, projects).
+export const MAX_XLSX_ROWS = 20000;
+export const fingerprint = (report) => createHash('sha256').update(JSON.stringify({ params: report.params, result: report.result })).digest('hex');
+const EXPORT_ACTION = [{ action: { endsWith: '.exported' } }, { action: { endsWith: '.downloaded' } }];
+
+// R60-53 (MES-0062, MES-0147, MES-0149 on ECR-0174 and ECR-0187): the same state of the books — age of the latest
+// entry and gap of the latest bank check — for the treasury and the documents screens; only for those who read the ledger.
+export async function dataState(prisma, ctx) {
+  const businessId = ctx.business.id;
+  const [lastEntry, lastCheck] = await Promise.all([
+    prisma.finLedgerEntry.aggregate({ where: { businessId }, _max: { createdAt: true } }),
+    prisma.finLedgerBankCheck.findFirst({ where: { businessId }, orderBy: { checkedAt: 'desc' } }),
+  ]);
+  return { age: informationAge(lastEntry._max.createdAt), rapprochement: bankGap(lastCheck, ctx.business.currency) };
+}
+
+export async function exportCenter(prisma, ctx) {
+  const businessId = ctx.business.id;
+  const [reports, entries] = await Promise.all([
+    prisma.finBusinessReport.findMany({ where: { businessId }, include: withShares, orderBy: { number: 'desc' }, take: 100 }),
+    prisma.finOrganizationJournal.findMany({ where: { businessId, OR: EXPORT_ACTION }, orderBy: { createdAt: 'desc' }, take: 100 }),
+  ]);
+  const ids = [...new Set([...reports.map((r) => r.createdById), ...entries.map((e) => e.actorId)].filter(Boolean))];
+  const people = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } });
+  const nameOf = new Map(people.map((p) => [p.id, p.name]));
+  // R60-23 (MES-0157, MES-0167 on ECR-0188 / ECR-0189): how old the books are and the gap of the last bank check, for those who read the ledger.
+  const reads = (ctx.permissions ?? []).includes('ledger.read');
+  const [lastEntry, lastCheck] = reads
+    ? await Promise.all([prisma.finLedgerEntry.aggregate({ where: { businessId }, _max: { createdAt: true } }), prisma.finLedgerBankCheck.findFirst({ where: { businessId }, orderBy: { checkedAt: 'desc' } })])
+    : [null, null];
+  return {
+    donnees: reads ? { age: informationAge(lastEntry._max.createdAt), rapprochement: bankGap(lastCheck, ctx.business.currency) } : null,
+    archives: reports.map((r) => ({ ...reportView(r), auteur: nameOf.get(r.createdById) ?? null, empreinte: fingerprint(r) })),
+    exports: entries.map((e) => ({ id: e.id, le: e.createdAt, action: e.action, objet: e.objectType, format: e.details?.format ?? null, qui: nameOf.get(e.actorId) ?? null })),
+    formats: ['csv', 'xlsx', 'pdf', 'json'],
+    // R60-4 (ECR-0322): the exports of the other modules, downloadable from here — only those the person's role may take.
+    modules: MODULE_EXPORTS.filter((m) => (ctx.permissions ?? []).includes(m.droit)).map(({ cle, chemin }) => ({ cle, chemin })),
+    limiteLignes: MAX_XLSX_ROWS,
+    droits: { generer: (ctx.permissions ?? []).includes('reports.write') },
+  };
+}
+
+// The module exports the centre offers (each route checks its own permission again when called).
+const MODULE_EXPORTS = [
+  { cle: 'documents', chemin: '/fin/entreprise/documents/export', droit: 'finance.read' },
+  { cle: 'clients', chemin: '/fin/entreprise/clients/export', droit: 'customers.read' },
+  { cle: 'tresorerie', chemin: '/fin/entreprise/tresorerie/export', droit: 'finance.read' },
+  { cle: 'coffre', chemin: '/fin/entreprise/coffre/export', droit: 'vault.read' },
+];
+
+/** R60-4 (ECR-0322): the snapshot as JSON — the same stored result as the CSV and the Excel file, with its fingerprint. */
+export async function reportJson(prisma, ctx, id) {
+  const report = await ownReport(prisma, ctx, id);
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'report.downloaded', objectType: 'report', objectId: id, details: { format: 'json' } });
+  const body = { numero: report.number, version: report.version, titre: report.title, genereLe: report.createdAt, parametres: report.params, resultat: report.result, empreinte: fingerprint(report) };
+  return { name: `rapport-${report.number}-v${report.version}.json`, body: `${JSON.stringify(body, null, 2)}\n` };
+}
+
+/** « PDF »: the snapshot is printed by the browser; the journal records the take like any other. */
+export async function reportPrinted(prisma, ctx, id) {
+  await ownReport(prisma, ctx, id);
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'report.downloaded', objectType: 'report', objectId: id, details: { format: 'pdf' } });
+  return { imprime: true };
+}
+
+/** The snapshot as an Excel file: the amounts are numbers (not text), the information sheet carries the fingerprint. */
+export async function reportXlsx(prisma, ctx, id) {
+  const report = await ownReport(prisma, ctx, id);
+  const { result, params } = report;
+  if (result.lignes.length > MAX_XLSX_ROWS) throw new HttpError(413, 'This report is too large for one Excel file', { reason: 'exportTooLarge', limit: MAX_XLSX_ROWS });
+  const { default: ExcelJS } = await import('exceljs'); // loaded when used, not at startup
+  const mesures = result.colonnes.mesures;
+  const money = (m) => m.agregation !== 'nombre' && MONEY_MEASURES.has(m.champ);
+  const text = (v) => (typeof v === 'string' ? neutralise(v) : v);
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Rapport');
+  const header = [...result.colonnes.groupements.map((g) => COLUMN_LABEL[g] ?? g), ...mesures.map((m) => (m.agregation === 'nombre' ? 'Nombre' : `${COLUMN_LABEL[m.champ] ?? m.champ} (${AGG_LABEL[m.agregation]})`))];
+  sheet.addRow(header).font = { bold: true };
+  const groups = result.colonnes.groupements.length;
+  const put = (cells) => {
+    const row = sheet.addRow(cells.map((c, i) => (i >= groups && money(mesures[i - groups]) && typeof c === 'number' ? c / 100 : text(c))));
+    row.eachCell((cell, i) => {
+      if (i > groups && money(mesures[i - groups - 1])) cell.numFmt = '#,##0.00';
+    });
+  };
+  for (const l of result.lignes) put([...l.groupes.map((g) => g ?? '—'), ...l.valeurs.map((v) => v ?? null)]);
+  if (groups) put(['Total', ...result.colonnes.groupements.slice(1).map(() => ''), ...result.totaux.map((v) => v ?? null)]);
+  const info = book.addWorksheet('Informations');
+  for (const row of [
+    ['Rapport', text(report.title)],
+    ['Numéro', report.number],
+    ['Version', report.version],
+    ['Période', `${params.du} → ${params.au}`],
+    ['Devise', result.source.devise],
+    ['Calculé le', result.source.calculeLe],
+    ['Qualité', result.qualite?.partiel ? 'partielle' : 'complète'],
+    ['Empreinte SHA-256', fingerprint(report)],
+  ])
+    info.addRow(row);
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'report.downloaded', objectType: 'report', objectId: id, details: { format: 'xlsx' } });
+  return { name: `rapport-${report.number}-v${report.version}.xlsx`, body: Buffer.from(await book.xlsx.writeBuffer()) };
 }
 
 /** A short link for a named recipient (at most 30 days): the secret is returned ONCE, its fingerprint stored. */

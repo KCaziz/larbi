@@ -1413,3 +1413,28 @@
   font-size: 0.82rem;
 }
 
+/* 27/12: become premium, on /fonctionnalites. */
+.features-premium-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+}
+.features-premium-cta > svg {
+  color: var(--accent);
+  flex: none;
+}
+.features-premium-cta > div {
+  flex: 1 1 260px;
+}
+.features-premium-cta h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+.features-premium-cta p {
+  margin: 0;
+}

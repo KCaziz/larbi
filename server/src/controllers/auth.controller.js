@@ -13,6 +13,7 @@ import { openSecret, sealSecret } from '../utils/secretBox.js';
 import { recordSecurity, secured } from '../services/securityLog.service.js';
 import { ensureOwnFirm, fullName, identityOf, needsProIdentity, saveProIdentity, assertIdentity } from '../services/userIdentity.service.js';
 import { openSolution, openSpace, solutionsOf, solutionsOfAccountType, spaceOfAccountType, spacesOf } from '../services/userSpaces.service.js';
+import { applyTrial, trialEndForNewAccount } from '../services/premiumTrial.service.js';
 
 const BCRYPT_COST = 12;
 // Compared against when the email is unknown so login timing does not reveal
@@ -30,6 +31,9 @@ export function toPublicUser(user) {
     accountType: user.accountType,
     accessLevel: user.accessLevel,
     role: user.role,
+    // 27/12: why the account is premium ('paid', 'trial' or null) and, during a trial, its end.
+    premiumSource: user.premiumSource ?? (user.accessLevel === 'premium' ? 'paid' : null),
+    trialEndsAt: user.premiumSource === 'trial' ? user.trialEndsAt : null,
   };
 }
 
@@ -64,7 +68,9 @@ export async function register(req, res, next) {
       // Professionnels, Diaspora & commerce international, and since
       // 2026-12-12 the accounting firms' space).
       user = await prisma.$transaction(async (tx) => {
-        const created = await tx.user.create({ data: { name, firstName, lastName, email, passwordHash, accountType, spaces: [space], solutions: solutionsOfAccountType(accountType) } });
+        // 27/12: the free trial the administrator set (0 days = none).
+        const trialEndsAt = await trialEndForNewAccount(tx);
+        const created = applyTrial(await tx.user.create({ data: { name, firstName, lastName, email, passwordHash, accountType, spaces: [space], solutions: solutionsOfAccountType(accountType), trialEndsAt } }));
         if (pro) await saveProIdentity(tx, created.id, identity, kind);
         // An accountant's firm is created with the account, the account its manager.
         if (space === 'cabinet') await ensureOwnFirm(tx, created, (identity.companyCreated && identity.companyName) || `Cabinet ${name}`);
@@ -85,7 +91,7 @@ export async function register(req, res, next) {
 export async function login(req, res, next) {
   try {
     const { email, password } = req.body;
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = applyTrial(await prisma.user.findUnique({ where: { email } }));
     const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
     if (!user || !ok) throw new HttpError(401, 'Invalid email or password');
     // Checked after the password (never before): a wrong password must never

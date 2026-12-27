@@ -931,7 +931,7 @@ function Team({ base, p, act, run }) {
         {isManager && (
           <label className="business-check">
             <input id="firm-mfa-toggle" type="checkbox" checked={Boolean(p.cabinet.exigeMfa)} onChange={(e) => act(() => api.put(`${base}/securite`, { requireMfa: e.target.checked }), 'firm.saved')} />
-            {t('firm.mfa.toggle')}
+            {fieldLabel(t('firm.mfa.toggle'))}
           </label>
         )}
       </div>

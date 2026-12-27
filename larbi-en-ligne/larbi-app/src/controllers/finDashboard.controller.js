@@ -272,6 +272,20 @@ export async function getToday(req, res) {
   // A minor is shown no index, and nothing of it is kept.
   if (!dashboard.minor && dashboard.santeFinanciere?.answer) await recordHealthSnapshot(prisma, req.user.id, period.start.toISOString().slice(0, 7), dashboard.santeFinanciere).catch(() => null);
 
+  // ACC-17 « indice + variation »: the index against the last month kept before
+  // this one. Only two readings of the SAME version are compared (a new version
+  // of the score is not a change of the person's health); otherwise no variation.
+  if (!dashboard.minor && dashboard.santeFinanciere?.answer) {
+    const current = dashboard.santeFinanciere.answer.resultat;
+    const before = current === null || current === undefined
+      ? null
+      : await prisma.finSnapshot
+          .findFirst({ where: { userId: req.user.id, kind: 'health', period: { lt: period.start.toISOString().slice(0, 7) } }, orderBy: { period: 'desc' }, select: { period: true, payload: true } })
+          .catch(() => null);
+    const comparable = before && typeof before.payload?.valeur === 'number' && before.payload.version === dashboard.santeFinanciere.version;
+    dashboard.santeFinanciere.variation = comparable ? { depuis: before.period, valeur: current - before.payload.valeur } : null;
+  }
+
   res.json({
     aujourdhui: dashboard,
     // The formulas the cards answer with, so the "Pourquoi ?" panel explains

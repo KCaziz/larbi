@@ -1,9 +1,13 @@
 import { HttpError } from '../utils/httpError.js';
+import { createHash } from 'node:crypto';
+import { formulaVersions } from '../constants/finBusiness.js';
 import { computed } from './finance/contract.js';
 import { assertCohortPlace, cohortPlaces } from './finInstitutionSeats.service.js';
 import { journal } from './finOrganization.service.js';
 import { businessCashPlan, businessDashboard } from './finBusiness.service.js';
-import { campaignView } from './finLotG.service.js';
+import { coverageByMonth } from './finBusinessDebt.service.js';
+import { agrementState, assertOfferAuthorized, campaignView } from './finLotG.service.js';
+import { FUNDING_FAMILY, fundingPlan } from './finDiasporaView.service.js';
 
 /**
  * P13-05, lot I (2026-11-25) — the partners' and institutions' own space
@@ -19,8 +23,12 @@ import { campaignView } from './finLotG.service.js';
  */
 
 // R23: 'accounting' — an accounting firm (services/finAccountingFirm.service.js).
-export const SPACE_KINDS = ['financer', 'institution', 'cip', 'accounting'];
+// F2: 'audit' — the statutory auditors' space (services/finAudit.service.js).
+export const SPACE_KINDS = ['financer', 'institution', 'cip', 'accounting', 'audit'];
 export const MEMBER_ROLES = ['manager', 'controller', 'member', 'expert', 'auditor'];
+// QUESTIONS_AU_CLIENT point 2 (2026-12-23): a « trainer » belongs to an institution only. He runs his own sessions, marks the
+// attendance and reads his cohorts' anonymised results; everything else of the institution is closed to him.
+export const TRAINER_ROLE = 'trainer';
 const FINANCER_STATUSES = ['received', 'in_review', 'answered', 'closed'];
 const DAY = 86400000;
 
@@ -43,8 +51,16 @@ export async function adminAddMember(prisma, id, { email, role }) {
   if (!user) throw new HttpError(404, 'No account with this e-mail', { reason: 'accountNotFound' });
   // R23: a role only means something in an accounting firm (manager,
   // controller, member); adding the same person again changes it.
-  const chosen = space.kind === 'accounting' && MEMBER_ROLES.includes(role) ? role : 'member';
-  return prisma.finPartnerSpaceMember.upsert({ where: { spaceId_userId: { spaceId: id, userId: user.id } }, update: role ? { role: chosen } : {}, create: { spaceId: id, userId: user.id, role: chosen } });
+  const chosen = ['accounting', 'audit'].includes(space.kind) && MEMBER_ROLES.includes(role) ? role : space.kind === 'institution' && role === TRAINER_ROLE ? TRAINER_ROLE : 'member';
+  const member = await prisma.finPartnerSpaceMember.upsert({ where: { spaceId_userId: { spaceId: id, userId: user.id } }, update: role ? { role: chosen } : {}, create: { spaceId: id, userId: user.id, role: chosen } });
+  // F2: a statutory auditor works from the « cabinet » space, beside the accounting firms. 2026-12-26: a member of an
+  // accounting firm added here too — as when its manager adds him (finAccountingFirm.service.js, addFirmMember): the
+  // firm space was missing from his spaces, the firm reached only by its address.
+  if (['accounting', 'audit'].includes(space.kind)) {
+    const spaces = Array.isArray(user.spaces) ? user.spaces : [];
+    if (!spaces.includes('cabinet')) await prisma.user.update({ where: { id: user.id }, data: { spaces: [...(spaces.length > 0 ? spaces : ['particulier']), 'cabinet'] } });
+  }
+  return member;
 }
 
 export async function adminRemoveMember(prisma, id, memberId) {
@@ -61,10 +77,12 @@ export async function mySpaces(prisma, user) {
   return rows.map((r) => ({ id: r.space.id, name: r.space.name, kind: r.space.kind, role: r.role }));
 }
 
-export async function spaceOf(prisma, user, spaceId, kind) {
+/** `trainer: true`: the few actions a trainer may do (his sessions and their attendance). Anywhere else he is refused. */
+export async function spaceOf(prisma, user, spaceId, kind, { trainer = false } = {}) {
   const member = await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId, userId: user.id, space: { active: true } }, include: { space: true } });
   // 404, not 403: a space one is not a member of does not exist for them.
   if (!member || (kind && member.space.kind !== kind)) throw new HttpError(404, 'Space not found', { reason: 'spaceNotFound' });
+  if (member.role === TRAINER_ROLE && !trainer) throw new HttpError(403, 'A trainer has no access to this part of the institution', { reason: 'trainerNotAllowed' });
   // complement 3: a firm that requires two-factor sign-in stays closed to a member who has not turned it on.
   if (member.space.requireMfa && !user.mfaEnabledAt) throw new HttpError(403, 'This firm requires two-factor sign-in', { reason: 'mfaRequiredByFirm' });
   return member.space;
@@ -83,19 +101,70 @@ export async function financerFiles(prisma, user, spaceId, { status } = {}) {
   const requests = await prisma.finPartnerRequest.findMany({
     where: { offer: { spaceId }, status: status ? status : { not: 'withdrawn' } },
     orderBy: { createdAt: 'desc' },
-    include: { offer: { select: { title: true } }, business: { select: { name: true, tradeName: true, wilaya: true, publicKey: true } }, messages: true },
+    include: { offer: { select: { title: true, partnerType: true, authorization: true, verifiedAt: true } }, business: { select: { name: true, tradeName: true, wilaya: true, publicKey: true } }, messages: true },
   });
   const all = requests.flatMap((r) => r.messages);
   const avg = responseDays(all);
   return {
-    dossiers: requests.map(({ messages, ...r }) => ({ ...r, demandesOuvertes: messages.filter((m) => m.kind === 'piece' && !m.closedAt && !messages.some((x) => x.replyToId === m.id)).length, echeance: messages.filter((m) => m.dueAt && !m.closedAt).map((m) => m.dueAt).sort()[0] ?? null })),
+    dossiers: requests.map(({ messages, ...r }) => ({ ...r, agrement: agrementState(r.offer), demandesOuvertes: messages.filter((m) => m.kind === 'piece' && !m.closedAt && !messages.some((x) => x.replyToId === m.id)).length, echeance: messages.filter((m) => m.dueAt && !m.closedAt).map((m) => m.dueAt).sort()[0] ?? null })),
     delaiReponse: computed('E053', avg === null ? null : Math.round(avg * 10) / 10, { inputs: { demandes: all.filter((m) => m.kind === 'piece').length } }),
+    // R57-3 (ECR-0285): « taux de dossiers complets, SLA de suivi ». A file is complete when it has no request for a document
+    // still open; a request is late when its date has passed. With no file there is no rate (never 0 %).
+    synthese: pipeline(requests),
   };
 }
 
+const RANKINGS = ['prioritaire', 'a_etudier', 'en_attente', 'ecarte'];
+const SCENARIO_STALE_DAYS = 90;
+
+/** The pipeline of the consented files: how many, how many complete, how many with a document request past its date. */
+export function pipeline(requests, now = new Date()) {
+  const open = (messages) => messages.filter((m) => m.kind === 'piece' && !m.closedAt && !messages.some((x) => x.replyToId === m.id));
+  const complete = requests.filter((r) => open(r.messages).length === 0).length;
+  const late = requests.reduce((n, r) => n + open(r.messages).filter((m) => m.dueAt && new Date(m.dueAt) < now).length, 0);
+  return {
+    dossiers: requests.length,
+    complets: complete,
+    tauxComplets: requests.length ? Math.round((complete / requests.length) * 10000) / 10000 : null,
+    demandesEnRetard: late,
+    parClassement: Object.fromEntries(RANKINGS.map((k) => [k, requests.filter((r) => r.ranking === k).length])),
+    nonClasses: requests.filter((r) => !r.ranking).length,
+  };
+}
+
+/** ECR-0137: the scenarios the organisation gives — the funding plan of each project it shares — side by side. */
+async function scenariosOf(prisma, businessId, now = new Date()) {
+  const projects = await prisma.finBusinessProject.findMany({ where: { businessId, status: { not: 'archived' } }, include: { fundings: true }, orderBy: { name: 'asc' } });
+  return projects
+    .filter((p) => p.fundings.length > 0)
+    .map((p) => {
+      const plan = fundingPlan({ project: p, fundings: p.fundings, now });
+      const debts = p.fundings.filter((f) => (FUNDING_FAMILY[f.kind] ?? 'other') === 'debt');
+      const latest = p.fundings.reduce((d, f) => (new Date(f.updatedAt) > d ? new Date(f.updatedAt) : d), new Date(p.updatedAt));
+      return {
+        projet: p.name,
+        devise: p.currency,
+        besoin: plan.besoin,
+        securise: plan.securise,
+        manque: plan.manque?.resultat ?? null,
+        manqueSiTout: plan.manqueSiTout,
+        apport: plan.mix?.own?.montant ?? null,
+        dette: plan.mix?.debt?.montant ?? null,
+        aides: plan.mix?.grant?.montant ?? null,
+        dureeMois: debts.length ? Math.max(...debts.map((f) => f.durationMonths ?? 0)) || null : null,
+        mensualite: plan.mensualitesDette ?? null,
+        flux: (plan.calendrier ?? []).length,
+        misAJour: latest.toISOString().slice(0, 10),
+        obsolete: (now - latest) / DAY > SCENARIO_STALE_DAYS,
+      };
+    });
+}
+
 async function fileOf(prisma, spaceId, requestId) {
-  const request = await prisma.finPartnerRequest.findFirst({ where: { id: requestId, offer: { spaceId }, status: { not: 'withdrawn' } }, include: { offer: { select: { title: true, partnerName: true } }, business: true, messages: { orderBy: { createdAt: 'asc' } } } });
+  const request = await prisma.finPartnerRequest.findFirst({ where: { id: requestId, offer: { spaceId }, status: { not: 'withdrawn' } }, include: { offer: { select: { title: true, partnerName: true, partnerType: true, authorization: true, verifiedAt: true } }, business: true, messages: { orderBy: { createdAt: 'asc' } } } });
   if (!request) throw new HttpError(404, 'File not found', { reason: 'requestNotFound' });
+  // SRV-0161: a regulated partner whose agrément is missing or stale neither reads nor answers a file.
+  assertOfferAuthorized(request.offer);
   return request;
 }
 
@@ -110,12 +179,21 @@ export async function financerFile(prisma, user, spaceId, requestId) {
   if (items.includes('profile')) shared.profile = { name: b.name, tradeName: b.tradeName, legalForm: b.legalForm, sector: b.sector, wilaya: b.wilaya, publicKey: b.publicKey, currency: b.currency };
   if (items.includes('dashboard') || items.includes('receivables')) shared.dashboard = await businessDashboard(prisma, ctx);
   if (items.includes('cashPlan')) shared.cashPlan = await businessCashPlan(prisma, ctx);
+  // Point 3 of the client: the loans and their instalments, and — with them — the coverage of each month by the cash plan.
+  if (items.includes('loans')) {
+    const loans = await prisma.finBusinessLoan.findMany({ where: { businessId: b.id, status: 'active' }, orderBy: { endAt: 'asc' } });
+    shared.loans = loans.map((l) => ({ kind: l.kind, lender: l.lender, label: l.label, outstanding: l.outstanding, installment: l.installment, frequency: l.frequency, endAt: l.endAt }));
+    shared.couverture = coverageByMonth({ plan: shared.cashPlan ?? null, loans });
+  }
   if (items.includes('documents')) {
     shared.documents = await prisma.finBusinessDocument.findMany({ where: { businessId: b.id, deletedAt: null, archivedAt: null, state: 'issued' }, select: { docType: true, kind: true, number: true, issuedAt: true, dueAt: true, amountExcl: true, taxAmount: true, currency: true }, orderBy: { issuedAt: 'desc' }, take: 100 });
   }
   if (items.includes('projects')) shared.projects = await prisma.finBusinessProject.findMany({ where: { businessId: b.id }, select: { name: true, nature: true, budget: true, currency: true, status: true } });
+  // ECR-0137: the scenarios come with the projects the organisation chose to share, nothing more.
+  if (items.includes('projects')) shared.scenarios = await scenariosOf(prisma, b.id);
+  const annotations = await prisma.finPartnerAnnotation.findMany({ where: { requestId, authorId: user.id }, orderBy: { createdAt: 'desc' } });
   const { business, ...rest } = request;
-  return { ...rest, organisation: { name: b.tradeName || b.name, wilaya: b.wilaya }, partage: shared };
+  return { ...rest, organisation: { name: b.tradeName || b.name, wilaya: b.wilaya }, partage: shared, annotations: annotations.map((a) => ({ id: a.id, cible: a.target, texte: a.body, le: a.createdAt })) };
 }
 
 export async function financerSetStatus(prisma, user, spaceId, requestId, { status, note }) {
@@ -129,6 +207,24 @@ export async function financerSetStatus(prisma, user, spaceId, requestId, { stat
     await journal(tx, { businessId: request.businessId, actorId: user.id, action: 'partner.status', objectType: 'partnerRequest', objectId: requestId, details: { status } });
     return updated;
   });
+}
+
+/** ECR-0134 « Classer »: the financer ranks the file in its own portfolio; the organisation does not see it. */
+export async function financerRank(prisma, user, spaceId, requestId, { ranking }) {
+  await spaceOf(prisma, user, spaceId, 'financer');
+  if (ranking !== null && !RANKINGS.includes(ranking)) throw new HttpError(422, 'Unknown ranking', { reason: 'invalidRanking' });
+  await fileOf(prisma, spaceId, requestId);
+  await prisma.finPartnerRequest.update({ where: { id: requestId }, data: { ranking } });
+  return { ranking };
+}
+
+/** ECR-0135 « Annoter »: a private note on a figure or a proof of the consented file. */
+export async function financerAnnotate(prisma, user, spaceId, requestId, { target, body }) {
+  await spaceOf(prisma, user, spaceId, 'financer');
+  const request = await fileOf(prisma, spaceId, requestId);
+  if (request.status === 'closed') throw new HttpError(409, 'This request is closed', { reason: 'requestClosed' });
+  const note = await prisma.finPartnerAnnotation.create({ data: { requestId, target, body, authorId: user.id } });
+  return { id: note.id };
 }
 
 export async function financerMessage(prisma, user, spaceId, requestId, body) {
@@ -162,15 +258,82 @@ export async function requestMessages(prisma, ctx, requestId) {
   return prisma.finPartnerMessage.findMany({ where: { requestId }, orderBy: { createdAt: 'asc' } });
 }
 
-export async function answerMessage(prisma, ctx, requestId, { body, replyToId }) {
+export async function answerMessage(prisma, ctx, requestId, { body, replyToId, vaultDocId }) {
   const request = await ownRequest(prisma, ctx, requestId);
   if (['closed', 'withdrawn'].includes(request.status)) throw new HttpError(409, 'This request is closed', { reason: 'requestClosed' });
   if (replyToId && !(await prisma.finPartnerMessage.findFirst({ where: { id: replyToId, requestId, side: 'partner' } }))) throw new HttpError(404, 'Message not found', { reason: 'messageNotFound' });
+  // ECR-0136 « pièce ajoutée visible uniquement après consentement »: joining a document is the consent. Only an active,
+  // non-confidential document of this organisation's vault, with a file, can be joined.
+  if (vaultDocId) {
+    const doc = await prisma.finBusinessVaultDoc.findFirst({ where: { id: vaultDocId, businessId: ctx.business.id, status: 'actif', confidential: false } });
+    if (!doc) throw new HttpError(404, 'Document not found', { reason: 'vaultDocNotFound' });
+    if (!(await prisma.media.findUnique({ where: { vaultDocId }, select: { id: true } }))) throw new HttpError(422, 'This document has no file', { reason: 'vaultDocNoFile' });
+  }
   return prisma.$transaction(async (tx) => {
-    const message = await tx.finPartnerMessage.create({ data: { requestId, side: 'organisation', kind: 'answer', body, replyToId: replyToId ?? null, authorId: ctx.member.userId } });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'partner.answered', objectType: 'partnerRequest', objectId: requestId, details: {} });
+    const message = await tx.finPartnerMessage.create({ data: { requestId, side: 'organisation', kind: 'answer', body, replyToId: replyToId ?? null, authorId: ctx.member.userId, vaultDocId: vaultDocId ?? null } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: vaultDocId ? 'partner.answeredWithDocument' : 'partner.answered', objectType: 'partnerRequest', objectId: requestId, details: vaultDocId ? { vaultDocId } : {} });
     return message;
   });
+}
+
+/** ECR-0136: the document joined to an answer, for the financer — while the organisation keeps it active and shareable. */
+export async function financerMessageFile(prisma, user, spaceId, requestId, messageId) {
+  await spaceOf(prisma, user, spaceId, 'financer');
+  const request = await fileOf(prisma, spaceId, requestId);
+  const message = await prisma.finPartnerMessage.findFirst({ where: { id: messageId, requestId, side: 'organisation', vaultDocId: { not: null } } });
+  if (!message) throw new HttpError(404, 'Not found');
+  const doc = await prisma.finBusinessVaultDoc.findFirst({ where: { id: message.vaultDocId, businessId: request.businessId, status: 'actif', confidential: false } });
+  if (!doc) throw new HttpError(404, 'This document is no longer shared', { reason: 'documentWithdrawn' });
+  const media = await prisma.media.findUnique({ where: { vaultDocId: doc.id }, select: { storageKey: true, mimeType: true, originalName: true, kind: true } });
+  if (!media) throw new HttpError(404, 'No file');
+  await prisma.$transaction((tx) => journal(tx, { businessId: request.businessId, actorId: user.id, action: 'partner.documentRead', objectType: 'vaultDoc', objectId: doc.id, details: { requestId } }));
+  return media;
+}
+
+const DASHBOARD_KEYS = ['tresorerie', 'encaissements', 'creances', 'dettes', 'echu'];
+const monthBounds = (month) => {
+  const [y, m] = month.split('-').map(Number);
+  return { from: new Date(Date.UTC(y, m - 1, 1)), to: new Date(Date.UTC(y, m, 0, 23, 59, 59, 999)) };
+};
+
+/**
+ * ECR-0135 « Comparer périodes »: the shared dashboard figures of two months side by side, read now from the organisation's
+ * records. Only when the organisation shared its dashboard; a figure missing in either month gives no gap (never 0).
+ * FINCLUDIA gives no score and no verdict.
+ */
+export async function financerCompare(prisma, user, spaceId, requestId, { a, b }) {
+  await spaceOf(prisma, user, spaceId, 'financer');
+  const request = await fileOf(prisma, spaceId, requestId);
+  const items = request.sharedItems ?? [];
+  if (!items.includes('dashboard') && !items.includes('receivables')) throw new HttpError(403, 'The dashboard is not shared', { reason: 'notShared' });
+  const ctx = { business: request.business };
+  const [da, db] = await Promise.all([businessDashboard(prisma, ctx, monthBounds(a)), businessDashboard(prisma, ctx, monthBounds(b))]);
+  const value = (d, k) => (d[k] && typeof d[k] === 'object' && 'resultat' in d[k] ? d[k].resultat : null);
+  const lignes = DASHBOARD_KEYS.map((k) => {
+    const va = value(da, k);
+    const vb = value(db, k);
+    return { cle: k, a: va, b: vb, ecart: typeof va === 'number' && typeof vb === 'number' ? vb - va : null };
+  });
+  // ECR-0135 (24/12): the reading is versioned — the version of each formula used, the date of the reading and the
+  // fingerprint of the figures. Two readings with the same fingerprint show the same figures; a later correction of the
+  // organisation's records gives another fingerprint, so the financer sees that the figures moved since.
+  const luLe = new Date().toISOString();
+  const versions = formulaVersions();
+  const empreinte = createHash('sha256').update(JSON.stringify({ periodes: { a, b }, lignes, devise: request.business.currency, versions })).digest('hex');
+  return { periodes: { a, b }, lignes, devise: request.business.currency, luLe, versionFormules: versions, empreinte };
+}
+
+/** ECR-0137: the comparison of the scenarios as a CSV file (amounts in the currency's units). */
+export async function financerScenariosCsv(prisma, user, spaceId, requestId) {
+  await spaceOf(prisma, user, spaceId, 'financer');
+  const request = await fileOf(prisma, spaceId, requestId);
+  if (!(request.sharedItems ?? []).includes('projects')) throw new HttpError(403, 'The projects are not shared', { reason: 'notShared' });
+  const rows = await scenariosOf(prisma, request.businessId);
+  const money = (v) => (v === null || v === undefined ? '' : (v / 100).toFixed(2));
+  const cell = (v) => (/[;"\n\r]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const head = ['projet', 'devise', 'besoin', 'securise', 'manque', 'apport', 'dette', 'aides', 'duree_mois', 'mensualite', 'entrees_datees', 'mis_a_jour', 'a_actualiser'];
+  const lines = rows.map((r) => [r.projet, r.devise, money(r.besoin), money(r.securise), money(r.manque), money(r.apport), money(r.dette), money(r.aides), r.dureeMois ?? '', money(r.mensualite), r.flux, r.misAJour, r.obsolete ? 'oui' : 'non'].map(cell).join(';'));
+  return `\ufeff${[head.join(';'), ...lines].join('\r\n')}\r\n`;
 }
 
 // ---- institution: programmes, cohorts, assignments, aggregates (ECR-0289 to 0294) ---------------
@@ -234,6 +397,8 @@ export async function institutionView(prisma, user, spaceId) {
     espace: { id: space.id, name: space.name, licences: space.licences, seuil: space.anonymityThreshold },
     licences: { disponibles: space.licences, activees: used, utilisation: computed('E050', space.licences ? used / space.licences : null, { inputs: { disponibles: space.licences, activees: used } }) },
     programmes: out,
+    // The trainers of the institution: the manager names one on each session.
+    formateurs: (await prisma.finPartnerSpaceMember.findMany({ where: { spaceId, role: TRAINER_ROLE }, include: { user: { select: { email: true, name: true } } }, orderBy: { createdAt: 'asc' } })).map((m) => ({ userId: m.userId, email: m.user.email, name: m.user.name })),
     // The platform's courses, and the institution's own (lot I bis).
     formations: await prisma.formation.findMany({ where: { status: 'published', OR: [{ ownerSpaceId: null }, { ownerSpaceId: spaceId }] }, select: { id: true, title: true, ownerSpaceId: true }, orderBy: { title: 'asc' } }),
   };
@@ -335,7 +500,15 @@ export async function myCohorts(prisma, user) {
 export async function answerCohort(prisma, user, memberId, accept) {
   const member = await prisma.finPartnerCohortMember.findFirst({ where: { id: memberId, OR: [{ userId: user.id }, { email: user.email.toLowerCase() }] }, include: { cohort: { include: { program: { include: { space: true } } } } } });
   if (!member || !['invited', 'active'].includes(member.status)) throw new HttpError(404, 'Invitation not found', { reason: 'invitationNotFound' });
-  if (!accept) return prisma.finPartnerCohortMember.update({ where: { id: memberId }, data: { status: 'declined', userId: null, consentAt: null } });
+  // SRV-0163 / SRV-0164 (24/12): leaving a cohort removes what the institution held on the person in it — the attendance
+  // marks are deleted, the link to the account is cut. The person's own learning (quizzes, entry tests) stays theirs and no
+  // longer counts in the cohort's figures, which read only the active participants.
+  if (!accept) {
+    return prisma.$transaction(async (tx) => {
+      await tx.finInstitutionAttendance.deleteMany({ where: { memberId } });
+      return tx.finPartnerCohortMember.update({ where: { id: memberId }, data: { status: 'declined', userId: null, consentAt: null } });
+    });
+  }
   const space = member.cohort.program.space;
   // ECR-0143: a cohort given places by a purchase takes one of them; the others keep the space's licences.
   const places = member.status !== 'active' ? await cohortPlaces(prisma, member.cohortId) : null;

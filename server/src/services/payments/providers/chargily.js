@@ -53,6 +53,8 @@ export function toDinars(amount, currency) {
 
 export const chargilyProvider = {
   name: 'chargily',
+  // 27/12: what this provider can take; an offer in another currency cannot be put on sale with it.
+  currencies: ['DZD'],
 
   async createCheckout({ order, user }) {
     const lang = ['fr', 'en', 'ar'].includes(user?.locale) ? user.locale : 'fr';

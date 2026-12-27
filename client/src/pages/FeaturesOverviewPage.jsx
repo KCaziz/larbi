@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Check, Lock, Table2 } from 'lucide-react';
+import { Check, Lock, Star, Table2 } from 'lucide-react';
+import { useAuth } from '../auth/useAuth.js';
+import Button from '../components/ui/Button.jsx';
 import PageHeader from '../components/layout/PageHeader.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import Section from '../components/ui/Section.jsx';
@@ -11,12 +13,16 @@ const rows = [
   { domainKey: 'features.domains.formations', visitor: 'locked', standard: 'open', premium: 'open' },
   { domainKey: 'features.domains.tools', visitor: 'locked', standard: 'open', premium: 'open' },
   { domainKey: 'features.domains.premium', visitor: 'locked', standard: 'locked', premium: 'open' },
+  // 27/12: opening a space beyond the one of the account type.
+  { domainKey: 'features.domains.otherSpace', visitor: 'locked', standard: 'locked', premium: 'open' },
 ];
 
 const stateIcon = { open: Check, locked: Lock };
 
 export default function FeaturesOverviewPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const isPremium = user?.accessLevel === 'premium';
   // Same title and description as the server sends (P12-06).
   useDocumentMeta(t('seo.pages.features.title'), t('seo.pages.features.description'));
   const stateLabel = { open: t('features.table.open'), locked: t('features.table.locked') };
@@ -62,6 +68,22 @@ export default function FeaturesOverviewPage() {
         </div>
         <Notice variant="info">{t('features.footNote')}</Notice>
       </Section>
+
+      {/* 27/12: become premium. */}
+      {!isPremium && (
+        <Section>
+          <div className="features-premium-cta">
+            <Star size={28} aria-hidden="true" />
+            <div>
+              <h2>{t('features.premiumCta.title')}</h2>
+              <p>{t('features.premiumCta.body')}</p>
+            </div>
+            <Button to={user ? '/app/parametres/premium' : '/inscription'} variant="primary" arrow>
+              {user ? t('features.premiumCta.button') : t('features.premiumCta.signup')}
+            </Button>
+          </div>
+        </Section>
+      )}
     </>
   );
 }

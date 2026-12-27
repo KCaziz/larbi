@@ -1,4 +1,5 @@
 import { HttpError } from '../utils/httpError.js';
+import { administrativeProgress } from './finFreshnessMeasures.service.js';
 
 // R26 (2026-12-02): l'atelier de validation du start-uppeur (PUB-03, and the
 // startup, PUB-04): the hypotheses to test, how, the criterion that says each
@@ -104,13 +105,23 @@ export const CREATION_STEPS = [
   { key: 'banque', phase: 'formalites' },
   { key: 'affiliation', phase: 'formalites' },
 ];
+// R60-2 — PAR-0058 to PAR-0061, the four stages of the Start-uppeur's guide, read from the steps and the workshop that already
+// exist: nothing is added to what a startup must do before it is created. The last stage (running the work) is not a creation
+// step: it follows the milestones written in the workshop, and says « not started » rather than 0 % when there are none.
+export const CREATION_STAGES = [
+  { key: 'probleme', par: 'PAR-0058', steps: ['idee'], tab: 'company' },
+  { key: 'marche', par: 'PAR-0059', steps: ['marche', 'hypotheses', 'tests'], tab: 'validation' },
+  { key: 'projet', par: 'PAR-0060', steps: ['plan', 'financement'], tab: 'steer' },
+  { key: 'execution', par: 'PAR-0061', steps: [], tab: 'validation' },
+];
 export const MANUAL_CREATION_STEPS = CREATION_STEPS.filter((step) => !step.auto).map((step) => step.key);
 const MIN_HYPOTHESES = 3;
 
 export async function creationPath(prisma, { business }) {
-  const [row, hypotheses] = await Promise.all([
+  const [row, hypotheses, milestones] = await Promise.all([
     prisma.finBusiness.findUnique({ where: { id: business.id }, select: { publicKey: true, creationSteps: true, createdAsStartupAt: true, tradeRegister: true, taxId: true, statisticalId: true } }),
-    prisma.finBusinessHypothesis.findMany({ where: { businessId: business.id }, select: { status: true } }),
+    prisma.finBusinessHypothesis.findMany({ where: { businessId: business.id }, select: { status: true, kind: true } }),
+    prisma.finBusinessMilestone.findMany({ where: { businessId: business.id }, select: { doneAt: true } }),
   ]);
   const ticked = Array.isArray(row.creationSteps) ? row.creationSteps : [];
   const tested = hypotheses.filter((h) => TESTED.includes(h.status));
@@ -129,11 +140,30 @@ export async function creationPath(prisma, { business }) {
     done: step.auto ? auto[step.key] : ticked.includes(step.key),
   }));
   const required = steps.filter((step) => !step.optional);
+  const reached = milestones.filter((m) => m.doneAt).length;
+  const stages = CREATION_STAGES.map((stage) => {
+    const own = steps.filter((step) => stage.steps.includes(step.key));
+    const base = { key: stage.key, par: stage.par, tab: stage.tab };
+    if (stage.key === 'execution') {
+      return { ...base, etat: !milestones.length ? 'todo' : reached === milestones.length ? 'done' : 'doing', jalons: milestones.length, jalonsAtteints: reached };
+    }
+    const done = own.filter((step) => step.done).length;
+    return {
+      ...base,
+      etat: done === own.length ? 'done' : done > 0 ? 'doing' : 'todo',
+      faites: done,
+      total: own.length,
+      hypotheses: stage.key === 'probleme' ? hypotheses.filter((h) => h.kind === 'probleme').length : undefined,
+    };
+  });
   return {
     steps,
+    etapes: stages,
     faites: required.filter((step) => step.done).length,
     total: required.length,
     pret: required.every((step) => step.done),
+    // R60-23 (MES-0261, CAL-0079 on ECR-0212): the formalities required, validated ÷ due. Not a regulatory validation.
+    progressionAdministrative: administrativeProgress(required.filter((s) => s.phase === 'formalites' && s.done).length, required.filter((s) => s.phase === 'formalites').length),
     enCreation: row.publicKey === 'PUB-03',
     creeeLe: row.createdAsStartupAt,
   };

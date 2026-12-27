@@ -1,10 +1,16 @@
+import { createHash } from 'node:crypto';
+import { createNotification } from './finNotification.service.js';
 import { emitFirmEvent } from './finFirmApi.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { ASSET_THRESHOLD, AUTO_ACCOUNTS, EXPENSE_ACCOUNT_OF, SCF_CODES } from '../constants/finEmployerRules.js';
 import { computed } from './finance/contract.js';
 import { checkVersion, journal } from './finOrganization.service.js';
+import { correctionRate, entryGap, ledgerMeasures } from './finLedgerMeasures.service.js';
+import { neutralise } from '../utils/csvSafe.js';
+import { formulaVersions } from '../constants/finBusiness.js';
 import { employerRules } from './finPayrollEngine.js';
-import { chartOf, entryTotals, generalLedger, isValidAccount, ledgerAnomalies, parseChartFile, parseEntriesFile, statements, suggestAccount, trialBalance } from './finLedgerView.js';
+import { tradeProposals } from './tradeLedger.service.js';
+import { balanceCheck, chartOf, entryTotals, generalLedger, isValidAccount, ledgerAnomalies, parseChartFile, parseEntriesFile, statements, suggestAccount, trialBalance } from './finLedgerView.js';
 
 /**
  * P13-05, lot G, second part — accounting (ECR-0108, 0243 to 0250, 0330), on
@@ -58,6 +64,22 @@ const linesData = (lines) => lines.map((l, i) => ({ position: i + 1, account: l.
 
 // ---- overview, balance, ledger, statements ------------------------------------------------
 
+/**
+ * MES-0473 (R60-59): the journal of the anomalies — each one the checks find is written once, closed when it is no longer
+ * found, reopened if it comes back; the correction rate (CAL-0262) is read from it. Returns the journal's rows.
+ */
+export async function syncAnomalyLog(prisma, businessId, anomalies, now = new Date()) {
+  const keyOf = (a) => `${a.kind}:${a.entryId ?? a.period ?? a.number ?? ''}`;
+  const current = new Map(anomalies.map((a) => [keyOf(a), a]));
+  const keys = [...current.keys()];
+  if (keys.length) {
+    await prisma.finLedgerAnomalyLog.createMany({ data: keys.map((key) => ({ businessId, key, kind: current.get(key).kind, entryId: current.get(key).entryId ?? null, number: current.get(key).number ?? null })), skipDuplicates: true });
+    await prisma.finLedgerAnomalyLog.updateMany({ where: { businessId, key: { in: keys }, resolvedAt: { not: null } }, data: { resolvedAt: null } });
+  }
+  await prisma.finLedgerAnomalyLog.updateMany({ where: { businessId, resolvedAt: null, ...(keys.length ? { key: { notIn: keys } } : {}) }, data: { resolvedAt: now } });
+  return prisma.finLedgerAnomalyLog.findMany({ where: { businessId }, orderBy: { firstSeenAt: 'asc' }, take: 5000 });
+}
+
 /** The accounting screen: chart, mapping coverage, balance, statements, anomalies, closings, reconciliations. */
 export async function ledgerOverview(prisma, ctx, { from, to } = {}) {
   const businessId = ctx.business.id;
@@ -79,6 +101,8 @@ export async function ledgerOverview(prisma, ctx, { from, to } = {}) {
   const warnings = rules.comptaProvisoire ? [PROVISIONAL] : [];
   const mapped = mappings.filter((m) => m.account).length;
   const closed = periods.filter((p) => p.status === 'closed').map((p) => p.period);
+  const anomalies = ledgerAnomalies(entries, { closedPeriods: closed });
+  const log = await syncAnomalyLog(prisma, businessId, anomalies);
   return {
     provisoire: rules.comptaProvisoire,
     plan: chart,
@@ -90,11 +114,13 @@ export async function ledgerOverview(prisma, ctx, { from, to } = {}) {
       resultatNet: computed('E046', validated.length ? states.resultat.resultat : null, { inputs: { periode_fin: to ?? null }, currency, warnings }),
       bfr: computed('E047', validated.length ? states.gestion.bfr : null, { inputs: { periode_fin: to ?? null }, currency, warnings }),
     },
-    anomalies: ledgerAnomalies(entries, { closedPeriods: closed }),
-    periodes: periods,
+    anomalies,
+    periodes: withMonthOnMonth(periods),
     exercices: years,
     rapprochements: checks.map((c) => ({ ...c, ecart: computed('E045', c.statementBalance - c.bookBalance, { inputs: { compte: c.account, date: c.checkedAt }, currency }) })),
     compteurs: { brouillons: entries.length - validated.length, validees: validated.length },
+    // R61-2: the checks of the books shown above every view (CAL-0256, 0259, 0255, 0215), on what the view reads.
+    mesures: { ...ledgerMeasures({ entries: afterCut(entries, cut), checks, mappings, currency }), ensemble: balanceCheck(balance, states, validated, { from, to }), tauxCorrection: correctionRate(log.map((r) => ({ status: r.resolvedAt ? 'closed' : 'open' }))) },
   };
 }
 
@@ -111,7 +137,8 @@ export async function listEntries(prisma, ctx, { from, to, journal: journalCode,
     orderBy: [{ date: 'desc' }, { number: 'desc' }],
     take: 300,
   });
-  return entries.map((e) => ({ ...e, ...entryTotals(e.lines) }));
+  // R61-2 (CAL-0211): the gap of each entry, Σ debits − Σ credits, said in amount and not only « unbalanced ».
+  return entries.map((e) => ({ ...e, ...entryTotals(e.lines), ecart: entryGap(e.lines, ctx.business.currency) }));
 }
 
 export async function ledgerOfAccount(prisma, ctx, { account, from, to }) {
@@ -263,6 +290,8 @@ const journalOfSettlement = (method) => (method === 'especes' ? 'CA' : 'BQ');
 
 /** The entry an event of the application calls for, by default (null when it calls for none). */
 export function proposalFor(event) {
+  // Mise en service: an entry the international-trade file already built (services/tradeLedger.service.js).
+  if (event.type === 'trade') return event.proposal;
   if (event.type === 'document') {
     const d = event.document;
     const total = d.amountExcl + d.taxAmount;
@@ -345,8 +374,12 @@ export async function proposeEntries(prisma, ctx) {
     prisma.finLedgerEntry.findMany({ where: { businessId, sourceKey: { not: null } }, select: { sourceKey: true } }),
     closedPeriods(prisma, businessId),
   ]);
+  const trade = await tradeProposals(prisma, businessId);
   const seen = new Set(known.map((k) => k.sourceKey));
-  const events = [...documents.map((document) => ({ type: 'document', document })), ...payments.map((payment) => ({ type: 'payment', payment })), ...runs.map((run) => ({ type: 'payroll', run }))];
+  const events = [
+    ...documents.map((document) => ({ type: 'document', document })), ...payments.map((payment) => ({ type: 'payment', payment })), ...runs.map((run) => ({ type: 'payroll', run })),
+    ...trade.proposals.map((proposal) => ({ type: 'trade', proposal })),
+  ];
   let created = 0;
   let skipped = 0;
   await prisma.$transaction(async (tx) => {
@@ -362,7 +395,7 @@ export async function proposeEntries(prisma, ctx) {
       created += 1;
     }
   });
-  return { creees: created, ignorees: skipped };
+  return { creees: created, ignorees: skipped, commerceSansCours: trade.aside.sansCours, commerceDejaRegle: trade.aside.dejaRegle };
 }
 
 // ---- import (ECR-0108, 0330) ------------------------------------------------------------------------
@@ -387,7 +420,70 @@ export async function importEntries(prisma, ctx, { content, apply }) {
   return { ...report, applique: true, creees: created, dejaImportees: report.pieces.length - created };
 }
 
+/**
+ * TST-00144: the books for another accounting software. One line per entry line, in the very columns the import
+ * reads (journal;piece;date;compte;libelle;debit;credit): what leaves here goes back in unchanged. Validated entries
+ * only unless a status is asked; amounts in dinars with two decimals; a label never carries a separator or a formula.
+ */
+export async function exportEntries(prisma, ctx, { from, to, journal: journalCode, status = 'validated' } = {}) {
+  const entries = await prisma.finLedgerEntry.findMany({
+    where: {
+      businessId: ctx.business.id,
+      status,
+      ...(journalCode ? { journal: journalCode } : {}),
+      ...(from || to ? { date: { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lte: new Date(to) } : {}) } } : {}),
+    },
+    include: lineInclude,
+    orderBy: [{ date: 'asc' }, { journal: 'asc' }, { number: 'asc' }],
+  });
+  const money = (v) => (v > 0 ? (v / 100).toFixed(2) : '');
+  const cell = (text) => neutralise(String(text ?? '')).replace(/[;\r\n]+/g, ' ').trim();
+  const rows = entries.flatMap((e) => e.lines.map((l) => [e.journal, cell(e.number), e.date.toISOString().slice(0, 10), l.account, cell(l.label ?? e.label), money(l.debit), money(l.credit)].join(';')));
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'ledger.exported', objectType: 'ledger', details: { entries: entries.length, lines: rows.length, status, journal: journalCode ?? null } });
+  return `\uFEFF${['journal;piece;date;compte;libelle;debit;credit', ...rows].join('\r\n')}\r\n`;
+}
+
 // ---- closing (ECR-0248) and reconciliation (ECR-0246) ---------------------------------------------------
+
+/** The figures of a month as they stand when it is closed (R57-6, ECR-0348): validated entries only, in minor units. */
+export async function periodSnapshot(prisma, businessId, period) {
+  const [year, month] = period.split('-').map(Number);
+  const start = new Date(Date.UTC(year, month - 1, 1));
+  const end = new Date(Date.UTC(year, month, 1));
+  const entries = await prisma.finLedgerEntry.findMany({ where: { businessId, status: 'validated', date: { lt: end } }, include: lineInclude });
+  const sum = (lines, prefix, sign) => lines.filter((l) => l.account.startsWith(prefix)).reduce((t, l) => t + sign * (l.debit - l.credit), 0);
+  const inMonth = entries.filter((e) => e.date >= start).flatMap((e) => e.lines);
+  const upTo = entries.flatMap((e) => e.lines);
+  const produits = sum(inMonth, '7', -1);
+  const charges = sum(inMonth, '6', 1);
+  const figures = {
+    produits,
+    charges,
+    resultat: produits - charges,
+    tresorerie: sum(upTo, '5', 1),
+    creances: sum(upTo, '411', 1),
+    dettes: -sum(upTo, '401', 1),
+    ecritures: entries.filter((e) => e.date >= start).length,
+    // SRV-0031 (2026-12-24): the version of each formula this snapshot was computed with; a later change never rewrites it.
+    formules: formulaVersions(),
+  };
+  const hash = createHash('sha256').update(JSON.stringify({ period, figures })).digest('hex');
+  return { figures, hash };
+}
+
+/** Each closed month with its own snapshot compared to the previous month's (null when that one has none). */
+export function withMonthOnMonth(periods) {
+  const byPeriod = new Map(periods.map((p) => [p.period, p]));
+  return periods.map((p) => {
+    if (!p.snapshot) return { ...p, ecartN1: null };
+    const [y, m] = p.period.split('-').map(Number);
+    const prev = byPeriod.get(m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`);
+    if (!prev?.snapshot) return { ...p, ecartN1: null };
+    const diff = {};
+    for (const k of ['produits', 'charges', 'resultat', 'tresorerie', 'creances', 'dettes']) diff[k] = (p.snapshot[k] ?? 0) - (prev.snapshot[k] ?? 0);
+    return { ...p, ecartN1: { periode: prev.period, ...diff } };
+  });
+}
 
 export async function closePeriod(prisma, ctx, period) {
   const businessId = ctx.business.id;
@@ -398,12 +494,18 @@ export async function closePeriod(prisma, ctx, period) {
   const existing = await prisma.finLedgerPeriod.findFirst({ where: { businessId, period } });
   if (existing?.status === 'closed') throw new HttpError(409, 'Already closed', { reason: 'periodClosed' });
   const closed = await prisma.$transaction(async (tx) => {
-    const data = { status: 'closed', closedById: ctx.member.userId, closedAt: new Date() };
+    const snap = await periodSnapshot(tx, businessId, period);
+    const data = { status: 'closed', closedById: ctx.member.userId, closedAt: new Date(), snapshot: snap.figures, snapshotHash: snap.hash, snapshotVersion: (existing?.snapshotVersion ?? 0) + 1 };
     const row = existing ? await tx.finLedgerPeriod.update({ where: { id: existing.id }, data }) : await tx.finLedgerPeriod.create({ data: { businessId, period, ...data } });
-    await journal(tx, { businessId, actorId: ctx.member.userId, action: 'ledger.periodClosed', objectType: 'ledgerPeriod', objectId: row.id, details: { period } });
+    await journal(tx, { businessId, actorId: ctx.member.userId, action: 'ledger.periodClosed', objectType: 'ledgerPeriod', objectId: row.id, details: { period, hash: snap.hash, version: data.snapshotVersion } });
     return row;
   });
   emitFirmEvent(prisma, 'period.closed', { businessId, data: { period } });
+  // R60-27 (ECR-0348): the owner and the finance managers learn that the month is closed and which version of its snapshot.
+  const managers = await prisma.finOrganizationMember.findMany({ where: { businessId, status: 'active', role: { in: ['owner', 'finance_manager'] }, userId: { not: null } }, select: { userId: true } });
+  for (const { userId } of managers) {
+    if (userId !== ctx.member.userId) await createNotification(prisma, userId, { type: 'period_closed', params: { organisation: ctx.business.name, period, version: closed.snapshotVersion }, link: '/entreprise', referenceId: `${closed.id}:v${closed.snapshotVersion}` });
+  }
   return closed;
 }
 

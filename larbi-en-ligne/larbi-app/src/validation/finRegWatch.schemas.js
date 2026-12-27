@@ -39,6 +39,18 @@ export const regRuleSchema = z
     effectiveTo: day.optional().nullable(),
     publics: z.array(z.enum(ORGANIZATION_PUBLICS)).max(ORGANIZATION_PUBLICS.length).default([]),
     wilayas: z.array(z.string().trim().min(1).max(60)).max(58).default([]),
+    // CAL-0487: the conditions beyond the public and the wilaya; each one is checked one by one.
+    conditions: z
+      .object({
+        regimes: z.array(z.enum(['ifu', 'bnc', 'reel'])).max(3).optional(),
+        activities: z.array(z.enum(['production', 'btph_tourisme', 'autres'])).max(3).optional(),
+        minHeadcount: z.number().int().min(0).max(100000).optional(),
+        maxHeadcount: z.number().int().min(0).max(100000).optional(),
+      })
+      .strict()
+      .refine((c) => c.minHeadcount === undefined || c.maxHeadcount === undefined || c.maxHeadcount >= c.minHeadcount, { message: 'maxHeadcount below minHeadcount', path: ['maxHeadcount'] })
+      .optional()
+      .nullable(),
   })
   .strict()
   .refine((rule) => !rule.effectiveFrom || !rule.effectiveTo || rule.effectiveTo >= rule.effectiveFrom, { message: 'effectiveTo before effectiveFrom', path: ['effectiveTo'] });

@@ -11,6 +11,11 @@ export const asyncRoute = (fn) => (req, res, next) =>
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// A year in an address is four digits: anything else is not a route (as `:year(\\d{4})` did).
+export function yearParam(req, res, next, value) {
+  return /^\d{4}$/.test(value) ? next() : next(new HttpError(404, 'Not found'));
+}
+
 // router.param handler: malformed ids are a 404, never reach the database.
 export function uuidParam(req, res, next, value) {
   return UUID.test(value) ? next() : next(new HttpError(404, 'Not found'));

@@ -1,3 +1,4 @@
+import { operationKindsFor } from '../constants/finTrade.js';
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 
@@ -23,7 +24,7 @@ const today = (now = new Date()) => now.toISOString().slice(0, 10);
 const daysBetween = (from, to) => Math.round((new Date(`${to}T00:00:00Z`) - new Date(`${from}T00:00:00Z`)) / 86_400_000);
 
 async function operationOf(prisma, ctx, id) {
-  const operation = await prisma.finBusinessOperation.findFirst({ where: { id, businessId: ctx.business.id } });
+  const operation = await prisma.finBusinessOperation.findFirst({ where: { id, businessId: ctx.business.id, kind: { in: operationKindsFor(ctx.business.publicKey) } } });
   if (!operation) throw new HttpError(404, 'Operation not found', { reason: 'operationNotFound' });
   return operation;
 }

@@ -1940,6 +1940,54 @@ span.business-document-warning {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
 }
+/* 27/12: the report cards read as choices — a round mark that fills when chosen, a lift on hover. */
+.report-card {
+  position: relative;
+  padding-inline-end: 2.6rem;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.report-card::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.9rem;
+  inset-inline-end: 0.9rem;
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.report-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 14%, transparent);
+  transform: translateY(-1px);
+}
+.report-card.active {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+.report-card.active::after {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 42%, var(--surface) 46%);
+}
+.report-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* 27/12 (règle 6): a module of the background exports and its three buttons, on one line. */
+@media (min-width: 900px) {
+  .bg-export-rows li {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .bg-export-rows li > .business-late-label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+  .bg-export-rows li > :not(.business-late-label) {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
 .report-bar-col {
   width: 22%;
 }
@@ -2371,9 +2419,11 @@ span.business-document-warning {
 /* R45-D: the accounting schemes of a compartment. */
 .schema-links {
   margin-block-start: 24px;
-  padding: 12px 14px;
-  border: 1px dashed var(--border);
-  border-radius: 8px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  /* 27/12 (règle 5): its own background, never the page's. */
+  background: var(--surface);
 }
 .schema-links ul {
   margin: 6px 0 0;
@@ -2596,3 +2646,171 @@ span.business-document-warning {
 .trade-timeline th.trade-timeline-now { outline: 2px solid var(--accent, #2563eb); }
 .trade-timeline tr[data-timeline-status='accepted'] td.trade-timeline-on { opacity: 0.45; }
 .trade-timeline tr[data-timeline-status='blocked'] td.trade-timeline-on { background: var(--danger, #b42318); }
+
+/* Search filters of the tools page: each field keeps its room (remark of 27/12). */
+.business-search-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-block: 0 14px;
+}
+.business-search-fields > select,
+.business-search-fields > input {
+  flex: 1 1 180px;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+/* A button placed in a row of fields (« Ouvrir la caisse », remark of 27/12) takes the height of a field and
+   sits on the line of the fields, instead of stretching over the whole cell. */
+.business-form-row > :is(button, .btn) {
+  align-self: end;
+  justify-self: start;
+  inline-size: auto;
+  min-block-size: 44px;
+  block-size: auto;
+}
+
+/* 27/12: the invitation of an accounting firm, message and button on one line. */
+.firm-invite-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--warn);
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  color: var(--text-h);
+}
+.firm-invite-banner p {
+  flex: 1 1 auto;
+  margin: 0;
+  font-weight: 500;
+}
+.firm-invite-banner-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--warn);
+}
+.firm-invite-banner-btn {
+  flex: none;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .firm-invite-banner {
+    flex-wrap: wrap;
+  }
+  .firm-invite-banner-btn {
+    inline-size: 100%;
+    justify-content: center;
+  }
+}
+
+/* 27/12: an accounting firm's invitation, a compact card — who, what may be shared, consent and answer. */
+.firm-invite-list {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.firm-invite-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.firm-invite-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.firm-invite-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.firm-invite-who {
+  display: grid;
+  gap: 1px;
+  min-inline-size: 0;
+}
+.firm-invite-who .inv-muted {
+  font-size: 0.85rem;
+}
+.firm-invite-scopes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.firm-invite-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.firm-invite-chip.on {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+:root .firm-invite-card .firm-invite-chip {
+  display: inline-flex;
+  margin: 0;
+  box-sizing: border-box;
+  block-size: 32px;
+  padding: 0 12px;
+  line-height: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  inline-size: auto;
+}
+:root .firm-invite-card .firm-invite-chip input {
+  inline-size: auto;
+  min-block-size: 0;
+  margin: 0;
+}
+.firm-invite-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--border);
+}
+.firm-invite-consent {
+  margin: 0;
+  font-size: 0.88rem;
+}
+.firm-invite-actions {
+  display: inline-flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+#firm-invitations > h3 {
+  margin-block: 0 4px;
+}

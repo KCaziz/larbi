@@ -52,7 +52,9 @@ function orderView(order, { suppliers, items, documents }, now) {
   const closed = ['received', 'cancelled'].includes(order.status);
   const lines = order.lines.map((line) => {
     const received = sum(line.receptions, (r) => r.received);
-    const accepted = sum(line.receptions, (r) => r.accepted);
+    // What was isolated and later released is available too; what is still isolated waits.
+    const accepted = sum(line.receptions, (r) => r.accepted + (r.releasedQty ?? 0));
+    const held = sum(line.receptions, (r) => (r.held ?? 0) - (r.releasedQty ?? 0));
     const left = closed || order.status === 'draft' ? (order.status === 'draft' ? line.quantity : 0) : Math.max(0, line.quantity - accepted);
     return {
       id: line.id,
@@ -64,7 +66,10 @@ function orderView(order, { suppliers, items, documents }, now) {
       montant: line.amount,
       recu: round3(received),
       accepte: round3(accepted),
-      refuse: round3(received - accepted),
+      refuse: round3(received - accepted - held),
+      enAttente: round3(held),
+      // T-21 « 2 manquantes »: ordered and never received.
+      manquant: round3(Math.max(0, line.quantity - received)),
       reste: round3(left),
       // ECR-0260 « Écart quantité = commandé − accepté ».
       ecart: round3(line.quantity - accepted),
@@ -81,7 +86,7 @@ function orderView(order, { suppliers, items, documents }, now) {
   const receptions = order.receptions.map((r) => {
     const rows = r.lines.map((rl) => {
       const line = order.lines.find((l) => l.id === rl.orderLineId);
-      return { label: line?.label ?? '—', recu: rl.received, accepte: rl.accepted, lot: rl.lotRef, defaut: rl.defect };
+      return { id: rl.id, label: line?.label ?? '—', recu: rl.received, accepte: rl.accepted, enAttente: round3((rl.held ?? 0) - (rl.releasedQty ?? 0)), libere: rl.releasedQty ?? 0, lot: rl.lotRef, defaut: rl.defect };
     });
     return { id: r.id, numero: r.number, date: r.receivedAt, piece: r.proof, note: r.note, lignes: rows, conforme: rows.every((x) => x.accepte === x.recu) };
   });
@@ -361,8 +366,10 @@ export async function receivePurchaseOrder(prisma, ctx, id, body) {
     if (!line) throw new HttpError(404, 'Order line not found', { reason: 'orderLineNotFound' });
     if (seen.has(row.orderLineId)) throw new HttpError(422, 'A line is received once per reception', { reason: 'lineTwice' });
     seen.add(row.orderLineId);
-    if (row.accepted > row.received) throw new HttpError(422, 'Accepted more than received', { reason: 'acceptedExceedsReceived' });
-    if (row.accepted < row.received && !row.defect) throw new HttpError(422, 'Say what was wrong with what is refused', { reason: 'defectRequired', line: line.label });
+    // R63-02 (MI-14): received = accepted (available) + held (isolated, waiting) + refused.
+    const held = row.held ?? 0;
+    if (row.accepted + held > row.received + 1e-9) throw new HttpError(422, 'Accepted more than received', { reason: 'acceptedExceedsReceived' });
+    if (row.accepted + held < row.received && !row.defect) throw new HttpError(422, 'Say what was wrong with what is refused', { reason: 'defectRequired', line: line.label });
     const already = sum(line.receptions, (r) => r.accepted);
     if (OVER_RECEPTION_POLICY === 'refuse' && already + row.accepted > line.quantity + 1e-9) {
       throw new HttpError(422, 'More accepted than ordered', { reason: 'overReception', line: line.label, left: round3(line.quantity - already) });
@@ -381,14 +388,37 @@ export async function receivePurchaseOrder(prisma, ctx, id, body) {
         });
         stockMoveId = move.id;
       }
-      await tx.finBusinessReceptionLine.create({ data: { receptionId: reception.id, orderLineId: line.id, received: row.received, accepted: row.accepted, lotRef: row.lotRef ?? null, defect: row.defect ?? null, stockMoveId } });
+      await tx.finBusinessReceptionLine.create({ data: { receptionId: reception.id, orderLineId: line.id, received: row.received, accepted: row.accepted, held: row.held ?? 0, lotRef: row.lotRef ?? null, defect: row.defect ?? null, stockMoveId } });
     }
     const lines = await tx.finBusinessPurchaseOrderLine.findMany({ where: { orderId: order.id }, include: { receptions: true } });
     const complete = lines.every((l) => sum(l.receptions, (r) => r.accepted) + 1e-9 >= l.quantity);
     await tx.finBusinessPurchaseOrder.update({ where: { id: order.id }, data: { status: complete ? 'received' : 'partial', version: { increment: 1 } } });
-    const refused = body.lines.some((r) => r.accepted < r.received);
+    const refused = body.lines.some((r) => r.accepted + (r.held ?? 0) < r.received);
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: refused ? 'purchase.reception.withGap' : 'purchase.reception.recorded', objectType: 'purchaseOrder', objectId: order.id, details: { number, order: order.number, proof: body.proof } });
     return reception;
+  });
+}
+
+/**
+ * R63-02 (MI-14): releasing what a reception isolated. The released units enter the stock as a lot of their own,
+ * at the order's price; never more than what is still isolated.
+ */
+export async function releaseHeld(prisma, ctx, lineId, body) {
+  const { business } = ctx;
+  const row = await prisma.finBusinessReceptionLine.findFirst({ where: { id: lineId, reception: { businessId: business.id } }, include: { reception: true, orderLine: true } });
+  if (!row) throw new HttpError(404, 'Reception line not found', { reason: 'receptionLineNotFound' });
+  const waiting = round3((row.held ?? 0) - (row.releasedQty ?? 0));
+  if (body.quantity > waiting + 1e-9) throw new HttpError(422, 'More released than isolated', { reason: 'releaseExceedsHeld', max: waiting });
+  if (new Date(body.releasedAt) < new Date(row.reception.receivedAt)) throw new HttpError(422, 'Released before received', { reason: 'releaseBeforeReception' });
+  return prisma.$transaction(async (tx) => {
+    const moved = await tx.finBusinessReceptionLine.updateMany({ where: { id: row.id, releasedQty: row.releasedQty }, data: { releasedQty: { increment: body.quantity } } });
+    if (moved.count === 0) throw new HttpError(409, 'The reception changed meanwhile', { reason: 'versionConflict' });
+    let lot = null;
+    if (row.orderLine.itemId) {
+      lot = await tx.finBusinessStockMove.create({ data: { businessId: business.id, itemId: row.orderLine.itemId, kind: 'in', quantity: body.quantity, totalCost: money(body.quantity * row.orderLine.unitPrice), movedAt: body.releasedAt, lotRef: row.lotRef ?? row.reception.number, note: `Libération — ${row.reception.number}` } });
+    }
+    await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'purchase.reception.released', objectType: 'purchaseOrder', objectId: row.orderLine.orderId, details: { reception: row.reception.number, quantity: body.quantity, proof: body.proof ?? null } });
+    return { released: body.quantity, lotId: lot?.id ?? null, enAttente: round3(waiting - body.quantity) };
   });
 }
 

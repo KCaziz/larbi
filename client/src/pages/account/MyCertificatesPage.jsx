@@ -23,10 +23,11 @@ export default function MyCertificatesPage() {
   // « Mon compte »: the same header as every other screen (P8-21).
   return (
     <>
-      <PageHeader icon={Award} title={t('certificate.mine.title')} subtitle={t('certificate.mine.intro')} maxWidth={760} />
+      <PageHeader icon={Award} title={t('certificate.mine.title')} subtitle={t('certificate.mine.intro')} maxWidth={1040} />
       {/* The parcours certificate of the profile, and how to obtain it (P8-17). */}
+      {/* 27/12: the panel and the list share one column, aligned with the header. */}
+      <div className="certificates-wrap">
       <EducationPanel mode="certificates" />
-      <div className="fin-page-narrow">
         {status === 'loading' && <LoadingState />}
         {status === 'error' && <ErrorState message={t('certificate.mine.loadError')} onRetry={reload} />}
         {status === 'ready' && data.certificates.length === 0 && (
@@ -38,6 +39,8 @@ export default function MyCertificatesPage() {
           </EmptyState>
         )}
         {status === 'ready' && data.certificates.length > 0 && (
+          <section className="certificates-section" aria-labelledby="certificates-list-title">
+          <h2 id="certificates-list-title">{t('certificate.mine.listTitle', { count: data.certificates.length })}</h2>
           <div className="certificate-list">
             {data.certificates.map((c) => (
               <article className="certificate-card" key={c.certificateNumber}>
@@ -55,6 +58,7 @@ export default function MyCertificatesPage() {
               </article>
             ))}
           </div>
+          </section>
         )}
       </div>
     </>

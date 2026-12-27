@@ -6,6 +6,7 @@ import LoadingState from '../../../components/ui/LoadingState.jsx';
 import PageToolbar from '../../../components/cms/PageToolbar.jsx';
 import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 import '../../legal/DataRequest.css';
+import { ProfilesPanel, ServerStatePanel, SlowQueriesPanel, Toggle } from './ServerHealth.jsx';
 
 // 2026-12-10 (the client: « une erreur est survenue », lenteurs et bugs en ligne): what went wrong online, seen at
 // last — the server's errors, its slow answers (2 s or more) and the errors the browsers met. The routes most
@@ -54,9 +55,13 @@ export default function IncidentsAdminPage() {
         </label>
       </div>
 
+      {/* 2026-12-27: the live state of the server first — what is happening now. Every section is closed until opened. */}
+      <Toggle title={t('adminIncidents.server.title')}>
+        <ServerStatePanel />
+      </Toggle>
+
       {board && (
-        <>
-          <h2 style={{ marginBlock: '8px 12px' }}>{t('adminIncidents.metrics.title')}</h2>
+        <Toggle title={t('adminIncidents.metrics.title')} badge={t('adminIncidents.toggle.metricsBadge', { count: board.total.reponses, errors: pct(board.total.tauxErreurServeur) })}>
           <p className="business-empty">{t('adminIncidents.metrics.intro', { count: board.heures })}</p>
           <div className="cms-table-wrap">
             <table className="cms-table">
@@ -123,14 +128,18 @@ export default function IncidentsAdminPage() {
               </table>
             </div>
           )}
-        </>
+        </Toggle>
       )}
+
+      <Toggle title={t('adminIncidents.queries.title')}>
+        <SlowQueriesPanel />
+      </Toggle>
 
       {incidents.length === 0 ? (
         <p className="business-empty">{t('adminIncidents.none')}</p>
       ) : (
         <>
-          <h2 style={{ marginBlock: '24px 12px' }}>{t('adminIncidents.byRoute')}</h2>
+          <Toggle title={t('adminIncidents.byRoute')} badge={t('adminIncidents.toggle.routesBadge', { count: routes.length })}>
           <div className="cms-table-wrap">
             <table className="cms-table">
               <thead>
@@ -139,6 +148,7 @@ export default function IncidentsAdminPage() {
                   <th>{t('adminIncidents.cols.route')}</th>
                   <th>{t('adminIncidents.cols.count')}</th>
                   <th>{t('adminIncidents.cols.avg')}</th>
+                  <th>{t('adminIncidents.cols.avgDb')}</th>
                   <th>{t('adminIncidents.cols.max')}</th>
                   <th>{t('adminIncidents.cols.last')}</th>
                 </tr>
@@ -154,6 +164,7 @@ export default function IncidentsAdminPage() {
                     </td>
                     <td>{row.count}</td>
                     <td>{ms(row.avgMs)}</td>
+                    <td>{ms(row.avgDbMs)}</td>
                     <td>{ms(row.maxMs)}</td>
                     <td>{when(row.lastAt)}</td>
                   </tr>
@@ -162,7 +173,9 @@ export default function IncidentsAdminPage() {
             </table>
           </div>
 
-          <h2 style={{ marginBlock: '32px 12px' }}>{t('adminIncidents.latest')}</h2>
+          </Toggle>
+
+          <Toggle title={t('adminIncidents.latest')} badge={t('adminIncidents.toggle.incidentsBadge', { count: incidents.length })}>
           <div className="cms-table-wrap">
             <table className="cms-table">
               <thead>
@@ -172,6 +185,8 @@ export default function IncidentsAdminPage() {
                   <th>{t('adminIncidents.cols.route')}</th>
                   <th>{t('adminIncidents.cols.status')}</th>
                   <th>{t('adminIncidents.cols.duration')}</th>
+                  <th>{t('adminIncidents.cols.db')}</th>
+                  <th>{t('adminIncidents.cols.rest')}</th>
                   <th>{t('adminIncidents.cols.page')}</th>
                   <th>{t('adminIncidents.cols.message')}</th>
                   <th>{t('adminIncidents.cols.reference')}</th>
@@ -189,6 +204,8 @@ export default function IncidentsAdminPage() {
                     </td>
                     <td>{row.status ?? '—'}</td>
                     <td>{ms(row.durationMs)}</td>
+                    <td>{row.dbMs === null || row.dbMs === undefined ? '—' : t('adminIncidents.cols.dbValue', { count: row.dbQueries ?? 0, time: ms(row.dbMs) })}</td>
+                    <td>{row.dbMs === null || row.dbMs === undefined || row.durationMs === null ? '—' : ms(Math.max(0, row.durationMs - row.dbMs))}</td>
                     <td>{row.page ?? '—'}</td>
                     <td>{row.message ?? '—'}</td>
                     <td>
@@ -199,8 +216,13 @@ export default function IncidentsAdminPage() {
               </tbody>
             </table>
           </div>
+          </Toggle>
         </>
       )}
+
+      <Toggle title={t('adminIncidents.profile.title')}>
+        <ProfilesPanel />
+      </Toggle>
     </>
   );
 }

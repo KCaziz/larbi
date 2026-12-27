@@ -13,6 +13,7 @@ import { checkVersion, journal } from './finOrganization.service.js';
 import { checkCreditLimit, journalCreditOverride } from './finCustomers.service.js';
 import { DEFAULT_REGIME_OF_PUBLIC } from '../constants/finTaxRules.js';
 import { neutralise } from '../utils/csvSafe.js';
+import { invoiceTracking } from './finMicroLedger.js';
 
 /**
  * L'espace entreprise (P7-02) : accès à la base.
@@ -97,6 +98,13 @@ const startOfToday = (now = new Date()) => new Date(now.toISOString().slice(0, 1
 const isExpired = (document, now = new Date()) =>
   QUOTE_LIKE.includes(document.docType) && ['draft', 'sent', 'accepted'].includes(document.state) && Boolean(document.validUntil) && new Date(document.validUntil) < startOfToday(now);
 
+/** R63-05 (MI-20): the three readings of an issued invoice at today's date (client's sheet Factures). */
+export function trackingOf(document, settlement, now = new Date()) {
+  const disputed = Boolean(document.disputedAt);
+  const t = invoiceTracking({ net: settlement.net, settled: settlement.settled - (settlement.refunded ?? 0), dueAt: document.dueAt ?? document.issuedAt, controlAt: now });
+  return { ...t, modalite: !document.dueAt || new Date(document.dueAt).getTime() === new Date(document.issuedAt).getTime() ? 'comptant' : 'a_terme', litige: disputed };
+}
+
 /** Ce que l'API rend d'un document : la pièce, et ce qui en est DÉDUIT. */
 function documentView(document, payments, documents, business = null) {
   const { reminders = [], ...rest } = document;
@@ -116,6 +124,8 @@ function documentView(document, payments, documents, business = null) {
     // Point 16 (24/12): the mentions of a sale invoice that are missing — a warning, never a block.
     mentions: business ? invoiceMentions({ business, document }) : null,
     // R61-1: days late, collected, unpaid and recovered rates of an issued sale invoice (MES of the invoice sheet).
+    // R63-05 (MI-20): settlement, due date and delay read separately, with the share still due.
+    suivi: issued ? trackingOf(document, documentSettlement(document, payments, documents)) : null,
     mesures: issued && document.kind === 'sale' ? invoiceMeasures(document, documentSettlement(document, payments, documents), { creditNotes: documents, payments }) : null,
     // R25-04: the down payments of its quote, deducted from a final invoice.
     acomptes:
@@ -159,14 +169,19 @@ async function findDocument(prisma, businessId, id) {
  * FAC-2026-0001, DEV-2026-0001, AV-2026-0001. Seuls les documents que
  * l'organisation ÉMET en reçoivent un ; un achat garde celui du fournisseur.
  */
+// R63-04 (MI-17, 2026-12-27): the micro-importer has its own internal series, per type and year, on six
+// digits (MI-V-2026-000001 for an invoice), distinct from the other activities' numbering.
+export const MICRO_IMPORT_SERIES = { invoice: 'MI-V', credit_note: 'MI-AV', quote: 'MI-DV', proforma: 'MI-PF' };
 async function nextNumber(tx, businessId, docType, date) {
-  const prefix = `${DOCUMENT_NUMBER_PREFIX[docType]}-${new Date(date).getUTCFullYear()}-`;
+  const owner = await tx.finBusiness.findUnique({ where: { id: businessId }, select: { publicKey: true } });
+  const micro = owner?.publicKey === 'PUB-08' && MICRO_IMPORT_SERIES[docType];
+  const prefix = `${micro || DOCUMENT_NUMBER_PREFIX[docType]}-${new Date(date).getUTCFullYear()}-`;
   const taken = await tx.finBusinessDocument.findMany({
     where: { businessId, kind: 'sale', docType, number: { startsWith: prefix } },
     select: { number: true },
   });
   const highest = taken.reduce((max, { number }) => Math.max(max, Number(number.slice(prefix.length)) || 0), 0);
-  return `${prefix}${String(highest + 1).padStart(4, '0')}`;
+  return `${prefix}${String(highest + 1).padStart(micro ? 6 : 4, '0')}`;
 }
 
 /**
@@ -217,10 +232,21 @@ async function assertStockItems(prisma, business, rows) {
   if (found !== ids.length) throw new HttpError(404, 'Item not found', { reason: 'itemNotFound' });
 }
 
+/**
+ * R63-06 (MI-18, T-28): two people delivering the same lot at the same moment. The item rows are locked for the
+ * transaction (SELECT … FOR UPDATE): the second waits, then reads what the first left, and is refused if it is
+ * not enough. The stock is never negative.
+ */
+export async function lockItems(tx, ids) {
+  const unique = [...new Set(ids.filter(Boolean))].sort();
+  for (const id of unique) await tx.$queryRaw`SELECT id FROM fin_business_items WHERE id = ${id} FOR UPDATE`;
+}
+
 /** Draws each item line of a sale from the stock, oldest lot first; returns the cost drawn. */
 async function drawSaleFromStock(tx, business, document, lines) {
   const wanted = lines.filter((line) => line.itemId);
   if (wanted.length === 0) return null;
+  await lockItems(tx, wanted.map((line) => line.itemId));
   let cost = 0;
   let costKnown = true;
   for (const line of wanted) {
@@ -279,11 +305,47 @@ async function reverseStock(tx, business, invoice, credit) {
     }
   }
 }
+/**
+ * R63-06 (MI-22, T-34): an accepted return brings the units back into stock, each at the cost of the lot it left,
+ * never more than the invoice delivered less what earlier returns already brought back.
+ */
+async function returnUnits(tx, business, invoice, credit, rows) {
+  if (invoice.kind !== 'sale') throw new HttpError(422, 'A return of goods applies to a sale here', { reason: 'returnForSalesOnly' });
+  await lockItems(tx, rows.map((r) => r.itemId));
+  const outs = await tx.finBusinessStockMove.findMany({ where: { businessId: business.id, documentId: invoice.id, kind: 'out' }, orderBy: { movedAt: 'asc' } });
+  const credits = await tx.finBusinessDocument.findMany({ where: { businessId: business.id, relatedId: invoice.id, docType: 'credit_note' }, select: { id: true } });
+  const back = await tx.finBusinessStockMove.findMany({ where: { businessId: business.id, kind: 'in', documentId: { in: credits.map((c) => c.id) } } });
+  let costBack = 0;
+  for (const row of rows) {
+    const delivered = outs.filter((m) => m.itemId === row.itemId);
+    const already = back.filter((m) => m.itemId === row.itemId).reduce((s, m) => s + m.quantity, 0);
+    const deliveredQty = delivered.reduce((s, m) => s + m.quantity, 0);
+    if (row.quantity > deliveredQty - already + 1e-9) throw new HttpError(422, 'More units returned than delivered', { reason: 'returnExceedsDelivered', itemId: row.itemId, max: Math.round((deliveredQty - already) * 1000) / 1000 });
+    // The units come back at the cost they left with, lot by lot, the most recent exit first.
+    let left = row.quantity;
+    for (const move of [...delivered].reverse()) {
+      if (left <= 0) break;
+      const take = Math.min(left, move.quantity);
+      const lot = move.lotId ? await tx.finBusinessStockMove.findUnique({ where: { id: move.lotId } }) : null;
+      const drawn = lot ? await tx.finBusinessStockMove.findMany({ where: { lotId: lot.id } }) : [];
+      const [state] = lot ? stockLots([lot, ...drawn]) : [null];
+      const unitCost = state?.unitCost ?? null;
+      const cost = unitCost === null ? 0 : Math.round(unitCost * take);
+      costBack += cost;
+      await tx.finBusinessStockMove.create({ data: { businessId: business.id, itemId: row.itemId, kind: 'in', quantity: take, totalCost: cost, movedAt: credit.issuedAt, lotRef: lot?.lotRef ?? null, documentId: credit.id, note: `Retour — avoir ${credit.number}` } });
+      left = Math.round((left - take) * 1000) / 1000;
+    }
+  }
+  // The cost of the units back comes off the cost of sales of the invoice, once.
+  await tx.finBusinessDocument.update({ where: { id: credit.id }, data: { costExcl: costBack } });
+}
+
 const linesTotal = (rows) => rows.reduce((sum, row) => sum + row.amount, 0);
 
 // Under the IFU (general or auto-entrepreneur), the organisation is outside the VAT: its sales carry none
 // (manual 11.1 « factures TTC », référentiel J12 / F01). A purchase keeps the VAT it was charged: an expense.
-export const underIfu = (business) => (business.taxRegime ?? DEFAULT_REGIME_OF_PUBLIC[business.publicKey] ?? null) === 'ifu';
+// MI-11: the micro-importer (PUB-08) never invoices VAT, whatever regime it declares.
+export const underIfu = (business) => business.publicKey === 'PUB-08' || (business.taxRegime ?? DEFAULT_REGIME_OF_PUBLIC[business.publicKey] ?? null) === 'ifu';
 // 2026-12-20 (the client): a ceiling on one document, 100 milliards DA TTC (in centimes). Above it, the amount is a
 // typing error (a few zeros too many), not an invoice.
 export const MAX_DOCUMENT_AMOUNT = 100_000_000_000 * 100;
@@ -299,6 +361,43 @@ function assertNoVatUnderIfu(business, kind, taxAmount) {
   }
 }
 
+/**
+ * R63-01 (MI-13, T-20): a supplier invoice already recorded comes back under another file name, or typed a little
+ * differently (« FA-001 », « fa 001 », « FA001 »). Same supplier, same year and the same normalised number: it is
+ * the same invoice, refused before it doubles the purchase, the debt or the stock.
+ */
+export const normaliseNumber = (number) =>
+  String(number ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .replace(/(^|[A-Z])0+(?=\d)/g, '$1');
+async function assertSupplierInvoiceNew(prisma, businessId, fields) {
+  const year = new Date(fields.issuedAt).getUTCFullYear();
+  const key = normaliseNumber(fields.number);
+  const same = await prisma.finBusinessDocument.findMany({
+    where: { businessId, kind: 'purchase', docType: 'invoice', contactId: fields.contactId ?? null, issuedAt: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) }, ...activeFilter },
+    select: { id: true, number: true },
+  });
+  const twin = same.find((d) => normaliseNumber(d.number) === key);
+  if (twin) throw new HttpError(409, 'This supplier invoice is already recorded', { reason: 'duplicateSupplierInvoice', documentId: twin.id, number: twin.number });
+}
+
+/**
+ * R63-04 (MI-19): « Comptant » (the default) is due the day of the invoice; « À terme » needs its due date, after
+ * the invoice. Neither says anything about payment: an unpaid cash sale stays due.
+ */
+function applyTerms(fields, modalite, docType) {
+  if (!modalite || docType !== 'invoice') return;
+  if (modalite === 'comptant') {
+    if (fields.dueAt && new Date(fields.dueAt).getTime() !== new Date(fields.issuedAt).getTime()) throw new HttpError(422, 'A cash invoice is due the day it is issued', { reason: 'cashDueToday' });
+    fields.dueAt = fields.issuedAt;
+  } else if (!fields.dueAt || new Date(fields.dueAt) <= new Date(fields.issuedAt)) {
+    throw new HttpError(422, 'An invoice on terms needs its due date, after the invoice', { reason: 'termDueRequired' });
+  }
+}
+
 async function assertNumberFree(prisma, businessId, kind, docType, number) {
   const existing = await prisma.finBusinessDocument.findFirst({ where: { businessId, kind, docType, number } });
   if (existing) throw new HttpError(409, 'This document number already exists', { reason: 'duplicateNumber' });
@@ -308,7 +407,7 @@ export async function createDocument(prisma, ctx, body, { creditCheck = false, o
   const { business } = ctx;
   // `stockMoved` (internal, never from a request: the route's schema is strict): the goods already left the
   // stock with their delivery (Lot Q, ECR-0262) — the invoice must not draw them a second time.
-  const { docType = 'invoice', draft = false, lines, reglement, exchange, stockEntry, stockMoved = false, approbationPlafond = false, ...fields } = body;
+  const { docType = 'invoice', draft = false, lines, reglement, exchange, stockEntry, stockMoved = false, approbationPlafond = false, modalite, ...fields } = body;
   // AE correctifs T11: nothing is recorded in a closed year of an auto-entrepreneur.
   if (!draft) await assertAeOpen(prisma, business, fields.issuedAt, reglement?.receivedAt);
   if (!BUSINESS_DOCUMENT_KINDS.includes(fields.kind)) {
@@ -344,6 +443,8 @@ export async function createDocument(prisma, ctx, body, { creditCheck = false, o
   if (fields.kind === 'purchase' && draft) throw new HttpError(422, 'A purchase is received, not drafted', { reason: 'purchaseIsReceived' });
   if (fields.contactId) await assertContactBelongs(prisma, business.id, fields.contactId, fields.kind);
   if (fields.number) await assertNumberFree(prisma, business.id, fields.kind, docType, fields.number);
+  if (fields.kind === 'purchase' && docType === 'invoice') await assertSupplierInvoiceNew(prisma, business.id, fields);
+  applyTerms(fields, modalite, docType);
   // R25-04: the items a line sells, and what a purchase brings in, are the organisation's.
   if (stockEntry && fields.kind !== 'purchase') throw new HttpError(422, 'Only a purchase brings goods in', { reason: 'stockEntryPurchaseOnly' });
   await assertStockItems(prisma, business, [...(lines ?? []), ...(stockEntry ? [stockEntry] : [])]);
@@ -668,6 +769,7 @@ export async function createCreditNote(prisma, ctx, invoiceId, body) {
         const number = body.number ?? (await nextNumber(tx, business.id, 'credit_note', body.issuedAt));
         const credit = await tx.finBusinessDocument.create({
           data: {
+            creditReason: body.motif ?? null,
             businessId: business.id,
             kind: invoice.kind,
             docType: 'credit_note',
@@ -688,7 +790,9 @@ export async function createCreditNote(prisma, ctx, invoiceId, body) {
         });
         await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'creditNote.issued', objectType: 'document', objectId: credit.id, details: { number, invoice: invoice.number } });
         // R25-04: a credit note for everything the invoice was still worth puts its goods back.
-        if (amount === remaining && previous.length === 0) await reverseStock(tx, business, invoice, credit);
+        // R63-06 (MI-22): a discount never moves goods; a return brings back exactly the units it names.
+        if (body.motif === 'retour') await returnUnits(tx, business, invoice, credit, body.retour);
+        else if (!body.motif && amount === remaining && previous.length === 0) await reverseStock(tx, business, invoice, credit);
         return credit;
       }),
     numbered,
@@ -782,8 +886,10 @@ export async function createGroupedPayment(prisma, ctx, body) {
   const ownRef = referenceRef(reference);
   if (ownRef) await assertNewReference(prisma, business.id, ownRef);
   const kinds = new Set();
+  const contacts = new Set();
   for (const a of allocations) {
     const document = await findDocument(prisma, business.id, a.documentId);
+    contacts.add(document.contactId ?? null);
     if (!isIssuedInvoice(document) || document.foreignCurrency) throw new HttpError(409, 'Only an issued invoice in the organisation currency is shared in a payment', { reason: 'notIssued', documentId: a.documentId });
     if (common.currency !== document.currency) throw new HttpError(422, 'A payment uses the currency of its document', { reason: 'currencyMismatch', expected: document.currency });
     if (new Date(common.receivedAt) < new Date(document.issuedAt)) throw new HttpError(422, 'A payment cannot predate its document', { reason: 'paymentBeforeIssue', documentId: a.documentId });
@@ -792,10 +898,25 @@ export async function createGroupedPayment(prisma, ctx, body) {
     kinds.add(document.kind);
   }
   if (kinds.size > 1) throw new HttpError(422, 'A payment is either received or made', { reason: 'mixedDirections' });
+  // R63-05 (MI-21): « un paiement peut solder plusieurs pièces du même tiers et de la même devise ».
+  if (contacts.size > 1) throw new HttpError(422, 'A payment settles the documents of one third party', { reason: 'mixedThirdParties' });
+  const allocated = allocations.reduce((sum, a) => sum + a.value, 0);
+  const left = value - allocated;
+  const [contactId] = [...contacts];
+  if (left > 0 && !contactId) throw new HttpError(422, 'An advance belongs to a named third party', { reason: 'advanceNeedsContact' });
   const sourceRef = ownRef ?? `grp:${randomUUID()}`;
   const reglements = [];
   for (const a of allocations) reglements.push(await paymentOf(prisma, ctx, a.documentId, { ...common, value: a.value }, sourceRef));
-  return { reference: sourceRef, total: value, reglements };
+  // What settles no document stays the third party's advance: received once, applied later, never a sale.
+  let avance = null;
+  if (left > 0) {
+    avance = await prisma.$transaction(async (tx) => {
+      const row = await tx.finBusinessAdvance.create({ data: { businessId: business.id, contactId, kind: [...kinds][0], value: left, currency: common.currency, receivedAt: common.receivedAt, sourceRef, method: common.method ?? null, createdById: ctx.member.userId } });
+      await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'advance.recorded', objectType: 'contact', objectId: contactId, details: { value: left, reference: sourceRef } });
+      return row;
+    });
+  }
+  return { reference: sourceRef, total: value, affecte: allocated, avance: avance ? { id: avance.id, value: avance.value, currency: avance.currency } : null, reglements };
 }
 
 async function paymentOf(prisma, ctx, documentId, body, sourceRef = null) {
@@ -1231,23 +1352,37 @@ export async function createStockMove(prisma, ctx, body) {
   if (!item) throw new HttpError(404, 'Item not found', { reason: 'itemNotFound' });
   if (body.documentId) await findDocument(prisma, business.id, body.documentId);
 
+  const { lossCause, proofRef, confirme, ...rest } = body;
+  body = rest;
+  // R63-07 (MI-24): a loss of the micro-importer says its cause and is confirmed by the holder himself.
+  const micro = business.publicKey === 'PUB-08';
+  if (lossCause && body.kind !== 'loss') throw new HttpError(422, 'Only a loss has a cause', { reason: 'causeForLossOnly' });
+  if (body.kind === 'loss' && micro) {
+    if (!lossCause) throw new HttpError(422, 'Say why the goods are lost', { reason: 'lossCauseRequired' });
+    if (ctx.member.role !== 'owner') throw new HttpError(403, 'Only the holder confirms a loss', { reason: 'lossOwnerOnly' });
+    if (confirme !== true) throw new HttpError(422, 'The holder confirms the loss', { reason: 'lossConfirmationRequired' });
+  }
   if (body.kind === 'in') {
     if (body.totalCost === undefined || body.totalCost === null) throw new HttpError(422, 'A lot has its total cost', { reason: 'lotCostRequired' });
     if (body.lotId) throw new HttpError(422, 'An entry is a lot of its own', { reason: 'entryHasNoLot' });
   } else {
     if (body.totalCost !== undefined && body.totalCost !== null) throw new HttpError(422, 'Only an entry carries a cost', { reason: 'costOnEntryOnly' });
     if (!body.lotId) throw new HttpError(422, 'Say which lot it comes from', { reason: 'lotRequired' });
-    const lot = await prisma.finBusinessStockMove.findFirst({ where: { id: body.lotId, businessId: business.id, itemId: item.id, kind: 'in' } });
-    if (!lot) throw new HttpError(404, 'Lot not found', { reason: 'lotNotFound' });
-    if (new Date(body.movedAt) < new Date(lot.movedAt)) throw new HttpError(422, 'A movement cannot predate its lot', { reason: 'moveBeforeLot' });
-    const drawn = await prisma.finBusinessStockMove.findMany({ where: { lotId: lot.id } });
-    const [state] = stockLots([lot, ...drawn]);
-    if (body.quantity > state.remaining) {
-      throw new HttpError(422, 'More than what is left of this lot', { reason: 'notEnoughStock', remaining: state.remaining });
-    }
   }
 
   return prisma.$transaction(async (tx) => {
+    if (body.kind !== 'in') {
+      // Checked inside the transaction, the item locked: two exits at the same moment never both take the last units.
+      await lockItems(tx, [item.id]);
+      const lot = await tx.finBusinessStockMove.findFirst({ where: { id: body.lotId, businessId: business.id, itemId: item.id, kind: 'in' } });
+      if (!lot) throw new HttpError(404, 'Lot not found', { reason: 'lotNotFound' });
+      if (new Date(body.movedAt) < new Date(lot.movedAt)) throw new HttpError(422, 'A movement cannot predate its lot', { reason: 'moveBeforeLot' });
+      const drawn = await tx.finBusinessStockMove.findMany({ where: { lotId: lot.id } });
+      const [state] = stockLots([lot, ...drawn]);
+      if (body.quantity > state.remaining) {
+        throw new HttpError(422, 'More than what is left of this lot', { reason: 'notEnoughStock', remaining: state.remaining });
+      }
+    }
     const move = await tx.finBusinessStockMove.create({
       data: {
         businessId: business.id,
@@ -1260,6 +1395,7 @@ export async function createStockMove(prisma, ctx, body) {
         totalCost: body.kind === 'in' ? body.totalCost : null,
         documentId: body.documentId ?? null,
         note: body.note ?? null,
+        ...(body.kind === 'loss' ? { lossCause: lossCause ?? null, proofRef: proofRef ?? null, ...(micro ? { confirmedById: ctx.member.userId, confirmedAt: new Date() } : {}) } : {}),
       },
     });
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: `stock.${body.kind}`, objectType: 'item', objectId: item.id, details: { quantity: body.quantity } });

@@ -6,7 +6,7 @@ import { useAuth } from '../../auth/useAuth.js';
 import { api, errorKey } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
-import { INTERNATIONAL_SOLUTIONS, PUBLIC_ICONS, PUBLICS_BY_SPACE, publicsOfSpace, rememberSpace, spaceByKey, userSolutions, userSpaces } from '../../config/spaces.js';
+import { BUSINESS_SPACES, INTERNATIONAL_SOLUTIONS, PUBLIC_ICONS, PUBLICS_BY_SPACE, publicsOfSpace, rememberSpace, spaceByKey, userSolutions, userSpaces } from '../../config/spaces.js';
 import Button from '../../components/ui/Button.jsx';
 import brandMark from '../../assets/brand/fincludia-mark.png';
 import './SpaceChoice.css';
@@ -25,6 +25,10 @@ export default function SpaceChoicePage() {
   const premium = user?.accessLevel === 'premium';
   const organisations = useApi('/fin/entreprise/organisations');
   const invitations = organisations.data?.invitations ?? [];
+  // 27/12: an accounting firm's invitation is seen as soon as the person signs in, with where to answer it
+  // (accepting gives a mandate on one of the person's organisations, in its « Équipe » part).
+  const firmInvites = useApi('/fin/entreprise/cabinets/invitations').data?.invitations ?? [];
+  const businessSpace = BUSINESS_SPACES.find((key) => opened.includes(key)) ?? null;
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
 
@@ -168,6 +172,30 @@ export default function SpaceChoicePage() {
                     <Button variant="ghost" disabled={busy === invitation.id} onClick={() => answer(invitation, false)}>
                       {t('workspaces.choice.decline')}
                     </Button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {firmInvites.length > 0 && (
+          <section className="space-choice-section" aria-labelledby="space-firm-invitations">
+            <h2 id="space-firm-invitations">
+              <Mail size={18} aria-hidden="true" /> {t('workspaces.choice.firmInvitationsTitle')}
+            </h2>
+            <ul className="space-invitations">
+              {firmInvites.map((invitation) => (
+                <li key={invitation.id}>
+                  <span>{t('workspaces.choice.firmInvitation', { cabinet: invitation.cabinet?.name ?? '', entity: invitation.entite ?? invitation.entityName ?? '' })}</span>
+                  <span className="space-invitation-actions">
+                    {businessSpace ? (
+                      <Button variant="primary" onClick={() => { rememberSpace(businessSpace); navigate(`${spaceByKey(businessSpace).home}/equipe`); }}>
+                        {t('workspaces.choice.firmInvitationAnswer')}
+                      </Button>
+                    ) : (
+                      <span className="inv-muted">{t('workspaces.choice.firmInvitationNoBusiness')}</span>
+                    )}
                   </span>
                 </li>
               ))}

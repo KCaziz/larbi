@@ -4,6 +4,7 @@ import { createNotification } from './finNotification.service.js';
 import { documentSettlement, documentTotal, isIssuedInvoice } from './finBusinessView.service.js';
 import { CLIENT_CATEGORIES, CREDIT_WARNING_SHARE, FOLLOW_UP_AFTER_DAYS } from '../constants/finBusiness.js';
 import { neutralise } from '../utils/csvSafe.js';
+import { salesMeasures } from './finSalesMeasures.service.js';
 
 /**
  * ECR-0075 (2026-12-07) — clients and their « carnet de dettes ».
@@ -20,6 +21,7 @@ const DAY = 86_400_000;
 const dayOf = (date) => (date ? new Date(date).toISOString().slice(0, 10) : null);
 const startOfDay = (now = new Date()) => new Date(now.toISOString().slice(0, 10));
 const canDo = (ctx, action) => (ctx.permissions ?? []).includes(action);
+const pick = (object, keys) => Object.fromEntries(keys.map((key) => [key, object[key]]));
 
 async function openSales(prisma, businessId, contactId = null) {
   const invoices = await prisma.finBusinessDocument.findMany({
@@ -146,6 +148,8 @@ export async function customersView(prisma, ctx, now = new Date()) {
       dernierRappel: last ? dayOf(last.sentAt) : null,
       prochaineAction: dayOf(nextAction),
       aRelancer,
+      // R61-1 (MES-0034, MES-0037): of this client's invoices that fell due, the share still unpaid and the share paid.
+      ...pick(salesMeasures({ rows: open.filter((o) => o.document.contactId === c.id), currency: ctx.business.currency, now }), ['tauxImpayeEchu', 'tauxRecouvrement']),
     };
   });
 
@@ -168,6 +172,8 @@ export async function customersView(prisma, ctx, now = new Date()) {
       troisPremiers: ranked.length ? share(ranked.slice(0, 3).reduce((sum, r) => sum + r.encours, 0)) : null,
     },
     sansClient: { encours: anonymous.reduce((sum, o) => sum + o.settlement.outstanding, 0), factures: anonymous.length },
+    // R61-1 (MES-0032, 0034, 0037): the portfolio's open receivables and rates, by the client's own definitions.
+    mesures: pick(salesMeasures({ rows: open, currency: ctx.business.currency, now }), ['creancesOuvertes', 'tauxImpayeEchu', 'tauxRecouvrement', 'retardMax']),
     categories: CLIENT_CATEGORIES,
   };
 }
@@ -214,6 +220,8 @@ export async function customerSheet(prisma, ctx, id, now = new Date()) {
     })),
     paiements,
     rappels,
+    // R61-1 (MES-0038, MES-0042): this client's open receivables and recovery rate of its invoices that fell due.
+    mesures: pick(salesMeasures({ rows: all, currency: ctx.business.currency, now }), ['devise', 'arrete', 'periode', 'creancesOuvertes', 'tauxImpayeEchu', 'tauxRecouvrement', 'retardMax']),
   };
 }
 

@@ -136,7 +136,7 @@ export default function ProjectGuests({ base }) {
         </label>
         <label className="check-row">
           <input id="pg-consent" type="checkbox" checked={form.consent} onChange={(e) => set('consent')(e.target.checked)} required />
-          <span>{k(`consent.${form.role}`)}</span>
+          <span>{fieldLabel(k(`consent.${form.role}`))}</span>
         </label>
         <Button type="submit" variant="secondary">
           {k('invite')}

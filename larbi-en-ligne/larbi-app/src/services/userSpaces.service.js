@@ -26,6 +26,22 @@ export async function spacesOf(db, user) {
   return [await spaceOfAccountType(db, user?.accountType)];
 }
 
+// R60-69 (24/12, the client: « qu'un client ne puisse pas scaler depuis un compte non premium vers un espace premium »):
+// what an account opened beyond its account type is remembered, so that without premium in force it never creates
+// (or moves) an organisation there — an invitation it left, or a premium that ended, keeps no paid door open.
+const grantedOf = (user) => (Array.isArray(user?.grantedSpaces) ? user.grantedSpaces : []);
+async function grant(db, user, keys) {
+  const next = [...new Set([...grantedOf(user), ...keys])];
+  await db.user.update({ where: { id: user.id }, data: { grantedSpaces: next } });
+  user.grantedSpaces = next;
+}
+/** True when creating (or moving) an organisation of this public needs the premium access this account lacks. */
+export function needsPremium(user, publicKey) {
+  if (hasAccessLevel(user?.accessLevel, 'premium')) return false;
+  const granted = grantedOf(user);
+  return granted.includes(spaceOfPublic(publicKey)) || granted.includes(publicKey);
+}
+
 /**
  * Opens another space. Reserved to premium accounts (the client, 2026-11-29),
  * except when `free` — accepting an invitation into an organisation opens its
@@ -41,6 +57,7 @@ export async function openSpace(db, user, space, { free = false } = {}) {
   const next = USER_SPACES.filter((key) => key === space || current.includes(key));
   await db.user.update({ where: { id: user.id }, data: { spaces: next } });
   user.spaces = next;
+  await grant(db, user, [space]);
   return next;
 }
 
@@ -84,5 +101,6 @@ export async function openSolution(db, user, publicKey, { free = false } = {}) {
   const next = INTERNATIONAL_SOLUTIONS.filter((key) => key === publicKey || current.includes(key));
   await db.user.update({ where: { id: user.id }, data: { solutions: next } });
   user.solutions = next;
+  await grant(db, user, [publicKey]);
   return next;
 }

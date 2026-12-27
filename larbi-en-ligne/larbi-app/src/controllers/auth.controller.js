@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { HttpError } from '../utils/httpError.js';
-import { newSecret, otpauthUri, verifyTotp } from '../utils/totp.js';
+import { consumeTotp, newSecret, otpauthUri } from '../utils/totp.js';
 import { SESSION_COOKIE, clearSessionCookie, setSessionCookie, verifySession } from '../services/token.service.js';
 import { createSession, hasOpenSession, revokeOtherSessions, revokeSession } from '../services/session.service.js';
 import { isSubscriber } from '../services/subscription.service.js';
@@ -10,8 +10,10 @@ import { isSelectableAccountType } from '../services/accountTypes.service.js';
 import { PUBLIC_OF_ACCOUNT_TYPE } from '../constants/finPublicModules.js';
 import { profileKindOf } from '../constants/activityProfile.js';
 import { openSecret, sealSecret } from '../utils/secretBox.js';
+import { recordSecurity, secured } from '../services/securityLog.service.js';
 import { ensureOwnFirm, fullName, identityOf, needsProIdentity, saveProIdentity, assertIdentity } from '../services/userIdentity.service.js';
 import { openSolution, openSpace, solutionsOf, solutionsOfAccountType, spaceOfAccountType, spacesOf } from '../services/userSpaces.service.js';
+import { applyTrial, trialEndForNewAccount } from '../services/premiumTrial.service.js';
 
 const BCRYPT_COST = 12;
 // Compared against when the email is unknown so login timing does not reveal
@@ -29,6 +31,9 @@ export function toPublicUser(user) {
     accountType: user.accountType,
     accessLevel: user.accessLevel,
     role: user.role,
+    // 27/12: why the account is premium ('paid', 'trial' or null) and, during a trial, its end.
+    premiumSource: user.premiumSource ?? (user.accessLevel === 'premium' ? 'paid' : null),
+    trialEndsAt: user.premiumSource === 'trial' ? user.trialEndsAt : null,
   };
 }
 
@@ -63,7 +68,9 @@ export async function register(req, res, next) {
       // Professionnels, Diaspora & commerce international, and since
       // 2026-12-12 the accounting firms' space).
       user = await prisma.$transaction(async (tx) => {
-        const created = await tx.user.create({ data: { name, firstName, lastName, email, passwordHash, accountType, spaces: [space], solutions: solutionsOfAccountType(accountType) } });
+        // 27/12: the free trial the administrator set (0 days = none).
+        const trialEndsAt = await trialEndForNewAccount(tx);
+        const created = applyTrial(await tx.user.create({ data: { name, firstName, lastName, email, passwordHash, accountType, spaces: [space], solutions: solutionsOfAccountType(accountType), trialEndsAt } }));
         if (pro) await saveProIdentity(tx, created.id, identity, kind);
         // An accountant's firm is created with the account, the account its manager.
         if (space === 'cabinet') await ensureOwnFirm(tx, created, (identity.companyCreated && identity.companyName) || `Cabinet ${name}`);
@@ -84,7 +91,7 @@ export async function register(req, res, next) {
 export async function login(req, res, next) {
   try {
     const { email, password } = req.body;
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = applyTrial(await prisma.user.findUnique({ where: { email } }));
     const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
     if (!user || !ok) throw new HttpError(401, 'Invalid email or password');
     // Checked after the password (never before): a wrong password must never
@@ -94,7 +101,7 @@ export async function login(req, res, next) {
     // only once the password is right, so it reveals nothing to someone without it).
     if (user.mfaEnabledAt) {
       if (!req.body.code) throw new HttpError(401, 'A one-time code is required', { reason: 'mfaRequired' });
-      if (!verifyTotp(openSecret(user.mfaSecret), req.body.code)) throw new HttpError(401, 'Invalid one-time code', { reason: 'mfaInvalid' });
+      if (!(await consumeTotp(prisma, user.id, openSecret(user.mfaSecret), req.body.code))) throw new HttpError(401, 'Invalid one-time code', { reason: 'mfaInvalid' });
     }
     // P10-06: without a subscription, one screen at a time — the new sign-in
     // is refused while another screen is open (after the password, like the
@@ -115,6 +122,7 @@ export async function login(req, res, next) {
     }
 
     setSessionCookie(res, user.id, await createSession(prisma, user.id, req));
+    await recordSecurity(prisma, user.id, 'login').catch(() => null);
     res.json({ user: await publicUser(user) });
   } catch (err) {
     next(err);
@@ -171,6 +179,8 @@ export async function updateMe(req, res, next) {
       if (err.code === 'P2002') throw new HttpError(409, 'Email already registered');
       throw err;
     }
+    // The OLD address is told: it is the one a thief of the account would not read.
+    if (email !== undefined && email !== req.user.email) await secured(prisma, user, 'emailChanged', { to: req.user.email });
     res.json({ user: await publicUser(user) });
   } catch (err) {
     next(err);
@@ -186,6 +196,7 @@ export async function changePassword(req, res, next) {
     // A changed password ends every OTHER session (P8-20): whoever knew the
     // old one, or held a stolen session, is signed out; this device stays.
     await revokeOtherSessions(prisma, req.user.id, req.sessionId ?? null);
+    await secured(prisma, req.user, 'passwordChanged');
     res.status(204).end();
   } catch (err) {
     next(err);
@@ -247,7 +258,16 @@ export async function postSpace(req, res, next) {
     // R27: the international space opens one solution at a time.
     if (req.body.solution) await openSolution(prisma, req.user, req.body.solution);
     else if (req.body.space === 'international') throw new HttpError(422, 'Choose the solution to open', { reason: 'solutionRequired' });
-    else await openSpace(prisma, req.user, req.body.space);
+    else if (req.body.space === 'cabinet') {
+      // 2026-12-26 (the client: « ajoute-le aux espaces sélectionnables, avec la diaspora, la PME, la PMI ») — the
+      // accounting firm's space opens like the others (premium), and with it the account's own firm, its manager,
+      // as at sign-up with an account « Comptable / expert-comptable ». Already in a firm: no second one.
+      const had = (await spacesOf(prisma, req.user)).includes('cabinet');
+      await prisma.$transaction(async (tx) => {
+        await openSpace(tx, req.user, 'cabinet');
+        if (!had) await ensureOwnFirm(tx, req.user, `Cabinet ${req.user.name ?? ''}`.trim());
+      });
+    } else await openSpace(prisma, req.user, req.body.space);
     res.status(201).json({ user: await publicUser(req.user) });
   } catch (err) {
     next(err);
@@ -293,8 +313,9 @@ export async function postMfaSetup(req, res, next) {
 export async function postMfaEnable(req, res, next) {
   try {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-    if (!user.mfaPendingSecret || !verifyTotp(openSecret(user.mfaPendingSecret), req.body.code)) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
+    if (!user.mfaPendingSecret || !(await consumeTotp(prisma, user.id, openSecret(user.mfaPendingSecret), req.body.code))) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
     await prisma.user.update({ where: { id: user.id }, data: { mfaSecret: sealSecret(openSecret(user.mfaPendingSecret)), mfaPendingSecret: null, mfaEnabledAt: new Date() } });
+    await secured(prisma, user, 'mfaEnabled');
     res.json({ mfa: true });
   } catch (err) {
     next(err);
@@ -307,10 +328,11 @@ export async function postMfaDisable(req, res, next) {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
     if (!user.mfaEnabledAt) throw new HttpError(409, 'Two-factor sign-in is off', { reason: 'mfaOff' });
     if (!(await bcrypt.compare(req.body.password, user.passwordHash))) throw new HttpError(422, 'Wrong password', { reason: 'wrongPassword' });
-    if (!verifyTotp(openSecret(user.mfaSecret), req.body.code)) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
+    if (!(await consumeTotp(prisma, user.id, openSecret(user.mfaSecret), req.body.code))) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
     const required = await prisma.finPartnerSpaceMember.count({ where: { userId: user.id, space: { active: true, requireMfa: true } } });
     if (required > 0) throw new HttpError(409, 'A firm you belong to requires it', { reason: 'mfaRequiredByFirm' });
-    await prisma.user.update({ where: { id: user.id }, data: { mfaSecret: null, mfaPendingSecret: null, mfaEnabledAt: null } });
+    await prisma.user.update({ where: { id: user.id }, data: { mfaSecret: null, mfaPendingSecret: null, mfaEnabledAt: null, mfaLastStep: null } });
+    await secured(prisma, user, 'mfaDisabled');
     res.json({ mfa: false });
   } catch (err) {
     next(err);

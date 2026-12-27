@@ -18,6 +18,9 @@ const vaultFields = {
 export const vaultDocSchema = z.object(vaultFields).strict();
 export const vaultUpdateSchema = z.object(Object.fromEntries(Object.entries(vaultFields).map(([k, v]) => [k, v.optional()]))).strict();
 export const vaultRevokeSchema = z.object({ motif: text(300) }).strict();
+// R60-10: the duration of a type (null: none) and the legal hold of a document.
+export const vaultRetentionSchema = z.object({ type: z.enum(VAULT_TYPES), annees: z.number().int().min(1).max(99).nullable() }).strict();
+export const vaultHoldSchema = z.object({ actif: z.boolean(), motif: text(300).optional() }).strict();
 // ECR-0193: switch a data source off (with a reason) or on again.
 export const sourceStateSchema = z.object({ actif: z.boolean(), motif: text(200).optional() }).strict();
 export const vaultQuerySchema = z.object({ type: z.enum(VAULT_TYPES).optional(), q: z.string().trim().max(100).optional(), revoques: z.enum(['true', 'false']).optional() }).strict();

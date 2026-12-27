@@ -1,5 +1,5 @@
 import { HttpError } from '../utils/httpError.js';
-import { IBS_INSTALMENT_SHARE, IBS_RATES, DEFAULT_REGIME_OF_PUBLIC, FISCAL_CODE_OF_REGIME, RETURN_OF_REGIME, STARTUP_LABEL, TAX_OBLIGATIONS, TAX_REGIMES, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
+import { IBS_INSTALMENT_SHARE, IBS_RATES, DEFAULT_REGIME_OF_PUBLIC, FISCAL_CODE_OF_REGIME, RETURN_OF_REGIME, STARTUP_LABEL, TAX_OBLIGATIONS, TAX_REGIMES, TAX_RULE_KEYS, OFFICIAL_SOURCES, ORDINAL_OBLIGATIONS, sourceOf } from '../constants/finTaxRules.js';
 import { confirmedValue } from './regulatoryParams.service.js';
 import { journal } from './finOrganization.service.js';
 import { afterCut, cutDate } from './finLedger.service.js';
@@ -8,6 +8,7 @@ import { listAssets } from './finLedgerClose.service.js';
 import { registerFigures } from './finRegister.service.js';
 import { neutralise } from '../utils/csvSafe.js';
 import { IRG_MONTHLY_SCALE } from '../constants/finEmployerRules.js';
+import { administrativeProgress } from './finFreshnessMeasures.service.js';
 
 /**
  * The gross IRG of a yearly professional income (centimes), by the annual scale (the monthly scale × 12):
@@ -143,6 +144,8 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
           return {
             obligation: o.key,
             form: o.form,
+            // TST-00073: where it is filed or read.
+            source: { organisme: sourceOf(o.key), url: OFFICIAL_SOURCES[sourceOf(o.key)] },
             // R45: an instalment chosen by the person (IFU in three payments), a tax due only if liable (training).
             optionnel: Boolean(o.optional),
             siAssujetti: Boolean(o.conditional),
@@ -152,6 +155,9 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
             status: done ? 'filed' : dueAt < joined ? 'past' : dueAt < today ? 'late' : 'upcoming',
             // R45-E: the tax on the result of a year the label covers is not paid; the declaration is still filed.
             exonere: Boolean(o.onResult) && labelCovers(label, period),
+            // MI-11: the micro-importer's IFU is paid at customs; its G n°12 rows stay open as a check, never a
+            // second tax and never an automatic exemption.
+            aVerifier: ctx.business.publicKey === 'PUB-08' && ['G12', 'G12BIS', 'IFU-FR2', 'IFU-FR3'].includes(o.key),
             filing: done ? { id: done.id, filedAt: done.filedAt, reference: done.reference, note: done.note } : null,
           };
         }),
@@ -178,8 +184,23 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
     labelStartup: labelView(label),
     salaries: staff,
     echeances: rows,
+    // TST-00093: the official sites to prepare the declarations — the tax office, the social fund of the self-employed
+    // (CASNOS: IFU, BNC and the auto-entrepreneur), the employees' fund (CNAS) when there is staff.
+    // TST-00087: a liberal profession's obligations to its order — not taxes, never in the deadlines above.
+    obligationsOrdinales: ctx.business.publicKey === 'PUB-01' ? ORDINAL_OBLIGATIONS.map((cle) => ({ cle, nature: 'ordinale', regle: 'default' })) : [],
+    sourcesOfficielles: [
+      { organisme: 'dgi', url: OFFICIAL_SOURCES.dgi },
+      ...(['ifu', 'bnc'].includes(regime) ? [{ organisme: 'casnos', url: OFFICIAL_SOURCES.casnos }] : []),
+      ...(staff ? [{ organisme: 'cnas', url: OFFICIAL_SOURCES.cnas }] : []),
+    ],
     prochaine: rows.find((r) => r.status !== 'filed' && r.dueAt >= today) ?? null,
-    enRetard: rows.filter((r) => r.status === 'late').length,
+    enRetard: rows.filter((r) => r.status === 'late' && !r.aVerifier).length,
+    // R61-4 (CAL-0079): declarations filed over declarations due by today. An instalment the person chose, a tax due
+    // only if liable and a deadline before the organisation joined are not counted as due unless filed.
+    progression: (() => {
+      const due = rows.filter((r) => !r.optionnel && (r.status === 'filed' || (r.status === 'late' && !r.siAssujetti)));
+      return administrativeProgress(due.filter((r) => r.status === 'filed').length, due.length);
+    })(),
     aVerifier: toVerify.length > 0,
     reglesAVerifier: toVerify,
   };

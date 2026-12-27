@@ -1,3 +1,4 @@
+import { operationKindsFor } from '../constants/finTrade.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
@@ -18,7 +19,7 @@ const day = (value) => (value ? new Date(`${value}T00:00:00.000Z`) : null);
 const iso = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 
 async function operationOf(prisma, ctx, id) {
-  const operation = await prisma.finBusinessOperation.findFirst({ where: { id, businessId: ctx.business.id } });
+  const operation = await prisma.finBusinessOperation.findFirst({ where: { id, businessId: ctx.business.id, kind: { in: operationKindsFor(ctx.business.publicKey) } } });
   if (!operation) throw new HttpError(404, 'Operation not found', { reason: 'operationNotFound' });
   return operation;
 }

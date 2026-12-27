@@ -1,4 +1,5 @@
 import { env } from '../config/env.js';
+import { mailHtml } from './mailLayout.js';
 
 // Outgoing e-mail. Three drivers:
 //   smtp    : production. Real mails, sent through the mailbox of the domain
@@ -39,6 +40,7 @@ const drivers = {
       replyTo: mail.replyTo,
       subject: mail.subject,
       text: mail.text,
+      html: mail.html,
       headers: mail.headers,
     });
   },
@@ -56,9 +58,10 @@ const drivers = {
 
 export const mailAvailable = () => env.mailDriver !== 'none';
 
-// mail = { to, subject, text, replyTo?, headers? }
+// mail = { to, subject, text, replyTo?, headers?, lang? } — the designed HTML version is built from the text (mailLayout.js).
 export function sendMail(mail) {
-  return drivers[env.mailDriver](mail);
+  const html = mail.html ?? mailHtml({ subject: mail.subject, text: mail.text, lang: mail.lang });
+  return drivers[env.mailDriver]({ ...mail, html });
 }
 
 // Checks the SMTP connection and login without sending anything

@@ -124,3 +124,39 @@
   color: var(--text);
   overflow-wrap: anywhere;
 }
+
+/* 27/12: offer translations and the free trial. */
+.payments-admin-langs {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.payments-admin-langs legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.payments-admin-trial {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-block-end: 16px;
+  display: grid;
+  gap: 8px;
+}
+.payments-admin-trial h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.payments-admin-trial-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+.payments-admin-trial-row > :first-child {
+  flex: 0 1 260px;
+}

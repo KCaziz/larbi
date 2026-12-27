@@ -53,7 +53,7 @@ export default function BackgroundExports({ modules }) {
         <Clock size={16} aria-hidden="true" /> {t('backgroundExports.title')}
       </h3>
       <p className="inv-muted">{t('backgroundExports.intro', { days: list.data?.joursConservation ?? 7 })}</p>
-      <ul className="business-late">
+      <ul className="business-late bg-export-rows">
         {modules.map((m) => (
           <li key={m.cle}>
             <span className="business-late-label">{t(`exportCenter.modules.${m.cle}`)}</span>

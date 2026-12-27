@@ -1,10 +1,13 @@
 import { emitFirmEvent } from './finFirmApi.service.js';
+import { journal } from './finOrganization.service.js';
 import { env } from '../config/env.js';
 import { REG_EDITABLE, REG_THEMES, REG_UPCOMING_DAYS } from '../constants/finRegWatch.js';
 import { spaceOfPublic } from '../constants/userSpaces.js';
 import { HttpError } from '../utils/httpError.js';
+import { recordConsent } from './consentLog.service.js';
 import { createNotification } from './finNotification.service.js';
 import { mailAvailable, sendMail } from './mail.service.js';
+import { sourceAge } from './finFreshnessMeasures.service.js';
 
 // R25 (2026-12-01): la veille réglementaire. See constants/finRegWatch.js.
 //
@@ -46,13 +49,15 @@ function toRule(row, names = new Map()) {
     title: row.title,
     summary: row.summary,
     theme: row.theme,
-    source: row.source ? { id: row.source.id, name: row.source.name, authority: row.source.authority, url: row.source.url } : null,
+    // R61-4 (MES-0643 to 0653, CAL-0244): the source and how long ago it was last checked against the official text.
+    source: row.source ? { id: row.source.id, name: row.source.name, authority: row.source.authority, url: row.source.url, lastCheckedAt: row.source.lastCheckedAt, frequencyDays: row.source.frequencyDays, age: sourceAge(row.source.lastCheckedAt, row.source.frequencyDays) } : null,
     sourceUrl: row.sourceUrl ?? row.source?.url ?? null,
     publishedOn: day(row.publishedOn),
     effectiveFrom: day(row.effectiveFrom),
     effectiveTo: day(row.effectiveTo),
     publics: asList(row.publics),
     wilayas: asList(row.wilayas),
+    conditions: row.conditions ?? null,
     status: row.status,
     author: { id: row.authorId, name: names.get(row.authorId) ?? null },
     firstApprover: row.firstApproverId ? { id: row.firstApproverId, name: names.get(row.firstApproverId) ?? null, at: row.firstApprovedAt } : null,
@@ -78,7 +83,7 @@ function stateOf(rule, today = startOfToday()) {
  * profile lacks what the rule depends on — ECR-0144: « profil incomplet :
  * impact indéterminé ») or null (it does not).
  */
-function impactOn(rule, business) {
+export function impactOn(rule, business) {
   const publics = asList(rule.publics);
   const wilayas = asList(rule.wilayas);
   let indeterminate = false;
@@ -90,7 +95,29 @@ function impactOn(rule, business) {
     if (!business.wilaya) indeterminate = true;
     else if (!wilayas.includes(business.wilaya)) return null;
   }
+  // CAL-0487 (2026-12-24): the other conditions, one by one — the tax regime, the activity of the IBS rate, the headcount.
+  // A condition the profile cannot answer makes the impact indeterminate, never « applicable » by default.
+  const conditions = rule.conditions ?? {};
+  const regimes = asList(conditions.regimes);
+  if (regimes.length > 0) {
+    if (!business.taxRegime) indeterminate = true;
+    else if (!regimes.includes(business.taxRegime)) return null;
+  }
+  const activities = asList(conditions.activities);
+  if (activities.length > 0) {
+    if (!business.ibsActivity) indeterminate = true;
+    else if (!activities.includes(business.ibsActivity)) return null;
+  }
+  if (Number.isInteger(conditions.minHeadcount) || Number.isInteger(conditions.maxHeadcount)) {
+    if (!Number.isInteger(business.headcount)) indeterminate = true;
+    else if ((Number.isInteger(conditions.minHeadcount) && business.headcount < conditions.minHeadcount) || (Number.isInteger(conditions.maxHeadcount) && business.headcount > conditions.maxHeadcount)) return null;
+  }
   return indeterminate ? 'indeterminate' : 'concerned';
+}
+
+/** The people under contract today: what a headcount condition of a rule is compared with. */
+async function headcountOf(prisma, businessId) {
+  return prisma.finBusinessEmployee.count({ where: { businessId, endedAt: null } });
 }
 
 async function event(prisma, ruleId, actorId, action, comment = null) {
@@ -118,6 +145,11 @@ function toSource(row, today = new Date()) {
     // Never checked, or checked longer ago than its frequency: a review is due.
     stale: ageDays === null || ageDays > row.frequencyDays,
     active: row.active,
+    // SRV-0015: what the server's daily reading found.
+    collecteLe: row.collectedAt ?? null,
+    modifieeLe: row.changedAt ?? null,
+    aRelire: Boolean(row.changedAt && (!row.lastCheckedAt || row.changedAt > row.lastCheckedAt)),
+    erreurCollecte: row.collectError ?? null,
     rules: row._count?.rules ?? 0,
   };
 }
@@ -193,6 +225,7 @@ const ruleData = (body) => ({
   effectiveTo: body.effectiveTo ? new Date(body.effectiveTo) : null,
   publics: body.publics ?? [],
   wilayas: body.wilayas ?? [],
+  conditions: body.conditions ?? null,
 });
 
 async function assertSource(prisma, sourceId) {
@@ -264,7 +297,8 @@ export async function rejectRule(prisma, admin, id, reason) {
  * or the wilaya are counted apart: their impact is undetermined.
  */
 async function cohort(prisma, rule) {
-  const businesses = await prisma.finBusiness.findMany({ where: live, select: { id: true, publicKey: true, wilaya: true } });
+  const rows = await prisma.finBusiness.findMany({ where: live, select: { id: true, publicKey: true, wilaya: true, taxRegime: true, ibsActivity: true, _count: { select: { employees: { where: { endedAt: null } } } } } });
+  const businesses = rows.map(({ _count, ...b }) => ({ ...b, headcount: _count.employees }));
   const concerned = [];
   let indeterminate = 0;
   for (const business of businesses) {
@@ -334,11 +368,12 @@ export async function newVersion(prisma, admin, id) {
 }
 
 // What changed between two versions (ECR-0296: « diff champ/version »).
-const DIFF_FIELDS = ['reference', 'article', 'title', 'summary', 'theme', 'sourceUrl', 'effectiveFrom', 'effectiveTo', 'publics', 'wilayas'];
+const DIFF_FIELDS = ['reference', 'article', 'title', 'summary', 'theme', 'sourceUrl', 'effectiveFrom', 'effectiveTo', 'publics', 'wilayas', 'conditions'];
 function diff(before, after) {
   const value = (row, field) => {
     if (field === 'effectiveFrom' || field === 'effectiveTo') return day(row[field]);
     if (field === 'publics' || field === 'wilayas') return asList(row[field]).join(', ');
+    if (field === 'conditions') return row.conditions ? JSON.stringify(row.conditions) : '';
     return row[field] ?? null;
   };
   return DIFF_FIELDS.filter((field) => value(before, field) !== value(after, field)).map((field) => ({ field, before: value(before, field), after: value(after, field) }));
@@ -377,14 +412,27 @@ async function announce(prisma, rule) {
   return reached;
 }
 
-function mailText(rules, intro = null) {
+// R60-54 (MES-0649, ECR-0298): the bulletin sent says how old the check of each official source is (CAL-0244), and when
+// it is out of date by the source's own frequency; a source never checked says so.
+function sourceLine(rule, now) {
+  if (rule.source === undefined) return null;
+  const age = sourceAge(rule.source?.lastCheckedAt ?? null, rule.source?.frequencyDays ?? null, now);
+  if (age.resultat === null) return '  Source : jamais vérifiée contre le texte officiel.';
+  const when = age.resultat === 0 ? 'aujourd’hui' : `il y a ${age.resultat} jour${age.resultat > 1 ? 's' : ''}`;
+  return `  Source vérifiée ${when} (le ${day(rule.source.lastCheckedAt)})${age.perimee ? ', à revérifier : fréquence de contrôle dépassée' : ''}.`;
+}
+
+export function mailText(rules, intro = null, now = new Date()) {
   const lines = rules.map((rule) =>
     [
       `• ${rule.title} (${rule.reference}${rule.article ? `, ${rule.article}` : ''})`,
       `  En vigueur le ${day(rule.effectiveFrom) ?? '—'}${rule.effectiveTo ? `, jusqu’au ${day(rule.effectiveTo)}` : ''}.`,
       `  ${rule.summary}`,
       `  Source officielle : ${rule.sourceUrl ?? rule.source?.url ?? '—'}`,
-    ].join('\n'),
+      sourceLine(rule, now),
+    ]
+      .filter(Boolean)
+      .join('\n'),
   );
   return [
     intro,
@@ -443,7 +491,7 @@ export async function sendBulletin(prisma, admin, { title, intro, ruleIds }) {
  * Every PUBLISHED rule that concerns the organisation (its public, its
  * wilaya), in force, to come or past, with what this person has read.
  */
-export async function watchOf(prisma, ctx, user) {
+export async function watchOf(prisma, ctx, user, search = null) {
   const today = startOfToday();
   const rows = await prisma.finRegRule.findMany({ where: { status: 'published' }, include: { source: true }, orderBy: [{ effectiveFrom: 'desc' }, { publishedAt: 'desc' }] });
   const receipts = new Map((await prisma.finRegReceipt.findMany({ where: { userId: user.id, ruleId: { in: rows.map((r) => r.id) } } })).map((r) => [r.ruleId, r.readAt]));
@@ -451,8 +499,9 @@ export async function watchOf(prisma, ctx, user) {
   const previousIds = rows.map((row) => row.previousId).filter(Boolean);
   const previous = new Map((await prisma.finRegRule.findMany({ where: { id: { in: previousIds } }, include: { source: true } })).map((r) => [r.id, r]));
   const rules = [];
+  const profile = { ...ctx.business, headcount: await headcountOf(prisma, ctx.business.id) };
   for (const row of rows) {
-    const impact = impactOn(row, ctx.business);
+    const impact = impactOn(row, profile);
     if (!impact) continue;
     const state = stateOf(row, today);
     const before = row.previousId ? previous.get(row.previousId) : null;
@@ -470,12 +519,37 @@ export async function watchOf(prisma, ctx, user) {
       previousVersion: before ? before.version : null,
     });
   }
-  return {
-    profile: { publicKey: ctx.business.publicKey ?? null, wilaya: ctx.business.wilaya ?? null, complete: Boolean(ctx.business.publicKey && ctx.business.wilaya) },
-    themes: REG_THEMES,
-    rules,
-    unread: rules.filter((rule) => !rule.readAt && rule.state !== 'expired').length,
-  };
+  const unread = rules.filter((rule) => !rule.readAt && rule.state !== 'expired').length;
+  const profileView = { publicKey: ctx.business.publicKey ?? null, wilaya: ctx.business.wilaya ?? null, complete: Boolean(ctx.business.publicKey && ctx.business.wilaya) };
+  if (!search || Object.keys(search).length === 0) return { profile: profileView, themes: REG_THEMES, rules, unread };
+  // SRV-0058 (2026-12-24): the search is the server's — text, theme, state, unread, period — with the facets counted on
+  // the rules that concern the organisation (each facet as if its own filter were off), and journalled.
+  const words = normalise(search.q ?? '').split(/\s+/).filter((w) => w.length > 1);
+  const textOf = (r) => normalise([r.title, r.summary, r.reference, r.article, r.source?.name, r.source?.authority].filter(Boolean).join(' '));
+  const keep = (r, skip = null) =>
+    (skip === 'theme' || !search.theme || r.theme === search.theme) &&
+    (skip === 'state' || !search.state || r.state === search.state) &&
+    (!search.nonLues || (!r.readAt && r.state !== 'expired')) &&
+    (!search.du || (r.effectiveFrom && r.effectiveFrom >= search.du)) &&
+    (!search.au || (r.effectiveFrom && r.effectiveFrom <= search.au)) &&
+    words.every((w) => textOf(r).includes(w));
+  const count = (key, skip) => rules.filter((r) => keep(r, skip)).reduce((acc, r) => ({ ...acc, [r[key]]: (acc[r[key]] ?? 0) + 1 }), {});
+  const found = rules.filter((r) => keep(r));
+  await journal(prisma, { businessId: ctx.business.id, actorId: user.id, action: 'regwatch.search', objectType: 'regwatch', objectId: null, details: { mots: words.length, theme: search.theme ?? null, etat: search.state ?? null, nonLues: Boolean(search.nonLues), du: search.du ?? null, au: search.au ?? null, resultats: found.length } });
+  return { profile: profileView, themes: REG_THEMES, rules: found, unread, total: rules.length, facettes: { themes: count('theme', 'theme'), etats: count('state', 'state') } };
+}
+
+const normalise = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * test.txt MES / CAL-0148, CAL-0317 (2026-12-23): the rules a search may present — published, concerning the organisation
+ * (or not decidable yet: the profile is incomplete) and never expired. An expired rule is never shown as applicable.
+ */
+export async function applicableRules(prisma, business) {
+  const today = startOfToday();
+  const rows = await prisma.finRegRule.findMany({ where: { status: 'published', OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }] }, orderBy: [{ effectiveFrom: 'desc' }, { publishedAt: 'desc' }], take: 500, include: { source: { select: { lastCheckedAt: true, frequencyDays: true } } } });
+  const profile = { ...business, headcount: await headcountOf(prisma, business.id) };
+  return rows.filter((row) => impactOn(row, profile)).map((row) => ({ row, state: stateOf(row, today), impact: impactOn(row, profile) }));
 }
 
 /**
@@ -514,7 +588,7 @@ export async function publicWatch(prisma) {
 /** « Accuser lecture » — a receipt, never a statement of compliance. */
 export async function acknowledge(prisma, ctx, user, ruleId) {
   const row = await prisma.finRegRule.findUnique({ where: { id: ruleId } });
-  if (!row || row.status !== 'published' || !impactOn(row, ctx.business)) throw new HttpError(404, 'Rule not found');
+  if (!row || row.status !== 'published' || !impactOn(row, { ...ctx.business, headcount: await headcountOf(prisma, ctx.business.id) })) throw new HttpError(404, 'Rule not found');
   const receipt = await prisma.finRegReceipt.upsert({ where: { ruleId_userId: { ruleId, userId: user.id } }, update: {}, create: { ruleId, userId: user.id } });
   return { ruleId, readAt: receipt.readAt };
 }
@@ -528,7 +602,11 @@ export async function setSubscription(prisma, user, { themes, email, consent }) 
   // ECR-0298: no email without the consent, given here and dated.
   if (email && consent !== true) throw new HttpError(422, 'Consent is required to receive emails', { reason: 'consentRequired' });
   const data = { themes, email, consentAt: email ? new Date() : null };
+  const before = await prisma.finRegSubscription.findUnique({ where: { userId: user.id }, select: { email: true } });
   await prisma.finRegSubscription.upsert({ where: { userId: user.id }, update: data, create: { userId: user.id, ...data } });
+  // SRV-0150: the history keeps every consent given or withdrawn, whatever the current state.
+  if (email && !before?.email) await recordConsent(prisma, 'regwatch', user.id, 'given');
+  else if (!email && before?.email) await recordConsent(prisma, 'regwatch', user.id, 'withdrawn');
   return subscriptionOf(prisma, user);
 }
 

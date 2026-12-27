@@ -1,5 +1,7 @@
 import { prisma } from '../../config/prisma.js';
+import { eraseConsents } from '../../services/consentLog.service.js';
 import { SUBSCRIBER_STATUS, prepareDigest } from '../../services/newsletter.service.js';
+import { approveIssue, cancelIssue, createIssue, listIssues, sendIssue } from '../../services/newsletterIssues.service.js';
 
 // Administration of the newsletter (P3-05): subscribers and the preparation of a mailing.
 
@@ -23,6 +25,17 @@ function where({ status, query }) {
   };
 }
 
+// IND-0478 « Taux de désabonnement » (ECR-0308): the unsubscriptions confirmed in the period ÷ the active subscribers at its start.
+// A subscriber is active at the start if confirmed before it and not unsubscribed before it; no one active → no rate (never 0 %).
+export async function unsubscribeRate(now = new Date(), days = 30) {
+  const from = new Date(now.getTime() - days * 86_400_000);
+  const [startActive, unsubscribed] = await Promise.all([
+    prisma.newsletterSubscriber.count({ where: { confirmedAt: { lt: from }, OR: [{ unsubscribedAt: null }, { unsubscribedAt: { gte: from } }] } }),
+    prisma.newsletterSubscriber.count({ where: { unsubscribedAt: { gte: from, lte: now } } }),
+  ]);
+  return { from, to: now, days, startActive, unsubscribed, rate: startActive > 0 ? Math.round((unsubscribed / startActive) * 10000) / 10000 : null };
+}
+
 export async function listSubscribers(req, res) {
   const { page, limit } = req.query;
   const filter = where(req.query);
@@ -43,6 +56,7 @@ export async function listSubscribers(req, res) {
   res.json({
     subscribers: rows.map(toRow),
     counts: { ...counts, total: counts.pending + counts.confirmed + counts.unsubscribed },
+    churn: await unsubscribeRate(),
     pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
   });
 }
@@ -50,6 +64,7 @@ export async function listSubscribers(req, res) {
 // Right to erasure: the row is removed, nothing is kept.
 export async function deleteSubscriber(req, res) {
   await prisma.newsletterSubscriber.delete({ where: { id: req.params.id } });
+  await eraseConsents(prisma, 'newsletter', req.params.id);
   res.status(204).end();
 }
 
@@ -84,4 +99,21 @@ export async function exportSubscribers(req, res) {
 // Prepares (never sends) the next mailing from the latest published articles.
 export async function previewDigest(req, res) {
   res.json({ digest: await prepareDigest(req.query) });
+}
+
+// SRV-0016 / SRV-0038 / SRV-0150 (24/12): the editions — frozen, approved by a second administrator, then sent.
+export async function getIssues(req, res) {
+  res.json({ editions: await listIssues(prisma) });
+}
+export async function postIssue(req, res) {
+  res.status(201).json({ edition: await createIssue(prisma, req.user, req.body ?? {}) });
+}
+export async function postIssueApproval(req, res) {
+  res.json({ edition: await approveIssue(prisma, req.user, req.params.id) });
+}
+export async function postIssueCancel(req, res) {
+  res.json({ edition: await cancelIssue(prisma, req.user, req.params.id) });
+}
+export async function postIssueSend(req, res) {
+  res.json(await sendIssue(prisma, req.user, req.params.id));
 }

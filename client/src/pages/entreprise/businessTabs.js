@@ -206,7 +206,7 @@ const OWN_LABELS = {
   'PUB-05': ['home', 'steer', 'accounting'],
   'PUB-06': ['home', 'accounting', 'analytics', 'steer', 'sales', 'purchasing', 'stock', 'projects', 'risks', 'tools', 'funding'],
   'PUB-07': ['stock', 'home', 'analytics', 'steer'],
-  'PUB-08': ['trade', 'sales'],
+  'PUB-08': ['trade', 'sales', 'company'],
   'PUB-09': ['trade'],
   'PUB-10': ['projects', 'funding', 'patrimony'],
 };

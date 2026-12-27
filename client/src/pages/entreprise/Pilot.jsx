@@ -14,6 +14,7 @@ import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import BudgetMeasures from './BudgetMeasures.jsx';
 import { downloadCsv } from '../../lib/downloadCsv.js';
+import { invoiceFrom } from '../../lib/invoiceLink.js';
 
 // P13-05, lot C (2026-11-23): steering the organisation — the home of its
 // public (01_PUBLICS « accueil spécialisé »), stock by lot (CNV-16), budgets,
@@ -394,12 +395,12 @@ export function CashPlanSection({ currency, canWrite, run, industrial = false })
 
 // ---- stock by lot (CNV-16) --------------------------------------------------------
 
-export function StockSection({ currency, canWrite, showValues, run }) {
+export function StockSection({ currency, canWrite, canInvoice = false, showValues, run }) {
   const { t, i18n } = useTranslation();
   const stock = useApi('/fin/entreprise/stock');
   const items = stock.data?.articles ?? [];
   const [item, setItem] = useState({ name: '', unit: '', parentId: '', variant: '', category: '' });
-  const [move, setMove] = useState({ itemId: '', kind: 'in', quantity: '', totalCost: '', lotRef: '', lotId: '', movedAt: today() });
+  const [move, setMove] = useState({ itemId: '', kind: 'in', quantity: '', totalCost: '', lotRef: '', lotId: '', movedAt: today(), lossCause: 'casse', proofRef: '', confirme: false });
   const [keys, setKeys] = useState({ item: newIdempotencyKey(), move: newIdempotencyKey() });
   const money = (value) => (value === null || value === undefined ? t('fincludia.notComputed') : formatAmount(i18n.language, value, currency));
   const chosen = items.find((i) => i.id === move.itemId);
@@ -431,6 +432,8 @@ export function StockSection({ currency, canWrite, showValues, run }) {
                 <strong>{row.name}</strong>
                 <span className="inv-muted">{t('business.pilot.quantityOf', { n: row.quantite, unit: row.unit })}</span>
                 {showValues && <span className="business-document-state">{money(row.valeur)}</span>}
+                {/* R63-04 (MI-17): an invoice opened from the article, back to this list once saved. */}
+                {canInvoice && row.quantite > 0 && <a className="inv-link" href={invoiceFrom({ article: row.id })}>{t('business.pilot.invoiceThisItem')}</a>}
               </div>
               {row.lots.length > 0 && (
                 <ul className="inv-line-list">
@@ -519,9 +522,11 @@ export function StockSection({ currency, canWrite, showValues, run }) {
                   ...(move.kind === 'in'
                     ? { totalCost: toMinorUnits(move.totalCost, currency, { allowZero: true }), ...(move.lotRef.trim() ? { lotRef: move.lotRef.trim() } : {}) }
                     : { lotId: move.lotId }),
+                  // R63-07 (MI-24): a loss says its cause and its proof, and the holder confirms it.
+                  ...(move.kind === 'loss' ? { lossCause: move.lossCause, ...(move.proofRef.trim() ? { proofRef: move.proofRef.trim() } : {}), confirme: move.confirme } : {}),
                 };
                 if (await after(() => api.post('/fin/entreprise/stock/mouvements', body, { idempotencyKey: keys.move }), 'business.pilot.moveSaved', 'move')) {
-                  setMove((p) => ({ ...p, quantity: '', totalCost: '', lotRef: '', lotId: '' }));
+                  setMove((p) => ({ ...p, quantity: '', totalCost: '', lotRef: '', lotId: '', proofRef: '', confirme: false }));
                 }
               }}
             >
@@ -578,6 +583,28 @@ export function StockSection({ currency, canWrite, showValues, run }) {
                       ))}
                     </select>
                   </label>
+                )}
+                {move.kind === 'loss' && (
+                  <>
+                    <label>
+                      {fieldLabel(t('business.pilot.lossCause'))}
+                      <select value={move.lossCause} onChange={(e) => setMove((p) => ({ ...p, lossCause: e.target.value }))}>
+                        {['casse', 'manquant', 'retour_fournisseur'].map((c) => (
+                          <option key={c} value={c}>
+                            {t(`business.pilot.lossCauses.${c}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      {fieldLabel(t('business.pilot.lossProof'))}
+                      <input value={move.proofRef} onChange={(e) => setMove((p) => ({ ...p, proofRef: e.target.value }))} maxLength={120} />
+                    </label>
+                    <label className="checkbox">
+                      <input type="checkbox" checked={move.confirme} onChange={(e) => setMove((p) => ({ ...p, confirme: e.target.checked }))} />
+                      {t('business.pilot.lossConfirm')}
+                    </label>
+                  </>
                 )}
               </div>
               <Button type="submit" variant="secondary">

@@ -319,3 +319,35 @@
   color: var(--danger, #b42318);
   font-weight: 600;
 }
+
+/* 27/12: /app/certificats, one column aligned with the header, the list in its own section. */
+.certificates-wrap {
+  display: grid;
+  gap: 16px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+.certificates-wrap > .education-panel {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+.certificates-section {
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.certificates-section h2 {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+}
+.certificates-section .certificate-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  justify-content: start;
+}
+.certificates-section .certificate-card {
+  background: color-mix(in srgb, var(--brass) 6%, var(--surface));
+}

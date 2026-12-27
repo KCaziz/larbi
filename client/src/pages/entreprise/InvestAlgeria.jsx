@@ -154,10 +154,10 @@ export function InvestAlgeriaSection({ business, canWrite, run, checklistHref })
             <AmountField id="invest-apport" label={t('business.invest.apport')} currency={form.devise} value={form.apport} onChange={(v) => setForm(() => ({ ...form, apport: v }))} />
           </div>
           <label className="checkbox-row">
-            <input id="invest-advantages" type="checkbox" checked={form.avantages} onChange={(e) => setForm(() => ({ ...form, avantages: e.target.checked }))} /> {t('business.invest.avantages')}
+            <input id="invest-advantages" type="checkbox" checked={form.avantages} onChange={(e) => setForm(() => ({ ...form, avantages: e.target.checked }))} /> {fieldLabel(t('business.invest.avantages'))}
           </label>
           <label className="checkbox-row">
-            <input id="invest-restricted" type="checkbox" checked={form.secteurRestreint} onChange={(e) => setForm(() => ({ ...form, secteurRestreint: e.target.checked }))} /> {t('business.invest.secteurRestreint')}
+            <input id="invest-restricted" type="checkbox" checked={form.secteurRestreint} onChange={(e) => setForm(() => ({ ...form, secteurRestreint: e.target.checked }))} /> {fieldLabel(t('business.invest.secteurRestreint'))}
           </label>
           {form.secteurRestreint && (
             <label>

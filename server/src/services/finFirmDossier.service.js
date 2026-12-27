@@ -1,6 +1,7 @@
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { firmMember, grantMandate, inForce, mandateFor } from './finAccountingFirm.service.js';
+import { createNotification } from './finNotification.service.js';
 
 /**
  * 2026-12-20 — the firm RECEIVES its clients' files (complement 3, « 02 Espace cabinet » and « 03 Circuit de
@@ -236,7 +237,14 @@ export async function inviteClient(prisma, user, spaceId, { email, entityName, c
   const pending = await prisma.finFirmInvitation.findFirst({ where: { spaceId, email, status: 'pending' } });
   if (pending) throw new HttpError(409, 'An invitation is already waiting for this e-mail', { reason: 'invitationExists' });
   // No organisation yet: the invitation row itself is the trace (who, when, to whom, its answer).
-  return invitationView(await prisma.finFirmInvitation.create({ data: { spaceId, email, entityName, contactName, mission, createdById: user.id } }));
+  const inv = await prisma.finFirmInvitation.create({ data: { spaceId, email, entityName, contactName, mission, createdById: user.id } });
+  // 27/12 (the user: « l'invitation n'apparaissait pas quand je me suis connecté »): an account that already
+  // exists with this e-mail is told at once, with the way to answer. A new address gets nothing here.
+  const invited = await prisma.user.findFirst({ where: { email }, select: { id: true } });
+  if (invited && invited.id !== user.id) {
+    await createNotification(prisma, invited.id, { type: 'firm_invitation', params: { cabinet: member.space?.name ?? '', entity: entityName, mission }, link: '/mes-espaces', referenceId: inv.id });
+  }
+  return invitationView(inv);
 }
 
 export async function cancelInvitation(prisma, user, spaceId, id) {

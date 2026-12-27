@@ -155,6 +155,9 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
             status: done ? 'filed' : dueAt < joined ? 'past' : dueAt < today ? 'late' : 'upcoming',
             // R45-E: the tax on the result of a year the label covers is not paid; the declaration is still filed.
             exonere: Boolean(o.onResult) && labelCovers(label, period),
+            // MI-11: the micro-importer's IFU is paid at customs; its G n°12 rows stay open as a check, never a
+            // second tax and never an automatic exemption.
+            aVerifier: ctx.business.publicKey === 'PUB-08' && ['G12', 'G12BIS', 'IFU-FR2', 'IFU-FR3'].includes(o.key),
             filing: done ? { id: done.id, filedAt: done.filedAt, reference: done.reference, note: done.note } : null,
           };
         }),
@@ -191,7 +194,7 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
       ...(staff ? [{ organisme: 'cnas', url: OFFICIAL_SOURCES.cnas }] : []),
     ],
     prochaine: rows.find((r) => r.status !== 'filed' && r.dueAt >= today) ?? null,
-    enRetard: rows.filter((r) => r.status === 'late').length,
+    enRetard: rows.filter((r) => r.status === 'late' && !r.aVerifier).length,
     // R61-4 (CAL-0079): declarations filed over declarations due by today. An instalment the person chose, a tax due
     // only if liable and a deadline before the organisation joined are not counted as due unless filed.
     progression: (() => {

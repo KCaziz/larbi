@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LEGAL_FORMS } from '../constants/proIdentity.js';
-import { ACCOUNTING_REGIMES, ACTIVITY_NATURES, DIASPORA_PROJECTS, FIRM_KINDS, HOLDER_SOCIAL, PROFILE_REGIMES, RESIDENCES, STARTUP_STAGES, TRADE_FLOWS, VAT_STATUSES } from '../constants/activityProfile.js';
+import { ACCOUNTING_REGIMES, ACTIVITY_NATURES, AE_STATUSES, CASNOS_STATUSES, DIASPORA_PROJECTS, FIRM_KINDS, HOLDER_SOCIAL, PROFILE_REGIMES, RESIDENCES, STARTUP_STAGES, TRADE_FLOWS, VAT_STATUSES } from '../constants/activityProfile.js';
 import { optionalNif, optionalNis, optionalSocialSecurity, optionalTradeRegister } from './fieldRules.js';
 
 const email = z.string().trim().toLowerCase().email().max(254);
@@ -41,6 +41,10 @@ export const activityProfileSchema = z
     profession: shortText(100),
     orderNumber: shortText(40),
     aeCard: shortText(40),
+    aeStatus: z.enum(AE_STATUSES).optional(),
+    aeCardAt: day.optional().nullable(),
+    aeCardEndAt: day.optional().nullable(),
+    casnosStatus: z.enum(CASNOS_STATUSES).optional(),
     microImportCard: shortText(40),
     stage: z.enum(STARTUP_STAGES).optional(),
     innovativeLabel: z.boolean().optional(),
@@ -112,10 +116,10 @@ export const loginSchema = z.object({ email, password: z.string().min(1).max(72)
 export const mfaCodeSchema = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
 export const mfaDisableSchema = z.object({ password: z.string().min(1).max(72), code: z.string().regex(/^\d{6}$/) }).strict();
 
-// R22: opening another space.
+// R22: opening another space. 2026-12-26 (the client): the accounting firm's space too, like the others.
 export const openSpaceSchema = z
   .object({
-    space: z.enum(['particulier', 'professionnel', 'international']),
+    space: z.enum(['particulier', 'professionnel', 'international', 'cabinet']),
     // R27: in the international space, the solution to open.
     solution: z.enum(['PUB-08', 'PUB-09', 'PUB-10']).optional(),
   })

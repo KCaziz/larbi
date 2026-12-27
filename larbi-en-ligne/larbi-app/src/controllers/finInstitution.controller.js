@@ -8,6 +8,7 @@ import {
   markAttendance,
   publishOwnFormation,
   removeOwnLesson,
+  sessionFollowUpCsv,
   setOwnQuiz,
   updateSession,
 } from '../services/finInstitutionTraining.service.js';
@@ -37,6 +38,12 @@ export async function putOwnQuiz(req, res) {
 
 export async function putOwnPublish(req, res) {
   res.json({ formation: await publishOwnFormation(prisma, req.user, req.params.id, req.params.sub, req.body.publish) });
+}
+
+export async function getSessionFollowUp(req, res) {
+  res.set('Content-Type', 'text/csv; charset=utf-8');
+  res.set('Content-Disposition', 'attachment; filename="fincludia-suivi-session.csv"');
+  res.send(await sessionFollowUpCsv(prisma, req.user, req.params.id, req.params.sub));
 }
 
 export async function getSessions(req, res) {

@@ -67,6 +67,8 @@ describe('the PME’s customer orders, depots and cost centres, end to end', { s
 
     await b.ev("document.querySelector('.trade-details summary').click(); true");
     await choose("(x) => x.id === 'so-client'", ids.client);
+    // The articles come from the depots view, read separately: wait until the line offers the article.
+    assert.ok(await b.waitFor(`[...document.querySelectorAll('select option')].some((o) => o.value === ${JSON.stringify(ids.item)})`, 'the article in the order line', 15_000));
     await choose(`(x) => [...x.options].some((o) => o.value === ${JSON.stringify(ids.item)})`, ids.item);
     await b.type('#so-line-qty-0', '40');
     await b.type('#so-line-price-0', '25');

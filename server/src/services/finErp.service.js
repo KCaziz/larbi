@@ -1,6 +1,6 @@
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
-import { createDocument } from './finBusiness.service.js';
+import { createDocument, lockItems } from './finBusiness.service.js';
 import { stockLots } from './finBusinessPilot.service.js';
 import { creditNotesOf, isIssuedInvoice } from './finBusinessView.service.js';
 import { COST_CENTER_KINDS, COVERAGE_WINDOW_DAYS, INVENTORY_SURPLUS_COST, MAIN_DEPOT, RESERVING_STATUSES } from '../constants/finPurchasing.js';
@@ -357,6 +357,13 @@ export async function deliverSalesOrder(prisma, ctx, id, body) {
     if (line.delivered + r.quantity > line.quantity + 1e-9) throw new HttpError(422, 'More than ordered', { reason: 'overDelivery', line: line.label, left: round3(line.quantity - line.delivered) });
   }
   return prisma.$transaction(async (tx) => {
+    // R63-06 (MI-18, T-28): two deliveries of the same goods at the same moment — the items are locked, and what
+    // the order still has to deliver is read again once the lock is held.
+    await lockItems(tx, rows.map((r) => byId.get(r.lineId).itemId));
+    for (const r of rows) {
+      const fresh = await tx.finBusinessSalesOrderLine.findUnique({ where: { id: r.lineId } });
+      if (fresh.delivered + r.quantity > fresh.quantity + 1e-9) throw new HttpError(422, 'More than ordered', { reason: 'overDelivery', line: fresh.label, left: round3(fresh.quantity - fresh.delivered) });
+    }
     const number = await nextNumber(tx, 'finBusinessSalesDelivery', businessId, 'BL', body.deliveredAt);
     const delivery = await tx.finBusinessSalesDelivery.create({ data: { businessId, orderId: order.id, number, deliveredAt: body.deliveredAt, lines: rows.map((r) => ({ lineId: r.lineId, quantity: r.quantity })), carrier: body.carrier ?? order.carrier ?? null, createdById: ctx.member.userId } });
     for (const r of rows) {

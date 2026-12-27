@@ -293,7 +293,7 @@ export const BUSINESS_FORMULAS = [
   { id: 'E089', fn: 'dsoMinus10', unit: 'money', version: 1, label: 'Trésorerie libérée si les clients payaient 10 jours plus tôt', rule: 'ventes toutes taxes de la période / jours de la période × 10', condition: 'Des ventes sur la période ; un scénario ne crée ni ne modifie rien' },
   { id: 'E090', fn: 'cashStrainWeeks', unit: 'count', version: 1, label: 'Semaines sous le plancher de trésorerie', rule: 'nombre de semaines du plan à 13 semaines dont le solde passe sous le plancher', condition: 'Un solde de départ constaté' },
   { id: 'E091', fn: 'openRiskActions', unit: 'count', version: 1, label: 'Plans d’action suivis', rule: 'actions ouvertes sur les risques et incidents ouverts', condition: 'Au moins un risque ouvert' },
-  { id: 'E092', fn: 'highRisks', unit: 'count', version: 1, label: 'Risques élevés ou critiques', rule: 'risques et incidents ouverts de niveau élevé ou critique (probabilité × impact ≥ 10)', condition: 'Registre des risques tenu' },
+  { id: 'E092', fn: 'highRisks', unit: 'count', version: 2, label: 'Risques élevés ou critiques', rule: 'risques et incidents ouverts au-dessus du seuil interne (score effectif ≥ 15/25, résiduel compté seulement avec sa preuve) ou contrôle impératif quel que soit le score', condition: 'Registre des risques tenu' },
   { id: 'E093', fn: 'financialDebt', unit: 'money', version: 1, label: 'Dette financière', rule: 'Σ capital restant dû des emprunts, crédits-bails et découverts en cours', condition: 'Emprunts déclarés dans « Dette et couverture »' },
   { id: 'E094', fn: 'debtDue12', unit: 'money', version: 1, label: 'Échéances à 12 mois', rule: 'Σ échéances des emprunts en cours sur les 12 prochains mois, jamais au-delà du restant dû', condition: 'Emprunts déclarés avec leur échéance et leur rythme' },
   { id: 'E095', fn: 'debtServiceCoverage', unit: 'ratio', version: 1, label: 'Couverture du service de la dette', rule: '(encaissements des ventes − paiements des achats des 12 derniers mois) / échéances des 12 prochains mois', condition: 'Des échéances à venir et des règlements enregistrés ; mesure de trésorerie, pas un ratio comptable' },
@@ -370,7 +370,22 @@ export const BUSINESS_FORMULAS = [
   { id: 'E160', fn: 'internationalSettlementCost', unit: 'money', version: 1, label: 'Coût de règlement international', rule: 'Σ frais bancaires des opérations sur 12 mois, convertis au cours saisi', condition: 'Des frais bancaires saisis, avec leur cours' },
   { id: 'E161', fn: 'plannedTransportCost', unit: 'money', version: 1, label: 'Coût prévisionnel de transport', rule: 'Σ coûts de transport des opérations non encore payés', condition: 'Des coûts de transport saisis, avec leur cours' },
   { id: 'E162', fn: 'grossPatrimony', unit: 'money', version: 1, label: 'Patrimoine brut', rule: 'Σ valeurs des biens, converties au cours saisi', condition: 'Au moins un bien valorisé, avec son cours' },
+  // test.txt D2 (2026-12-20, SIM-130 / SIM-180): the financing plan of a project.
+  { id: 'E163', fn: 'projectFundingGap', unit: 'money', version: 1, label: 'Financement manquant du projet', rule: 'max(0, (budget + BFR initial) − (fonds reçus + fonds confirmés))', condition: 'Chaque source en devise avec son cours daté ; une source seulement prévue n’est pas comptée comme acquise' },
+  // test.txt IND-0623 (2026-12-24): receipts confirmed against the bank statement.
+  { id: 'E164', fn: 'reconciledReceipts', unit: 'ratio', version: 1, label: 'Encaissements rapprochés du relevé', rule: 'Σ règlements de ventes confirmés par une ligne du relevé ÷ Σ règlements de ventes de l’année', condition: 'Au moins une ligne de relevé importée et au moins un règlement de vente' },
+  // test.txt IND-0313 (2026-12-24): the monthly churn of clients.
+  // test.txt MES-0076… MES-0124 (2026-12-24): the budget measures of a project, shown on its screen.
+  { id: 'E166', fn: 'projectBudgetAvailable', unit: 'money', version: 1, label: 'Budget encore disponible à engager', rule: 'budget de référence approuvé - réalisé - engagé non encore facturé', condition: 'Un budget de référence approuvé et un réalisé calculable' },
+  { id: 'E167', fn: 'projectMarginAtCompletion', unit: 'ratio', version: 1, label: 'Marge à terminaison', rule: '(revenu attendu - coût final estimé) ÷ revenu attendu', condition: 'Un revenu attendu déclaré et un coût final calculable (réalisé, engagé et reste à faire)' },
+  { id: 'E168', fn: 'projectMilestonesOnTime', unit: 'ratio', version: 1, label: 'Jalons à temps', rule: 'jalons acceptés au plus tard à leur échéance ÷ jalons acceptés qui ont une échéance', condition: 'Au moins un jalon accepté avec une échéance' },
+  { id: 'E169', fn: 'projectExecutionDelay', unit: 'ratio', version: 1, label: 'Indice de retard d’exécution', rule: 'jalons échus non acceptés ÷ jalons échus (les tâches n’ont pas d’échéance propre)', condition: 'Au moins un jalon échu' },
+  { id: 'E170', fn: 'projectBudgetVariation', unit: 'money', version: 1, label: 'Variation du budget', rule: 'budget révisé approuvé - budget initial (première version figée)', condition: 'Un budget de référence approuvé' },
+  { id: 'E165', fn: 'clientChurn', unit: 'ratio', version: 1, label: 'Churn clients', rule: 'clients perdus dans le mois / clients actifs au début du mois (un client est actif tant qu’un de ses contrats est en cours)', condition: 'Au moins un client actif au début du mois, avec l’historique de ses contrats' },
 ];
+
+/** The version of every formula of the catalogue, by id: what a closed month or year was computed with (SRV-0031). */
+export const formulaVersions = () => Object.fromEntries(BUSINESS_FORMULAS.map((f) => [f.id, f.version ?? 1]));
 
 export const BUSINESS_FORMULA_IDS = BUSINESS_FORMULAS.map((f) => f.id);
 export const businessFormulaById = (id) => BUSINESS_FORMULAS.find((f) => f.id === id) ?? null;

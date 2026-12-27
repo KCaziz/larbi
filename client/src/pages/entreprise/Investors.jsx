@@ -477,7 +477,7 @@ function InvestorPackSection({ business, can, run }) {
           </div>
           <label className="pilot-check">
             <input type="checkbox" required checked={form.consentement} onChange={(e) => setForm({ ...form, consentement: e.target.checked })} />
-            {t('investors.packs.consent')}
+            {fieldLabel(t('investors.packs.consent'))}
           </label>
           <div className="business-form-row">
             <Button type="submit" disabled={!form.consentement}>

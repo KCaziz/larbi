@@ -71,6 +71,7 @@ export async function startAttempt(req, res) {
         formationId: quiz.formationId,
         enrollmentId: enrollment.id,
         questionOrder: order,
+        gradingVersion: quiz.gradingVersion,
         choiceOrder: quiz.shuffleQuestions ? choiceOrderFor(quiz.questions, order) : undefined,
       },
     });
@@ -141,6 +142,8 @@ export async function submitAttempt(req, res) {
       earnedPoints: graded.earnedPoints,
       totalPoints: graded.totalPoints,
       passingScore: quiz.passingScore,
+      // ECR-0154: the grading grid this attempt was graded under (the number of the quiz when it was served).
+      gradingVersion: saved.gradingVersion,
       // Without a correction the learner only learns the score, never which answers were right.
       corrections: quiz.showCorrection ? graded.results.map((r) => toCorrection(r, quiz)) : [],
     },
@@ -174,6 +177,7 @@ export async function getLastResult(req, res) {
       earnedPoints: attempt.earnedPoints,
       totalPoints: attempt.totalPoints,
       passingScore: quiz.passingScore,
+      gradingVersion: attempt.gradingVersion,
       corrections: quiz.showCorrection ? results.map((r) => toCorrection(r, quiz)) : [],
     },
     // What the learner needs to read the correction again (they saw these questions already).

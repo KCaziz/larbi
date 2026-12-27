@@ -69,7 +69,8 @@ describe('risks, incidents and arbitrations, end to end', { skip: findChrome() ?
     assert.ok(await b.waitText(R.noMitigationAlert, 10_000), 'a high risk without mitigation is flagged');
 
     await button(R.escalate);
-    assert.ok(await b.waitText(R.escalationNote, 10_000));
+    // Display rule 4 (27/12): a label over 35 characters shows its head, the rest is behind its « ? ».
+    assert.ok(await b.waitText(R.escalationNote.split(',')[0], 10_000));
     await lastTextarea('Faut-il payer le surcoût du second fournisseur ?');
     await button(R.doEscalate);
     assert.ok(await b.waitText(R.escalated, 15_000));

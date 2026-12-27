@@ -189,6 +189,12 @@ function NotificationText({ t, language, notification: n }) {
     // ECR-0071: a decision tied to a milestone not reached by its date.
     case 'milestone_missed':
       return t('notifications.messages.milestoneMissed', { organisation: n.params.organisation, milestone: n.params.milestone, date: formatDate(language, n.params.date) });
+    // 27/12: an accounting firm invites the person's organisation to give it a mandate.
+    case 'firm_invitation':
+      return t('notifications.messages.firmInvitation', { cabinet: n.params.cabinet, entity: n.params.entity });
+    // R63-08 (MI-23): an invoice reaches J-7, J or J+1 of its due date and still owes.
+    case 'due_reminder':
+      return t('notifications.messages.dueReminder', { organisation: n.params.organisation, number: n.params.number, milestone: n.params.milestone, date: formatDate(language, n.params.date) });
     // ECR-0348: a month closed, with its version.
     case 'period_closed':
       return t('notifications.messages.periodClosed', { organisation: n.params.organisation, period: n.params.period, version: n.params.version });

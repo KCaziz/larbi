@@ -13,6 +13,12 @@ import './Payments.css';
 // (P3-09). The browser only sends the offer's id; the price is the server's.
 // Paying happens on the provider's own page: we are sent there, and the result
 // comes back to the server through the provider's signed notification.
+// 27/12: the offer in the reader's language, the French text when none was typed.
+export function offerText(offer, lang) {
+  const tr = offer.traductions?.[String(lang ?? '').slice(0, 2)] ?? null;
+  return { name: tr?.name || offer.name, description: tr?.description || offer.description };
+}
+
 export default function OffersList() {
   const { t, i18n } = useTranslation();
   const offers = useApi('/payments/offers');
@@ -48,8 +54,8 @@ export default function OffersList() {
       <ul className="offer-cards">
         {list.map((offer) => (
           <li key={offer.id} className="offer-card">
-            <h4>{offer.name}</h4>
-            {offer.description && <p>{offer.description}</p>}
+            <h4>{offerText(offer, i18n.language).name}</h4>
+            {offerText(offer, i18n.language).description && <p>{offerText(offer, i18n.language).description}</p>}
             <p className="offer-price">{formatMoney(i18n.language, offer.amount, offer.currency)}</p>
             <Button onClick={() => buy(offer)} disabled={!available || busyId !== null}>
               <CreditCard size={16} aria-hidden="true" />

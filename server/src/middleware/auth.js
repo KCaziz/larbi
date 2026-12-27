@@ -4,6 +4,7 @@ import { SESSION_COOKIE, verifySession } from '../services/token.service.js';
 import { hasAccessLevel } from '../constants/roles.js';
 import { isAdultAgeRange } from '../constants/finPublics.js';
 import { checkSession } from '../services/session.service.js';
+import { applyTrial } from '../services/premiumTrial.service.js';
 
 // Loads the user from the DB on every request (not from token claims), so a
 // role/level change or account deletion takes effect immediately.
@@ -37,7 +38,8 @@ export async function requireAuth(req, res, next) {
       req.sessionId = payload.jti;
     }
 
-    req.user = user;
+    // 27/12: premium while a free trial runs (services/premiumTrial.service.js).
+    req.user = applyTrial(user);
     req.authenticatedToken = token;
     next();
   } catch (err) {
@@ -84,7 +86,7 @@ export async function optionalAuth(req, res, next) {
   if (!token) return next();
   try {
     const payload = verifySession(token);
-    req.user = await prisma.user.findUnique({ where: { id: payload.sub } });
+    req.user = applyTrial(await prisma.user.findUnique({ where: { id: payload.sub } }));
   } catch (err) {
     // A bad token is "anonymous"; a database failure is a real error.
     if (err?.name !== 'JsonWebTokenError' && err?.name !== 'TokenExpiredError' && err?.name !== 'NotBeforeError') {

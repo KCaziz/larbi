@@ -1,8 +1,13 @@
 import { HttpError } from '../utils/httpError.js';
 import { checkVersion, journal } from './finOrganization.service.js';
-import { patrimonyView, projectView } from './finDiasporaView.service.js';
+import { FUNDING_FAMILY, fundingPlan, patrimonyView, projectView } from './finDiasporaView.service.js';
+import { convert } from './finTradeView.service.js';
 import { PROJECT_NATURES } from '../constants/finDiaspora.js';
 import { projectSpaceOf } from '../constants/finProjects.js';
+import { extensionCompatibility } from '../constants/finProjectDossier.js';
+import { frozenViolations, keepHistory } from '../utils/smartRules.js';
+import { planningViolations } from '../utils/planningRules.js';
+import { bmcViolations, duplicateHypotheses } from '../utils/hypothesisRules.js';
 
 /**
  * The diaspora (P13-05, lot E, 2026-11-24): projects in Algeria followed from
@@ -15,11 +20,13 @@ import { projectSpaceOf } from '../constants/finProjects.js';
  * (DEC-018). FINCLUDIA moves no money (DEC-016).
  */
 
-const projectInclude = {
+export const projectInclude = {
   milestones: { orderBy: [{ dueAt: 'asc' }, { createdAt: 'asc' }], include: { hypothesis: { select: { id: true, statement: true, status: true, result: true, testedAt: true } } } },
   // test.txt B5: the analytic key and the invoices it carries, with their payments.
   costCenter: { include: { documents: { where: { deletedAt: null, archivedAt: null }, include: { payments: true } } } },
   expenses: { orderBy: { spentAt: 'desc' } },
+  // test.txt D2: the sources of the financing plan.
+  fundings: { orderBy: [{ expectedAt: 'asc' }, { createdAt: 'asc' }] },
   // test.txt B5: the purchase orders and the validated entries that name the project.
   purchaseOrders: { orderBy: { orderedAt: 'desc' }, include: { lines: { select: { amount: true } } } },
   ledgerEntries: { where: { status: 'validated' }, orderBy: { date: 'desc' }, include: { lines: { select: { account: true, debit: true, credit: true } } } },
@@ -83,14 +90,14 @@ export function realRollingCash(project, now = new Date()) {
   return { depart: Math.round(start), semaines: weeks, enRetard: { receipts: Math.round(overdue.receipts), payments: Math.round(overdue.payments) }, auDela: { receipts: Math.round(later.receipts), payments: Math.round(later.payments) }, factures: docs.length };
 }
 
-const activeShare = (memberId, now = new Date()) => ({
+export const activeShare = (memberId, now = new Date()) => ({
   memberId,
   revokedAt: null,
   OR: [{ endsAt: null }, { endsAt: { gt: now } }],
 });
 
 /** What the person may do on this project: 'manage', 'contribute', 'read' — or nothing (404). */
-async function accessTo(prisma, ctx, projectId) {
+export async function accessTo(prisma, ctx, projectId) {
   const project = await prisma.finBusinessProject.findFirst({ where: { id: projectId, businessId: ctx.business.id }, include: projectInclude });
   if (!project) throw new HttpError(404, 'Project not found', { reason: 'projectNotFound' });
   if (ctx.permissions.includes('project.manage')) return { project, access: 'manage' };
@@ -100,7 +107,7 @@ async function accessTo(prisma, ctx, projectId) {
   return { project, access: share.access };
 }
 
-function need(access, wanted) {
+export function need(access, wanted) {
   const rank = { read: 1, contribute: 2, manage: 3 };
   if (rank[access] < rank[wanted]) throw new HttpError(403, 'Your access to this project does not allow it', { reason: 'projectAccessForbidden' });
 }
@@ -132,6 +139,7 @@ function present(project, access, ctx) {
       declareParMoi: e.createdById === me,
     })),
     calcul: { ...view, lignes: undefined },
+    planFinancement: fundingPlan({ project, fundings: project.fundings ?? [] }),
   };
 }
 
@@ -174,6 +182,17 @@ function checkFrame(ctx, body, project = null) {
   if (start && target && new Date(target) < new Date(start)) throw new HttpError(422, 'The end comes after the start', { reason: 'endBeforeStart' });
 }
 
+/**
+ * SRV-0050 (2026-12-24): the reference of a project (its code) names one project of the organisation: a second project
+ * with the same code, whatever its case and spaces, is refused. A project without code is allowed.
+ */
+async function checkCode(prisma, ctx, body, id = null) {
+  const code = typeof body.code === 'string' ? body.code.trim() : null;
+  if (!code) return;
+  const others = await prisma.finBusinessProject.findMany({ where: { businessId: ctx.business.id, code: { not: null }, ...(id ? { id: { not: id } } : {}) }, select: { code: true } });
+  if (others.some((p) => p.code.trim().toLowerCase() === code.toLowerCase())) throw new HttpError(409, 'This reference already names a project', { reason: 'projectCodeTaken', code });
+}
+
 /** test.txt B5: the analytic key is a cost centre of this organisation, still in use. */
 async function checkCostCenter(prisma, ctx, body) {
   if (!body.costCenterId) return;
@@ -184,6 +203,7 @@ async function checkCostCenter(prisma, ctx, body) {
 export async function createProject(prisma, ctx, body) {
   checkFrame(ctx, body);
   await checkCostCenter(prisma, ctx, body);
+  await checkCode(prisma, ctx, body);
   const { milestones = [], ...fields } = body;
   if (milestones.length > 0 && milestones.reduce((total, m) => total + m.weight, 0) > 100) {
     throw new HttpError(422, 'The weights of the milestones add up to 100 at most', { reason: 'weightsAbove100' });
@@ -206,6 +226,9 @@ export async function updateProject(prisma, ctx, id, body, ifMatch) {
   checkVersion(project, ifMatch);
   checkFrame(ctx, body, project);
   await checkCostCenter(prisma, ctx, body);
+  await checkCode(prisma, ctx, body, id);
+  // test.txt D2: with a financing plan, the confirmed funds come from its sources, never typed beside them.
+  if (body.fundsConfirmed !== undefined && project.fundings?.length > 0) throw new HttpError(409, 'The confirmed funds come from the financing plan', { reason: 'fundsFromPlan' });
   // ECR-0178: « révisions versionnées » — a new budget is no longer the approved reference.
   const revised = body.budget !== undefined && body.budget !== project.budget && project.budgetApprovedAt;
   const data = { ...body, ...(revised ? { budgetApprovedAt: null, budgetApprovedById: null } : {}) };
@@ -224,12 +247,56 @@ export async function saveDossier(prisma, ctx, id, body, ifMatch) {
   const { project, access } = await accessTo(prisma, ctx, id);
   need(access, 'contribute');
   checkVersion(project, ifMatch);
+  // V2-G: the target of an objective is frozen with the baseline at the approval; the measure, the status and the means move.
+  const frozenIds = frozenViolations(project.baseline?.objectifs, body.smart);
+  if (frozenIds.length > 0) throw new HttpError(422, 'The target is frozen since the approval', { reason: 'smartFrozen', ids: frozenIds });
+  // V2-H: T0 and the reference windows are frozen too; a later date goes in the revised window, never over the reference.
+  const planIds = planningViolations(project.baseline?.planning, body.chrono);
+  if (planIds.length > 0) throw new HttpError(422, 'The reference planning is frozen since the approval', { reason: 'planningFrozen', ids: planIds });
+  // V2-L: the nine blocks of the Canvas are frozen with the baseline; the tests of the hypotheses go on.
+  const bmcBlocks = bmcViolations(project.baseline?.bmc, body.bmc);
+  if (bmcBlocks.length > 0) throw new HttpError(422, 'The Canvas is frozen since the approval', { reason: 'bmcFrozen', blocks: bmcBlocks });
+  // TR05, GP-F05, MOD19 (2026-12-23): a secondary model (GP11, GP12 or another) joins the project only on explicit
+  // confirmation; the confirmation itself is not stored.
+  const addedModels = (body.models ?? []).filter((m) => !(project.dossier?.models ?? []).includes(m));
+  if (addedModels.length > 0 && body.confirmModels !== true) throw new HttpError(422, 'A secondary model is added on confirmation', { reason: 'secondaryModelConfirm', models: addedModels });
+  // SOC-F004: an extension the organisation's profile cannot carry is refused when it is added (one already there stays).
+  const addedExtensions = (body.extensions ?? []).filter((e) => !(project.dossier?.extensions ?? []).includes(e));
+  const refusedExt = extensionCompatibility(ctx.business.publicKey ?? null, projectSpaceOf(ctx.business.publicKey ?? null).functions, addedExtensions).filter((e) => !e.compatible);
+  if (refusedExt.length > 0) throw new HttpError(422, 'This extension does not fit the organisation’s profile', { reason: 'extensionNotForProfile', extensions: refusedExt });
+  if (body.model && (body.models ?? []).includes(body.model)) throw new HttpError(422, 'The main model is not combined with itself', { reason: 'modelTwice' });
+  const { confirmModels: _confirm, ...rest } = body;
+  body = rest;
+  // SOC-F017: the measures of the past are kept by the server, whatever the screen sends back.
+  body = { ...body, smart: keepHistory(project.dossier?.smart, body.smart) };
+  // GP-F04, SOC-F006 (2026-12-23): the model version the dossier was built from is kept for good; a later version of the
+  // library never overwrites it, and a save cannot change it.
+  if (project.dossier?.templateVersion) body = { ...body, templateVersion: project.dossier.templateVersion };
+  // DATA-31 (2026-12-23): the Canvas has its own version, kept by the server: +1 each time a block changes.
+  const sameBmc = JSON.stringify(project.dossier?.bmc ?? null) === JSON.stringify(body.bmc ?? null);
+  const bmcVersion = project.dossier?.bmc ? (project.dossier.bmcVersion ?? 1) + (sameBmc ? 0 : 1) : 1;
+  body = { ...body, bmcVersion };
+  // GP-F14: where the Canvas was taken from is the server's record, never the screen's.
+  if (project.dossier?.bmcSource) body = { ...body, bmcSource: project.dossier.bmcSource };
+  else delete body.bmcSource;
+  // DATA-29 (2026-12-23): an objective's owner chosen among the members is an active member; its name comes with it.
+  const ownerIds = [...new Set((body.smart ?? []).map((o) => o.ownerId).filter(Boolean))];
+  if (ownerIds.length > 0) {
+    const members = await prisma.finOrganizationMember.findMany({ where: { businessId: ctx.business.id, status: 'active', userId: { in: ownerIds } }, select: { userId: true, email: true, user: { select: { name: true } } } });
+    const names = new Map(members.map((m) => [m.userId, m.user?.name ?? m.email]));
+    if (ownerIds.some((u) => !names.has(u))) throw new HttpError(422, 'This person is not an active member of the organisation', { reason: 'memberUnknown' });
+    body = { ...body, smart: body.smart.map((o) => (o.ownerId && !o.owner ? { ...o, owner: names.get(o.ownerId) } : o)) };
+  }
+  const duplicates = duplicateHypotheses(body.hypotheses);
+  if (duplicates.length > 0) throw new HttpError(422, 'Each hypothesis once', { reason: 'duplicateHypothesis', ids: duplicates });
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.finBusinessProject.updateMany({ where: { id, version: project.version }, data: { dossier: body, version: { increment: 1 } } });
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
     // GP-T11 (test.txt B6): « facteur modifié : version précédente consultable » — the SWOT as it was before this
     // save is kept in the organisation's journal whenever it changes.
     const before = project.dossier ?? null;
+    const smartChanged = before && JSON.stringify(before.smart ?? []) !== JSON.stringify(body.smart);
+    const hypothesesChanged = before && JSON.stringify(before.hypotheses ?? []) !== JSON.stringify(body.hypotheses ?? []);
     const swotChanged = before && JSON.stringify([before.swot ?? [], before.strategies ?? []]) !== JSON.stringify([body.swot, body.strategies]);
     await journal(tx, {
       businessId: ctx.business.id,
@@ -237,7 +304,7 @@ export async function saveDossier(prisma, ctx, id, body, ifMatch) {
       action: 'project.dossier',
       objectType: 'project',
       objectId: id,
-      details: { model: body.model, ...(before?.model && before.model !== body.model ? { previousModel: before.model } : {}), mode: body.mode, tools: body.tools, ...(swotChanged ? { swotAvant: before.swot ?? [], strategiesAvant: before.strategies ?? [] } : {}) },
+      details: { model: body.model, ...(before?.model && before.model !== body.model ? { previousModel: before.model } : {}), mode: body.mode, ...(before?.mode && before.mode !== body.mode ? { previousMode: before.mode } : {}), tools: body.tools, ...(swotChanged ? { swotAvant: before.swot ?? [], strategiesAvant: before.strategies ?? [] } : {}), ...(smartChanged ? { smartAvant: before.smart ?? [] } : {}), ...(hypothesesChanged ? { hypothesesAvant: before.hypotheses ?? [] } : {}) },
     });
     return tx.finBusinessProject.findUnique({ where: { id } });
   });
@@ -378,6 +445,68 @@ export async function moveMilestone(prisma, ctx, id, milestoneId, step, body = {
   });
 }
 
+// ---- test.txt D2: the financing plan (SIM-130, SIM-180, CMP-062) ------------------------------------------------
+
+/**
+ * Once a project has sources, its « fonds confirmés » IS what they secure (received + confirmed, in the project's
+ * currency): one figure, never typed twice. A source without its rate leaves the figure as it was.
+ */
+async function syncConfirmed(tx, projectId, currency) {
+  const rows = await tx.finBusinessProjectFunding.findMany({ where: { projectId, status: { in: ['confirmed', 'received'] } } });
+  const converted = rows.map((f) => convert(f.amount, f.currency, currency, f.rate));
+  if (converted.some((v) => v === null)) return;
+  await tx.finBusinessProject.update({ where: { id: projectId }, data: { fundsConfirmed: converted.reduce((a, b) => a + b, 0), version: { increment: 1 } } });
+}
+
+function checkFunding(body, currency) {
+  // A debt's cost and duration go together (the instalment needs both); a grant or own funds have none.
+  const debt = FUNDING_FAMILY[body.kind] === 'debt';
+  if (!debt && (body.annualCostRate != null || body.durationMonths != null)) throw new HttpError(422, 'Only a debt has a cost and a duration', { reason: 'costOnlyForDebt' });
+  return assertRate(body, currency);
+}
+
+export async function addFunding(prisma, ctx, id, body) {
+  const { project, access } = await accessTo(prisma, ctx, id);
+  need(access, 'manage');
+  const rate = checkFunding(body, project.currency);
+  return prisma.$transaction(async (tx) => {
+    const funding = await tx.finBusinessProjectFunding.create({
+      data: { projectId: id, kind: body.kind, label: body.label, amount: body.amount, currency: body.currency, ...rate, status: body.status, expectedAt: body.expectedAt ?? null, annualCostRate: body.annualCostRate ?? null, durationMonths: body.durationMonths ?? null, note: body.note ?? null, createdById: ctx.member.userId },
+    });
+    await syncConfirmed(tx, id, project.currency);
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'funding.created', objectType: 'project', objectId: id, details: { kind: body.kind, label: body.label, status: body.status } });
+    return funding;
+  });
+}
+
+export async function updateFunding(prisma, ctx, id, fundingId, body) {
+  const { project, access } = await accessTo(prisma, ctx, id);
+  need(access, 'manage');
+  const funding = await prisma.finBusinessProjectFunding.findFirst({ where: { id: fundingId, projectId: id } });
+  if (!funding) throw new HttpError(404, 'Source not found', { reason: 'fundingNotFound' });
+  const merged = { ...funding, ...body };
+  const rate = checkFunding(merged, project.currency);
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.finBusinessProjectFunding.update({ where: { id: fundingId }, data: { ...body, ...rate } });
+    await syncConfirmed(tx, id, project.currency);
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'funding.updated', objectType: 'project', objectId: id, details: { label: updated.label, fields: Object.keys(body), ...(body.status && body.status !== funding.status ? { from: funding.status, to: body.status } : {}) } });
+    return updated;
+  });
+}
+
+export async function deleteFunding(prisma, ctx, id, fundingId) {
+  const { project, access } = await accessTo(prisma, ctx, id);
+  need(access, 'manage');
+  const funding = await prisma.finBusinessProjectFunding.findFirst({ where: { id: fundingId, projectId: id } });
+  if (!funding) throw new HttpError(404, 'Source not found', { reason: 'fundingNotFound' });
+  return prisma.$transaction(async (tx) => {
+    await tx.finBusinessProjectFunding.delete({ where: { id: fundingId } });
+    await syncConfirmed(tx, id, project.currency);
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'funding.deleted', objectType: 'project', objectId: id, details: { label: funding.label, kind: funding.kind } });
+    return { id: fundingId };
+  });
+}
+
 // ---- expenses (ECR-0376, DEC-018) -------------------------------------------------
 
 export async function addExpense(prisma, ctx, id, body) {
@@ -479,7 +608,7 @@ export async function revokeShare(prisma, ctx, id, shareId) {
   if (!share) throw new HttpError(404, 'Share not found', { reason: 'shareNotFound' });
   await prisma.$transaction(async (tx) => {
     await tx.finBusinessProjectShare.update({ where: { id: shareId }, data: { revokedAt: new Date() } });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.unshared', objectType: 'project', objectId: id, details: {} });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.unshared', objectType: 'project', objectId: id, details: { shareId, memberId: share.memberId, access: share.access, purpose: share.purpose ?? null } });
   });
 }
 

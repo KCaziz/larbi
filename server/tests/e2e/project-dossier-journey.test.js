@@ -377,13 +377,14 @@ describe('the project file, end to end', { skip: findChrome() ? false : 'no Chro
     }
   });
 
-  test('the référentiel of project management: the twelve models and the method', async () => {
+  // 27/12: only the model of the organisation's own public, and no part written for the development team.
+  test('the référentiel of project management: the model of its public and the method', async () => {
     await b.goto(`${site.url}/projets/referentiel`);
     assert.ok(await b.waitText(fr.projectsSpace.guide.intro, 20_000));
-    await b.waitFor("document.querySelectorAll('.gp-card').length === 12", 'GP01 to GP12');
-    await b.ev("document.getElementById('GP09').open = true; document.getElementById('GP09').scrollIntoView({ block: 'start' }); true");
-    assert.ok((await text()).includes('PMI'));
+    await b.waitFor("document.querySelectorAll('.gp-card').length === 1", 'the model of the public only');
     assert.ok((await text()).includes('Méthode SWOT'), 'the method');
+    assert.ok(!(await text()).includes('SPÉCIFICATIONS POUR LE DÉVELOPPEMENT'), 'no specification for the developers');
+    assert.ok(!(await text()).includes('MODÈLES À RENSEIGNER'), 'no annex A');
     await b.shot('project-referentiel');
   });
 });

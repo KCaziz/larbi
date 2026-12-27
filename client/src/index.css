@@ -21,7 +21,12 @@
   --bg-alt: #effbfa;
   /* Behind the cards of the application (refonte 2026-11-16): a pale blue-grey,
      so white cards stand out as in the client's model. */
-  --canvas: #f2f7fa;
+  /* 27/12 (règle 5 du client) : un ton plus marqué, pour qu'une section se distingue toujours du fond. */
+  --canvas: #e6eef3;
+  /* Règles 1 et 2 : une liste déroulante et un tableau ont leur propre fond, jamais celui qui les entoure. */
+  --select-bg: #dcebf5;
+  --table-bg: #f5f9fc;
+  --table-stripe-2: #e8f1f7;
   --surface: #ffffff;
   --border: #d5e3ea;
   --border-strong: #b7cdd8;
@@ -134,6 +139,9 @@
     --bg: #0a1e30;
     --bg-alt: #0d2438;
     --canvas: #081a2b;
+    --select-bg: #1a3d5e;
+    --table-bg: #14314d;
+    --table-stripe-2: #183a59;
     --surface: #102A43;
     --border: #1f4160;
     --border-strong: #2d5680;
@@ -184,6 +192,9 @@
   --bg: #0a1e30;
   --bg-alt: #0d2438;
   --canvas: #081a2b;
+  --select-bg: #1a3d5e;
+  --table-bg: #14314d;
+  --table-stripe-2: #183a59;
   --surface: #102A43;
   --border: #1f4160;
   --border-strong: #2d5680;
@@ -368,6 +379,61 @@ main {
 :is(.global-search-box, .chatbot-search, .apprendre-search-input, .money-search, .tools-search, .category-picker-search, .postal-search) input::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
+}
+
+/* File fields (remark of 27/12): one designed look instead of the browser default, for every upload of
+   the site. The field reads as a drop zone with a dashed border, its button takes the accent colour, and the
+   chosen file name sits beside it. Hidden fields inside a styled label (« Upload » buttons) are not touched. */
+:where(input[type='file']:not([hidden], .sr-only)) {
+  box-sizing: border-box;
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-block-size: 56px;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--accent-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+:where(input[type='file']:not([hidden], .sr-only)):hover {
+  border-color: var(--accent);
+}
+:where(input[type='file']:not([hidden], .sr-only)):focus-visible {
+  outline: none;
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+:where(input[type='file']:not([hidden], .sr-only))::file-selector-button {
+  margin-inline-end: 12px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+:where(input[type='file']:not([hidden], .sr-only)):hover::file-selector-button {
+  background-color: var(--accent-hover);
+}
+:where(input[type='file']):disabled {
+  cursor: not-allowed;
+}
+:where(input[type='file']):disabled::file-selector-button {
+  cursor: not-allowed;
 }
 
 :where(textarea) {
@@ -940,4 +1006,124 @@ main {
 .label-hint:focus::after {
   opacity: 1;
   visibility: visible;
+}
+/* ==========================================================================
+   27/12 — les règles d'affichage du client, pour tout le site.
+   Règle 1 : une section dépliante (ouverte) a son propre fond, pour qu'on voie où
+   elle commence et où elle finit.
+   Règle 7 : un bouton de sélection, une liste ou un champ de formulaire garde le
+   fond blanc (jamais teinté).
+   Règle 2 : un tableau n'a jamais le fond de ce qui l'entoure (lignes en deux
+   tons, en-tête teinté).
+   ========================================================================== */
+/* Règle 1 (27/12, précisée) : a folding section, once open, is tinted, so its start and its end are seen. Low weight,
+   so a screen that draws its own keeps it. */
+:where(main) :where(details[open]) {
+  background: var(--table-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+select[aria-invalid='true'] {
+  background-color: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+@media screen {
+  main table:not(.print-totals):not(.print-lines):not(.invoice-sheet-table):not(.cms-grid) {
+    background: var(--table-bg);
+  }
+  /* A table in an open folding section: white, so it is seen over the tint of the section. */
+  main details[open] table:not(.print-totals):not(.print-lines):not(.invoice-sheet-table):not(.cms-grid) {
+    background: var(--surface);
+  }
+  main table:not(.print-totals):not(.print-lines):not(.invoice-sheet-table):not(.cms-grid) tbody tr:nth-child(even) > :is(td, th) {
+    background: var(--table-stripe-2);
+  }
+}
+/* Règle 3 : les champs d'une même ligne restent alignés, même quand un libellé passe sur deux lignes : chaque
+   champ prend la hauteur de la ligne et pose son champ en bas. */
+:root :is(.business-form-row, .simulator-fields, .debts-create-grid, .small-entity-group, .budget-create-grid, form [class$='-grid'], form [class*='-grid ']) {
+  align-items: stretch;
+}
+:root :is(.business-form-row, .simulator-fields, .debts-create-grid, .small-entity-group, .budget-create-grid, form [class$='-grid'], form [class*='-grid ']) > :is(label, .fin-field, .form-field):not(.pilot-check):not(.checkbox-row) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+/* A card of a list keeps its button at the bottom: the buttons of the cards of one row line up. */
+:root .market-card {
+  display: flex;
+  flex-direction: column;
+}
+:root .market-card > :last-child {
+  margin-block-start: auto;
+}
+@media (min-width: 900px) {
+  /* Fields followed by their button, a choice followed by its action: one line. */
+  :root :is(.business-payment, .inv-actions, .market-inline, .reserve-inline-form, .org-member-actions, .rate-field, .debts-toolbar, .portfolio-filters) {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+  }
+  :root :is(.business-payment, .market-inline, .reserve-inline-form) > :is(label, .fin-field, .form-field) {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+  :root :is(.business-payment, .inv-actions, .market-inline, .reserve-inline-form, .org-member-actions, .debts-toolbar) > :is(button, a) {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  /* A row of tabs or of quick filters: one line, scrolled sideways when it is longer than the page. */
+  :root :is(.business-tabs, .public-dashboards-tabs, .inv-filters, .tools-families, .paper-actions) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-block-end: 4px;
+  }
+  :root :is(.business-tabs, .public-dashboards-tabs, .inv-filters, .tools-families, .paper-actions) > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+/* Règle 5 : rien ne se pose sur le fond de l'application. Une partie de page, un texte d'aide, une case à
+   cocher ou un formulaire posés directement dans une page de l'application reçoivent leur propre fond blanc.
+   `:where` : un écran qui dessine déjà son encadré garde le sien. */
+:where(.app-main, .shared-main) :where([class$='-page'], [class*='-page '], .fin-page-narrow, .certificates-wrap, .passport-wrap, .comparator-home) > :where(section, form, fieldset, p, ul, ol, dl, .cms-empty, .funding-actions) {
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+:where(.app-main, .shared-main) :where([class$='-page'], [class*='-page ']) > :where([class$='-toolbar'], [class$='-actions']) > :where(label, p) {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+:where(.app-main, .shared-main) .section-inner > :where(form, p, .cms-empty, .simulator-actions) {
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+:root .investlab-section,
+:root .business-page > p.business-dashboard-action,
+:root .education-panel {
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+/* Règle 3, suite : un texte d'aide écrit sous un champ décalait les champs de sa ligne — il passe au-dessus du
+   champ, sous le libellé, et les champs de la ligne finissent à la même hauteur. */
+:root :is(.business-form-row, .small-entity-group, .simulator-fields) > label > :is(.fin-hint, .form-hint, small):not(:first-child) {
+  order: 1;
+}
+:root :is(.business-form-row, .small-entity-group, .simulator-fields) > label > :is(input, select, textarea, .fin-amount) {
+  order: 2;
+}
+/* Règle 5, suite : les cases « Afficher les … archivés » et les filtres cochés hors d'un encadré. */
+:where(.app-main, .shared-main) :where(.accounts-actions, .portfolio-checks) > :where(label) {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
 }

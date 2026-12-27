@@ -136,6 +136,38 @@ export function microImportIfu(cost, now = new Date()) {
 }
 
 /**
+ * RGL-0134 (23/12): the cumulated limit of the micro-import, two trips a month. The trips of the organisation are its
+ * micro-import operations that are not cancelled, counted by the month of their planned date. A trip with no planned
+ * date is not counted and says so (« non daté »): its month is unknown, it is never assumed.
+ */
+export function microImportTrips(operations = []) {
+  const trips = operations.filter((op) => op.kind === 'micro_import' && op.status !== 'cancelled');
+  // MI-05 (26/12): a confirmed trip counts in the month chosen at its confirmation, with the rank it reserved; a trip
+  // not confirmed yet counts in the month of its departure (or planned date) and says it is not confirmed.
+  const monthOf = (op) => op.tripMonth ?? (op.tripDepartAt || op.plannedAt ? new Date(op.tripDepartAt ?? op.plannedAt).toISOString().slice(0, 7) : null);
+  const byMonth = {};
+  for (const op of trips) {
+    const month = monthOf(op);
+    if (month) (byMonth[month] ??= []).push(op);
+  }
+  const out = {};
+  for (const op of trips) {
+    const month = monthOf(op);
+    const confirme = op.tripRank !== null && op.tripRank !== undefined;
+    if (!month) {
+      out[op.id] = { mois: null, rang: null, total: null, plafond: IFU_MICRO_IMPORT.tripsPerMonth, depasse: null, raison: 'nonDate', confirme };
+      continue;
+    }
+    const at = (o) => new Date(o.tripDepartAt ?? o.plannedAt ?? o.createdAt);
+    // The confirmed trips first, in their rank; then the others, by date.
+    const list = byMonth[month].slice().sort((a, b) => (a.tripRank ?? 99) - (b.tripRank ?? 99) || at(a) - at(b) || new Date(a.createdAt) - new Date(b.createdAt));
+    const rank = confirme ? op.tripRank : list.findIndex((o) => o.id === op.id) + 1;
+    out[op.id] = { mois: month, rang: rank, total: list.length, plafond: IFU_MICRO_IMPORT.tripsPerMonth, depasse: list.length > IFU_MICRO_IMPORT.tripsPerMonth, raison: null, confirme };
+  }
+  return out;
+}
+
+/**
  * ECR-0365: the effect of a change of the rates on the landed cost, the unit
  * cost and the unit margin. Stressed rate = rate × (1 + variation). Nothing is
  * created or changed (CNV-12).

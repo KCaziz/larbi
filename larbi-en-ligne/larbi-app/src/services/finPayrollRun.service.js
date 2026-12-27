@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto';
+import { Prisma } from '../generated/prisma/index.js';
 import { HttpError } from '../utils/httpError.js';
 import { computed } from './finance/contract.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { declarations, employerRules, payslip, sumSlips } from './finPayrollEngine.js';
 import { OVERTIME } from '../constants/finEmployerRules.js';
 import { neutralise } from '../utils/csvSafe.js';
+import { openSocialNumber, sealSocialNumber } from './finHrFile.service.js';
 
 /**
  * P13-05, lot G, second part — payroll (ECR-0265 to 0271), on default rules
@@ -102,6 +104,16 @@ export function slipSeal(run, slip) {
   return createHash('sha256').update(payload).digest('hex');
 }
 
+/**
+ * MES-0554: the totals frozen when the run was validated, checked again against its bulletins. A gap means a bulletin
+ * changed after the approval. A run validated before the freeze existed has no frozen totals: not checked, never « ok ».
+ */
+export function reconcileRun(frozen, totals) {
+  if (!frozen) return { etat: 'nonFige', ecarts: [] };
+  const ecarts = Object.keys(totals).filter((k) => (frozen[k] ?? 0) !== totals[k]).map((k) => ({ champ: k, fige: frozen[k] ?? 0, bulletins: totals[k], ecart: totals[k] - (frozen[k] ?? 0) }));
+  return { etat: ecarts.length ? 'ecart' : 'reconcilie', ecarts };
+}
+
 function runView(run, ctx, previous = null) {
   const totals = sumSlips(run.slips);
   const currency = ctx.business.currency;
@@ -112,6 +124,10 @@ function runView(run, ctx, previous = null) {
     ...run,
     slips: run.slips.map((s) => ({ ...s, nom: s.employee?.fullName, matricule: s.employee?.employeeNumber ?? null, poste: s.employee?.position, employee: undefined, sceau: slipSeal(run, s) })),
     totaux: totals,
+    reconciliation: SEALED.includes(run.status) ? reconcileRun(run.frozenTotals, totals) : null,
+    // MES-0551 (24/12): the totals of the validated bulletins stay as they were; the corrections are shown apart, by
+    // version, with the totals once they are applied.
+    regularisations: correctionsOf(run),
     masse: computed('E043', run.slips.length ? totals.employerCost : null, { inputs, currency, warnings }),
     declarations: declarations(run.period, run.slips, headcount, run.rules),
     // complement 3: the control by another person than the preparer, then the approval (never by the preparer).
@@ -122,7 +138,7 @@ function runView(run, ctx, previous = null) {
   };
 }
 
-const runInclude = { slips: { include: { employee: { select: { fullName: true, employeeNumber: true, position: true } } }, orderBy: { createdAt: 'asc' } } };
+const runInclude = { slips: { include: { employee: { select: { fullName: true, employeeNumber: true, position: true } }, corrections: { orderBy: { version: 'asc' } } }, orderBy: { createdAt: 'asc' } } };
 
 /** The payroll screen: the rules in force, the runs, the payroll mass of the last 12 months (ECR-0271). */
 export async function payrollOverview(prisma, ctx) {
@@ -138,7 +154,7 @@ export async function payrollOverview(prisma, ctx) {
     select: { id: true, fullName: true, position: true, employeeNumber: true, socialNumber: true, userId: true, baseSalary: true, partTime: true, startedAt: true, endedAt: true, version: true },
   });
   return {
-    salaries: staff.map(({ userId, ...e }) => ({ ...e, acces: Boolean(userId) })),
+    salaries: staff.map(({ userId, ...e }) => ({ ...e, socialNumber: openSocialNumber(e), acces: Boolean(userId) })),
     regles: { ...rulesSnapshot(rules), provisoire: rules.paieProvisoire },
     lots: views,
     masse12mois: computed('E043', kept.length ? total : null, { inputs: { mois: kept.length }, currency, warnings: rules.paieProvisoire ? [PROVISIONAL] : [] }),
@@ -165,6 +181,8 @@ async function findRun(prisma, ctx, id) {
 export async function getRun(prisma, ctx, id) {
   const run = await findRun(prisma, ctx, id);
   const previous = await prisma.finPayrollRun.findFirst({ where: { businessId: ctx.business.id, period: { lt: run.period }, status: { not: 'draft' } }, orderBy: { period: 'desc' }, include: runInclude });
+  // R60-6 (SRV-0035): every opening of a month's bulletins is kept in the journal (who read whose pay, when).
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.read', objectType: 'payrollRun', objectId: id, details: { period: run.period } });
   return runView(run, ctx, previous);
 }
 
@@ -185,6 +203,42 @@ export async function createRun(prisma, ctx, { period }) {
     }
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.prepared', objectType: 'payrollRun', objectId: run.id, details: { period, slips: employees.length } });
     return run;
+  });
+}
+
+const CORRECTED = ['gross', 'employeeContrib', 'irg', 'irgIrregular', 'net', 'netDeductions', 'employerContrib', 'socialWorks', 'employerCost'];
+
+function correctionsOf(run) {
+  const rows = run.slips.flatMap((s) => (s.corrections ?? []).map((c) => ({ id: c.id, bulletin: s.id, nom: s.employee?.fullName, version: c.version, motif: c.reason, ecarts: c.deltas, le: c.createdAt })));
+  if (rows.length === 0) return { lignes: [], ecarts: null, totauxApres: null };
+  const ecarts = Object.fromEntries(CORRECTED.map((k) => [k, rows.reduce((sum, r) => sum + (r.ecarts?.[k] ?? 0), 0)]));
+  const totals = sumSlips(run.slips);
+  return { lignes: rows, ecarts, totauxApres: Object.fromEntries(CORRECTED.map((k) => [k, (totals[k] ?? 0) + ecarts[k]])) };
+}
+
+/**
+ * MES-0551 (24/12) — the correction of a validated or closed bulletin (« bulletin rectificatif »). The bulletin itself is
+ * never rewritten (its seal stays true); the correction carries the new variables, the figures recomputed with the
+ * run's own rules, and the differences with the version before (the bulletin, or the last correction). A reason is
+ * required; each correction is a new version, kept for good, and journaled.
+ */
+export async function correctSlip(prisma, ctx, runId, slipId, { reason, ...body }) {
+  const run = await findRun(prisma, ctx, runId);
+  if (!SEALED.includes(run.status)) throw new HttpError(409, 'A draft bulletin is changed, not corrected', { reason: 'runNotValidated' });
+  const slip = run.slips.find((s) => s.id === slipId);
+  if (!slip) throw new HttpError(404, 'Bulletin not found', { reason: 'slipNotFound' });
+  const last = slip.corrections?.at(-1) ?? null;
+  const before = last ? { ...last.variables, ...last.figures } : slip;
+  const employee = await prisma.finBusinessEmployee.findUnique({ where: { id: slip.employeeId } });
+  const variables = Object.fromEntries(VARIABLES.map((k) => [k, body[k] ?? before[k] ?? 0]));
+  const { anomalies, ...figures } = slipData(variables, run.rules, employee.partTime);
+  const deltas = Object.fromEntries(CORRECTED.map((k) => [k, Math.round(((figures[k] ?? 0) - (before[k] ?? 0)) * 100) / 100]));
+  if (CORRECTED.every((k) => deltas[k] === 0)) throw new HttpError(422, 'The correction changes nothing', { reason: 'nothingCorrected' });
+  return prisma.$transaction(async (tx) => {
+    const version = (last?.version ?? 0) + 1;
+    const row = await tx.finPayrollCorrection.create({ data: { slipId, version, reason, variables, figures: { ...figures, anomalies }, deltas, createdById: ctx.member.userId } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.slipCorrected', objectType: 'payrollRun', objectId: runId, details: { slip: slipId, version, reason, deltas } });
+    return { id: row.id, version, motif: reason, ecarts: deltas, chiffres: figures };
   });
 }
 
@@ -228,8 +282,8 @@ export async function moveRun(prisma, ctx, id, step, ifMatch, body = {}) {
       }
       data = { rules: rulesSnapshot(rules), provisional: rules.paieProvisoire };
     } else if (step === 'controler') data = { status: 'controlled', controlledById: ctx.member.userId, controlledAt: now, controlNote: body.note?.trim() || null };
-    else if (step === 'valider') data = { status: 'validated', validatedById: ctx.member.userId, validatedAt: now };
-    else if (step === 'rouvrir') data = { status: 'draft', validatedById: null, validatedAt: null, controlledById: null, controlledAt: null, controlNote: null };
+    else if (step === 'valider') data = { status: 'validated', validatedById: ctx.member.userId, validatedAt: now, frozenTotals: sumSlips(run.slips) };
+    else if (step === 'rouvrir') data = { status: 'draft', validatedById: null, validatedAt: null, controlledById: null, controlledAt: null, controlNote: null, frozenTotals: Prisma.DbNull };
     else data = { status: 'closed', closedAt: now };
     const { count } = await tx.finPayrollRun.updateMany({ where: { id, status: run.status, version: run.version }, data: { ...data, version: { increment: 1 } } });
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'stateChanged' });
@@ -255,9 +309,9 @@ export async function setConditions(prisma, ctx, id, body, ifMatch) {
   if (!employee) throw new HttpError(404, 'Employee not found', { reason: 'employeeNotFound' });
   checkVersion(employee, ifMatch);
   return prisma.$transaction(async (tx) => {
-    const updated = await tx.finBusinessEmployee.update({ where: { id }, data: { ...body, version: { increment: 1 } } });
+    const updated = await tx.finBusinessEmployee.update({ where: { id }, data: { ...sealSocialNumber(body), version: { increment: 1 } } });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.conditions', objectType: 'employee', objectId: id, details: { fields: Object.keys(body) } });
-    return updated;
+    return { ...updated, socialNumber: openSocialNumber(updated) };
   });
 }
 
@@ -303,7 +357,7 @@ export async function annualStatement(prisma, ctx, year) {
   const rows = new Map();
   for (const run of runs) {
     for (const s of run.slips) {
-      const row = rows.get(s.employeeId) ?? { nom: s.employee.fullName, matricule: s.employee.employeeNumber ?? '', secu: s.employee.socialNumber ?? '', mois: 0, brut: 0, assiette: 0, cotisations: 0, imposable: 0, irg: 0, net: 0 };
+      const row = rows.get(s.employeeId) ?? { nom: s.employee.fullName, matricule: s.employee.employeeNumber ?? '', secu: openSocialNumber(s.employee) ?? '', mois: 0, brut: 0, assiette: 0, cotisations: 0, imposable: 0, irg: 0, net: 0 };
       row.mois += 1;
       row.brut += s.gross;
       row.assiette += s.contributionBase;
@@ -317,7 +371,28 @@ export async function annualStatement(prisma, ctx, year) {
   const money = (v) => (v / 100).toFixed(2);
   const header = ['annee', 'matricule', 'numero_securite_sociale', 'nom', 'mois_payes', 'brut', 'assiette_cotisations', 'cotisations_salariales', 'imposable', 'irg_retenu', 'net'];
   const lines = [...rows.values()].map((r) => [year, r.matricule, r.secu, r.nom, r.mois, money(r.brut), money(r.assiette), money(r.cotisations), money(r.imposable), money(r.irg), money(r.net)].map(csvCell).join(';'));
-  return `\uFEFF${[header.join(';'), ...lines].join('\r\n')}\r\n`;
+  const entry = await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.exported', objectType: 'payrollStatement', objectId: String(year), details: { format: 'csv', year, rows: lines.length } });
+  // SRV-0035: every payroll file that leaves carries its watermark — confidential, who, when, the journal line that traces it.
+  return `\uFEFF${[header.join(';'), ...lines, await payrollWatermark(prisma, ctx, entry)].join('\r\n')}\r\n`;
+}
+
+/** The watermark of a payroll export: « confidential », the organisation, who took it out, when, and its journal trace. */
+async function payrollWatermark(prisma, ctx, entry) {
+  const who = await prisma.user.findUnique({ where: { id: ctx.member.userId }, select: { firstName: true, lastName: true, email: true } });
+  const name = [who?.firstName, who?.lastName].filter(Boolean).join(' ') || who?.email || ctx.member.userId;
+  return `# CONFIDENTIEL PAIE · ${neutralise(ctx.business.tradeName || ctx.business.name)} · exporté par ${neutralise(name)} le ${entry.createdAt.toISOString()} · trace ${entry.id}`;
+}
+
+/**
+ * SRV-0035: printing a bulletin is an export. The server checks the export policy, journals it and gives the
+ * watermark the sheet carries (who, when, trace) — a print nobody can trace does not exist.
+ */
+export async function payslipPrint(prisma, ctx, runId, slipId) {
+  const slip = await prisma.finPayrollSlip.findFirst({ where: { id: slipId, run: { id: runId, businessId: ctx.business.id } }, include: { run: { select: { period: true } } } });
+  if (!slip) throw new HttpError(404, 'Bulletin not found', { reason: 'payslipNotFound' });
+  const entry = await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.printed', objectType: 'payrollSlip', objectId: slip.id, details: { period: slip.run.period, employeeId: slip.employeeId } });
+  const who = await prisma.user.findUnique({ where: { id: ctx.member.userId }, select: { firstName: true, lastName: true, email: true } });
+  return { par: [who?.firstName, who?.lastName].filter(Boolean).join(' ') || who?.email || null, le: entry.createdAt, trace: entry.id };
 }
 
 /** complement 3: checks a seal printed on a bulletin against the organisation's validated runs. */

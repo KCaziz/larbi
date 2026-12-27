@@ -63,6 +63,9 @@ export const env = {
   contactInbox: process.env.CONTACT_INBOX || null,
   // Public address of the website, used to build the links written in e-mails.
   publicUrl: (process.env.PUBLIC_URL || (process.env.CORS_ORIGIN || 'http://localhost:5173').split(',')[0]).trim().replace(/\/+$/, ''),
+  // SRV-0153 / SRV-0202: an antivirus (ClamAV daemon) the uploaded files are passed to when it is configured; without it a file is kept as « non analysé ».
+  clamdHost: process.env.CLAMD_HOST || null,
+  clamdPort: Number(process.env.CLAMD_PORT) || 3310,
   maxImageBytes: Number(process.env.MAX_IMAGE_BYTES) || 5 * 1024 * 1024,
   maxDocumentBytes: Number(process.env.MAX_DOCUMENT_BYTES) || 25 * 1024 * 1024,
   maxVideoBytes: Number(process.env.MAX_VIDEO_BYTES) || 300 * 1024 * 1024,

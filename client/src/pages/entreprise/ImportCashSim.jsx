@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Ship, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api.js';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { formatAmount } from '../../lib/format.js';
 import { fromMinorUnits, toMinorUnits } from '../../lib/money.js';
 import { useApi } from '../../lib/useApi.js';
@@ -112,7 +113,7 @@ export function ImportCashSimulation({ currency }) {
             <input inputMode="decimal" value={form.purchase} onChange={set('purchase')} required />
           </label>
           <label>
-            {t('importCash.fields.costs', { currency })}
+            {fieldLabel(t('importCash.fields.costs', { currency }))}
             <input inputMode="decimal" value={form.costs} onChange={set('costs')} />
           </label>
           <label>

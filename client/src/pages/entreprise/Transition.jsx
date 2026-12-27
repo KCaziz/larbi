@@ -143,7 +143,7 @@ function Evolution({ v, run }) {
         )}
         <p className="fin-hint">{k('effects')}</p>
         <label className="identity-choice">
-          <input type="checkbox" id="trn-evolution-confirm" checked={form.confirm} onChange={set('confirm')} /> {k('confirm', { target: t(`business.trn.statuses.${form.target}`) })}
+          <input type="checkbox" id="trn-evolution-confirm" checked={form.confirm} onChange={set('confirm')} /> {fieldLabel(k('confirm', { target: t(`business.trn.statuses.${form.target}`) }))}
         </label>
         <Button type="submit" variant="primary" disabled={!form.confirm}>
           {k('submit')}

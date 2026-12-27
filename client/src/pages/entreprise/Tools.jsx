@@ -484,6 +484,7 @@ function SearchPanel({ business, onOpen }) {
         <Search size={18} aria-hidden="true" /> {t('business.tools.search.title')}
       </h2>
       <input id="business-search-input" className="tools-search" value={q} onChange={(e) => setQ(e.target.value)} maxLength={80} placeholder={t('business.tools.search.placeholder')} aria-label={t('business.tools.search.title')} />
+      <div className="business-search-fields">
       <select id="business-search-kind" value={kind} onChange={(e) => setKind(e.target.value)} aria-label={t('business.tools.search.kind')}>
         <option value="">{t('business.tools.search.allKinds')}</option>
         {Object.keys(TAB_OF).map((k) => (
@@ -519,6 +520,7 @@ function SearchPanel({ business, onOpen }) {
           </option>
         ))}
       </select>
+      </div>
       {(minText.trim() || maxText.trim()) && (
         <p className="inv-muted" id="business-search-amount-note">
           {inverted ? t('business.tools.search.amountInverted') : (minText.trim() && min === null) || (maxText.trim() && max === null) ? t('business.tools.search.amountInvalid') : t('business.tools.search.amountNote', { currency })}

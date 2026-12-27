@@ -170,8 +170,8 @@ import {
   updateChatbotEntry,
 } from '../controllers/admin/chatbot.controller.js';
 import { createChatbotEntrySchema, reorderChatbotGroupsSchema, reorderChatbotSchema, updateChatbotEntrySchema } from '../validation/chatbot.schemas.js';
-import { createOffer, deleteOffer, listOffersAdmin, listOrdersAdmin, updateOffer } from '../controllers/admin/payments.controller.js';
-import { createOfferSchema, ordersQuerySchema, updateOfferSchema } from '../validation/payments.schemas.js';
+import { createOffer, deleteOffer, getTrialSetting, listOffersAdmin, listOrdersAdmin, putTrialSetting, updateOffer } from '../controllers/admin/payments.controller.js';
+import { createOfferSchema, ordersQuerySchema, trialSettingSchema, updateOfferSchema } from '../validation/payments.schemas.js';
 import {
   createGuide,
   createTerm,
@@ -220,6 +220,10 @@ import { insuranceCoverSchema } from '../validation/finBusiness.schemas.js';
 import { exchangeImportSchema, exchangeRateSchema } from '../validation/finAccount.schemas.js';
 import { listIncidents } from '../services/techIncidents.service.js';
 import { metricsBoard } from '../services/techMetrics.service.js';
+import { resetQueryStats, slowQueries } from '../services/techQueries.service.js';
+import { serverState } from '../services/techServerState.service.js';
+import { deleteProfile, getProfile, listProfiles, profileFile, startProfile } from '../services/techProfiler.service.js';
+import { profileStartSchema } from '../validation/techHealth.schemas.js';
 import { getCountries, getCountryHistory, putCountry, putLists, removeCountry } from '../controllers/tradeCountries.controller.js';
 import { tradeCountrySchema, tradeListsSchema } from '../validation/tradeCountries.schemas.js';
 import { prisma as adminPrisma } from '../config/prisma.js';
@@ -369,6 +373,38 @@ router.post('/regulatory-params/:key/versions/:id/:step(submit|review|approve|pu
 router.get('/incidents', asyncRoute(async (req, res) => res.json(await listIncidents({ days: Number(req.query.jours) || 7, kind: req.query.type }))));
 // R60-7: the answers counted by hour and route — error rate, latency, alert thresholds.
 router.get('/metrics', asyncRoute(async (req, res) => res.json(await metricsBoard({ hours: Number(req.query.heures) || 24 }))));
+// 2026-12-27: the live state of this copy of the server, the slowest database queries and the processor measures (flame graph).
+router.get('/serveur', (req, res) => res.json(serverState()));
+router.get('/requetes-lentes', (req, res) => res.json(slowQueries({ sort: String(req.query.tri ?? 'total'), limit: Number(req.query.nombre) || 30 })));
+router.post('/requetes-lentes/reinitialiser', validateBody(emptyBodySchema), (req, res) => {
+  resetQueryStats();
+  res.json(slowQueries());
+});
+router.get('/profils', asyncRoute(async (req, res) => res.json(await listProfiles())));
+router.post(
+  '/profils',
+  validateBody(profileStartSchema),
+  asyncRoute(async (req, res) => {
+    const { done, ...started } = await startProfile(req.body.secondes, req.user.id);
+    done.catch(() => {});
+    res.status(202).json(started);
+  }),
+);
+router.get('/profils/:mesure', asyncRoute(async (req, res) => res.json(await getProfile(req.params.mesure))));
+router.get(
+  '/profils/:mesure/fichier',
+  asyncRoute(async (req, res) => {
+    const { file, name } = await profileFile(req.params.mesure);
+    res.download(file, name);
+  }),
+);
+router.delete(
+  '/profils/:mesure',
+  asyncRoute(async (req, res) => {
+    await deleteProfile(req.params.mesure);
+    res.status(204).end();
+  }),
+);
 router.get('/donnees/demandes', validateQuery(dataRequestsQuerySchema), asyncRoute(getDataRequests));
 router.patch('/donnees/demandes/:id', validateBody(dataRequestAnswerSchema), asyncRoute(patchDataRequest));
 router.get('/veille/sources', asyncRoute(getRegSources));
@@ -421,6 +457,8 @@ router.post('/payments/offers', validateBody(createOfferSchema), asyncRoute(crea
 router.patch('/payments/offers/:id', validateBody(updateOfferSchema), asyncRoute(updateOffer));
 router.delete('/payments/offers/:id', asyncRoute(deleteOffer));
 router.get('/payments/orders', validateQuery(ordersQuerySchema), asyncRoute(listOrdersAdmin));
+router.get('/payments/essai', asyncRoute(getTrialSetting));
+router.put('/payments/essai', validateBody(trialSettingSchema), asyncRoute(putTrialSetting));
 
 // "Apprendre" glossary and mini-guides (P2-08).
 router.get('/glossary/terms', asyncRoute(listTerms));

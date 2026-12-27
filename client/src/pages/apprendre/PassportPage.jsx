@@ -44,7 +44,7 @@ export default function PassportPage() {
 
   return (
     <>
-    <PageHeader icon={BookOpen} title={title} subtitle={t('passport.intro')} maxWidth={980}>
+    <PageHeader icon={BookOpen} title={title} subtitle={t('passport.intro')} maxWidth={1040}>
       {/* R21 (2026-11-29): the passport printed or saved as PDF is a document
           (who, when, what), to join to a file — not a picture of the screen. */}
       <div className="passport-actions">

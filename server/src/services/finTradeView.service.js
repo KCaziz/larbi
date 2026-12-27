@@ -142,22 +142,27 @@ export function microImportIfu(cost, now = new Date()) {
  */
 export function microImportTrips(operations = []) {
   const trips = operations.filter((op) => op.kind === 'micro_import' && op.status !== 'cancelled');
+  // MI-05 (26/12): a confirmed trip counts in the month chosen at its confirmation, with the rank it reserved; a trip
+  // not confirmed yet counts in the month of its departure (or planned date) and says it is not confirmed.
+  const monthOf = (op) => op.tripMonth ?? (op.tripDepartAt || op.plannedAt ? new Date(op.tripDepartAt ?? op.plannedAt).toISOString().slice(0, 7) : null);
   const byMonth = {};
   for (const op of trips) {
-    if (!op.plannedAt) continue;
-    const month = new Date(op.plannedAt).toISOString().slice(0, 7);
-    (byMonth[month] ??= []).push(op);
+    const month = monthOf(op);
+    if (month) (byMonth[month] ??= []).push(op);
   }
   const out = {};
   for (const op of trips) {
-    if (!op.plannedAt) {
-      out[op.id] = { mois: null, rang: null, total: null, plafond: IFU_MICRO_IMPORT.tripsPerMonth, depasse: null, raison: 'nonDate' };
+    const month = monthOf(op);
+    const confirme = op.tripRank !== null && op.tripRank !== undefined;
+    if (!month) {
+      out[op.id] = { mois: null, rang: null, total: null, plafond: IFU_MICRO_IMPORT.tripsPerMonth, depasse: null, raison: 'nonDate', confirme };
       continue;
     }
-    const month = new Date(op.plannedAt).toISOString().slice(0, 7);
-    const list = byMonth[month].slice().sort((a, b) => new Date(a.plannedAt) - new Date(b.plannedAt) || new Date(a.createdAt) - new Date(b.createdAt));
-    const rank = list.findIndex((o) => o.id === op.id) + 1;
-    out[op.id] = { mois: month, rang: rank, total: list.length, plafond: IFU_MICRO_IMPORT.tripsPerMonth, depasse: list.length > IFU_MICRO_IMPORT.tripsPerMonth, raison: null };
+    const at = (o) => new Date(o.tripDepartAt ?? o.plannedAt ?? o.createdAt);
+    // The confirmed trips first, in their rank; then the others, by date.
+    const list = byMonth[month].slice().sort((a, b) => (a.tripRank ?? 99) - (b.tripRank ?? 99) || at(a) - at(b) || new Date(a.createdAt) - new Date(b.createdAt));
+    const rank = confirme ? op.tripRank : list.findIndex((o) => o.id === op.id) + 1;
+    out[op.id] = { mois: month, rang: rank, total: list.length, plafond: IFU_MICRO_IMPORT.tripsPerMonth, depasse: list.length > IFU_MICRO_IMPORT.tripsPerMonth, raison: null, confirme };
   }
   return out;
 }

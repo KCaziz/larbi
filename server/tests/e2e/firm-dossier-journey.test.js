@@ -83,7 +83,8 @@ describe('a firm receives its clients’ files, end to end', { skip: findChrome(
     await b.goto(`${site.url}/pro/equipe`);
     assert.ok(await b.waitFor("!!document.querySelector('#firm-invitations [data-invitation]')", 'the invitation of the firm', 20_000));
     assert.ok(await b.waitText('Cabinet Haddad'));
-    assert.ok(await tick('#firm-invitations .checkbox-row:nth-of-type(3) input'), 'the consent');
+    assert.ok(await tick('#firm-invitations .firm-invite-consent input'), 'the consent');
+    await b.shot('firm-invitation-card');
     assert.ok(await b.click(F.accept));
     assert.ok(await b.waitFor("!!document.querySelector('[data-deposit]')", 'the mandate, with its deposit form', 15_000));
 

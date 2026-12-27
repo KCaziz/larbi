@@ -296,9 +296,11 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     assert.ok((await text()).includes(nbsp('380 Goods purchased')) || (await text()).includes('Goods purchased'), 'the account labels in English');
     await visit('ar', '/app/outils/schemas-comptables', 'شراء بضائع بالأجل');
     await b.shot('schemas-ar');
-    await visit('en', '/projets/referentiel', 'Micro-importer');
-    assert.ok(await b.ev("document.body.textContent.includes('Micro-importer — action plan')"), 'the action plan in English');
-    await visit('ar', '/projets/referentiel', 'المستورد المصغر');
+    // 27/12: the page shows only the model of the person's own public and the method sections (never the whole
+    // référentiel): a method section, in each language, its title taken from the translated document.
+    const methodTitle = (lang) => JSON.parse(readFileSync(new URL(`../../../client/src/data/projects/gp.${lang}.json`, import.meta.url), 'utf8')).sections.find((x) => x.id === 's3').title.split(' — ').pop().trim();
+    await visit('en', '/projets/referentiel', methodTitle('en'));
+    await visit('ar', '/projets/referentiel', methodTitle('ar'));
     await b.ev("localStorage.setItem('lang', 'fr'); true");
   });
 });

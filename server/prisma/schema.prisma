@@ -63,6 +63,9 @@ model User {
   // "standard" | "premium" (see TASKS.md section 1, "Accès aux
   // fonctionnalités"). Same free-form-string reasoning as accountType.
   accessLevel          String                @default("standard")
+  // 27/12: the free trial given at registration (days set by the administrator, platform setting
+  // premiumTrialDays). Until this date the account is premium; afterwards it is back to its own level.
+  trialEndsAt          DateTime?
   // "user" | "admin". Orthogonal to accessLevel: role = what you may
   // manage (RBAC), accessLevel = which content tier you may consume.
   // Never settable from a public endpoint (see auth.schemas.js).
@@ -235,6 +238,11 @@ model PaymentOffer {
   id          String         @id @default(uuid())
   name        String         @db.VarChar(120)
   description String?        @db.Text
+  // 27/12: the name and the description in English and Arabic (French above); empty = the French text.
+  nameEn        String?      @db.VarChar(120)
+  nameAr        String?      @db.VarChar(120)
+  descriptionEn String?      @db.Text
+  descriptionAr String?      @db.Text
   amount      Int
   // ISO 4217 code, upper case ("DZD", "EUR").
   currency    String         @db.VarChar(3)
@@ -2865,6 +2873,13 @@ model FinBusiness {
   cohortAccess     FinCohortEmployerAccess[]
   // plan.txt lot L1: the signatories of the international-trade files (SOC-F001).
   tradeSignatories FinTradeSignatory[]
+  // MI-02 / MI-04 / MI-07 / MI-12 (le client, 26/12, micro-importation): the holder's file (identity, residence,
+  // exclusivity, ANAE card, CASNOS, register, BEA account), the successive authorisations, the BEA account in foreign
+  // currency and the yearly CASNOS contribution.
+  microImportProfile        Json?
+  microImportAuthorizations FinMicroImportAuthorization[]
+  microImportAccountMoves   FinMicroImportAccountMove[]
+  microImportCasnos         FinMicroImportCasnos[]
 
   @@index([userId])
   @@map("fin_businesses")
@@ -3100,6 +3115,8 @@ model FinBusinessDocument {
   // Lot F bis (FAC-011): a disputed invoice is never offered for financing.
   disputedAt        DateTime?
   disputeNote       String?                    @db.VarChar(300)
+  // R63-06 (MI-22): what a credit note is — a discount (no goods move) or an accepted return (goods come back).
+  creditReason      String?                    @db.VarChar(10)
   note              String?                    @db.VarChar(300)
   scope             String                     @default("business") @db.VarChar(20)
   source            String                     @db.VarChar(20)
@@ -3238,6 +3255,11 @@ model FinBusinessStockMove {
   depot         FinBusinessDepot?         @relation(fields: [depotId], references: [id], onDelete: Restrict)
   deliveryId    String?
   delivery      FinBusinessSalesDelivery? @relation(fields: [deliveryId], references: [id], onDelete: SetNull)
+  // R63-07 (MI-24): a loss says its cause (casse, manquant, retour_fournisseur), its proof, and who confirmed it.
+  lossCause     String?                   @db.VarChar(20)
+  proofRef      String?                   @db.VarChar(120)
+  confirmedById String?
+  confirmedAt   DateTime?
   createdAt     DateTime                  @default(now())
 
   @@index([businessId])
@@ -3325,12 +3347,108 @@ model FinBusinessOperation {
   clearanceAuditNote String?                     @db.VarChar(300)
   tradeIncidents     FinTradeIncident[]
   tradeWithholdings  FinTradeWithholding[]
+  // MI-03 to MI-10 (le client, 26/12): a micro-import operation is one trip — its departure and return, the month it
+  // counts in and its rank there (reserved at confirmation, unique), the conditions checked then, the goods and their
+  // admissibility, the prior declaration, the control rate of the quota, the official customs liquidation and its gap.
+  tripDepartAt         DateTime?
+  tripReturnAt         DateTime?
+  tripMonth            String?                     @db.Char(7)
+  tripRank             Int?
+  tripConfirmedAt      DateTime?
+  tripChecks           Json?
+  tripGoods            Json?
+  declarationRef       String?                     @db.VarChar(60)
+  declarationAt        DateTime?
+  controlRate          Float?
+  controlRateDate      DateTime?
+  controlRateSource    String?                     @db.VarChar(120)
+  customsRef           String?                     @db.VarChar(60)
+  customsValueOfficial Float?
+  dutiesOfficial       Float?
+  ifuOfficial          Float?
+  customsReceiptRef    String?                     @db.VarChar(60)
+  clearedAt            DateTime?
+  customsGapReason     String?                     @db.VarChar(300)
+  accountMoves         FinMicroImportAccountMove[]
 
   @@unique([businessId, reference])
+  @@unique([businessId, tripMonth, tripRank])
   @@index([projectId])
   @@index([counterpartyId])
   @@index([itemId])
   @@map("fin_business_operations")
+}
+
+// MI-04 (le client, 26/12): each authorisation of the micro-importer, kept with its history — deposited, then granted
+// (with the dates written on the title) or refused. A deposit is never a title; nothing is renewed by itself.
+model FinMicroImportAuthorization {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  status      String      @db.VarChar(10)
+  depositedAt DateTime
+  receiptRef  String?     @db.VarChar(60)
+  decidedAt   DateTime?
+  titleRef    String?     @db.VarChar(60)
+  validFrom   DateTime?
+  validUntil  DateTime?
+  proofDocId  String?
+  note        String?     @db.VarChar(300)
+  createdById String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([businessId])
+  @@map("fin_micro_import_authorizations")
+}
+
+// MI-07 (le client, 26/12): the holder's account in foreign currency at the BEA and the cash in foreign currency — the
+// personal contribution, the payment of a supplier, the withdrawal to the cash, a bank fee. One line per real flow, in
+// its own currency (minor units), with the rate in DA per unit, its kind, date and source; a reference never twice.
+model FinMicroImportAccountMove {
+  id          String                @id @default(uuid())
+  businessId  String
+  business    FinBusiness           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  account     String                @db.VarChar(6)
+  kind        String                @db.VarChar(12)
+  currency    String                @db.Char(3)
+  amount      Float
+  rate        Float?
+  rateKind    String?               @db.VarChar(8)
+  rateDate    DateTime?
+  rateSource  String?               @db.VarChar(120)
+  occurredAt  DateTime
+  operationId String?
+  operation   FinBusinessOperation? @relation(fields: [operationId], references: [id], onDelete: SetNull)
+  externalRef String                @db.VarChar(80)
+  proofDocId  String?
+  note        String?               @db.VarChar(300)
+  createdById String
+  createdAt   DateTime              @default(now())
+
+  @@unique([businessId, externalRef])
+  @@index([operationId])
+  @@map("fin_micro_import_account_moves")
+}
+
+// MI-12 (le client, 26/12): the yearly CASNOS contribution of the holder — one row a year, the option (the 24 000 DA
+// flat rate or the general scheme at 15 % of a validated base), the amount of the notice and the payments made.
+model FinMicroImportCasnos {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  year        Int
+  option      String      @db.VarChar(8)
+  base        Float?
+  noticeRef   String?     @db.VarChar(60)
+  noticeDue   Float?
+  payments    Json
+  version     Int         @default(1)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([businessId, year])
+  @@map("fin_micro_import_casnos")
 }
 
 // P13-05, lot D: a cost of an operation, in its own currency (DEC-015).
@@ -6108,6 +6226,9 @@ model FinBusinessReceptionLine {
   orderLine   FinBusinessPurchaseOrderLine @relation(fields: [orderLineId], references: [id], onDelete: Cascade)
   received    Float
   accepted    Float
+  // R63-02 (MI-14): received but isolated, waiting to be released (not available, not refused).
+  held        Float                        @default(0)
+  releasedQty Float                        @default(0)
   lotRef      String?                      @db.VarChar(60)
   // Why what was received was not accepted (required then).
   defect      String?                      @db.VarChar(300)
@@ -6978,6 +7099,9 @@ model TechIncident {
   reference  String?  @db.VarChar(16)
   page       String?  @db.VarChar(191)
   userId     String?  @db.VarChar(191)
+  // 2026-12-27: a slow answer's time in the database (its queries, counted and summed) — the rest is the code.
+  dbMs       Int?
+  dbQueries  Int?
   createdAt  DateTime @default(now())
 
   @@index([createdAt])
@@ -8966,3 +9090,57 @@ model FinTradeWithholding {
   @@index([operationId])
   @@map("fin_trade_withholdings")
 }
+
+// R63-03 (MI-15, 2026-12-27): what makes the landed cost of a lot — its purchase, duties, direct costs and its
+// share of a common cost, each with its proof and, for a shared cost, the key and the allocation it came from.
+model FinBusinessLotCost {
+  id           String   @id @default(uuid())
+  businessId   String
+  lotId        String
+  kind         String   @db.VarChar(10)
+  label        String   @db.VarChar(160)
+  amount       Int
+  proofRef     String?  @db.VarChar(120)
+  allocationId String?  @db.VarChar(40)
+  allocationKey String? @db.VarChar(20)
+  weight       Float?
+  createdById  String?
+  createdAt    DateTime @default(now())
+
+  @@index([businessId])
+  @@index([lotId])
+  @@map("fin_business_lot_costs")
+}
+
+// R63-05 (MI-21): the part of a payment that settled no document — an advance of the third party, applied later.
+model FinBusinessAdvance {
+  id          String   @id @default(uuid())
+  businessId  String
+  contactId   String
+  kind        String   @db.VarChar(10)
+  value       Float
+  currency    String   @db.VarChar(3)
+  receivedAt  DateTime
+  sourceRef   String   @db.VarChar(200)
+  method      String?  @db.VarChar(20)
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([businessId, contactId])
+  @@map("fin_business_advances")
+}
+
+// R63-08 (MI-23): the internal reminder of a due date, made once per invoice and milestone (J-7, J, J+1).
+model FinBusinessDueAlert {
+  id         String   @id @default(uuid())
+  businessId String
+  documentId String
+  milestone  String   @db.VarChar(6)
+  dueAt      DateTime
+  createdAt  DateTime @default(now())
+
+  @@unique([documentId, milestone])
+  @@index([businessId])
+  @@map("fin_business_due_alerts")
+}
+

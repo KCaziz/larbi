@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAuth } from '../middleware/auth.js';
 import healthRoutes from './health.routes.js';
 import incidentsRoutes from './incidents.routes.js';
 import authRoutes from './auth.routes.js';
@@ -44,6 +45,7 @@ import finFundingRoutes from './finFunding.routes.js';
 import finNotificationRoutes from './finNotification.routes.js';
 import finBusinessRoutes from './finBusiness.routes.js';
 import finReportsPublicRoutes from './finReportsPublic.routes.js';
+import finExportsPublicRoutes from './finExportsPublic.routes.js';
 import signaturesPublicRoutes from './signaturesPublic.routes.js';
 import finTrustRoutes from './finTrust.routes.js';
 import finSearchRoutes from './finSearch.routes.js';
@@ -53,10 +55,22 @@ import firmApiRoutes from './firmApi.routes.js';
 import dataRequestsRoutes from './dataRequests.routes.js';
 import regWatchPublicRoutes from './regWatchPublic.routes.js';
 import finInvestorsPublicRoutes from './finInvestorsPublic.routes.js';
+import finProjectGuestsPublicRoutes from './finProjectGuestsPublic.routes.js';
+import finOperationGuestsPublicRoutes from './finOperationGuestsPublic.routes.js';
 
 const router = Router();
 
 router.use('/health', healthRoutes);
+// SRV-0119 (2026-12-24): the description of the API published to every signed-in account (the developers of an
+// organisation, of a firm, of a partner) — without the administration's own addresses, which stay at /admin/openapi.json.
+router.get('/openapi.json', requireAuth, async (req, res, next) => {
+  try {
+    const { buildOpenApi } = await import('../services/openapi.service.js');
+    res.json(buildOpenApi(router.stack, { exclude: ['/api/admin', '/api/v1/admin'] }));
+  } catch (err) {
+    next(err);
+  }
+});
 // complement 3, part 06: the API of a firm's software (Bearer token, not the session cookie).
 router.use('/v1/cabinet', firmApiRoutes);
 router.use('/incidents', incidentsRoutes);
@@ -70,7 +84,11 @@ router.use('/donnees', dataRequestsRoutes);
 router.use('/veille', regWatchPublicRoutes);
 // ECR-0070 (2026-12-07): the investor packs, opened by their recipient through a link.
 router.use('/investisseurs', finInvestorsPublicRoutes);
+// test.txt D9: the guests of a project (independent controller, financer), through a link.
+router.use('/invites-projet', finProjectGuestsPublicRoutes);
+router.use('/invites-expedition', finOperationGuestsPublicRoutes);
 router.use('/rapports-partages', finReportsPublicRoutes);
+router.use('/exports-partages', finExportsPublicRoutes);
 // 2026-12-19: a simple electronic signature, checked by its identifier.
 router.use('/signatures', signaturesPublicRoutes);
 router.use('/certificates', certificatesRoutes);

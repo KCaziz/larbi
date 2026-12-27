@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Globe2, PackageCheck, Plus, Ship } from 'lucide-react';
 import { api } from '../../lib/api.js';
@@ -25,6 +26,7 @@ import TradeFile from './TradeFile.jsx';
 import { TradeBoard } from './TradeFileBase.jsx';
 import { TradeKpis } from './TradeFileClose.jsx';
 import { proposalOfImportCost } from './entryProposal.js';
+import MicroImportSpace, { MicroImportTrip } from './MicroImport.jsx';
 
 // P13-05, lot D (2026-11-24): micro-import and international trade — the
 // client's screens ECR-0350 to ECR-0371. FINCLUDIA prepares, computes and
@@ -64,6 +66,10 @@ export function TradeSection({ business, can, run }) {
   };
   const list = operations.data?.operations ?? [];
   const hasMicro = business.publicKey === 'PUB-08' || list.some((op) => op.kind === 'micro_import');
+  // MI-01: the kinds of operation open to this public, as the server fixes them (only micro-import for the
+  // micro-importer); the import-export files and their board are not this public's.
+  const kinds = refs.data?.typesOperation ?? KINDS;
+  const microOnly = kinds.length === 1 && kinds[0] === 'micro_import';
 
   return (
     <>
@@ -75,9 +81,10 @@ export function TradeSection({ business, can, run }) {
 
         {hasMicro && refs.data && <MicroImportRules rules={refs.data.reglesMicroImport} />}
         {business.publicKey === 'PUB-08' && <MicroImportStatus />}
+        {business.publicKey === 'PUB-08' && <MicroImportSpace business={business} write={write} />}
         {refs.data?.regleChange && <ExchangeRule rule={refs.data.regleChange} />}
 
-        {write && <NewOperation business={business} contacts={contacts.data?.tiers ?? []} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} countries={register.data ? countries : null} run={reload} />}
+        {write && refs.data && <NewOperation kinds={kinds} business={business} contacts={contacts.data?.tiers ?? []} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} countries={register.data ? countries : null} run={reload} />}
 
         {operations.status === 'loading' && !operations.data ? (
           <LoadingState />
@@ -93,8 +100,8 @@ export function TradeSection({ business, can, run }) {
       </section>
 
       {/* plan.txt lot L1: the international-trade files, per currency. */}
-      <TradeBoard />
-      <TradeKpis />
+      {!microOnly && <TradeBoard />}
+      {!microOnly && <TradeKpis />}
 
       {/* Lot D bis: the register of country, counterparty and transport risks (ECR-0370). */}
       <RiskRegister business={business} operations={list} write={write} run={run} />
@@ -160,9 +167,9 @@ export function CountryAlert({ iso, row, compact = false }) {
   );
 }
 
-function NewOperation({ business, contacts, items, incoterms, countries, run }) {
+function NewOperation({ kinds = KINDS, business, contacts, items, incoterms, countries, run }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ kind: 'import', label: '', country: '', originCountry: '', agreement: '', tariffCode: '', counterpartyId: '', currency: 'EUR', incoterm: '', namedPlace: '', itemId: '', quantityOrdered: '', plannedAt: '' });
+  const [form, setForm] = useState({ kind: kinds.includes('import') ? 'import' : kinds[0], label: '', country: '', originCountry: '', agreement: '', tariffCode: '', counterpartyId: '', currency: 'EUR', incoterm: '', namedPlace: '', itemId: '', quantityOrdered: '', plannedAt: '' });
   const [key, setKey] = useState(newIdempotencyKey);
   const set = (field) => (event) => setForm((p) => ({ ...p, [field]: event.target.value }));
 
@@ -194,8 +201,8 @@ function NewOperation({ business, contacts, items, incoterms, countries, run }) 
       <div className="business-form-row">
         <label>
           {fieldLabel(t('business.trade.kind'))}
-          <select id="operation-kind" value={form.kind} onChange={set('kind')}>
-            {KINDS.map((k) => (
+          <select id="operation-kind" value={form.kind} onChange={set('kind')} disabled={kinds.length === 1}>
+            {kinds.map((k) => (
               <option key={k} value={k}>
                 {t(`business.trade.kinds.${k}`)}
               </option>
@@ -313,13 +320,18 @@ function NewOperation({ business, contacts, items, incoterms, countries, run }) 
 function OperationCard({ op, business, can, write, items, incoterms, country, origin, run }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
+  // MI-28: a figure of the micro-import board opens its operation (#operation-<id>), never another space.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === `#operation-${op.id}`) setOpen(true);
+  }, [hash, op.id]);
   const view = op.calcul;
   const open_ = !['closed', 'cancelled'].includes(op.status);
   const money = (value, currency = business.currency) => formatAmount(i18n.language, value, currency);
   const rule = incoterms.find((row) => row.code === op.incoterm);
 
   return (
-    <li className={`business-document trade-op trade-op-${op.status}`}>
+    <li id={`operation-${op.id}`} className={`business-document trade-op trade-op-${op.status}`}>
       <div className="business-document-head">
         <span className="inv-badge">{t(`business.trade.kinds.${op.kind}`)}</span>
         <strong>{op.reference}</strong>
@@ -456,6 +468,7 @@ function OperationCard({ op, business, can, write, items, incoterms, country, or
 
           {write && op.kind !== 'export' && ['draft', 'ordered', 'shipped'].includes(op.status) && <Reception op={op} items={items} run={run} />}
           <OperationPartners op={op} write={write} />
+          {op.kind === 'micro_import' && business.publicKey === 'PUB-08' && <MicroImportTrip op={op} write={write} currency={business.currency} />}
           {op.kind !== 'micro_import' && <TradeFile op={op} write={write} />}
           <OperationBank op={op} write={write} />
           <OperationDispute op={op} write={write} />
