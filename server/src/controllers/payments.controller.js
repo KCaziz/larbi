@@ -87,7 +87,8 @@ export async function receiveNotification(req, res) {
   const provider = getPaymentProviderByName(req.params.provider);
   if (!provider) throw new HttpError(404, 'Not found');
   const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-  const event = provider.verifyNotification(raw, req.headers);
+  // Awaited: a provider without a signature to check (Slick Pay) asks the payment back before answering.
+  const event = await provider.verifyNotification(raw, req.headers);
   if (!event) {
     logSecurityEvent('payment_notification_rejected', { provider: provider.name, ip: req.ip });
     throw new HttpError(400, 'Invalid notification');

@@ -28,7 +28,7 @@ export const IFU_AE = { ceiling: 5_000_000 * DA, rate: 0.005, minimum: 10_000 * 
 // 2026-12-20 — micro-importation (référentiel 2026, P10, art. 143 LF 2026): « IFU libératoire 0,5 % par opération,
 // assiette : valeur en douane majorée des droits de douane et d'une marge forfaitaire de 30 % ; payé à la mise à la
 // consommation » ; « 1,8 M DA de biens par déplacement, au plus 2/mois ». Not a tax on the sales turnover.
-export const IFU_MICRO_IMPORT = { rate: 0.005, flatMargin: 0.3, goodsPerTrip: 1_800_000 * DA, tripsPerMonth: 2 };
+export const IFU_MICRO_IMPORT = { rate: 0.005, flatMargin: 0.3, dutyRate: 0.05, goodsPerTrip: 1_800_000 * DA, tripsPerMonth: 2 };
 
 // F09 — paiement : 100 % au 30/06, ou 50 % au 30/06 + 25 % du 1er au 15/09 +
 // 25 % du 1er au 15/12 ; régularisation au 20/01 N+1 (G12 bis). Première année :
@@ -148,7 +148,7 @@ export const FISCAL_SOCIAL_FORMULAS = [
   { id: 'FS-F12', unit: 'money', version: 1, label: 'Assiette CASNOS retenue', rule: 'revenu annuel déclaré, ramené entre 12 × SNMG et 20 × 12 × SNMG', condition: 'Assiette légale à confirmer selon la situation.' },
   { id: 'FS-F13', unit: 'money', version: 1, label: 'Cotisation CASNOS', rule: 'assiette retenue × 15 % (7,5 % assurances + 7,5 % retraite)', condition: 'Taux ordinaire des non-salariés.' },
   { id: 'FS-F14', unit: 'money', version: 1, label: 'Forfait CASNOS auto-entrepreneur', rule: '24 000 DA par an', condition: 'Option, non obligatoire : le régime ordinaire à 15 % reste possible.' },
-  { id: 'FS-F16', unit: 'money', version: 1, label: 'IFU micro-importation', rule: '(valeur en douane + droits de douane) × 1,30 × 0,5 %', condition: 'Valeur en douane = marchandise + transport + assurance convertis au cours daté ; droits déclarés depuis l’avis de la douane. Payé au dédouanement (art. 143 LF 2026).' },
+  { id: 'FS-F16', unit: 'money', version: 1, label: 'IFU micro-importation', rule: '(valeur en douane + droits de douane) × 1,30 × 0,5 %', condition: 'Valeur en douane = marchandise + transport + assurance convertis au cours daté ; droits déclarés depuis l’avis de la douane, sinon liquidation officielle, sinon 5 % légaux de la valeur en douane (art. 143). Payé au dédouanement (art. 143 LF 2026).' },
   { id: 'FS-F17', unit: 'money', version: 1, label: 'Amende : G8 non déposée', rule: 'forfait de 30 000 DA', condition: 'Référentiel juridique, fiscal et comptable 2026 ; montant indicatif, la décision revient à l’administration fiscale.' },
   { id: 'FS-F18', unit: 'money', version: 1, label: 'Amende : défaut de registre IFU', rule: 'forfait de 10 000 DA', condition: 'Registre des achats et des ventes, ou des recettes, absent ou non tenu.' },
   { id: 'FS-F19', unit: 'money', version: 1, label: 'Amende : G12 bis sans paiement', rule: '2 500 DA (≤ 1 mois), 5 000 DA (> 1 à 2 mois), 10 000 DA (> 2 mois)', condition: 'Déclaration définitive déposée sans les droits ; les seuils de délai sont à confirmer.' },

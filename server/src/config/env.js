@@ -76,6 +76,11 @@ export const env = {
   // CHARGILY_MODE "test" (test_sk_… key, no money moves) or "live" (live_sk_… key).
   chargilySecretKey: process.env.CHARGILY_SECRET_KEY || null,
   chargilyMode: process.env.CHARGILY_MODE || 'test',
+  // 2026-12-31: Slick Pay (PAYMENT_PROVIDER=slickpay). The key stays here, never in the browser; SLICKPAY_MODE test uses
+  // their test server. SLICKPAY_ACCOUNT: the UUID of the bank account to pay into (else the account marked default).
+  slickpayPublicKey: process.env.SLICKPAY_PUBLIC_KEY || null,
+  slickpayMode: process.env.SLICKPAY_MODE || 'test',
+  slickpayAccount: process.env.SLICKPAY_ACCOUNT || null,
   // Web Push (P8-24): the VAPID keys that identify this server to the browsers'
   // push services. Unset = the feature is OFF and says so (nothing is faked).
   // Generate once with `npm run push:keys`; keep the private key in the
@@ -97,8 +102,13 @@ if (env.mailDriver === 'smtp' && !(env.smtpHost && env.smtpUser && env.smtpPassw
   throw new Error('MAIL_DRIVER=smtp needs SMTP_HOST, SMTP_USER and SMTP_PASSWORD');
 }
 
-if (!['none', 'fake', 'chargily'].includes(env.paymentProvider)) {
-  throw new Error('PAYMENT_PROVIDER must be "none", "fake" or "chargily"');
+if (!['none', 'fake', 'chargily', 'slickpay'].includes(env.paymentProvider)) {
+  throw new Error('PAYMENT_PROVIDER must be "none", "fake", "chargily" or "slickpay"');
+}
+if (env.paymentProvider === 'slickpay') {
+  if (!['test', 'live'].includes(env.slickpayMode)) throw new Error('SLICKPAY_MODE must be "test" or "live"');
+  if (!/^\d+\|[A-Za-z0-9]{20,}$/.test(env.slickpayPublicKey ?? '')) throw new Error('PAYMENT_PROVIDER=slickpay needs SLICKPAY_PUBLIC_KEY (the public key of the Slick Pay dashboard)');
+  if (env.slickpayAccount && !/^[0-9a-f-]{36}$/i.test(env.slickpayAccount)) throw new Error('SLICKPAY_ACCOUNT must be the UUID of a Slick Pay bank account');
 }
 if (env.paymentProvider === 'chargily') {
   if (!['test', 'live'].includes(env.chargilyMode)) throw new Error('CHARGILY_MODE must be "test" or "live"');

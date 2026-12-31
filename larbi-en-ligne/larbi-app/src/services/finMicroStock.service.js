@@ -55,6 +55,8 @@ export async function addLotCost(prisma, ctx, lotId, body) {
 export async function allocateCommonCost(prisma, ctx, body) {
   const { business } = ctx;
   const key = body.cle ?? 'valeur';
+  // 31/12 (client, sheet Lots): the duties of a trip are shared the same way — by purchase value, last lot by difference.
+  const nature = body.nature === 'duty' ? 'duty' : 'common';
   const ids = [...new Set(body.lotIds)];
   if (ids.length !== body.lotIds.length) throw new HttpError(422, 'A lot is named once', { reason: 'lotTwice' });
   const lots = [];
@@ -70,12 +72,12 @@ export async function allocateCommonCost(prisma, ctx, body) {
     const parts = [];
     for (const [i, lot] of lots.entries()) {
       const amount = shared.shares[i];
-      await tx.finBusinessLotCost.create({ data: { businessId: business.id, lotId: lot.id, kind: 'common', label: body.label, amount, proofRef: body.proofRef ?? null, allocationId, allocationKey: key, weight: shared.poids[i], createdById: ctx.member.userId } });
+      await tx.finBusinessLotCost.create({ data: { businessId: business.id, lotId: lot.id, kind: nature, label: body.label, amount, proofRef: body.proofRef ?? null, allocationId, allocationKey: key, weight: shared.poids[i], createdById: ctx.member.userId } });
       if (amount !== 0) await tx.finBusinessStockMove.update({ where: { id: lot.id }, data: { totalCost: (lot.totalCost ?? 0) + amount } });
       parts.push({ lotId: lot.id, lot: lot.lotRef, article: lot.item.name, poids: shared.poids[i], part: amount });
     }
-    await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'stock.commonCost', objectType: 'item', objectId: lots[0].itemId, details: { allocationId, amount: body.amount, key, lots: ids.length } });
-    return { allocationId, cle: key, montant: body.amount, parts, aJustifier: body.amount > 0 && !body.proofRef };
+    await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'stock.commonCost', objectType: 'item', objectId: lots[0].itemId, details: { allocationId, amount: body.amount, key, nature, lots: ids.length } });
+    return { allocationId, cle: key, nature, montant: body.amount, parts, aJustifier: body.amount > 0 && !body.proofRef };
   });
 }
 

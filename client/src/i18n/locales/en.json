@@ -7090,6 +7090,11 @@
         "present": "filled in",
         "missing": "missing",
         "ceiling": "Ceiling used: {{count}} trips per month."
+      },
+      "microDuties": {
+        "declares": "Customs duties counted: {{amount}}, as entered in the costs.",
+        "liquidation": "Customs duties counted: {{amount}}, from the official customs liquidation.",
+        "estimation": "Customs duties counted: {{amount}}, estimated at 5 % of the customs value. Enter the official liquidation to replace them."
       }
     },
     "dia": {
@@ -25347,7 +25352,73 @@
       "authorizationTooLong": "An authorisation is valid one year at most.",
       "authorizationDecided": "The answer to this application is already entered.",
       "authorizationNotFound": "This application no longer exists.",
-      "yearInvalid": "Invalid year."
+      "yearInvalid": "Invalid year.",
+      "lotAlreadyDrawn": "Units of this lot have already left: its cost is fixed.",
+      "lotTwice": "A lot is ticked twice.",
+      "allocationKeyZero": "The chosen key is zero for these lots: nothing to share.",
+      "allocationKeyInvalid": "The sharing key is not valid for these lots.",
+      "unknownLotCost": "A lot cost is a customs duty or a direct cost.",
+      "lotNotFound": "This lot no longer exists.",
+      "markupOutOfRange": "The markup rate goes from 0 % to less than 100 %.",
+      "costRequired": "Enter the unit cost."
+    },
+    "lots": {
+      "title": "Lots and cost price",
+      "intro": "A lot’s cost price = purchase + customs duties + shared costs + direct costs. The IFU and indirect costs are not included: they only help set the price.",
+      "empty": "No lot received yet: lots appear when the goods are received.",
+      "lot": "Lot",
+      "article": "Item",
+      "received": "Received",
+      "remaining": "Left",
+      "total": "Cost price",
+      "unitCost": "Unit cost",
+      "open": "Details",
+      "loaded": "Lot details shown.",
+      "detailTitle": "Lot {{lot}} · {{article}}",
+      "parts": {
+        "achat": "Purchase",
+        "droits": "Customs duties",
+        "communs": "Shared costs",
+        "directs": "Direct costs",
+        "total": "Cost price",
+        "unitaire": "Unit cost"
+      },
+      "kinds": {
+        "duty": "Customs duties",
+        "direct": "Direct cost",
+        "common": "Shared cost"
+      },
+      "toProve": "proof missing",
+      "ifuApart": "The 0.5 % IFU paid at customs is not part of the lot’s cost.",
+      "addTitle": "Add a cost to a lot",
+      "choose": "Choose a lot",
+      "kind": "Type",
+      "label": "Description",
+      "amount": "Amount",
+      "proof": "Proof",
+      "add": "Add to the lot",
+      "shareTitle": "Share duties or shared costs",
+      "shareIntro": "The amount is shared between the ticked lots by purchase value (or quantity); the last lot takes the rounding difference.",
+      "nature": "To share",
+      "key": "Sharing key",
+      "keys": {
+        "valeur": "Purchase value",
+        "quantite": "Quantity"
+      },
+      "whichLots": "Lots concerned",
+      "share": "Share",
+      "shared": "Amount shared between the lots.",
+      "priceTitle": "Advised price",
+      "priceCost": "Unit cost",
+      "priceRate": "Markup rate (%)",
+      "priceReal": "Price charged",
+      "priceRun": "Calculate",
+      "priced": "Price calculated.",
+      "useUnitCost": "Use the unit cost of the lot shown",
+      "advised": "Advised price",
+      "realMargin": "Margin at the price charged: {{amount}} ({{rate}} of the price)",
+      "negative": "This price is below cost: the sale makes a loss.",
+      "priceNote": "The advised price is only a guide: the 30 % uplift of the IFU base sets no selling price."
     }
   }
 }

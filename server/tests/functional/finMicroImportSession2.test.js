@@ -89,6 +89,19 @@ describe('micro-import — landed cost of the lots (MI-15, MI-16)', () => {
     assert.equal(full.coutRendu.unitaire, DA(1020));
   });
 
+  test('31/12 (feuille Lots) : 7 500 DA de droits entre des lots de 90 000 et 60 000 DA → 4 500 et 3 000 DA, comptés en droits', async () => {
+    const { ok, item, lot } = await organisation();
+    const a = await lot((await item('Droits A')).id, 100, 90000, 'DA1');
+    const b = await lot((await item('Droits B')).id, 50, 60000, 'DA2');
+    const r = (await ok('POST', '/stock/frais-communs', { nature: 'duty', label: 'Droits du voyage', amount: DA(7500), proofRef: 'Quittance douane', lotIds: [a.id, b.id] })).repartition;
+    assert.equal(r.nature, 'duty');
+    assert.deepEqual(r.parts.map((p) => p.part), [DA(4500), DA(3000)]);
+    const hist = await ok('GET', `/stock/lots/${b.id}/historique`);
+    assert.equal(hist.coutRendu.droits, DA(3000));
+    assert.equal(hist.coutRendu.fraisCommuns, 0);
+    assert.equal(hist.coutRendu.total, DA(63000));
+  });
+
   test('T-23 : un frais commun de 0 explicite est accepté ; un frais positif sans justificatif est signalé', async () => {
     const { ok, item, lot } = await organisation();
     const a = await lot((await item('Lot zéro')).id, 10, 10000, 'Z');

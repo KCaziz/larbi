@@ -7091,6 +7091,11 @@
         "present": "renseigné",
         "missing": "manquant",
         "ceiling": "Plafond retenu : {{count}} déplacements par mois."
+      },
+      "microDuties": {
+        "declares": "Droits de douane comptés : {{amount}}, tels que saisis dans les coûts.",
+        "liquidation": "Droits de douane comptés : {{amount}}, selon la liquidation officielle de la douane.",
+        "estimation": "Droits de douane comptés : {{amount}}, estimés à 5 % de la valeur en douane. Saisissez la liquidation officielle pour les remplacer."
       }
     },
     "dia": {
@@ -25348,7 +25353,73 @@
       "authorizationTooLong": "Une autorisation vaut un an au plus.",
       "authorizationDecided": "La réponse à cette demande est déjà saisie.",
       "authorizationNotFound": "Cette demande n’existe plus.",
-      "yearInvalid": "Année invalide."
+      "yearInvalid": "Année invalide.",
+      "lotAlreadyDrawn": "Des unités de ce lot sont déjà sorties : son coût est figé.",
+      "lotTwice": "Un lot est coché deux fois.",
+      "allocationKeyZero": "La clé choisie vaut zéro pour ces lots : rien à répartir.",
+      "allocationKeyInvalid": "La clé de répartition n’est pas valable pour ces lots.",
+      "unknownLotCost": "Un coût de lot est un droit de douane ou un frais direct.",
+      "lotNotFound": "Ce lot n’existe plus.",
+      "markupOutOfRange": "Le taux de marque va de 0 % à moins de 100 %.",
+      "costRequired": "Saisissez le coût unitaire."
+    },
+    "lots": {
+      "title": "Lots et prix de revient",
+      "intro": "Le coût de revient d’un lot = achat + droits de douane + frais communs + frais directs. L’IFU et les frais indirects n’y entrent pas : ils servent seulement à fixer le prix.",
+      "empty": "Aucun lot reçu pour l’instant : les lots apparaissent à la réception de la marchandise.",
+      "lot": "Lot",
+      "article": "Article",
+      "received": "Reçu",
+      "remaining": "Restant",
+      "total": "Coût de revient",
+      "unitCost": "Coût unitaire",
+      "open": "Détail",
+      "loaded": "Détail du lot affiché.",
+      "detailTitle": "Lot {{lot}} · {{article}}",
+      "parts": {
+        "achat": "Achat",
+        "droits": "Droits de douane",
+        "communs": "Frais communs",
+        "directs": "Frais directs",
+        "total": "Coût de revient",
+        "unitaire": "Coût unitaire"
+      },
+      "kinds": {
+        "duty": "Droits de douane",
+        "direct": "Frais direct",
+        "common": "Frais commun"
+      },
+      "toProve": "à justifier",
+      "ifuApart": "L’IFU de 0,5 % payé au dédouanement n’entre pas dans le coût du lot.",
+      "addTitle": "Ajouter un coût à un lot",
+      "choose": "Choisir un lot",
+      "kind": "Nature",
+      "label": "Libellé",
+      "amount": "Montant",
+      "proof": "Justificatif",
+      "add": "Ajouter au lot",
+      "shareTitle": "Répartir des droits ou des frais communs",
+      "shareIntro": "Le montant est réparti entre les lots cochés selon leur valeur d’achat (ou leur quantité) ; le dernier lot prend la différence d’arrondi.",
+      "nature": "À répartir",
+      "key": "Clé de répartition",
+      "keys": {
+        "valeur": "Valeur d’achat",
+        "quantite": "Quantité"
+      },
+      "whichLots": "Lots concernés",
+      "share": "Répartir",
+      "shared": "Montant réparti entre les lots.",
+      "priceTitle": "Prix conseillé",
+      "priceCost": "Coût unitaire",
+      "priceRate": "Taux de marque (%)",
+      "priceReal": "Prix pratiqué",
+      "priceRun": "Calculer",
+      "priced": "Prix calculé.",
+      "useUnitCost": "Reprendre le coût unitaire du lot affiché",
+      "advised": "Prix conseillé",
+      "realMargin": "Marge au prix pratiqué : {{amount}} ({{rate}} du prix)",
+      "negative": "Ce prix est en dessous du coût : la vente fait une perte.",
+      "priceNote": "Le prix conseillé est une aide : la majoration de 30 % de la base de l’IFU ne fixe aucun prix de vente."
     }
   }
 }

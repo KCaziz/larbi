@@ -86,6 +86,14 @@ export function operationView({ operation, costs = [], pieces = [], moves = [], 
   const lots = stockLots([...entries, ...unique.filter((m) => m.kind !== 'in' && ids.has(m.lotId))]);
   const netUnits = lots.length > 0 ? lots.reduce((sum, lot) => sum + lot.net, 0) : null;
   const cost = landedCost({ costs, base, netUnits });
+  // 31/12 (client, sheet Lots): the landed cost of a micro-import includes the customs duties. Without a duties line
+  // they come from the official liquidation when typed, else from the legal 5 % (art. 143) — and the screen says which.
+  const micro = operation.kind === 'micro_import' && base === 'DZD' ? microImportIfu(cost, now, operation) : null;
+  if (micro && !cost.dutiesDeclared && micro.droits !== null && cost.total !== null) {
+    cost.total += micro.droits;
+    cost.engaged = cost.total;
+    cost.unit = netUnits !== null && netUnits > 0 ? Math.round(cost.total / netUnits) : null;
+  }
 
   const sales = documents.filter((d) => d.operationId === operation.id && d.kind === 'sale' && isIssuedInvoice(d) && d.currency === base);
   const revenue = sales.length === 0 ? null : sales.reduce((sum, d) => sum + d.amountExcl - creditNotesOf(d, documents).reduce((s, c) => s + c.amountExcl, 0), 0);
@@ -96,7 +104,7 @@ export function operationView({ operation, costs = [], pieces = [], moves = [], 
   const margin = revenue === null || costOfSold === null ? null : revenue - costOfSold;
 
   const file = fileState(operation.kind, pieces);
-  const inputs = { devise: base, devise_operation: operation.currency, couts: costs.length, cours_manquants: cost.missingRates, droits_declares: cost.dutiesDeclared };
+  const inputs = { devise: base, devise_operation: operation.currency, couts: costs.length, cours_manquants: cost.missingRates, droits_declares: cost.dutiesDeclared, ...(micro ? { source_droits: micro.sourceDroits } : {}) };
   return {
     // Without a duties line, the screen says « excluding duties » (DEC-014):
     // `droitsDeclares` below, never a zero slipped into the total.
@@ -110,26 +118,37 @@ export function operationView({ operation, costs = [], pieces = [], moves = [], 
     droitsDeclares: cost.dutiesDeclared,
     lots,
     ventes: revenue,
-    ...(operation.kind === 'micro_import' && base === 'DZD' ? { ifuMicro: microImportIfu(cost, now) } : {}),
+    ...(micro ? { ifuMicro: micro } : {}),
   };
 }
 
 /**
  * 2026-12-20: the IFU of a micro-import operation (FS-F16) — 0,5 % of (customs value + customs duties) × 1,30, paid at
- * clearance; never computed without the goods value converted and the duties declared (DEC-014). The goods value of a
+ * clearance; never computed without the goods value converted. 31/12: the duties are those declared, else the official
+ * liquidation, else the legal 5 % of the customs value — `sourceDroits` says which. The goods value of a
  * trip is compared with the 1,8 M DA allowed.
  */
-export function microImportIfu(cost, now = new Date()) {
+export function microImportIfu(cost, now = new Date(), operation = null) {
   const by = {};
   for (const line of cost.lines) if (line.converted !== null) by[line.kind] = (by[line.kind] ?? 0) + line.converted;
   const goods = by.goods ?? null;
-  const customsValue = goods === null || cost.missingRates > 0 ? null : goods + (by.transport ?? 0) + (by.insurance ?? 0);
-  const duties = cost.dutiesDeclared ? (by.duties ?? 0) : null;
+  const has = (v) => v !== null && v !== undefined;
+  // 31/12: the official liquidation, when typed, wins over the estimate; the estimate uses the legal 5 % (art. 143).
+  const estimatedValue = goods === null || cost.missingRates > 0 ? null : goods + (by.transport ?? 0) + (by.insurance ?? 0);
+  const customsValue = has(operation?.customsValueOfficial) ? Math.round(operation.customsValueOfficial) : estimatedValue;
+  let duties = null;
+  let sourceDroits = null;
+  if (cost.dutiesDeclared) [duties, sourceDroits] = [by.duties ?? 0, 'declares'];
+  else if (has(operation?.dutiesOfficial)) [duties, sourceDroits] = [Math.round(operation.dutiesOfficial), 'liquidation'];
+  else if (customsValue !== null) [duties, sourceDroits] = [Math.round(customsValue * IFU_MICRO_IMPORT.dutyRate), 'estimation'];
   const assiette = customsValue === null || duties === null ? null : Math.round((customsValue + duties) * (1 + IFU_MICRO_IMPORT.flatMargin));
   const warnings = [];
   if (goods !== null && goods > IFU_MICRO_IMPORT.goodsPerTrip) warnings.push('Marchandise au-delà de 1 800 000 DA par déplacement (micro-importation).');
   return {
     impot: computed('FS-F16', assiette === null ? null : Math.round(assiette * IFU_MICRO_IMPORT.rate), { inputs: { valeur_en_douane: customsValue, droits: duties, marge_forfaitaire: IFU_MICRO_IMPORT.flatMargin, assiette, taux: IFU_MICRO_IMPORT.rate }, currency: 'DZD', warnings, now }),
+    droits: duties,
+    sourceDroits,
+    valeurEnDouane: customsValue,
     plafondDeplacement: IFU_MICRO_IMPORT.goodsPerTrip,
     depassePlafond: goods !== null && goods > IFU_MICRO_IMPORT.goodsPerTrip,
   };

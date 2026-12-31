@@ -370,11 +370,17 @@ function OperationCard({ op, business, can, write, items, incoterms, country, or
         {/* 2026-12-20: the micro-import IFU, 0,5 % of (customs value + duties) × 1,30, paid at clearance. */}
         {view.ifuMicro && <FigureCard label={t('business.trade.ifuMicro')} answer={view.ifuMicro.impot} />}
       </div>
+      {/* 31/12: the customs duties counted in the landed cost and the IFU, and where they come from. */}
+      {view.ifuMicro?.droits !== null && view.ifuMicro?.droits !== undefined && (
+        <p className="inv-muted inv-note" id="micro-duties" data-source={view.ifuMicro.sourceDroits}>
+          {t(`business.trade.microDuties.${view.ifuMicro.sourceDroits}`, { amount: money(view.ifuMicro.droits) })}
+        </p>
+      )}
       {view.ifuMicro?.depassePlafond && <p className="business-document-warning" id="micro-trip-ceiling">{t('business.trade.tripCeiling')}</p>}
       {/* RGL-0134: the cumulated limit, two trips a month, counted by planned date; an undated trip is not counted. */}
       {view.deplacementsDuMois?.depasse && <p className="business-document-warning" id="micro-trips-month">{t('business.trade.tripsMonth', { total: view.deplacementsDuMois.total, limit: view.deplacementsDuMois.plafond, month: view.deplacementsDuMois.mois })}</p>}
       {view.deplacementsDuMois?.raison === 'nonDate' && <p className="inv-muted inv-note">{t('business.trade.tripUndated')}</p>}
-      {!view.droitsDeclares && view.coutRendu.resultat !== null && op.kind !== 'export' && <p className="business-document-warning">{t('business.trade.excludingDuties')}</p>}
+      {!view.droitsDeclares && !view.ifuMicro?.sourceDroits && view.coutRendu.resultat !== null && op.kind !== 'export' && <p className="business-document-warning">{t('business.trade.excludingDuties')}</p>}
       <p className="inv-muted inv-note">
         {t('business.trade.fileState', { accepted: view.dossier.accepted, required: view.dossier.required, ratio: formatRatio(i18n.language, view.dossier.ratio ?? 0) })}
         {view.dossier.ready ? ` ${t('business.trade.ready')}` : ''}

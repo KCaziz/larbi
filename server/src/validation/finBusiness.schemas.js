@@ -2389,7 +2389,7 @@ export const businessWebhookSchema = z
 const centimes = z.number().int().min(0).max(1e13);
 export const lotCostSchema = z.object({ kind: z.enum(['duty', 'direct']), label: shortText(160), amount: centimes, proofRef: optionalText(120) }).strict();
 export const commonCostSchema = z
-  .object({ label: shortText(160), amount: centimes, proofRef: optionalText(120), cle: z.enum(['valeur', 'quantite']).optional(), lotIds: z.array(z.string().uuid()).min(1).max(50) })
+  .object({ label: shortText(160), amount: centimes, proofRef: optionalText(120), cle: z.enum(['valeur', 'quantite']).optional(), nature: z.enum(['common', 'duty']).optional(), lotIds: z.array(z.string().uuid()).min(1).max(50) })
   .strict();
 export const priceSimulationSchema = z.object({ cout: z.number().min(0).max(1e13), taux: z.number().min(0).max(1), prix: z.number().min(0).max(1e13).optional().nullable() }).strict();
 export const dueRemindersSchema = z.object({ avant: z.number().int().min(1).max(60).optional(), apres: z.number().int().min(1).max(60).optional() }).strict();

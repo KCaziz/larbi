@@ -44,6 +44,11 @@ describe('payment validation', () => {
       amount: 100,
       currency: 'EUR',
       description: null,
+      // 27/12: the offer's name and description in English and Arabic, empty when not given.
+      nameEn: null,
+      nameAr: null,
+      descriptionEn: null,
+      descriptionAr: null,
       accessLevel: 'premium',
       isActive: false,
     });

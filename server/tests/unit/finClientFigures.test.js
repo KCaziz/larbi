@@ -50,9 +50,22 @@ describe('micro-importation: IFU 0.5 % of (customs value + duties) × 1.30', () 
     assert.equal(ifu.impot.resultat, DA(8_450));
     assert.equal(ifu.depassePlafond, false);
   });
-  test('no duties declared: not computable, never assumed', () => {
+  test('31/12: no duties line — the legal 5 %: (1 120 000 + 56 000) × 1.3 × 0.5 % = 7 644 DA', () => {
     const ifu = microImportIfu(landedCost({ costs: costs.filter((c) => c.kind !== 'duties'), base: 'DZD' }));
+    assert.equal(ifu.droits, DA(56_000));
+    assert.equal(ifu.sourceDroits, 'estimation');
+    assert.equal(ifu.impot.resultat, DA(7_644));
+  });
+  test('31/12: the official liquidation wins over the estimate', () => {
+    const op = { customsValueOfficial: DA(1_200_000), dutiesOfficial: DA(60_000) };
+    const ifu = microImportIfu(landedCost({ costs: costs.filter((c) => c.kind !== 'duties'), base: 'DZD' }), new Date(), op);
+    assert.equal(ifu.sourceDroits, 'liquidation');
+    assert.equal(ifu.impot.resultat, DA(8_190)); // (1 200 000 + 60 000) × 1.3 × 0.5 %
+  });
+  test('no goods converted: not computable, never assumed', () => {
+    const ifu = microImportIfu(landedCost({ costs: [{ kind: 'goods', amount: 100_000, currency: 'EUR' }], base: 'DZD' }));
     assert.equal(ifu.impot.resultat, null);
+    assert.equal(ifu.droits, null);
   });
   test('goods above 1 800 000 DA per trip are flagged', () => {
     const ifu = microImportIfu(landedCost({ costs: [{ kind: 'goods', amount: DA(2_000_000), currency: 'DZD' }, costs[3]], base: 'DZD' }));

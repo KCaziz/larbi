@@ -71,6 +71,10 @@ export default function MicroImportSpace({ business, write }) {
         <summary>{k('casnos.title')}</summary>
         <Casnos business={business} write={write} k={k} />
       </details>
+      <details className="trade-file" data-micro-lots>
+        <summary>{k('lots.title')}</summary>
+        <LotsAndPrices business={business} write={write} k={k} />
+      </details>
       <details className="trade-file" data-micro-year>
         <summary>{k('year.title')}</summary>
         <YearReport business={business} k={k} />
@@ -390,6 +394,159 @@ function Account({ business, write, k }) {
           <Button type="submit">{k('account.add')}</Button>
         </form>
       )}
+      {feedback}
+    </div>
+  );
+}
+
+// 31/12 (the client's sheet « Lots »): the landed cost of each lot = purchase + duties + shared costs + direct costs.
+// The duties of a trip and its shared costs are shared across its lots by purchase value (or quantity), the last lot
+// taking the rounding difference. The IFU and the indirect costs never enter a lot: they only help price it.
+function LotsAndPrices({ business, write, k }) {
+  const { i18n } = useTranslation();
+  const stock = useApi('/fin/entreprise/stock');
+  const { act, feedback } = useAct(k);
+  const [detail, setDetail] = useState(null);
+  const emptyCost = { lotId: '', kind: 'duty', label: '', amount: '', proofRef: '' };
+  const emptyShare = { nature: 'duty', label: '', amount: '', cle: 'valeur', proofRef: '', lotIds: [] };
+  const [cost, setCost] = useState(emptyCost);
+  const [share, setShare] = useState(emptyShare);
+  const [price, setPrice] = useState({ cout: '', taux: '', prix: '' });
+  const [priced, setPriced] = useState(null);
+  if (stock.status === 'loading' && !stock.data) return <LoadingState />;
+  if (!stock.data) return <p className="form-error">{k('error.generic')}</p>;
+  const currency = business.currency;
+  const money = (v) => (v === null || v === undefined ? k('notComputed') : formatMoney(i18n.language, v, currency));
+  const lots = (stock.data.articles ?? []).flatMap((a) => (a.lots ?? []).map((lot) => ({ ...lot, article: a.name, unit: a.unit })));
+  const open = (lotId) => act(() => api.get(`/fin/entreprise/stock/lots/${lotId}/historique`), (r) => setDetail(r), 'lots.loaded');
+  const after = (lotId) => { stock.reload(); if (detail && (!lotId || detail.lot.id === lotId)) open(detail.lot.id); };
+  const addCost = (e) => {
+    e.preventDefault();
+    const body = { kind: cost.kind, label: cost.label.trim(), amount: toMinorUnits(cost.amount, currency), ...(cost.proofRef.trim() ? { proofRef: cost.proofRef.trim() } : {}) };
+    return act(() => api.post(`/fin/entreprise/stock/lots/${cost.lotId}/couts`, body), () => { setCost(emptyCost); after(cost.lotId); });
+  };
+  const toggle = (id) => setShare((p) => ({ ...p, lotIds: p.lotIds.includes(id) ? p.lotIds.filter((x) => x !== id) : [...p.lotIds, id] }));
+  const addShare = (e) => {
+    e.preventDefault();
+    const body = { nature: share.nature, label: share.label.trim(), amount: toMinorUnits(share.amount, currency), cle: share.cle, lotIds: share.lotIds, ...(share.proofRef.trim() ? { proofRef: share.proofRef.trim() } : {}) };
+    return act(() => api.post('/fin/entreprise/stock/frais-communs', body), () => { setShare(emptyShare); after(null); }, 'lots.shared');
+  };
+  const simulate = (e) => {
+    e.preventDefault();
+    const prix = price.prix.trim() ? toMinorUnits(price.prix, currency) : null;
+    const body = { cout: toMinorUnits(price.cout, currency), taux: Number(String(price.taux).replace(',', '.')) / 100, ...(prix !== null ? { prix } : {}) };
+    return act(() => api.post('/fin/entreprise/stock/prix-conseille', body), (r) => setPriced(r), 'lots.priced');
+  };
+  const c = detail?.coutRendu;
+  return (
+    <div data-micro-lots-section>
+      <p className="inv-muted">{k('lots.intro')}</p>
+      {lots.length === 0 ? (
+        <p className="inv-muted" data-micro-lots-empty>{k('lots.empty')}</p>
+      ) : (
+        <div className="table-scroll">
+          <table className="business-table" data-micro-lots-table>
+            <thead><tr><th>{k('lots.lot')}</th><th>{k('lots.article')}</th><th>{k('lots.received')}</th><th>{k('lots.remaining')}</th><th>{k('lots.total')}</th><th>{k('lots.unitCost')}</th><th /></tr></thead>
+            <tbody>
+              {lots.map((lot) => (
+                <tr key={lot.id} data-micro-lot={lot.id}>
+                  <td>{lot.lotRef ?? '—'}</td>
+                  <td>{lot.article}</td>
+                  <td>{lot.received}</td>
+                  <td>{lot.remaining}</td>
+                  <td>{money(lot.totalCost)}</td>
+                  <td>{money(lot.unitCost)}</td>
+                  <td><Button type="button" variant="ghost" onClick={() => open(lot.id)}>{k('lots.open')}</Button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {c && (
+        <div className="trade-file-detail" data-micro-lot-detail={detail.lot.id}>
+          <h4>{k('lots.detailTitle', { lot: detail.lot.reference ?? '—', article: detail.lot.article?.name ?? '' })}</h4>
+          <ul className="business-kpis">
+            <li data-lot-part="achat">{k('lots.parts.achat')} : {money(c.achat)}</li>
+            <li data-lot-part="droits">{k('lots.parts.droits')} : {money(c.droits)}</li>
+            <li data-lot-part="communs">{k('lots.parts.communs')} : {money(c.fraisCommuns)}</li>
+            <li data-lot-part="directs">{k('lots.parts.directs')} : {money(c.fraisDirects)}</li>
+            <li data-lot-part="total"><strong>{k('lots.parts.total')} : {money(c.total)}</strong></li>
+            <li data-lot-part="unitaire">{k('lots.parts.unitaire')} : {c.unitaire === null ? k('notComputed') : formatMoney(i18n.language, Math.round(c.unitaire), currency)}</li>
+          </ul>
+          {c.lignes.length > 0 && (
+            <ul className="trade-pieces">
+              {c.lignes.map((l) => (
+                <li key={l.id}>{k(`lots.kinds.${l.nature}`)} · {l.libelle} · {money(l.montant)}{l.aJustifier ? ` · ${k('lots.toProve')}` : ''}</li>
+              ))}
+            </ul>
+          )}
+          <p className="inv-muted">{k('lots.ifuApart')}</p>
+        </div>
+      )}
+      {write && lots.length > 0 && (
+        <>
+          <h4>{k('lots.addTitle')}</h4>
+          <form onSubmit={addCost} className="inv-line" data-micro-lot-cost-form>
+            <label>{fieldLabel(k('lots.lot'))}
+              <select required value={cost.lotId} onChange={(e) => setCost((p) => ({ ...p, lotId: e.target.value }))}>
+                <option value="">{k('lots.choose')}</option>
+                {lots.map((lot) => <option key={lot.id} value={lot.id}>{`${lot.lotRef ?? '—'} · ${lot.article}`}</option>)}
+              </select>
+            </label>
+            <label>{fieldLabel(k('lots.kind'))}
+              <select value={cost.kind} onChange={(e) => setCost((p) => ({ ...p, kind: e.target.value }))}>{['duty', 'direct'].map((x) => <option key={x} value={x}>{k(`lots.kinds.${x}`)}</option>)}</select>
+            </label>
+            <label>{fieldLabel(k('lots.label'))}<input required maxLength={160} value={cost.label} onChange={(e) => setCost((p) => ({ ...p, label: e.target.value }))} /></label>
+            <label>{fieldLabel(k('lots.amount'))}<input required inputMode="decimal" value={cost.amount} onChange={(e) => setCost((p) => ({ ...p, amount: e.target.value }))} /></label>
+            <label>{fieldLabel(opt(k('lots.proof'), true))}<input maxLength={120} value={cost.proofRef} onChange={(e) => setCost((p) => ({ ...p, proofRef: e.target.value }))} /></label>
+            <Button type="submit">{k('lots.add')}</Button>
+          </form>
+          <h4>{k('lots.shareTitle')}</h4>
+          <p className="inv-muted">{k('lots.shareIntro')}</p>
+          <form onSubmit={addShare} data-micro-share-form>
+            <div className="inv-line">
+              <label>{fieldLabel(k('lots.nature'))}
+                <select value={share.nature} onChange={(e) => setShare((p) => ({ ...p, nature: e.target.value }))}>{['duty', 'common'].map((x) => <option key={x} value={x}>{k(`lots.kinds.${x}`)}</option>)}</select>
+              </label>
+              <label>{fieldLabel(k('lots.label'))}<input required maxLength={160} value={share.label} onChange={(e) => setShare((p) => ({ ...p, label: e.target.value }))} /></label>
+              <label>{fieldLabel(k('lots.amount'))}<input required inputMode="decimal" value={share.amount} onChange={(e) => setShare((p) => ({ ...p, amount: e.target.value }))} /></label>
+              <label>{fieldLabel(k('lots.key'))}
+                <select value={share.cle} onChange={(e) => setShare((p) => ({ ...p, cle: e.target.value }))}>{['valeur', 'quantite'].map((x) => <option key={x} value={x}>{k(`lots.keys.${x}`)}</option>)}</select>
+              </label>
+              <label>{fieldLabel(opt(k('lots.proof'), true))}<input maxLength={120} value={share.proofRef} onChange={(e) => setShare((p) => ({ ...p, proofRef: e.target.value }))} /></label>
+            </div>
+            <fieldset className="trade-pieces">
+              <legend>{k('lots.whichLots')}</legend>
+              {lots.map((lot) => (
+                <label key={lot.id} className="checkbox-row">
+                  <input type="checkbox" checked={share.lotIds.includes(lot.id)} onChange={() => toggle(lot.id)} />
+                  {`${lot.lotRef ?? '—'} · ${lot.article} · ${money(lot.totalCost)}`}
+                </label>
+              ))}
+            </fieldset>
+            <Button type="submit" disabled={share.lotIds.length === 0}>{k('lots.share')}</Button>
+          </form>
+        </>
+      )}
+      <h4>{k('lots.priceTitle')}</h4>
+      <form onSubmit={simulate} className="inv-line" data-micro-price-form>
+        <label>{fieldLabel(k('lots.priceCost'))}<input required inputMode="decimal" value={price.cout} onChange={(e) => setPrice((p) => ({ ...p, cout: e.target.value }))} /></label>
+        <label>{fieldLabel(k('lots.priceRate'))}<input required inputMode="decimal" value={price.taux} onChange={(e) => setPrice((p) => ({ ...p, taux: e.target.value }))} /></label>
+        <label>{fieldLabel(opt(k('lots.priceReal'), true))}<input inputMode="decimal" value={price.prix} onChange={(e) => setPrice((p) => ({ ...p, prix: e.target.value }))} /></label>
+        <Button type="submit">{k('lots.priceRun')}</Button>
+      </form>
+      {c && c.unitaire !== null && (
+        <p className="inv-muted"><Button type="button" variant="ghost" onClick={() => setPrice((p) => ({ ...p, cout: String(fromMinorUnits(Math.round(c.unitaire), currency)) }))}>{k('lots.useUnitCost')}</Button></p>
+      )}
+      {priced && (
+        <ul className="business-kpis" data-micro-price-result>
+          <li data-price="conseille">{k('lots.advised')} : {money(priced.prixConseille)}</li>
+          {priced.prixReel !== null && <li data-price="marge">{k('lots.realMargin', { amount: money(priced.marge), rate: priced.tauxReel === null ? '—' : `${Math.round(priced.tauxReel * 1000) / 10} %` })}</li>}
+          {priced.margeNegative && <li className="business-document-warning">{k('lots.negative')}</li>}
+        </ul>
+      )}
+      {priced && <p className="inv-muted">{k('lots.priceNote')}</p>}
       {feedback}
     </div>
   );
